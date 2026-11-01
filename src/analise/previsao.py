@@ -1,0 +1,167 @@
+"""Previsão da procura por atributo (categoria, cor, tecido) — Fase 6.
+
+Alvo: y = log(intensidade + 0,05) na semana que começa h semanas depois da origem (h = 1, 4, 8), com
+intensidade = unidades dos talões de clientes fidelizados / pares ativos (dw.fact_tendencia_atributo).
+Convenção (igual à análise exploratória, testes 2b/4): origem t = segunda-feira; a última semana observada
+é a que começou em t - 7; o alvo é a semana que começa em t + 7h.
+
+Informação permitida na origem t (C1): y de semanas terminadas (<= t - 7) e os sinais da linha da semana
+t - 7 em fact_tendencia_atributo, que só usam dados anteriores a t (testado na Fase 5).
+
+Modelos do catálogo (dim_modelo, níveis categoria/cor/tecido):
+  A_B0_PURO        ŷ = y[t+h-52]                                   (sazonal ingénuo, sem parâmetros)
+  A_B0_CONST       ŷ = y[t+h-52] + a
+  A_ETS            Holt-Winters aditivo (sazonalidade 52) sobre a própria série; só se aplicável (§ETS)
+  A_MOMENTUM       ŷ = y[t+h-52] + a + b·momentum_14d
+  A_MOMENTUM_ACEL  + c·aceleracao_7d
+  A_GT             ŷ = y[t+h-52] + a + b·interesse_homologo_gt
+  A_MOMENTUM_GT    momentum_14d + interesse_homologo_gt
+Regressões: OLS em janela expansiva, reajustadas no início de cada mês (corte) só com pares origem/alvo
+cujo alvo já terminou no corte; sinais padronizados por termo com o desvio-padrão das origens < 2019.
+Sinais em falta no teste valem 0 (como na análise exploratória), exceto o Google Trends: sem índice
+disponível na origem (depois de 2019-12-16) os modelos com GT não fazem previsão.
+
+Amostra (decidida a priori, sem dados do período de teste): termos com intensidade em mais de 50% das
+semanas ANTERIORES a 2019 e com série do Google Trends disponível antes de 2019 (os mesmos termos para
+todos os modelos, para a comparação ser justa).
+
+ETS: aplicável a um termo numa origem se as últimas >= 104 semanas observadas forem contíguas (sem
+lacunas de cobertura). Reajustado em cada origem (corte = origem), inicialização 'estimated' (predefinição
+do statsmodels). NOTA DE VALIDADE: a inicialização foi comparada com a 'heuristic' nos dados de 2019 antes
+de ser fixada; ambas ficam piores do que o sazonal ingénuo, pelo que a conclusão não depende da escolha.
+"""
+from __future__ import annotations
+
+import warnings
+
+import numpy as np
+import pandas as pd
+
+W = pd.Timedelta(weeks=1)
+HORIZONTES = (1, 4, 8)
+EPS = 0.05
+INICIO_ORIGENS = pd.Timestamp("2017-12-04")      # 1.ª origem com y[t+h-52] disponível para todos os h
+INICIO_TESTE = pd.Timestamp("2019-01-07")        # avaliação: origens de 2019 (como na análise exploratória)
+FIM_TESTE_EXPLORATORIO = pd.Timestamp("2019-12-16")
+MIN_ETS = 104
+SINAIS = {"A_MOMENTUM": ["s2"], "A_MOMENTUM_ACEL": ["s2", "s3"], "A_GT": ["g1"], "A_MOMENTUM_GT": ["s2", "g1"]}
+COM_GT = {"A_GT", "A_MOMENTUM_GT"}
+MODELOS = ["A_B0_PURO", "A_B0_CONST", "A_ETS"] + list(SINAIS)
+
+
+def series(tendencia: pd.DataFrame) -> dict[str, dict[str, pd.DataFrame]]:
+    """Por tipo de atributo: matrizes semana x termo de y, momentum, aceleração e GT (índice contínuo)."""
+    t = tendencia.copy()
+    t["y"] = np.log(t["intensidade"] + EPS)
+    out = {}
+    for tipo, g in t.groupby("tipo"):
+        idx = pd.date_range(g["semana"].min(), g["semana"].max(), freq="7D")
+        piv = lambda col: g.pivot(index="semana", columns="atributo_key", values=col).reindex(idx)
+        out[tipo] = {"y": piv("y"), "s2": piv("momentum_14d"), "s3": piv("aceleracao_7d"),
+                     "g1": piv("interesse_homologo_gt")}
+    return out
+
+
+def selecionar_termos(m: dict[str, pd.DataFrame]) -> list[int]:
+    """Termos com cobertura > 50% e GT disponível, avaliados SÓ com semanas anteriores a 2019."""
+    y = m["y"].loc[:INICIO_TESTE - W]
+    g = m["g1"].loc[:INICIO_TESTE - W]
+    return [k for k in y.columns if y[k].notna().mean() > 0.5 and g[k].notna().any()]
+
+
+def tabela_origens(m: dict[str, pd.DataFrame], termos: list[int], h: int) -> pd.DataFrame:
+    """Uma linha por termo x origem: alvo, y real, sazonal ingénuo e sinais (linha da semana t - 7)."""
+    y, ultimo = m["y"], m["y"].index.max()
+    linhas = []
+    for t in pd.date_range(INICIO_ORIGENS, ultimo, freq="7D"):
+        alvo = t + h * W
+        if alvo > ultimo:
+            break
+        linhas.append(pd.DataFrame({
+            "atributo_key": termos, "origem": t, "alvo": alvo,
+            "y": y.loc[alvo, termos].to_numpy(), "y_naive": y.reindex([alvo - 52 * W])[termos].to_numpy()[0],
+            **{s: m[s].reindex([t - W])[termos].to_numpy()[0] for s in ("s2", "s3", "g1")}}))
+    d = pd.concat(linhas, ignore_index=True).dropna(subset=["y", "y_naive"])
+    treino_inicial = d["origem"] < INICIO_TESTE                    # padronização só com o período de treino
+    for s in ("s2", "s3", "g1"):
+        sd = d[treino_inicial].groupby("atributo_key")[s].std()
+        d[s + "_z"] = d[s] / d["atributo_key"].map(sd).replace(0, np.nan)
+    return d.reset_index(drop=True)
+
+
+def _regressoes(d: pd.DataFrame) -> pd.DataFrame:
+    """Previsões dos modelos de regressão e do B0 (puro e com constante), reajuste mensal."""
+    teste = d[d["origem"] >= INICIO_TESTE]
+    saida = [teste.assign(modelo_codigo="A_B0_PURO", previsto=teste["y_naive"], corte=teste["origem"])]
+    for _, bloco in teste.groupby(teste["origem"].dt.to_period("M")):
+        corte = bloco["origem"].min()
+        treino = d[d["alvo"] < corte]                              # alvo já terminado no corte
+        modelos = {"A_B0_CONST": []} | {k: [c + "_z" for c in v] for k, v in SINAIS.items()}
+        for codigo, cols in modelos.items():
+            tr = treino.dropna(subset=cols)
+            X = np.column_stack([np.ones(len(tr))] + [tr[c] for c in cols])
+            coef = np.linalg.lstsq(X, tr["y"] - tr["y_naive"], rcond=None)[0]
+            b = bloco
+            if codigo in COM_GT:
+                b = bloco[bloco["g1"].notna()]                     # sem GT na origem: sem previsão
+            Xb = np.column_stack([np.ones(len(b))] + [b[c].fillna(0) for c in cols])
+            saida.append(b.assign(modelo_codigo=codigo, previsto=b["y_naive"] + Xb @ coef, corte=corte))
+    return pd.concat(saida, ignore_index=True)
+
+
+def _contigua(serie: pd.Series) -> pd.Series:
+    """Último troço sem lacunas de uma série (vazio se o último valor estiver em falta)."""
+    if serie.empty or pd.isna(serie.iloc[-1]):
+        return serie.iloc[0:0]
+    falta = serie.isna().to_numpy()
+    inicio = len(serie) - np.argmax(falta[::-1]) if falta.any() else 0
+    return serie.iloc[inicio:]
+
+
+def ets_por_origem(m: dict[str, pd.DataFrame], termos: list[int], origens) -> dict[tuple[int, pd.Timestamp], np.ndarray]:
+    """Previsões ETS (9 semanas à frente da última observada) por termo x origem; só onde aplicável.
+
+    Holt-Winters aditivo, sazonalidade 52, sem tendência, inicialização 'estimated' (predefinição do
+    statsmodels), parâmetros otimizados em CADA origem com as semanas terminadas antes dela.
+    """
+    from statsmodels.tsa.holtwinters import ExponentialSmoothing
+    y, saida = m["y"], {}
+    for k in termos:
+        for t in origens:
+            hist = _contigua(y[k].loc[:t - W])
+            if len(hist) < MIN_ETS:
+                continue
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                r = ExponentialSmoothing(hist.to_numpy(), seasonal="add", seasonal_periods=52,
+                                         initialization_method="estimated").fit()
+            saida[(k, t)] = r.forecast(9)
+    return saida
+
+
+def _ets(d: pd.DataFrame, cache: dict) -> pd.DataFrame:
+    teste = d[d["origem"] >= INICIO_TESTE]
+    chaves = list(zip(teste["atributo_key"], teste["origem"]))
+    ok = np.array([c in cache for c in chaves], dtype=bool)
+    t = teste[ok]
+    passos = ((t["alvo"] - (t["origem"] - W)) // W).astype(int).to_numpy()      # alvo h -> h + 1 passos
+    prev = [cache[c][p - 1] for c, p in zip([c for c, v in zip(chaves, ok) if v], passos)]
+    return t.assign(modelo_codigo="A_ETS", previsto=prev, corte=t["origem"])     # ETS reajustado em cada origem
+
+
+def prever(tendencia: pd.DataFrame, com_ets: bool = True) -> pd.DataFrame:
+    """Previsões de todos os modelos, tipos e horizontes (origens de teste: de 2019-01-07 em diante)."""
+    saida = []
+    for tipo, m in series(tendencia).items():
+        termos = selecionar_termos(m)
+        origens = pd.date_range(INICIO_TESTE, m["y"].index.max(), freq="7D")
+        cache = ets_por_origem(m, termos, origens) if com_ets else {}
+        for h in HORIZONTES:
+            d = tabela_origens(m, termos, h)
+            partes = [_regressoes(d)] + ([_ets(d, cache)] if com_ets else [])
+            p = pd.concat(partes, ignore_index=True)
+            saida.append(p.assign(tipo=tipo, horizonte=h))
+    p = pd.concat(saida, ignore_index=True)
+    p["periodo"] = np.where(p["origem"] <= FIM_TESTE_EXPLORATORIO, "2019", "2019-12-23_a_2020-02")
+    return p[["tipo", "atributo_key", "modelo_codigo", "horizonte", "origem", "corte", "alvo", "y", "y_naive",
+              "previsto", "periodo"]]

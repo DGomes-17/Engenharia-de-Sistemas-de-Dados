@@ -1,0 +1,64 @@
+erDiagram
+    loja {
+        integer loja_id PK
+    }
+    produto {
+        integer produto_id PK
+        varchar estacao
+        varchar categoria
+        varchar cor
+        varchar tecido
+        varchar caminho_imagem
+        boolean atributos_conhecidos
+    }
+    cliente {
+        integer cliente_id PK
+    }
+    compra_cliente {
+        bigint linha_id PK
+        integer cliente_id FK
+        integer loja_id FK
+        integer produto_id FK
+        timestamp data_hora
+        integer quantidade
+    }
+    lancamento_produto_loja {
+        integer produto_id PK,FK
+        integer loja_id PK,FK
+        date data_lancamento
+        double preco_normalizado
+        integer total_reposto_reportado
+        integer indice_origem UK
+    }
+    venda_semanal_relatorio {
+        integer produto_id PK,FK
+        integer loja_id PK,FK
+        smallint semana_ciclo PK
+        date semana_inicio
+        integer unidades
+    }
+    desconto_semanal {
+        integer produto_id PK,FK
+        integer loja_id PK,FK
+        smallint semana_ciclo PK
+        date semana_inicio
+        double desconto
+    }
+    reposicao {
+        bigint reposicao_id PK
+        integer produto_id FK
+        integer loja_id FK
+        smallint ano_iso
+        smallint semana_iso
+        date semana_inicio
+        integer quantidade
+    }
+    cliente ||--o{ compra_cliente : "faz"
+    loja ||--o{ compra_cliente : "regista"
+    produto ||--o{ compra_cliente : "é comprado em"
+    produto ||--o{ reposicao : "é reposto em"
+    loja ||--o{ reposicao : "recebe"
+    produto ||--o{ lancamento_produto_loja : "lançado em"
+    loja ||--o{ lancamento_produto_loja : "lança"
+    lancamento_produto_loja ||--|{ venda_semanal_relatorio : "12 semanas"
+    lancamento_produto_loja ||--|{ desconto_semanal : "12 semanas"

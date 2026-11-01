@@ -1,0 +1,21 @@
+# Dependências Python do projeto (Python 3.10+).
+# Instalação: python -m pip install -r requirements.txt
+
+# Configuração
+python-dotenv>=1.0,<2
+
+# Acesso às bases de dados (ETL e análise)
+SQLAlchemy>=2.0,<3
+psycopg2-binary>=2.9,<3
+
+# Transformação e análise de dados
+pandas>=2.1,<4
+numpy>=1.26,<3
+scipy>=1.11,<2
+
+# Modelos (deteção precoce e previsão) — usados a partir da Fase 5
+scikit-learn>=1.4,<2
+statsmodels>=0.14,<1
+
+# Testes
+pytest>=8,<10

@@ -1,0 +1,153 @@
+# 👗 Deteção Precoce de Tendências e Previsão da Procura — Nuna Lie
+
+> **Engenharia de Sistemas de Dados** | Mestrado em Inteligência Artificial | Universidade do Minho | 2026/27
+
+Sistema de análise de dados para a **Nuna Lie**, retalhista italiana de moda, construído sobre o dataset
+real **Visuelle 2.0**. Integra o histórico de compras e reposições da empresa com uma fonte externa de
+pesquisas online (Google Trends) num Data Warehouse em camadas, calcula indicadores de tendência,
+deteta precocemente produtos em aceleração e prevê a procura por produto e por categoria, cor e tecido.
+
+**Estado:** Fases 0 a 7 concluídas (origem, Data Warehouse, factos internos com carga incremental simulada, Google Trends, indicadores e deteção precoce, previsão por atributo, Metabase com 6 dashboards) · Fase 8 em curso: [auditoria técnica global](docs/auditoria_fase8.md) feita, a aguardar aprovação antes do relatório. Ver [registo de progresso](docs/registo_progresso.md).
+
+---
+
+## 🏗️ Arquitetura
+
+```
+visuelle_origem (PostgreSQL)          visuelle_dw (PostgreSQL)                         Metabase
+ ├ produto, loja, cliente              raw  ─ incrementos extraídos                     (Fase 7)
+ ├ compra_cliente          ─ETL──▶     stg  ─ limpo, tipado, validado (transitório)
+ ├ lancamento_produto_loja  Python      dw   ─ 5 dimensões + 6 factos           ──────▶
+ ├ venda_semanal_relatorio              ml   ─ painel, variáveis, modelos
+ ├ desconto_semanal                     ctl  ─ execuções, watermarks, quarentena
+ └ reposicao
+CSV Google Trends ──ETL──▶ raw
+```
+
+## 📁 Estrutura do repositório
+
+```
+visuelle-tendencias/
+├── data/
+│   ├── sources/              # manifesto SHA-256 dos CSV originais (os CSV ficam em DADOS_ORIGEM_DIR)
+│   └── landing/gtrends/      # cópias datadas do CSV do Google Trends (uma por conteúdo; Fase 4)
+├── database/
+│   ├── sources/              # origem_schema.sql, origem_indices.sql (Fase 1)
+│   ├── dw/                   # 01–05 (Fase 2), 06 factos internos (3), 07 Google Trends (4), 08 analíticos e 09 ml (5), 10 vistas (6), 11 vistas BI (7)
+│   └── queries/              # consultas dos 6 dashboards do Metabase (Fase 7)
+├── docker/docker-compose.yml # postgres_origem, postgres_dw, metabase (Fase 7)
+├── docs/                     # proposta, plano, decisões, documentação por fase, diagramas, relatório
+├── notebooks/analise_exploratoria/   # testes exploratórios que fundamentaram as decisões
+├── src/
+│   ├── config.py             # configuração central (.env)
+│   ├── bootstrap/            # importar_origem.py (Fase 1), criar_dw.py (Fase 2)
+│   ├── main_etl.py           # orquestrador do ETL (etapas dimensoes, factos_internos e google_trends)
+│   ├── etl/{extratores,transforms,loaders}/
+│   ├── analise/              # painel, indicadores, variáveis D+14, deteção precoce (Fase 5); previsão e avaliação (Fase 6)
+│   ├── metabase/             # dashboards como código: especificação e provisionamento pela API (Fase 7)
+│   └── utils/                # bd.py, integridade.py, controlo.py, quarentena.py, verificar_faseN.py
+├── modelos/                  # reservada; os modelos são treinados pelo pipeline em cada execução (determinísticos)
+│                             # e os resultados ficam no DW (fact_previsao); a pasta pode estar vazia
+├── tests/                    # testes de aceitação por fase
+├── .env.example
+├── pytest.ini
+└── requirements.txt
+```
+
+## 🚀 Utilização
+
+Pré-requisitos: Docker Desktop, Python (versão testada: 3.14; o mínimo declarado, 3.10, não foi testado) e a pasta
+do Visuelle 2.0 ao lado do repositório (`../visuelle2/visuelle2`) ou indicada em `DADOS_ORIGEM_DIR`.
+
+```powershell
+# 1. Configuração
+copy .env.example .env                       # Linux/macOS: cp .env.example .env
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1                 # Linux/macOS: source .venv/bin/activate
+python -m pip install -r requirements.txt
+
+# 2. Só as duas bases de dados (o Metabase arranca no passo 9, depois de configurar_metabase)
+docker compose --env-file .env -f docker/docker-compose.yml up -d postgres_origem postgres_dw
+docker compose --env-file .env -f docker/docker-compose.yml ps    # ambos "healthy"
+
+# 3. Verificações
+python -m src.config                         # configuração e CSV encontrados
+python -m src.utils.integridade verificar    # CSV originais intactos
+python -m src.utils.bd                       # ligação às duas bases
+
+# 4. Base de origem (Fase 1)
+python -m src.bootstrap.importar_origem      # cria e povoa visuelle_origem (~1 min)
+                                             # (--recriar apaga e reimporta a origem: ver "Comandos destrutivos")
+
+# 5. Data Warehouse (Fase 2)
+python -m src.bootstrap.criar_dw             # esquemas raw/stg/dw/ml/ctl, controlo e dimensões
+python -m src.main_etl --etapa dimensoes --data-referencia 2020-02-24
+
+# 6. Factos internos (Fase 3) — carga incremental simulada
+python -m src.bootstrap.criar_dw --atualizar # aplica os ficheiros SQL novos a um DW existente (não apaga dados)
+python -m src.main_etl --etapa factos_internos --modo inicial --data-referencia 2020-02-24
+python -m src.main_etl --etapa factos_internos --modo incremental --data-referencia AAAA-MM-DD   # cargas seguintes
+
+# 7. Google Trends (Fase 4) — fonte externa lida diretamente do CSV
+python -m src.main_etl --etapa google_trends --modo inicial --data-referencia 2020-02-24
+
+# 8. Análise: indicadores, deteção precoce, previsão por atributo e avaliação (Fases 5 e 6)
+python -m src.main_analise --etapa todas --data-referencia 2020-02-24   # já inclui a previsão
+python -m src.utils.verificar_fase5          # verificação só de leitura
+python -m src.utils.verificar_fase6          # verificação só de leitura + comparação com o sazonal ingénuo
+# (só para repetir apenas a previsão: python -m src.main_analise --etapa previsao --data-referencia 2020-02-24)
+
+# 9. Metabase e dashboards (Fase 7) — http://localhost:3000
+python -m src.bootstrap.configurar_metabase  # utilizador só de leitura + base de metadados (ANTES do 1.º arranque)
+docker compose --env-file .env -f docker/docker-compose.yml up -d metabase
+python -m src.metabase.provisionar           # cria/atualiza a ligação e os 6 dashboards (idempotente)
+python -m src.utils.verificar_fase7          # verificação só de leitura
+
+# 10. Testes de aceitação — verificação normal
+python -m pytest -m "not lento and not completo"   # bateria rápida (não escreve na origem)
+```
+
+Os testes rápidos não escrevem na base de origem. Os 4 testes de idempotência (Fases 3 a 6) repetem as cargas
+no DW principal só para confirmar que os dados de negócio não mudam; deixam registos técnicos (por exemplo, novas
+linhas em `ctl.execucao`).
+
+Parar sem remover contentores nem volumes: `docker compose --env-file .env -f docker/docker-compose.yml stop`
+
+**Comandos longos ou destrutivos** (não usar sobre bases que se queiram manter):
+
+| Comando | Efeito |
+|---|---|
+| `python -m pytest -m completo` | carrega todo o histórico em bases temporárias (vários minutos) |
+| `python -m pytest -m lento` / `python -m pytest` (todos) | os 2 testes `lento` apagam e recriam a base de origem |
+| `python -m src.bootstrap.importar_origem --recriar` | apaga e reimporta a origem |
+| `docker compose --env-file .env -f docker/docker-compose.yml down -v` | remove os contentores e os volumes de dados |
+
+## 🛠️ Stack tecnológica
+
+| Componente | Tecnologia |
+|---|---|
+| Linguagem | Python (testado com 3.14; mínimo declarado 3.10) |
+| Bases de dados | PostgreSQL 16 (origem e Data Warehouse) |
+| ETL | pandas, SQLAlchemy, psycopg2 |
+| Modelos | scikit-learn, statsmodels |
+| Visualização | Metabase v0.58 (Fase 7) |
+| Infraestrutura | Docker Compose |
+| Testes | pytest |
+
+## 📚 Documentação
+
+- [Proposta técnica](docs/proposta_tecnica.md)
+- [Plano de implementação](docs/plano_implementacao.md)
+- [Registo de decisões](docs/decisoes.md)
+- [Fase 0 — ambiente](docs/fase0_ambiente.md)
+- [Fase 1 — base de origem](docs/fase1_origem.md)
+- [Fase 2 — Data Warehouse: camadas, controlo e dimensões](docs/fase2_dw.md)
+- [Fase 3 — Factos internos e carga incremental simulada](docs/fase3_factos.md)
+- [Fase 4 — Integração do Google Trends](docs/fase4_google_trends.md)
+- [Fase 5 — Indicadores de tendência e deteção precoce](docs/fase5_analise.md)
+- [Fase 6 — Previsão por atributo e avaliação dos modelos](docs/fase6_previsao.md)
+- [Fase 7 — Metabase e dashboards](docs/fase7_metabase.md)
+- [Registo de progresso](docs/registo_progresso.md)
+- [Passagem de contexto para um novo chat](docs/contexto_novo_chat.md)
+- [Fontes de dados](data/sources/README.md)
+- [Análise exploratória](notebooks/analise_exploratoria/README.md)

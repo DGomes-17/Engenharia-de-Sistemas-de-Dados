@@ -1,0 +1,331 @@
+# Fase 5 — Indicadores de tendência e deteção precoce
+
+**Estado:** **concluída.** Validada no computador do grupo a 31/10/2026 (`verificar_fase5` 18/18; 154 passed, 7 deselected, sem avisos) e aprovada pelo grupo, com as decisões I51, I52 e I58 (§8.1).
+
+## 1. Objetivo e regras
+
+O plano aprovado define o que esta fase constrói:
+
+1. o painel analítico par produto × loja × semana (`ml.painel_par_semana`);
+2. os indicadores por atributo (intensidade, crescimento, momentum, aceleração e anomalias) em `dw.fact_tendencia_atributo`;
+3. as variáveis conhecidas aos 14 dias de vida de cada produto (`ml.variaveis_produto_d14`);
+4. os modelos de deteção precoce do catálogo, avaliados com origem móvel, com as previsões e os alertas em `dw.fact_previsao` (nível produto);
+5. a revalidação dos resultados exploratórios com a data de lançamento baseada nas reposições;
+6. a sensibilidade da definição de par ativo e a decisão entre +0 e +7 dias.
+
+Regras seguidas:
+
+- **Não misturar fontes.** Todas as unidades vêm **só dos talões de clientes fidelizados** (`dw.fact_compra`, sem os 3 clientes anómalos). O relatório de vendas (`fact_relatorio_vendas`) não é lido nem somado em nenhum passo (§11).
+- **Anti-fuga (C1).** Cada indicador e cada variável usa só informação disponível no instante a que se refere. Está testado com dados reais (§10).
+- **Google Trends.** Entra só como variável dos modelos M1 e M3 e como indicador **descritivo**. Os resultados confirmam a análise exploratória: **não melhora de forma consistente** (§7).
+- **Sem preço, `release_date`, descontos nem pertença ao relatório** (C1). O modelo M0 do catálogo já não usa preço, ao contrário do teste exploratório (§7.3).
+
+## 2. Ficheiros
+
+| Ficheiro | Novo/alterado | Função |
+|---|---|---|
+| `database/dw/08_factos_analiticos.sql` | novo | `dw.fact_tendencia_atributo`, `dw.fact_previsao` |
+| `database/dw/09_ml.sql` | novo | `ml.painel_par_semana`, `ml.variaveis_produto_d14`, `ml.avaliacao_deteccao`, `ml.sensibilidade_par_ativo` |
+| `src/analise/painel.py` | novo | painel em SQL (par ativo: 1.ª reposição + 7 dias, 12 semanas, com zeros), agregados por atributo, sensibilidade |
+| `src/analise/indicadores.py` | novo | indicadores por atributo × semana (função pura) |
+| `src/analise/variaveis.py` | novo | variáveis D+14 e alvo D+14…D+83 (função pura) |
+| `src/analise/deteccao_precoce.py` | novo | modelos do catálogo (ingénuo, M0–M3 com HistGradientBoosting), origem móvel, métricas e alertas |
+| `src/analise/extracao.py` | novo | leitura do DW à data de referência (só leitura) |
+| `src/main_analise.py` | novo | orquestrador: etapas `tendencias`, `deteccao`, `sensibilidade`, `todas` |
+| `src/utils/verificar_fase5.py` | novo | verificação só de leitura do DW (18 verificações) e resumo dos resultados |
+| `src/bootstrap/criar_dw.py` | alterado | aplica 08 e 09 (criação e `--atualizar`) |
+| `src/etl/loaders/loader.py` | alterado | carga em massa pode recriar também a PK (só para tabelas reconstruídas de raiz) |
+| `tests/test_fase5_analise.py` | novo | 18 testes (17 rápidos + 1 `completo`) |
+| `tests/test_fase2_dw.py`, `tests/test_fase3_factos.py`, `src/utils/verificar_fase4.py` | alterados | adaptações aos objetos novos (§12) |
+| `docs/diagramas/modelo_dw_fase5.mmd` / `.png` | novo | diagrama da Fase 5 |
+
+## 3. Execução e controlo
+
+```powershell
+python -m src.bootstrap.criar_dw --atualizar          # aplica 08 e 09 (não apaga nada)
+python -m src.main_analise --etapa todas --data-referencia 2020-02-24
+python -m src.utils.verificar_fase5                    # verificação só de leitura
+```
+
+| Etapa | Escreve | Tempo (desenvolvimento) |
+|---|---|---|
+| `tendencias` | `ml.painel_par_semana` (regenerado) → `dw.fact_tendencia_atributo` | cerca de 40 s |
+| `deteccao` | `ml.variaveis_produto_d14` → `dw.fact_previsao` + `ml.avaliacao_deteccao` | cerca de 45 s |
+| `sensibilidade` | `ml.sensibilidade_par_ativo` | cerca de 2 min |
+
+Padrão de controlo das Fases 3 e 4:
+
+- cada etapa corre numa **única transação**;
+- cada execução fica em `ctl.execucao` (processo `analise`); em caso de erro, o rollback é total e o erro fica em `ctl.erro`;
+- o watermark `analise.<etapa>` guarda a data de referência;
+- a análise é **recusada** se a data de referência for posterior à das cargas (fontes ainda não carregadas até essa data) ou anterior à última análise;
+- **repetir não altera nada**: os modelos são determinísticos (`random_state=0`) e os factos só são reescritos quando um valor muda (testado: 0 linhas alteradas);
+- as tabelas `ml` são **regeneráveis**. Na reconstrução, o painel retira a PK, as FK e o índice e recria-os no fim da mesma transação (como na Fase 1). Isto baixou o tempo da etapa de cerca de 96 s para 40 s.
+
+## 4. Painel par × semana (`ml.painel_par_semana`)
+
+**Definição B (C2):** um par produto × loja está ativo nas **12 semanas a partir da segunda-feira seguinte à sua 1.ª reposição**. O painel guarda as unidades dos talões de cada semana ativa, **com zeros**. Só entram semanas já terminadas na data de referência.
+
+| Medida (referência 2020-02-24) | Valor |
+|---|---|
+| Linhas (par × semana ativa) | **4 521 954** |
+| Linhas com zero vendas | mais de metade |
+| Unidades dos talões nas janelas ativas | 2 204 681, cerca de **70%** dos talões sem clientes anómalos; os outros 30% são vendas tardias ou de pares nunca repostos e ficam em `fact_compra` |
+
+O painel serve de **denominador** (pares ativos) das intensidades. Assim, uma tendência reflete a procura e não o tamanho do sortido (teste 1 da análise exploratória).
+
+## 5. Indicadores por atributo (`dw.fact_tendencia_atributo`)
+
+Grão: **atributo (categoria, cor ou tecido) × semana** (segunda-feira). A linha da semana *s* usa só informação disponível no fim dessa semana.
+
+| Indicador | Definição |
+|---|---|
+| `pares_ativos`, `unidades_fidelizadas_ativas` | painel agregado por atributo |
+| `intensidade` | unidades / pares ativos; só com **≥ 30 pares** (`cobertura_suficiente`) |
+| `crescimento_homologo` (= `residuo_sazonal`) | log((*i*ₛ + 0,05) / (*i*ₛ₋₅₂ + 0,05)): crescimento face à mesma semana do ano anterior e resíduo do sazonal ingénuo |
+| `momentum_14d` | log(talões dos últimos 14 dias ÷ média de pares ativos nessas 2 semanas + 0,05), menos o mesmo valor um ano antes (teste 2b). **O numerador inclui as compras de todos os pares do atributo** (também pares fora da janela ativa de 12 semanas); o denominador só os pares ativos. Não é, portanto, uma intensidade "por par ativo" em sentido estrito; como a comparação é homóloga, o efeito anula-se em parte. Limitação metodológica registada na auditoria da Fase 8 (B1, I72); os cálculos não foram alterados |
+| `aceleracao_7d` | momentum a 7 dias menos o momentum a 7 dias da semana anterior |
+| `zscore_anomalia` | *z*-score **robusto** do resíduo: (*r*ₛ − mediana) / (1,4826 × MAD) das **52 semanas anteriores** (mínimo 26) |
+| `alerta` | \|*z*\| ≥ 3 → `queda_anomala` / `subida_anomala`; caso contrário `normal`; nulo sem histórico |
+| `interesse_homologo_gt` | **só descritivo**: média de 4 semanas do índice do Google Trends menos a mesma média do ano anterior |
+
+**Resultados (referência 2020-02-24):**
+
+| | Categorias | Cores | Tecidos | Total |
+|---|---|---|---|---|
+| Linhas (atributo × semana) | 4 282 | 1 655 | 7 748 | **13 685** (96 atributos, 2016-12-05 a 2020-02-17) |
+| Com intensidade (≥ 30 pares) | 3 576 | 1 603 | 5 064 | 10 243 |
+| Alertas de queda / subida | 36 / 31 | 25 / 15 | 54 / 31 | **115 / 77** (em 3 775 semanas com *z*) |
+
+Os alertas ocorrem em 192 das 3 775 semanas com *z*-score (5,1%; valor observado, sem comparação com uma taxa teórica). O crescimento homólogo começa em 2017-12-04 (52 semanas depois da 1.ª intensidade) e o *z*-score precisa de ≥ 26 resíduos anteriores, por isso só existe a partir de **2018-06-04**; o 1.º alerta é de 2018-06-11 (corrigido a 31/10/2026, na revisão do Capítulo 7; antes dizia "fim de 2017").
+
+**Situações extraordinárias: março de 2020 (teste do plano).** Foi testado numa **base temporária** carregada até 2020-04-27. O DW principal fica a 2020-02-24, a referência de trabalho.
+
+| Semana | Cores em queda anómala | Categorias em queda anómala | *z* médio (cores) |
+|---|---|---|---|
+| 2020-02-24 (início do surto em Itália) | 6 de 8 | 5 de 14 | −4,4 |
+| 2020-03-09 (confinamento) | **8 de 8** | 8 de 13 | −9,9 |
+| 2020-03-16 a 2020-03-30 | 6–7 de 6–7 | 6–7 de 10 | −9,0 a −9,5 |
+
+Nesse período não houve nenhum alerta de subida. Em 2019 os alertas ficam abaixo de 10% das semanas.
+
+## 6. Variáveis D+14 (`ml.variaveis_produto_d14`)
+
+| | |
+|---|---|
+| **Lançamento** | 1.ª reposição + 7 dias (sem reposições: dia da 1.ª compra). É a regra de `dim_produto.data_lancamento_ref`, e o teste confirma que coincide nos 5 577 produtos |
+| **Origem** | lançamento + 14 dias: o momento em que a previsão é feita |
+| **Variáveis** | atributos; mês; lojas abastecidas e stock reposto (semanas terminadas antes da origem); talões D1–7 e D8–14; lojas com venda; aceleração; venda por loja abastecida; venda sobre stock; Google Trends dos 3 atributos (nível e variação homóloga, só semanas terminadas) |
+| **Alvo** | unidades fidelizadas de D+14 a D+83 (70 dias, todas as lojas); nulo se o período não terminou na referência ou passa de 2020-02-23 |
+| **Controlo** | `data_max_informacao` = dia mais recente de qualquer dado usado, **sempre < origem** (`CHECK` na tabela e testes) |
+
+Resultado: 5 577 produtos, 5 575 com alvo conhecido. Os 2 restantes são lançamentos de dezembro de 2019, cujo alvo passa de 2020-02-23.
+
+## 7. Deteção precoce: modelos, revalidação e resultados
+
+### 7.1 Esquema
+
+Modelos do catálogo, nível produto:
+
+| Código | Variáveis |
+|---|---|
+| `P_INGENUO_CAT` | média da categoria |
+| `P_M0` | lançamento |
+| `P_M1_GT` | M0 + Google Trends |
+| `P_M2_TALOES` | M0 + talões D1–14 |
+| `P_M3_TALOES_GT` | M2 + Google Trends |
+
+Configuração igual à do teste exploratório 2a: HistGradientBoosting, alvo em `log1p`, `max_iter=300`, `learning_rate=0.05`.
+
+**Origem móvel:**
+- em cada corte trimestral de 2019, o treino usa só produtos cujo **alvo terminou antes do corte**;
+- o teste usa os produtos lançados nos 3 meses seguintes;
+- a codificação dos atributos e o limiar do alerta usam só o treino.
+
+**Métricas** (só produtos com alvo conhecido): WAPE, correlação de Spearman e precisão no top-10%.
+
+### 7.2 Revalidação (médias dos 4 cortes de 2019)
+
+| Modelo | WAPE | Spearman | Precisão top-10% | Exploratório (WAPE / Spearman / top-10%) |
+|---|---|---|---|---|
+| Ingénuo (média da categoria) | 0,602 | 0,191 | 0,182 | — |
+| **M0** — lançamento | 0,482 | 0,564 | 0,394 | 0,449 / 0,45 / 0,40 |
+| M1 — + Google Trends | 0,466 | 0,550 | 0,355 | — |
+| **M2** — + talões D1–14 | **0,412** | **0,657** | **0,530** | 0,396 / 0,64 / 0,47 |
+| M3 — + talões + Google Trends | 0,417 | 0,654 | 0,504 | — |
+
+Por corte:
+
+| Corte (treino / teste) | M0: WAPE / Spearman / top-10% | M2 | M3 |
+|---|---|---|---|
+| 2019-01-01 (3 286 / 537) | 0,667 / 0,641 / 0,222 | **0,535 / 0,767 / 0,444** | 0,556 / 0,734 / 0,481 |
+| 2019-04-01 (3 847 / 524) | 0,495 / 0,552 / 0,453 | **0,406 / 0,678 / 0,642** | 0,412 / 0,678 / 0,623 |
+| 2019-07-01 (4 312 / 486) | 0,421 / 0,540 / 0,490 | **0,387 / 0,607 / 0,592** | 0,398 / 0,607 / 0,531 |
+| 2019-10-01 (4 789 / 338) | 0,347 / 0,522 / 0,412 | 0,321 / 0,574 / **0,441** | **0,301 / 0,599** / 0,382 |
+
+**Conclusões:**
+
+1. **A conclusão exploratória mantém-se.** Os talões dos primeiros 14 dias (M2) melhoram o M0 nas três métricas, **em todos os 4 cortes**. A WAPE desce de 0,482 para 0,412 (−15%), a correlação de Spearman sobe de 0,56 para 0,66 e a precisão no top-10% de 0,39 para 0,53.
+2. **O Google Trends não acrescenta de forma consistente.**
+   - M1 face a M0: a WAPE melhora (0,466 contra 0,482), mas a correlação de Spearman e o top-10% pioram.
+   - M3 face a M2: piora em média nas três métricas. Ganha em 1 ou 2 métricas num corte e perde noutros.
+
+   É o mesmo resultado da análise exploratória e não deve ser apresentado como preditivo.
+3. Todos os modelos batem o ingénuo da categoria.
+
+### 7.3 Diferenças face à análise exploratória (explicam os números, não a conclusão)
+
+| Diferença | Exploratório | Agora | Porquê |
+|---|---|---|---|
+| Data de lançamento | `release_date` (só para os pares de `sales.csv`) | 1.ª reposição + 7 dias (todos os produtos) | C1/C2: `release_date` depende da seleção; decisão I22 |
+| Preço no M0 | preço mediano | **sem preço** | C1: o preço só existe para o subconjunto de `sales.csv` |
+| Universo | produtos de `sales.csv` | todos os produtos com lançamento (inclui os 222 sem atributos, codificados como "desconhecido") | C1: não depender da seleção |
+| Coortes de teste | 404 / 470 / 532 / 400 | 537 / 524 / 486 / 338 | lançamento e universo diferentes |
+| Google Trends | semanas com início antes da origem (até 6 dias por terminar) | **só semanas terminadas** antes da origem | correção de uma pequena fuga de informação |
+
+O M0 piora um pouco (WAPE 0,449 → 0,482), sobretudo por perder o preço. O M2 fica próximo (0,396 → 0,412) e a precisão no top-10% até sobe (0,47 → 0,53).
+
+### 7.4 Previsões e alertas (`dw.fact_previsao`, nível produto)
+
+- **Volume:** 5 modelos × 1 887 produtos (as 4 coortes de 2019) = **9 435 previsões**. Cada linha guarda:
+  - a origem (D+14) e o corte de treino;
+  - o período-alvo (D+14 a D+83);
+  - o valor previsto e o valor real (nulo em 2 produtos, cujo alvo passa de 2020-02-23);
+  - o percentil da previsão face às previsões do treino;
+  - a classe de alerta.
+- **Classe de alerta:** `aceleracao_forte` quando a previsão é pelo menos o percentil 90 das previsões do treino, um limiar **conhecido na origem**.
+  - No M2, 334 produtos têm alerta.
+  - Estes produtos venderam em média **725 unidades** no período-alvo, contra 275 dos restantes.
+  - **37,5%** deles ficaram de facto no top-10% real da coorte, contra 10% ao acaso.
+- **Sem corte operacional de 2020:** o corte de 2020-01-01 está implementado mas fica **vazio**. O dataset não tem lançamentos depois de dezembro de 2019 (os últimos são 7 produtos lançados nesse mês).
+
+## 8. Sensibilidade (C2)
+
+### 8.1 Data de lançamento: +0 ou +7 dias
+
+| Variante | M0: WAPE / Spearman / top-10% | M2: WAPE / Spearman / top-10% |
+|---|---|---|
+| **1.ª reposição + 7 dias (oficial)** | 0,482 / **0,564** / **0,394** | 0,412 / **0,657** / **0,530** |
+| 1.ª reposição + 0 dias | **0,441** / 0,522 / 0,320 | **0,400** / 0,627 / 0,404 |
+
+**Decisão do grupo (31/10/2026): mantém-se 1.ª reposição + 7 dias, como aproximação operacional (I52).**
+
+A justificação é **metodológica**, baseada na disponibilidade da informação e na definição do processo, e **não no desempenho**:
+
+1. **Disponibilidade:** as reposições são semanais e uma semana só é conhecida quando termina. O primeiro dia em que o sistema pode saber que um produto foi lançado é a segunda-feira seguinte à semana da 1.ª reposição, ou seja, 1.ª reposição + 7 dias.
+2. **Coerência do processo:** é o mesmo instante em que começa a janela do par ativo (I51). "Início de vida" tem assim uma única definição em todo o sistema.
+3. **Anterioridade:** a regra foi fixada antes desta fase (C2, I22), a partir da análise exploratória ao nível do par.
+
+**Alternativas testadas** (registadas como sensibilidade, **não usadas para decidir**):
+- **+0 dias:** os resultados estão na tabela acima. Foram obtidos com os **mesmos cortes de 2019** usados para avaliar os modelos, por isso **não são validação independente** e não podem justificar a escolha.
+- **Comparação com o `release_date` (Fase 2):** ao nível do produto, +0 dias coincide mais vezes (55% contra 30%) e, a ±7 dias, as regras são parecidas (86% contra 90%). O `release_date` não é usado nos modelos (C1).
+
+`dim_produto.data_lancamento_ref` **não muda**.
+
+### 8.2 Definição de par ativo (desfasamento × semanas)
+
+| Desfasamento / semanas | 8 | **12** | 16 |
+|---|---|---|---|
+| 0 dias — cobertura / correlação com a base | 52% / 0,84 | 69% / 0,96 | 79% / 0,95 |
+| **7 dias** | 55% / 0,92 | **70% / 1** | 79% / 0,95 |
+| 14 dias | 52% / 0,92 | 65% / 0,96 | 73% / 0,90 |
+
+**Leitura:**
+- a intensidade (log, atributo × semana) é **robusta** à definição: a correlação com a base é sempre ≥ 0,84, e ≥ 0,95 com 12 semanas;
+- com 12 semanas, o desfasamento de 7 dias é o que **mais cobre** as vendas;
+- 16 semanas cobrem mais, mas incluem vendas de fim de ciclo e afastam-se da janela do relatório de vendas (12 semanas).
+
+**A base (7 dias, 12 semanas) mantém-se (I51), confirmada pelo grupo.** É uma **aproximação**: serve só de denominador das intensidades, e todas as compras continuam em `fact_compra`. A definição foi fixada a priori (definição B da análise exploratória); a sensibilidade mostra robustez e não foi usada para escolher. Os valores completos, incluindo o MAE do sazonal ingénuo em 2019, estão em `ml.sensibilidade_par_ativo`.
+
+## 9. Factos e tabelas preenchidos (referência 2020-02-24)
+
+| Tabela | Linhas |
+|---|---|
+| `ml.painel_par_semana` | 4 521 954 |
+| `dw.fact_tendencia_atributo` | 13 685 |
+| `ml.variaveis_produto_d14` | 5 577 |
+| `dw.fact_previsao` (nível produto) | 9 435 |
+| `ml.avaliacao_deteccao` | 40 (2 variantes × 5 modelos × 4 cortes) |
+| `ml.sensibilidade_par_ativo` | 9 |
+
+## 10. Como se garante que não há informação futura
+
+| Onde | Regra | Teste |
+|---|---|---|
+| Painel | semanas terminadas (`semana + 7 ≤ ref`); talões `< ref` | nenhuma semana futura; semanas consecutivas a partir da 1.ª reposição + 7 |
+| Indicadores | a linha da semana *s* usa talões `< s + 7`, pares e GT de semanas ≤ *s*; *z*-score só com semanas anteriores | **dados reais:** alterar todos os talões, pares e GT a partir de 2019-01-07 não muda nenhuma das 3 000+ linhas anteriores |
+| Variáveis D+14 | talões `< origem`; semanas de reposição e de GT terminadas antes da origem; `data_max_informacao < origem` (`CHECK`) | **dados reais:** alterar as reposições ainda não terminadas na origem e os talões posteriores ao período-alvo não muda nenhuma variável nem o alvo; o GT alterado só muda produtos com origem posterior. Os talões **dentro** do período-alvo definem o alvo e não são alterados neste teste; a verificação `docs/auditoria/a7_variaveis_vs_alvo.py` (31/10/2026) altera-os e confirma que o alvo muda (5 463 produtos) e nenhuma variável muda |
+| Modelos | treino só com alvos terminados antes do corte; codificação e limiar só com o treino | **dados reais:** mudar os alvos que ainda não tinham terminado no corte não muda nenhuma previsão nem nenhum alerta |
+| Dimensões e modelos | sem preço, `release_date`, descontos, pertença ao relatório nem `qualidade_gt` | colunas proibidas ausentes de `ml.variaveis_produto_d14` |
+
+## 11. Talões e relatório nunca se misturam
+
+- **Fonte das unidades:** o painel, os indicadores, as variáveis e o alvo leem apenas `dw.fact_compra` (talões de clientes fidelizados, `NOT cliente_anomalo`).
+- **Reconciliação:** um teste confirma que as unidades do painel são exatamente os talões dos pares ativos, e que a soma de `unidades_fidelizadas_ativas` de cada tipo de atributo é igual ao painel agregado.
+- **Medidas próprias:** `fact_tendencia_atributo` e `fact_previsao` só têm medidas de talões. Nenhuma tabela da Fase 5 tem colunas do relatório de vendas.
+
+## 12. Testes
+
+### Fase 5 (`tests/test_fase5_analise.py`, 17 rápidos + 1 `completo`)
+
+| Grupo | Testes |
+|---|---|
+| Funções puras (sintético) | intensidade e crescimento; sem cobertura não há indicadores; *z*-score sinaliza a queda e exige histórico; anti-fuga dos indicadores; janelas e disponibilidade das variáveis D+14; alvo nunca passa de 2020-02-23 |
+| **Anti-fuga com dados reais** | indicadores; variáveis D+14; origem móvel |
+| DW principal | estrutura (PK, FK, colunas proibidas); painel (semanas consecutivas, zeros, reconciliação com os talões); `fact_tendencia_atributo`; `fact_previsao` (datas, valor real, nível produto); **revalidação**; sensibilidade; **recusas**; **reexecução idempotente** |
+| `completo` | **março de 2020** sinalizado como queda anómala (base temporária até 2020-04-27; cerca de 4 min) |
+
+**Resultados (desenvolvimento, Python 3.14 + pandas 3.1.0 + scikit-learn 1.9.1, avisos de descontinuação tratados como erros):**
+- **Testes rápidos das Fases 0–5:** 153 passed, sem avisos. A única falha é o teste dos contentores Docker, que não existe no ambiente de desenvolvimento; no computador do grupo esperam-se **154 passed, 7 deselected**.
+- **`completo`:** **5/5** (os 4 da Fase 3 e o de março de 2020) em 9 min 57 s, sem avisos.
+
+Os testes rápidos passam a demorar cerca de 5 min. A reexecução idempotente (cerca de 80 s) e a reconciliação do painel (cerca de 40 s) são os mais lentos.
+
+### Testes e verificações das fases anteriores (adaptados, sem retirar verificações)
+
+| Ficheiro | Adaptação |
+|---|---|
+| `test_fase2_dw.py::test_as_cinco_dimensoes_e_so_os_factos_implementados` | `dw` + os 2 factos analíticos; `ml` passa de "vazio" a exatamente as 4 tabelas da Fase 5 (igualdade exata) |
+| `test_fase2_dw.py::test_dimensoes_nao_criam_watermarks` | aceita os watermarks `analise.*` |
+| `test_fase3_factos.py::test_atualizar_dw_da_fase2_consolida_quarentena` | `--atualizar` de um DW da Fase 2 aplica 06 a 09 |
+| `src/utils/verificar_fase4.py` | os scripts 01–07 e os 4 watermarks das cargas têm de estar presentes (antes: igualdade exata, que falharia com 08, 09 e `analise.*`) |
+
+## 13. Limitações
+
+- **Só clientes fidelizados.** As tendências representam a procura dos clientes com cartão (cerca de 84% das unidades nos pares comparáveis). Nunca se reportam totais da empresa.
+- **Par ativo aproximado (C2).** A janela de 12 semanas cobre 70% das vendas. A sensibilidade mostra que a intensidade é robusta, mas o denominador continua a ser uma aproximação.
+- **Pouco histórico.** Só 2019 tem um ano anterior completo para indicadores homólogos e avaliação, e o *z*-score só existe a partir de junho de 2018.
+- **Sem lançamentos depois de 2019-12:** não há alertas "atuais" para 2020 no dataset.
+- **Março de 2020 está fora do DW principal** (decisão do grupo, I58): fica documentado como experiência separada numa base temporária (teste `completo`). O DW principal mantém a referência 2020-02-24.
+- **Google Trends:** sem valor preditivo consistente. Mantém-se como hipótese testada e indicador descritivo.
+- **Métricas da deteção:** são médias de 4 cortes, sem intervalos de confiança. A Fase 6 acrescentou a vista de avaliação (`vw_avaliacao_modelo`) sobre `fact_previsao` ([`fase6_previsao.md`](fase6_previsao.md)).
+
+## 14. Como executar no computador do grupo
+
+```powershell
+.venv\Scripts\activate
+docker compose --env-file .env -f docker/docker-compose.yml up -d
+python -m src.bootstrap.criar_dw --atualizar
+python -m src.main_analise --etapa todas --data-referencia 2020-02-24      # cerca de 4 min
+python -m src.utils.verificar_fase5                                        # esperado: 18/18
+python -m pytest -m "not lento and not completo"                          # esperado: 154 passed, 7 deselected
+# opcional (cerca de 4 min, base temporária): python -m pytest tests/test_fase5_analise.py -m completo
+```
+
+Nenhum destes comandos altera `visuelle_origem`, os CSV ou os factos das Fases 3 e 4.
+
+## 15. Notas para o relatório
+
+- **Requisitos do enunciado:**
+  - métricas de **crescimento** (homólogo, momentum) e **aceleração**;
+  - identificação de **situações extraordinárias** (*z*-score robusto, validado com a quebra de março de 2020);
+  - **aprendizagem automática** com avaliação temporal (origem móvel) e várias métricas.
+- **Metodologia:**
+  - separação entre painel regenerável (`ml`) e factos publicados (`dw`);
+  - denominador de pares ativos para separar procura de sortido;
+  - prevenção de fuga de informação demonstrada com testes de perturbação sobre dados reais.
+- **Análise crítica:**
+  - o sinal precoce útil está nos talões;
+  - o Google Trends não ajuda;
+  - o preço não foi usado por depender da seleção;
+  - a aproximação da data de lançamento foi avaliada com dois desfasamentos.

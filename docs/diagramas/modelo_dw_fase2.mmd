@@ -1,0 +1,84 @@
+erDiagram
+    dim_atributo {
+        integer atributo_key PK
+        varchar tipo
+        varchar valor
+        varchar termo_pesquisa
+        boolean termo_ambiguo
+        boolean tem_serie_gt
+        varchar qualidade_gt
+    }
+    dim_produto {
+        integer produto_key PK
+        integer produto_id UK
+        varchar estacao
+        varchar tipo_estacao
+        smallint ano_estacao
+        integer categoria_key FK
+        integer cor_key FK
+        integer tecido_key FK
+        boolean atributos_conhecidos
+        date data_lancamento_ref
+        varchar origem_data_lancamento
+    }
+    dim_loja {
+        integer loja_key PK
+        integer loja_id UK
+    }
+    dim_data {
+        integer data_key PK
+        date data UK
+        smallint semana_iso
+        smallint ano_iso
+        date inicio_semana
+        smallint mes
+        smallint trimestre
+        boolean feriado_nacional
+        varchar periodo_saldos
+        varchar periodo_extraordinario
+    }
+    dim_modelo {
+        integer modelo_key PK
+        varchar codigo
+        varchar nivel
+        smallint versao
+        varchar familia
+        boolean usa_gt
+        boolean usa_taloes
+    }
+    execucao {
+        bigint execucao_id PK
+        varchar processo
+        varchar etapa
+        varchar modo
+        date data_referencia
+        varchar estado
+    }
+    watermark {
+        varchar fonte PK
+        timestamp ultima_data_negocio
+        bigint execucao_id FK
+    }
+    erro {
+        bigint erro_id PK
+        bigint execucao_id FK
+        text mensagem
+    }
+    regra_qualidade {
+        varchar codigo PK
+        varchar acao
+    }
+    quarentena {
+        bigint quarentena_id PK
+        bigint execucao_id FK
+        varchar regra FK
+        text chave_origem
+        jsonb registo
+    }
+    dim_atributo ||--o{ dim_produto : "categoria"
+    dim_atributo ||--o{ dim_produto : "cor"
+    dim_atributo ||--o{ dim_produto : "tecido"
+    execucao ||--o{ watermark : "avança"
+    execucao ||--o{ erro : "regista"
+    execucao ||--o{ quarentena : "envia"
+    regra_qualidade ||--o{ quarentena : "aplica"

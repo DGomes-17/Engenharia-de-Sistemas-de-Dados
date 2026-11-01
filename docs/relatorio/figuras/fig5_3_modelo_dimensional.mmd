@@ -1,0 +1,101 @@
+erDiagram
+    dim_data {
+        int data_key PK "AAAAMMDD"
+        date data
+        date inicio_semana "segunda-feira ISO"
+        smallint semana_iso
+        varchar periodo_saldos
+        boolean feriado_nacional
+    }
+    dim_produto {
+        int produto_key PK
+        int produto_id "chave natural"
+        varchar estacao
+        int categoria_key FK
+        int cor_key FK
+        int tecido_key FK
+        date data_lancamento_ref "aprox."
+    }
+    dim_atributo {
+        int atributo_key PK "-1 desconh., -2 n/a"
+        varchar tipo "categoria, cor, tecido"
+        varchar valor
+        varchar termo_pesquisa "Google Trends"
+    }
+    dim_loja {
+        int loja_key PK
+        int loja_id
+    }
+    dim_modelo {
+        int modelo_key PK
+        varchar codigo
+        varchar nivel "produto ou atributo"
+        varchar familia
+    }
+    fact_compra {
+        bigint linha_id PK "degenerada"
+        int data_key FK
+        int produto_key FK
+        int loja_key FK
+        int cliente_id "degenerada"
+        int unidades_fidelizadas
+        boolean cliente_anomalo
+    }
+    fact_relatorio_vendas {
+        int produto_key PK,FK
+        int loja_key PK,FK
+        smallint semana_ciclo PK
+        int data_key FK
+        int unidades_reportadas
+        int unidades_reportadas_validas
+    }
+    fact_reposicao {
+        int produto_key PK,FK
+        int loja_key PK,FK
+        int data_key PK,FK
+        int unidades_repostas
+    }
+    fact_interesse_pesquisa {
+        int atributo_key PK,FK
+        int data_key PK,FK
+        float indice_interesse "0-100 relativo"
+    }
+    fact_tendencia_atributo {
+        int atributo_key PK,FK
+        int data_key PK,FK
+        int pares_ativos
+        float intensidade
+        float momentum_14d
+        float zscore_anomalia
+        varchar alerta
+    }
+    fact_previsao {
+        int modelo_key PK,FK
+        int produto_key PK,FK "-2 se atributo"
+        int atributo_key PK,FK "-2 se produto"
+        int data_origem_key PK,FK
+        int data_alvo_inicio_key PK,FK
+        int data_corte_treino_key FK
+        int data_alvo_fim_key FK
+        varchar medida
+        float valor_previsto
+        float valor_real
+    }
+    dim_atributo ||--o{ dim_produto : "categoria, cor, tecido"
+    dim_data ||--o{ fact_compra : ""
+    dim_produto ||--o{ fact_compra : ""
+    dim_loja ||--o{ fact_compra : ""
+    dim_data ||--o{ fact_relatorio_vendas : ""
+    dim_produto ||--o{ fact_relatorio_vendas : ""
+    dim_loja ||--o{ fact_relatorio_vendas : ""
+    dim_data ||--o{ fact_reposicao : ""
+    dim_produto ||--o{ fact_reposicao : ""
+    dim_loja ||--o{ fact_reposicao : ""
+    dim_data ||--o{ fact_interesse_pesquisa : ""
+    dim_atributo ||--o{ fact_interesse_pesquisa : ""
+    dim_data ||--o{ fact_tendencia_atributo : ""
+    dim_atributo ||--o{ fact_tendencia_atributo : ""
+    dim_data ||--o{ fact_previsao : "4 papéis"
+    dim_produto ||--o{ fact_previsao : ""
+    dim_atributo ||--o{ fact_previsao : ""
+    dim_modelo ||--o{ fact_previsao : ""

@@ -1,0 +1,28 @@
+flowchart LR
+    subgraph F["Fontes (CSV do Visuelle 2.0)"]
+        C1["customer_data.csv<br/>talões"]
+        C2["sales.csv<br/>relatório"]
+        C3["price_discount_series.csv"]
+        C4["restocks.csv"]
+        C5["vis2_gtrends_data.csv<br/>(externa)"]
+    end
+    subgraph O["visuelle_origem (OLTP simulado)"]
+        OR["esquema origem<br/>8 tabelas + importacao"]
+    end
+    subgraph D["visuelle_dw"]
+        RAW["raw<br/>aterragem: incrementos<br/>extraídos (execucao_id)"]
+        STG["stg<br/>preparação transitória<br/>(UNLOGGED)"]
+        DW["dw<br/>5 dimensões · 6 factos<br/>7 vistas"]
+        ML["ml<br/>tabelas analíticas<br/>regeneráveis"]
+        CTL["ctl<br/>execuções · watermarks<br/>erros · quarentena"]
+    end
+    L["data/landing/gtrends<br/>cópia datada"]
+    MB["Metabase<br/>(só leitura, esquema dw)"]
+    C1 & C2 & C3 & C4 -->|"importação<br/>(bootstrap)"| OR
+    OR -->|"ETL Python<br/>(data de referência)"| RAW
+    C5 --> L --> RAW
+    RAW --> STG --> DW
+    DW --> ML
+    ML -->|"indicadores e<br/>previsões"| DW
+    DW --> MB
+    CTL -.- RAW & STG & DW & ML

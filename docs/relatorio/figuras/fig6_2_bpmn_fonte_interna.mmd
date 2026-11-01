@@ -1,0 +1,33 @@
+flowchart TB
+    subgraph P1["Orquestrador (main_etl)"]
+        S((Início:<br/>--data-referencia<br/>--modo)) --> V{"Modo compatível com<br/>o estado das 3 fontes?<br/>(só leitura)"}
+        V -- não --> R(((Carga recusada<br/>código 2 · nada escrito)))
+        V -- sim --> DIM["Subprocesso:<br/>etapa dimensoes<br/>à mesma referência"]
+        DIM --> LOOP["Para cada fonte:<br/>talões, reposições, relatório"]
+    end
+    subgraph P2["Controlo (transação própria)"]
+        EX1["Registar execução<br/>em ctl.execucao<br/>estado: em_curso"]
+        OK["Fechar execução:<br/>sucesso + contagens"]
+        KO["Registar erro (ctl.erro)<br/>execução: falha"]
+    end
+    subgraph P3["DW — uma transação por fonte"]
+        LK["Bloqueio da fonte<br/>(advisory lock)<br/>+ watermark FOR UPDATE"]
+        W{"Watermark e referência<br/>coerentes?"}
+        EXR["Extrair janela<br/>]watermark, referência[<br/>da origem (só leitura)"]
+        RAW["Gravar incremento em raw<br/>(+ versões novas de dados mestre)"]
+        TR["Transformar e validar<br/>(regras Q01–Q06)"]
+        STG["TRUNCATE + COPY stg"]
+        Q["Enviar problemas para a<br/>quarentena (+ Q08)"]
+        F["Carregar facto:<br/>INSERT … ON CONFLICT<br/>… WHERE algo mudou"]
+        WM["Avançar watermark<br/>(maior data de negócio,<br/>data de referência)"]
+        C{"Erro em algum passo?"}
+        CM["COMMIT"]
+        RB["ROLLBACK total<br/>(raw, stg, quarentena,<br/>facto, watermark)"]
+    end
+    LOOP --> EX1 --> LK --> W
+    W -- não --> RB
+    W -- sim --> EXR --> RAW --> TR --> STG --> Q --> F --> WM --> C
+    C -- não --> CM --> OK --> NX{"Mais fontes?"}
+    C -- sim --> RB --> KO --> FIMKO(((Fim com falha:<br/>fonte inalterada,<br/>lote repete-se)))
+    NX -- sim --> LOOP
+    NX -- não --> FIM(((Fim)))

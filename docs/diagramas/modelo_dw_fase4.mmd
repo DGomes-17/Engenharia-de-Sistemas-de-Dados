@@ -1,0 +1,60 @@
+erDiagram
+    dim_atributo {
+        integer atributo_key PK
+        varchar tipo "categoria / cor / tecido"
+        varchar valor
+        varchar termo_pesquisa UK "lookup termo GT"
+        boolean termo_ambiguo
+        boolean tem_serie_gt "Fase 4"
+        varchar qualidade_gt "Fase 4, so descritivo"
+    }
+    dim_data {
+        integer data_key PK
+        date data UK
+        date inicio_semana
+    }
+    fact_interesse_pesquisa {
+        integer atributo_key PK,FK
+        integer data_key PK,FK "segunda-feira"
+        float indice_interesse "0-100, NULL = indisponivel"
+        boolean valor_em_falta "Q09"
+        bigint execucao_id FK
+    }
+    raw_gtrends_interesse {
+        bigint execucao_id PK,FK
+        date semana PK
+        varchar termo PK
+        float valor "como no CSV, -1 preservado"
+        char ficheiro_sha256 FK
+    }
+    ficheiro_externo {
+        char sha256 PK
+        varchar fonte
+        integer semanas
+        integer termos
+        varchar copia_landing "data/landing/gtrends"
+        bigint execucao_id FK
+    }
+    execucao {
+        bigint execucao_id PK
+        varchar etapa
+        varchar modo
+        date data_referencia
+    }
+    watermark {
+        varchar fonte PK "gtrends.vis2_gtrends_data"
+        timestamp ultima_data_negocio
+        date data_referencia
+    }
+    quarentena {
+        bigint quarentena_id PK
+        varchar regra "Q08 Q09 Q10"
+        text chave_origem "termo"
+    }
+    dim_atributo ||--o{ fact_interesse_pesquisa : ""
+    dim_data ||--o{ fact_interesse_pesquisa : ""
+    execucao ||--o{ fact_interesse_pesquisa : "linhagem"
+    ficheiro_externo ||--o{ raw_gtrends_interesse : "versao do ficheiro"
+    execucao ||--o{ raw_gtrends_interesse : "incremento"
+    execucao ||--o{ watermark : "avanca"
+    execucao ||--o{ quarentena : "deteta"

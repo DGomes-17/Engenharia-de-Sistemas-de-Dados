@@ -1,0 +1,63 @@
+erDiagram
+    fact_tendencia_atributo {
+        integer atributo_key PK,FK
+        integer data_key PK,FK
+        float intensidade "talões / pares ativos"
+        float momentum_14d "sinal s2"
+        float aceleracao_7d "sinal s3"
+        float interesse_homologo_gt "sinal g1"
+    }
+    fact_previsao {
+        integer modelo_key PK,FK
+        integer produto_key PK,FK "-2 no nivel atributo"
+        integer atributo_key PK,FK "-2 no nivel produto"
+        integer data_origem_key PK,FK
+        integer data_alvo_inicio_key PK,FK "origem + 7h"
+        integer data_corte_treino_key FK "menor ou igual a origem"
+        integer data_alvo_fim_key FK
+        smallint horizonte_semanas "1 4 8 ou 10"
+        varchar medida "log_intensidade ou unidades_fidelizadas"
+        float valor_previsto
+        float valor_real
+    }
+    dim_modelo {
+        integer modelo_key PK
+        varchar codigo "A_B0_PURO A_ETS A_MOMENTUM ..."
+        varchar nivel "produto categoria cor tecido"
+    }
+    dim_atributo {
+        integer atributo_key PK
+        varchar tipo
+    }
+    vw_avaliacao_modelo {
+        varchar nivel "VISTA"
+        varchar modelo_codigo
+        smallint horizonte
+        varchar periodo
+        float mae
+        float mase
+        float wape
+        float vies
+        float spearman "so produto"
+        float prec_top10 "so produto"
+    }
+    comparacao_atributo {
+        varchar tipo PK
+        smallint horizonte PK
+        varchar modelo_codigo PK
+        varchar periodo PK
+        float ganho_vs_b0_puro "emparelhado"
+        float ic95_inf "bootstrap"
+        float ic95_sup
+    }
+    avaliacao_deteccao {
+        varchar variante PK
+        varchar modelo_codigo PK
+        date data_corte PK
+    }
+    fact_tendencia_atributo ||--o{ fact_previsao : "y, sinais e valor real"
+    dim_atributo ||--o{ fact_previsao : ""
+    dim_modelo ||--o{ fact_previsao : ""
+    fact_previsao ||--o{ vw_avaliacao_modelo : "agregada por nivel"
+    fact_previsao ||--o{ comparacao_atributo : "bootstrap em Python"
+    avaliacao_deteccao }o--o{ vw_avaliacao_modelo : "igual no nivel produto"

@@ -1,0 +1,39 @@
+flowchart LR
+    subgraph ORQ["Orquestração — src/main_etl.py"]
+        E1["etapa dimensoes"]
+        E2["etapa factos_internos<br/>(talões · reposições · relatório)"]
+        E3["etapa google_trends"]
+    end
+    subgraph EXT["Extração — src/etl/extratores"]
+        X1["extract_origem.py<br/>COPY TO STDOUT<br/>transação só de leitura"]
+        X2["extract_gtrends.py<br/>SHA-256 · cópia datada<br/>largo → longo"]
+    end
+    subgraph TRF["Transformação — src/etl/transforms<br/>(funções puras, sem acesso a bases)"]
+        T1["transform_dimensoes"]
+        T2["transform_compras · Q03 Q05 Q06"]
+        T3["transform_reposicoes · Q04 Q06"]
+        T4["transform_relatorio · Q01 Q02"]
+        T5["transform_gtrends · Q09 (Q10)"]
+    end
+    subgraph LOAD["Carga — src/etl/loaders/loader.py"]
+        L1["COPY para raw / stg"]
+        L2["INSERT … ON CONFLICT<br/>DO UPDATE … WHERE mudou"]
+        L3["Q08: registos sem dimensão"]
+    end
+    subgraph CTL["Controlo — src/utils"]
+        C1["controlo.py<br/>execução · erro · watermark"]
+        C2["quarentena.py<br/>identidade estável + histórico"]
+    end
+    O[("visuelle_origem")] --> X1
+    G[/"vis2_gtrends_data.csv"/] --> X2
+    E1 & E2 --> X1
+    E3 --> X2
+    X1 --> T1 & T2 & T3 & T4
+    X2 --> T5
+    T1 & T2 & T3 & T4 & T5 --> L1 --> L2
+    L1 --> L3
+    L2 --> D[("visuelle_dw<br/>raw · stg · dw · ctl")]
+    T2 & T3 & T4 & T5 -. problemas .-> C2
+    L3 -. Q08 .-> C2
+    ORQ -. início/fim, falhas .-> C1
+    C1 & C2 --> D

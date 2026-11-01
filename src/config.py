@@ -1,0 +1,141 @@
+"""Configuração central do projeto.
+
+Lê as variáveis do ficheiro `.env` na raiz do projeto (o mesmo usado pelo Docker Compose).
+Variáveis já definidas no ambiente têm prioridade sobre o `.env`.
+
+Uso:
+    from src.config import carregar_config
+    cfg = carregar_config()
+    cfg.origem.url()   # URL SQLAlchemy da base de origem
+
+Verificação rápida:  python -m src.config
+"""
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Mapping
+
+from dotenv import dotenv_values
+from sqlalchemy.engine import URL
+
+RAIZ_PROJETO = Path(__file__).resolve().parents[1]
+FICHEIRO_ENV = RAIZ_PROJETO / ".env"
+
+# CSV do Visuelle 2.0 usados no projeto (decisões D1 e D2 em docs/decisoes.md).
+FICHEIROS_INTERNOS = (
+    "sales.csv",
+    "customer_data.csv",
+    "price_discount_series.csv",
+    "restocks.csv",
+)
+FICHEIRO_EXTERNO_GTRENDS = "vis2_gtrends_data.csv"
+FICHEIROS_FONTE = FICHEIROS_INTERNOS + (FICHEIRO_EXTERNO_GTRENDS,)
+
+VARIAVEIS_OBRIGATORIAS = (
+    "ORIGEM_DB", "ORIGEM_USER", "ORIGEM_PASSWORD", "ORIGEM_HOST", "ORIGEM_PORT",
+    "DW_DB", "DW_USER", "DW_PASSWORD", "DW_HOST", "DW_PORT",
+    "DADOS_ORIGEM_DIR",
+)
+
+
+class ConfigError(RuntimeError):
+    """Erro de configuração com mensagem orientada para o utilizador."""
+
+
+@dataclass(frozen=True)
+class BaseDados:
+    nome: str
+    utilizador: str
+    palavra_passe: str
+    host: str
+    porta: int
+
+    def url(self) -> URL:
+        """URL SQLAlchemy (driver psycopg2); trata caracteres especiais na palavra-passe."""
+        return URL.create(
+            "postgresql+psycopg2",
+            username=self.utilizador,
+            password=self.palavra_passe,
+            host=self.host,
+            port=self.porta,
+            database=self.nome,
+        )
+
+    def descricao(self) -> str:
+        return f"{self.utilizador}@{self.host}:{self.porta}/{self.nome}"
+
+
+@dataclass(frozen=True)
+class Config:
+    origem: BaseDados
+    dw: BaseDados
+    dados_origem_dir: Path
+
+    def caminho_fonte(self, nome_ficheiro: str) -> Path:
+        return self.dados_origem_dir / nome_ficheiro
+
+
+def _ler_variaveis(env: Mapping[str, str] | None, ficheiro_env: Path) -> dict[str, str]:
+    if env is not None:
+        return dict(env)
+    valores = {k: v for k, v in dotenv_values(ficheiro_env).items() if v is not None} \
+        if ficheiro_env.exists() else {}
+    valores.update({k: os.environ[k] for k in VARIAVEIS_OBRIGATORIAS if k in os.environ})
+    return valores
+
+
+def _porta(nome: str, valor: str) -> int:
+    try:
+        porta = int(valor)
+    except ValueError as erro:
+        raise ConfigError(f"{nome} deve ser um número inteiro (valor atual: '{valor}').") from erro
+    if not 1 <= porta <= 65535:
+        raise ConfigError(f"{nome} deve estar entre 1 e 65535 (valor atual: {porta}).")
+    return porta
+
+
+def carregar_config(env: Mapping[str, str] | None = None,
+                    ficheiro_env: Path = FICHEIRO_ENV) -> Config:
+    """Constrói a configuração. `env` permite injetar valores (usado nos testes)."""
+    v = _ler_variaveis(env, ficheiro_env)
+    em_falta = [nome for nome in VARIAVEIS_OBRIGATORIAS if not str(v.get(nome, "")).strip()]
+    if em_falta:
+        origem = "no dicionário fornecido" if env is not None else f"em {ficheiro_env} ou no ambiente"
+        raise ConfigError(
+            "Configuração incompleta. Variáveis em falta " + origem + ": "
+            + ", ".join(em_falta)
+            + ". Copie .env.example para .env e preencha os valores."
+        )
+
+    origem_db = BaseDados(v["ORIGEM_DB"], v["ORIGEM_USER"], v["ORIGEM_PASSWORD"],
+                          v["ORIGEM_HOST"], _porta("ORIGEM_PORT", v["ORIGEM_PORT"]))
+    dw_db = BaseDados(v["DW_DB"], v["DW_USER"], v["DW_PASSWORD"],
+                      v["DW_HOST"], _porta("DW_PORT", v["DW_PORT"]))
+    if (origem_db.host, origem_db.porta) == (dw_db.host, dw_db.porta):
+        raise ConfigError("A origem e o Data Warehouse não podem usar o mesmo host e porta.")
+
+    pasta = Path(v["DADOS_ORIGEM_DIR"]).expanduser()
+    if not pasta.is_absolute():
+        pasta = (RAIZ_PROJETO / pasta).resolve()
+    return Config(origem=origem_db, dw=dw_db, dados_origem_dir=pasta)
+
+
+def verificar_ficheiros_fonte(cfg: Config) -> list[Path]:
+    """Confirma que a pasta de dados existe e contém os 5 CSV usados no projeto."""
+    if not cfg.dados_origem_dir.is_dir():
+        raise ConfigError(f"DADOS_ORIGEM_DIR não existe ou não é uma pasta: {cfg.dados_origem_dir}")
+    em_falta = [f for f in FICHEIROS_FONTE if not cfg.caminho_fonte(f).is_file()]
+    if em_falta:
+        raise ConfigError(f"Ficheiros em falta em {cfg.dados_origem_dir}: {', '.join(em_falta)}")
+    return [cfg.caminho_fonte(f) for f in FICHEIROS_FONTE]
+
+
+if __name__ == "__main__":
+    cfg = carregar_config()
+    print("Origem:          ", cfg.origem.descricao())
+    print("Data Warehouse:  ", cfg.dw.descricao())
+    print("Pasta dos dados: ", cfg.dados_origem_dir)
+    for caminho in verificar_ficheiros_fonte(cfg):
+        print(f"  ok  {caminho.name:28s} {caminho.stat().st_size:>12,d} bytes")

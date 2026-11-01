@@ -1,0 +1,35 @@
+flowchart LR
+  subgraph DW["visuelle_dw — factos carregados (Cap. 6)"]
+    FC[("dw.fact_compra<br/>talões, sem clientes anómalos")]
+    FR[("dw.fact_reposicao<br/>1.ª reposição → par ativo")]
+    FG[("dw.fact_interesse_pesquisa<br/>Google Trends")]
+  end
+  subgraph ML["src/analise — etapas de main_analise.py"]
+    P["Painel par × semana<br/>ml.painel_par_semana"]
+    I["Indicadores por atributo<br/>intensidade, crescimento, momentum,<br/>aceleração, z-score robusto"]
+    V["Variáveis D+14 por produto<br/>ml.variaveis_produto_d14"]
+    D["Deteção precoce<br/>ingénuo, M0–M3 (HistGradientBoosting)<br/>origem móvel trimestral"]
+    F["Previsão por atributo<br/>B0, B0+constante, momentum, GT, ETS<br/>h = 1, 4, 8 semanas"]
+  end
+  subgraph PUB["Resultados publicados"]
+    T[("dw.fact_tendencia_atributo")]
+    PV[("dw.fact_previsao<br/>nível produto | nível atributo")]
+    A["dw.vw_avaliacao_modelo<br/>ml.comparacao_atributo (IC bootstrap)"]
+  end
+  MB["Metabase — 6 dashboards<br/>RSD1–RSD6 (metabase_leitura)"]
+  FC --> P
+  FR --> P
+  P --> I
+  FG -. só descritivo .-> I
+  I --> T
+  FC --> V
+  FR --> V
+  FG -. M1, M3 .-> V
+  V --> D
+  D --> PV
+  T --> F
+  F --> PV
+  PV --> A
+  T --> MB
+  PV --> MB
+  A --> MB

@@ -1,0 +1,30 @@
+flowchart TB
+    subgraph P1["Orquestrador (main_etl)"]
+        S((Início)) --> V{"Modo compatível?<br/>dim_atributo com termos?<br/>(só leitura)"}
+        V -- não --> R(((Carga recusada<br/>nada escrito)))
+    end
+    subgraph P2["Fonte externa (ficheiro)"]
+        LER["Ler vis2_gtrends_data.csv<br/>uma vez para memória"]
+        H{"SHA-256 dos bytes lidos<br/>= manifesto?"}
+        CP["Cópia datada em<br/>data/landing/gtrends/<br/>(só se o conteúdo for novo)"]
+        LG["Largo (96 termos) → longo<br/>(termo × semana), sem alterar valores"]
+    end
+    subgraph P3["DW — uma transação"]
+        LK["Bloqueio + watermark FOR UPDATE"]
+        FE["Registar ficheiro em<br/>ctl.ficheiro_externo<br/>(uma linha por conteúdo)"]
+        J["Janela: semana + 7 ≤ referência<br/>e semana > watermark"]
+        RAW["raw.gtrends_interesse<br/>(−1 preservado)"]
+        T["Transformar: −1/vazio/fora de [0,100]<br/>→ NULL + valor_em_falta (Q09);<br/>0 mantém-se"]
+        Q["Quarentena: Q09 por termo; Q08"]
+        F["fact_interesse_pesquisa<br/>(ON CONFLICT … WHERE mudou)"]
+        N{"Chegaram<br/>semanas novas?"}
+        QG["Recalcular qualidade das séries<br/>em dim_atributo + Q10"]
+        WM["Avançar watermark"]
+        CM["COMMIT"]
+    end
+    V -- sim --> EX["Registar execução"] --> LER --> H
+    H -- não --> FAIL["ROLLBACK · execução 'falha'<br/>+ ctl.erro"] --> FK(((Fim com falha)))
+    H -- sim --> CP --> LG --> LK --> FE --> J --> RAW --> T --> Q --> F --> N
+    N -- sim --> QG --> WM
+    N -- não --> WM
+    WM --> CM --> FIM(((Fim)))

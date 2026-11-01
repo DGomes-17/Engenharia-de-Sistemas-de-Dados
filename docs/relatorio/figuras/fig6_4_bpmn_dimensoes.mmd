@@ -1,0 +1,11 @@
+flowchart LR
+    S((Início)) --> EX["Registar execução"]
+    EX --> X["Extrair da origem (só leitura):<br/>produtos, lojas, marcos de lançamento<br/>disponíveis à data de referência"]
+    X --> T["Transformar (sem acesso a bases):<br/>produtos, atributos, calendário 2015–2022,<br/>catálogo de modelos"]
+    T --> TX
+    subgraph TX["DW — uma transação"]
+        R["raw: só versões novas<br/>ou alteradas"] --> ST["stg.produto, stg.loja"] --> D["5 dimensões<br/>(INSERT … ON CONFLICT,<br/>SCD tipo 1, chaves estáveis)"] --> Q["Q07: produtos sem<br/>atributos → quarentena"]
+    end
+    TX --> G{"Erro?"}
+    G -- não --> OK["COMMIT · execução 'sucesso'"] --> F(((Fim)))
+    G -- sim --> KO["ROLLBACK · 'falha' + ctl.erro"] --> FK(((Fim com falha)))

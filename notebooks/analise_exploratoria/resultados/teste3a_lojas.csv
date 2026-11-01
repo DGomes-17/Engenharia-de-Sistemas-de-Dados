@@ -1,0 +1,5 @@
+modelo,MAE,ganho_vs_media
+Média da loja (sem meteo),0.3160996903980557,0.0
++ meteo semana anterior (disponível),0.3162909630485094,-0.0006051023024187252
++ meteo da semana-alvo (oráculo),0.31628737117450445,-0.0005937391973158679
++ desempenho relativo da semana anterior,0.31734345791818436,-0.003934731851721995

@@ -1,0 +1,85 @@
+erDiagram
+    fact_compra {
+        bigint linha_id PK
+        integer produto_key FK
+        integer loja_key FK
+        integer unidades_fidelizadas "unica fonte de unidades"
+        boolean cliente_anomalo "excluidos"
+    }
+    fact_reposicao {
+        integer produto_key PK
+        integer loja_key PK
+        integer data_key PK "1a reposicao -> par ativo"
+    }
+    painel_par_semana {
+        integer produto_key PK,FK
+        integer loja_key PK,FK
+        integer data_key PK,FK "12 semanas ativas"
+        smallint semana_ciclo
+        integer unidades_fidelizadas "com zeros"
+    }
+    fact_tendencia_atributo {
+        integer atributo_key PK,FK
+        integer data_key PK,FK
+        integer pares_ativos
+        float intensidade
+        float crescimento_homologo
+        float momentum_14d
+        float aceleracao_7d
+        float zscore_anomalia
+        varchar alerta
+        float interesse_homologo_gt "so descritivo"
+    }
+    variaveis_produto_d14 {
+        integer produto_key PK,FK
+        date data_origem "lancamento + 14"
+        integer tal_d1_7
+        integer tal_d8_14
+        timestamp data_max_informacao "menor que origem"
+        integer alvo_d14_d84
+    }
+    fact_previsao {
+        integer modelo_key PK,FK
+        integer produto_key PK,FK "-2 se atributo"
+        integer atributo_key PK,FK "-2 se produto"
+        integer data_origem_key PK,FK
+        integer data_alvo_inicio_key PK,FK
+        integer data_corte_treino_key FK
+        float valor_previsto
+        float valor_real
+        varchar classe_alerta
+    }
+    dim_modelo {
+        integer modelo_key PK
+        varchar codigo
+        varchar nivel "produto ou atributo"
+    }
+    dim_atributo {
+        integer atributo_key PK
+    }
+    dim_produto {
+        integer produto_key PK
+        date data_lancamento_ref
+    }
+    fact_interesse_pesquisa {
+        integer atributo_key PK
+        integer data_key PK
+    }
+    avaliacao_deteccao {
+        varchar variante PK
+        varchar modelo_codigo PK
+        date data_corte PK
+        float wape
+        float spearman
+        float prec_top10
+    }
+    fact_reposicao ||--o{ painel_par_semana : "define janelas"
+    fact_compra ||--o{ painel_par_semana : "unidades"
+    painel_par_semana }o--|| fact_tendencia_atributo : "agregado por atributo"
+    fact_interesse_pesquisa ||--o{ fact_tendencia_atributo : "descritivo"
+    dim_atributo ||--o{ fact_tendencia_atributo : ""
+    fact_compra ||--o{ variaveis_produto_d14 : "D1-14 e alvo"
+    dim_produto ||--o{ variaveis_produto_d14 : ""
+    variaveis_produto_d14 ||--o{ fact_previsao : "modelos M0-M3"
+    dim_modelo ||--o{ fact_previsao : ""
+    fact_previsao }o--o{ avaliacao_deteccao : "metricas"

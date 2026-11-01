@@ -1,0 +1,99 @@
+erDiagram
+    dim_data {
+        integer data_key PK
+        date data UK
+        date inicio_semana
+    }
+    dim_produto {
+        integer produto_key PK
+        integer produto_id UK
+        integer categoria_key FK
+        integer cor_key FK
+        integer tecido_key FK
+    }
+    dim_loja {
+        integer loja_key PK
+        integer loja_id UK
+    }
+    dim_atributo {
+        integer atributo_key PK
+        varchar tipo
+        varchar valor
+    }
+    fact_compra {
+        bigint linha_id PK "degenerada"
+        integer data_key FK
+        integer produto_key FK
+        integer loja_key FK
+        integer cliente_id "degenerada"
+        timestamp data_hora
+        integer unidades_fidelizadas
+        boolean cliente_anomalo "Q05"
+        boolean cliente_desconhecido
+        boolean fora_periodo "Q06"
+        bigint execucao_id FK
+    }
+    fact_reposicao {
+        integer produto_key PK,FK
+        integer loja_key PK,FK
+        integer data_key PK,FK "segunda-feira"
+        integer unidades_repostas
+        smallint n_linhas_origem
+        boolean chave_duplicada "Q04"
+        boolean fora_periodo "Q06"
+        bigint execucao_id FK
+    }
+    fact_relatorio_vendas {
+        integer produto_key PK,FK
+        integer loja_key PK,FK
+        smallint semana_ciclo PK
+        integer data_key FK
+        integer unidades_reportadas
+        integer unidades_reportadas_validas
+        boolean unidades_negativas "Q01"
+        float desconto "so descritivo"
+        boolean desconto_em_falta "Q02"
+        float preco_normalizado "so descritivo"
+        bigint execucao_id FK
+    }
+    execucao {
+        bigint execucao_id PK
+        varchar etapa
+        varchar modo
+        date data_referencia
+        varchar estado
+    }
+    watermark {
+        varchar fonte PK
+        timestamp ultima_data_negocio
+        date data_referencia
+        bigint execucao_id FK
+    }
+    quarentena {
+        bigint quarentena_id PK
+        varchar regra UK
+        varchar fonte UK
+        text chave_origem UK
+        jsonb registo
+        bigint execucao_id FK "1a detecao"
+        bigint ultima_execucao_id FK
+    }
+    quarentena_detecao {
+        bigint quarentena_id PK,FK
+        bigint execucao_id PK,FK
+        jsonb detalhe
+    }
+    dim_atributo ||--o{ dim_produto : "categoria / cor / tecido"
+    dim_data ||--o{ fact_compra : ""
+    dim_produto ||--o{ fact_compra : ""
+    dim_loja ||--o{ fact_compra : ""
+    dim_data ||--o{ fact_reposicao : ""
+    dim_produto ||--o{ fact_reposicao : ""
+    dim_loja ||--o{ fact_reposicao : ""
+    dim_data ||--o{ fact_relatorio_vendas : ""
+    dim_produto ||--o{ fact_relatorio_vendas : ""
+    dim_loja ||--o{ fact_relatorio_vendas : ""
+    execucao ||--o{ fact_compra : "linhagem"
+    execucao ||--o{ watermark : "avanca"
+    quarentena ||--o{ quarentena_detecao : "historico"
+    execucao ||--o{ quarentena_detecao : "deteta"

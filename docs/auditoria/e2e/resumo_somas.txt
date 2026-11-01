@@ -1,0 +1,22 @@
+== visuelle_dw
+ml.avaliacao_deteccao|40|18.472641627 sp=20.315873533
+ml.comparacao_atributo|126|50.343073032 ganho=-1.336018176
+ctl.watermark|8|analise.deteccao=2019-12-23 00:00:00@2020-02-24; analise.previsao=2020-02-10 00:00:00@2020-02-24; analise.tendencias=2020-02-17 00:00:00@2020-02-24; gtrends.vis2_gtrends_data=2019-12-16 00:00:00@2020-02-24; origem.compra_cliente=2020-02-23 21:15:42@2020-02-24; origem.reposicao=2020-02-17 00:00:00@2020-02-24; origem.venda_semanal_relatorio=2020-02-17 00:00:00@2020-02-24
+ctl.quarentena|3618|Q01,Q02,Q03,Q04,Q05,Q07,Q09,Q10
+fact_relatorio_vendas|1280416|1602091
+fact_reposicao|939678|4906496
+fact_previsao|56881|2789928.772856 alertas=1993
+fact_interesse_pesquisa|21120|1050882.6000000015 nulos=660
+fact_tendencia_atributo|13685|4655.180359 alertas=192
+fact_compra|3150684|3198407
+== visuelle_dw_e2e_20261031
+ml.comparacao_atributo|126|50.343073032 ganho=-1.336018176
+ml.avaliacao_deteccao|40|18.472641627 sp=20.315873533
+ctl.watermark|8|analise.deteccao=2019-12-23 00:00:00@2020-02-24; analise.previsao=2020-02-10 00:00:00@2020-02-24; analise.tendencias=2020-02-17 00:00:00@2020-02-24; gtrends.vis2_gtrends_data=2019-12-16 00:00:00@2020-02-24; origem.compra_cliente=2020-02-23 21:15:42@2020-02-24; origem.reposicao=2020-02-17 00:00:00@2020-02-24; origem.venda_semanal_relatorio=2020-02-17 00:00:00@2020-02-24
+ctl.quarentena|3618|Q01,Q02,Q03,Q04,Q05,Q07,Q09,Q10
+fact_tendencia_atributo|13685|4655.180359 alertas=192
+fact_interesse_pesquisa|21120|1050882.6000000015 nulos=660
+fact_previsao|56881|2789928.772856 alertas=1993
+fact_reposicao|939678|4906496
+fact_relatorio_vendas|1280416|1602091
+fact_compra|3150684|3198407

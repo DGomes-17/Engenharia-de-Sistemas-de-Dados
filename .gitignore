@@ -1,0 +1,30 @@
+# Credenciais e configuração local
+.env
+
+# Dados (os CSV originais ficam fora do repositório; ver data/sources/README.md)
+data/sources/*.csv
+!data/sources/manifesto_sha256.csv
+data/landing/**
+!data/landing/**/.gitkeep
+
+# Modelos treinados
+modelos/*
+!modelos/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# IDE / sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs e dados locais de ferramentas
+*.log
+metabase-data/

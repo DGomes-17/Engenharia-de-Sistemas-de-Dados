@@ -1,0 +1,56 @@
+-- =====================================================================================
+-- Dashboard 4 — Avaliação e comparação dos modelos (RSD4)
+-- Fontes: dw.vw_comparacao_modelos (Fase 6, nível atributo: comparação emparelhada com o sazonal ingénuo e IC 95%)
+--         e dw.vw_avaliacao_modelo (nível produto, Fase 5; nível atributo, Fase 6).
+-- Validade: as origens de 2019 foram usadas na análise exploratória (não é validação independente); o período
+-- 2019-12-23 a 2020-02 ficou fora dela, mas tem poucas origens.
+-- Variáveis: {{tipo}} (obrigatória), {{periodo}} (obrigatória: '2019' ou '2019-12-23_a_2020-02'), {{horizonte}} (opcional).
+-- =====================================================================================
+
+-- [a_ganho_grafico] Ganho de MAE face ao sazonal ingénuo, por modelo e horizonte
+-- descrição: 1 − MAE do modelo ÷ MAE do sazonal ingénuo nas mesmas semanas e atributos. Positivo = melhor do que a referência.
+SELECT modelo_nome AS "Modelo", horizonte::text || ' sem.' AS "Horizonte", round(ganho_vs_b0_puro::numeric, 3) AS "Ganho vs sazonal ingénuo"
+FROM dw.vw_comparacao_modelos
+WHERE tipo = {{tipo}} AND periodo = {{periodo}} AND modelo_codigo <> 'A_B0_PURO' [[AND horizonte = {{horizonte}}]]
+ORDER BY modelo_nome, horizonte;
+
+-- [a_tabela] Comparação emparelhada com intervalo de confiança
+-- descrição: IC 95% por bootstrap em blocos de 4 semanas de origens. "Conclusão" só afirma melhoria ou piora quando o IC exclui o zero. MASE < 1 = melhor do que o erro histórico do sazonal ingénuo; WAPE e viés na escala da intensidade.
+SELECT horizonte AS "Horizonte (sem.)", modelo_nome AS "Modelo", n AS "Previsões", n_origens AS "Origens",
+       round(mae::numeric, 3) AS "MAE (log)", round(mae_b0_puro::numeric, 3) AS "MAE sazonal ingénuo",
+       round(ganho_vs_b0_puro::numeric, 3) AS "Ganho", round(ic95_inf::numeric, 3) AS "IC 95% inf.",
+       round(ic95_sup::numeric, 3) AS "IC 95% sup.",
+       CASE WHEN modelo_codigo = 'A_B0_PURO' THEN 'referência'
+            WHEN melhor_que_b0_com_ic THEN 'melhor (IC > 0)'
+            WHEN pior_que_b0_com_ic THEN 'pior (IC < 0)'
+            WHEN ic95_inf IS NULL THEN 'sem IC (amostra mínima)'
+            ELSE 'sem diferença clara' END AS "Conclusão",
+       round(mase::numeric, 2) AS "MASE", round(wape::numeric, 3) AS "WAPE", round(vies::numeric, 3) AS "Viés",
+       CASE WHEN usa_gt THEN 'sim' ELSE 'não' END AS "Usa Google Trends", validade AS "Validade"
+FROM dw.vw_comparacao_modelos
+WHERE tipo = {{tipo}} AND periodo = {{periodo}} [[AND horizonte = {{horizonte}}]]
+ORDER BY horizonte, ganho_vs_b0_puro DESC;
+
+-- [a_resumo_validade] Resumo por período de avaliação
+-- descrição: Quantas comparações (tipo × horizonte × modelo, sem a referência) ficam melhores ou piores do que o sazonal ingénuo com IC que exclui o zero, em cada período.
+SELECT validade AS "Período de origens", count(*) AS "Comparações",
+       count(*) FILTER (WHERE melhor_que_b0_com_ic) AS "Melhor (IC > 0)",
+       count(*) FILTER (WHERE pior_que_b0_com_ic) AS "Pior (IC < 0)",
+       count(*) FILTER (WHERE ic95_inf IS NULL) AS "Sem IC"
+FROM dw.vw_comparacao_modelos WHERE modelo_codigo <> 'A_B0_PURO'
+GROUP BY validade ORDER BY 1 DESC;
+
+-- [a_produto] Deteção precoce (nível produto): métricas por modelo
+-- descrição: Médias dos 4 cortes trimestrais de 2019 (dw.vw_avaliacao_modelo). Unidades dos talões D+14 a D+83; métricas não comparáveis com o nível atributo.
+SELECT modelo_codigo AS "Modelo", round(wape::numeric, 3) AS "WAPE", round(vies::numeric, 3) AS "Viés",
+       round(spearman::numeric, 3) AS "Spearman", round(prec_top10::numeric, 3) AS "Precisão top-10%",
+       n AS "Produtos", n_cortes AS "Cortes"
+FROM dw.vw_avaliacao_modelo WHERE nivel = 'produto'
+ORDER BY wape;
+
+-- [a_mase] MASE por modelo e horizonte (nível atributo)
+-- descrição: Média de |erro| ÷ erro histórico do sazonal ingénuo antes de cada origem (dw.vw_avaliacao_modelo). Abaixo de 1 = melhor do que essa referência. Atenção: o ETS e os modelos com Google Trends só cobrem parte das semanas.
+SELECT m.nome AS "Modelo", v.horizonte::text || ' sem.' AS "Horizonte", round(v.mase::numeric, 3) AS "MASE"
+FROM dw.vw_avaliacao_modelo v JOIN dw.dim_modelo m ON m.codigo = v.modelo_codigo AND m.nivel = v.nivel AND m.versao = 1
+WHERE v.nivel = {{tipo}} AND v.periodo = {{periodo}} [[AND v.horizonte = {{horizonte}}]]
+ORDER BY 1, v.horizonte;

@@ -1,0 +1,76 @@
+[
+ {
+  "tabela": "origem.cliente",
+  "linhas_a": 665285,
+  "linhas_b": 665285,
+  "linhas_iguais": true,
+  "conteudo_igual": true,
+  "excluidas": []
+ },
+ {
+  "tabela": "origem.compra_cliente",
+  "linhas_a": 3184162,
+  "linhas_b": 3184162,
+  "linhas_iguais": true,
+  "conteudo_igual": true,
+  "excluidas": []
+ },
+ {
+  "tabela": "origem.desconto_semanal",
+  "linhas_a": 1282200,
+  "linhas_b": 1282200,
+  "linhas_iguais": true,
+  "conteudo_igual": true,
+  "excluidas": []
+ },
+ {
+  "tabela": "origem.importacao",
+  "linhas_a": 4,
+  "linhas_b": 4,
+  "linhas_iguais": true,
+  "conteudo_igual": true,
+  "excluidas": [
+   "importado_em"
+  ]
+ },
+ {
+  "tabela": "origem.lancamento_produto_loja",
+  "linhas_a": 106850,
+  "linhas_b": 106850,
+  "linhas_iguais": true,
+  "conteudo_igual": true,
+  "excluidas": []
+ },
+ {
+  "tabela": "origem.loja",
+  "linhas_a": 129,
+  "linhas_b": 129,
+  "linhas_iguais": true,
+  "conteudo_igual": true,
+  "excluidas": []
+ },
+ {
+  "tabela": "origem.produto",
+  "linhas_a": 5577,
+  "linhas_b": 5577,
+  "linhas_iguais": true,
+  "conteudo_igual": true,
+  "excluidas": []
+ },
+ {
+  "tabela": "origem.reposicao",
+  "linhas_a": 949766,
+  "linhas_b": 949766,
+  "linhas_iguais": true,
+  "conteudo_igual": true,
+  "excluidas": []
+ },
+ {
+  "tabela": "origem.venda_semanal_relatorio",
+  "linhas_a": 1282200,
+  "linhas_b": 1282200,
+  "linhas_iguais": true,
+  "conteudo_igual": true,
+  "excluidas": []
+ }
+]
