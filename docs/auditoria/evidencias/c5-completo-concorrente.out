@@ -1,0 +1,433 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+____________________ test_anomalia_sinaliza_marco_de_2020 _____________________
+
+self = <sqlalchemy.engine.base.Connection object at 0x000001BD81F27820>
+engine = Engine(postgresql+psycopg2://dw:***@localhost:15433/visuelle_dw_teste_f5_covid)
+connection = None, _has_events = None, _allow_revalidate = True
+_allow_autobegin = True
+
+    def __init__(
+        self,
+        engine: Engine,
+        connection: Optional[PoolProxiedConnection] = None,
+        _has_events: Optional[bool] = None,
+        _allow_revalidate: bool = True,
+        _allow_autobegin: bool = True,
+    ):
+        """Construct a new Connection."""
+        self.engine = engine
+        self.dialect = dialect = engine.dialect
+    
+        if connection is None:
+            try:
+>               self._dbapi_connection = engine.raw_connection()
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:154: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:3303: in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\pool\base.py:445: in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\pool\base.py:1340: in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\pool\base.py:713: in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\pool\impl.py:176: in _do_get
+    with util.safe_reraise():
+         ^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\util\langhelpers.py:166: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+.venv\Lib\site-packages\sqlalchemy\pool\impl.py:174: in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\pool\base.py:386: in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\pool\base.py:675: in __init__
+    self.__connect()
+.venv\Lib\site-packages\sqlalchemy\pool\base.py:932: in __connect
+    with util.safe_reraise():
+         ^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\util\langhelpers.py:166: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+.venv\Lib\site-packages\sqlalchemy\pool\base.py:928: in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\engine\create.py:645: in connect
+    return dialect.connect(*cargs_tup, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\engine\default.py:869: in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+dsn = 'host=localhost dbname=visuelle_dw_teste_f5_covid user=dw password=dw port=15433'
+connection_factory = None, cursor_factory = None
+kwargs = {'host': 'localhost', 'dbname': 'visuelle_dw_teste_f5_covid', 'user': 'dw', 'password': 'dw', ...}
+
+    def connect(dsn=None, connection_factory=None, cursor_factory=None, **kwargs):
+        """
+        Create a new database connection.
+    
+        The connection parameters can be specified as a string:
+    
+            conn = psycopg2.connect("dbname=test user=postgres password=secret")
+    
+        or using a set of keyword arguments:
+    
+            conn = psycopg2.connect(database="test", user="postgres", password="secret")
+    
+        Or as a mix of both. The basic connection parameters are:
+    
+        - *dbname*: the database name
+        - *database*: the database name (only as keyword argument)
+        - *user*: user name used to authenticate
+        - *password*: password used to authenticate
+        - *host*: database host address (defaults to UNIX socket if not provided)
+        - *port*: connection port number (defaults to 5432 if not provided)
+    
+        Using the *connection_factory* parameter a different class or connections
+        factory can be specified. It should be a callable object taking a dsn
+        argument.
+    
+        Using the *cursor_factory* parameter, a new default cursor factory will be
+        used by cursor().
+    
+        Using *async*=True an asynchronous connection will be created. *async_* is
+        a valid alias (for Python versions where ``async`` is a keyword).
+    
+        Any other keyword parameter will be passed to the underlying client
+        library: the list of supported parameters depends on the library version.
+    
+        """
+        kwasync = {}
+        if 'async' in kwargs:
+            kwasync['async'] = kwargs.pop('async')
+        if 'async_' in kwargs:
+            kwasync['async_'] = kwargs.pop('async_')
+    
+        dsn = _ext.make_dsn(dsn, **kwargs)
+>       conn = _connect(dsn, connection_factory=connection_factory, **kwasync)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       psycopg2.OperationalError: connection to server at "localhost" (::1), port 15433 failed: Connection refused (0x0000274D/10061)
+E       	Is the server running on that host and accepting TCP/IP connections?
+E       connection to server at "localhost" (127.0.0.1), port 15433 failed: FATAL:  database "visuelle_dw_teste_f5_covid" does not exist
+
+.venv\Lib\site-packages\psycopg2\__init__.py:135: OperationalError
+
+The above exception was the direct cause of the following exception:
+
+    @pytest.mark.completo
+    def test_anomalia_sinaliza_marco_de_2020():
+        """Base temporária carregada até 2020-04-27 (o DW principal fica a 2020-02-24)."""
+        from src.main_etl import etapa_factos_internos, etapa_google_trends
+        nome = "visuelle_dw_teste_f5_covid"
+        admin = criar_engine(CFG.dw, isolation_level="AUTOCOMMIT")
+        with admin.connect() as c:
+            c.execute(text(f'DROP DATABASE IF EXISTS "{nome}" WITH (FORCE)'))
+            c.execute(text(f'CREATE DATABASE "{nome}"'))
+        cfg = dataclasses.replace(CFG, dw=dataclasses.replace(CFG.dw, nome=nome))
+        e = None
+        try:
+            criar(cfg)
+            ref = date(2020, 4, 27)
+>           etapa_factos_internos(ref, "inicial", cfg)
+
+tests\test_fase5_analise.py:367: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\main_etl.py:310: in etapa_factos_internos
+    a_carregar = verificar_modo(dw, modo, data_referencia)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\main_etl.py:199: in verificar_modo
+    with dw.connect() as c:
+         ^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:3279: in connect
+    return self._connection_cls(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:156: in __init__
+    Connection._handle_dbapi_exception_noconnection(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:2436: in _handle_dbapi_exception_noconnection
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:154: in __init__
+    self._dbapi_connection = engine.raw_connection()
+                             ^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:3303: in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\pool\base.py:445: in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\pool\base.py:1340: in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\pool\base.py:713: in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\pool\impl.py:176: in _do_get
+    with util.safe_reraise():
+         ^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\util\langhelpers.py:166: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+.venv\Lib\site-packages\sqlalchemy\pool\impl.py:174: in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\pool\base.py:386: in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\pool\base.py:675: in __init__
+    self.__connect()
+.venv\Lib\site-packages\sqlalchemy\pool\base.py:932: in __connect
+    with util.safe_reraise():
+         ^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\util\langhelpers.py:166: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+.venv\Lib\site-packages\sqlalchemy\pool\base.py:928: in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\engine\create.py:645: in connect
+    return dialect.connect(*cargs_tup, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\engine\default.py:869: in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+dsn = 'host=localhost dbname=visuelle_dw_teste_f5_covid user=dw password=dw port=15433'
+connection_factory = None, cursor_factory = None
+kwargs = {'host': 'localhost', 'dbname': 'visuelle_dw_teste_f5_covid', 'user': 'dw', 'password': 'dw', ...}
+
+    def connect(dsn=None, connection_factory=None, cursor_factory=None, **kwargs):
+        """
+        Create a new database connection.
+    
+        The connection parameters can be specified as a string:
+    
+            conn = psycopg2.connect("dbname=test user=postgres password=secret")
+    
+        or using a set of keyword arguments:
+    
+            conn = psycopg2.connect(database="test", user="postgres", password="secret")
+    
+        Or as a mix of both. The basic connection parameters are:
+    
+        - *dbname*: the database name
+        - *database*: the database name (only as keyword argument)
+        - *user*: user name used to authenticate
+        - *password*: password used to authenticate
+        - *host*: database host address (defaults to UNIX socket if not provided)
+        - *port*: connection port number (defaults to 5432 if not provided)
+    
+        Using the *connection_factory* parameter a different class or connections
+        factory can be specified. It should be a callable object taking a dsn
+        argument.
+    
+        Using the *cursor_factory* parameter, a new default cursor factory will be
+        used by cursor().
+    
+        Using *async*=True an asynchronous connection will be created. *async_* is
+        a valid alias (for Python versions where ``async`` is a keyword).
+    
+        Any other keyword parameter will be passed to the underlying client
+        library: the list of supported parameters depends on the library version.
+    
+        """
+        kwasync = {}
+        if 'async' in kwargs:
+            kwasync['async'] = kwargs.pop('async')
+        if 'async_' in kwargs:
+            kwasync['async_'] = kwargs.pop('async_')
+    
+        dsn = _ext.make_dsn(dsn, **kwargs)
+>       conn = _connect(dsn, connection_factory=connection_factory, **kwasync)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       sqlalchemy.exc.OperationalError: (psycopg2.OperationalError) connection to server at "localhost" (::1), port 15433 failed: Connection refused (0x0000274D/10061)
+E       	Is the server running on that host and accepting TCP/IP connections?
+E       connection to server at "localhost" (127.0.0.1), port 15433 failed: FATAL:  database "visuelle_dw_teste_f5_covid" does not exist
+E       
+E       (Background on this error at: https://sqlalche.me/e/21/e3q8)
+
+.venv\Lib\site-packages\psycopg2\__init__.py:135: OperationalError
+---------------------------- Captured stdout call -----------------------------
+  aplicado 01_esquemas.sql
+  aplicado 02_ctl.sql
+  aplicado 03_raw.sql
+  aplicado 04_stg.sql
+  aplicado 05_dimensoes.sql
+  aplicado 06_factos_internos.sql
+  aplicado 07_google_trends.sql
+  aplicado 08_factos_analiticos.sql
+  aplicado 09_ml.sql
+  aplicado 10_vistas.sql
+  aplicado 11_vistas_bi.sql
+============================= slowest 3 durations =============================
+9.23s call     tests/test_fase5_analise.py::test_anomalia_sinaliza_marco_de_2020
+
+(2 durations < 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ===========================
+FAILED tests/test_fase5_analise.py::test_anomalia_sinaliza_marco_de_2020 - sq...
+1 failed in 20.39s
+              )
+    
+            if context.execute_style is ExecuteStyle.EXECUTEMANY:
+                effective_parameters = cast(
+                    "_CoreMultiExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_executemany:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_executemany(
+                        cursor,
+                        str_statement,
+                        effective_parameters,
+                        context,
+                    )
+            elif not effective_parameters and context.no_parameters:
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute_no_params:
+                        if fn(cursor, str_statement, context):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_execute_no_params(
+                        cursor, str_statement, context
+                    )
+            else:
+                effective_parameters = cast(
+                    "_CoreSingleExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+>                   self.dialect.do_execute(
+                        cursor, str_statement, effective_parameters, context
+                    )
+
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1977: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <sqlalchemy.dialects.postgresql.psycopg2.PGDialect_psycopg2 object at 0x000001EBBBDE5950>
+cursor = <cursor object at 0x000001EBBBDEF3E0; closed: -1>
+statement = 'INSERT INTO ctl.erro (execucao_id, etapa, tipo, mensagem, detalhe) VALUES (%(id)s, %(e)s, %(t)s, %(m)s, CAST(%(d)s AS jsonb))'
+parameters = {'id': 4, 'e': 'fact_relatorio_vendas', 't': 'OperationalError', 'm': '(psycopg2.OperationalError) server closed the c... SELECT count(*) FROM raw.venda_semanal_relatorio]\n(Background on this error at: https://sqlalche.me/e/21/e3q8)', ...}
+context = <sqlalchemy.dialects.postgresql.psycopg2.PGExecutionContext_psycopg2 object at 0x000001EBBB7C27A0>
+
+    def do_execute(self, cursor, statement, parameters, context=None):
+>       cursor.execute(statement, parameters)
+E       psycopg2.errors.ForeignKeyViolation: insert or update on table "erro" violates foreign key constraint "erro_execucao_id_fkey"
+E       DETAIL:  Key (execucao_id)=(4) is not present in table "execucao".
+
+.venv\Lib\site-packages\sqlalchemy\engine\default.py:1192: ForeignKeyViolation
+
+The above exception was the direct cause of the following exception:
+
+    @pytest.mark.completo
+    def test_anomalia_sinaliza_marco_de_2020():
+        """Base temporária carregada até 2020-04-27 (o DW principal fica a 2020-02-24)."""
+        from src.main_etl import etapa_factos_internos, etapa_google_trends
+        nome = "visuelle_dw_teste_f5_covid"
+        admin = criar_engine(CFG.dw, isolation_level="AUTOCOMMIT")
+        with admin.connect() as c:
+            c.execute(text(f'DROP DATABASE IF EXISTS "{nome}" WITH (FORCE)'))
+            c.execute(text(f'CREATE DATABASE "{nome}"'))
+        cfg = dataclasses.replace(CFG, dw=dataclasses.replace(CFG.dw, nome=nome))
+        e = None
+        try:
+            criar(cfg)
+            ref = date(2020, 4, 27)
+>           etapa_factos_internos(ref, "inicial", cfg)
+
+tests\test_fase5_analise.py:367: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\main_etl.py:321: in etapa_factos_internos
+    for nome, n in carregar_fonte(fonte, modo, data_referencia, cfg).items():
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\main_etl.py:296: in carregar_fonte
+    controlo.registar_erro(dw, execucao_id, fonte.etapa, erro)
+src\utils\controlo.py:41: in registar_erro
+    c.execute(text(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1494: in execute
+    return meth(
+.venv\Lib\site-packages\sqlalchemy\sql\elements.py:534: in _execute_on_connection
+    return connection._execute_clauseelement(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1714: in _execute_clauseelement
+    ret = self._execute_context(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1868: in _execute_context
+    return self._exec_single_context(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1996: in _exec_single_context
+    self._handle_dbapi_exception(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:2351: in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1977: in _exec_single_context
+    self.dialect.do_execute(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <sqlalchemy.dialects.postgresql.psycopg2.PGDialect_psycopg2 object at 0x000001EBBBDE5950>
+cursor = <cursor object at 0x000001EBBBDEF3E0; closed: -1>
+statement = 'INSERT INTO ctl.erro (execucao_id, etapa, tipo, mensagem, detalhe) VALUES (%(id)s, %(e)s, %(t)s, %(m)s, CAST(%(d)s AS jsonb))'
+parameters = {'id': 4, 'e': 'fact_relatorio_vendas', 't': 'OperationalError', 'm': '(psycopg2.OperationalError) server closed the c... SELECT count(*) FROM raw.venda_semanal_relatorio]\n(Background on this error at: https://sqlalche.me/e/21/e3q8)', ...}
+context = <sqlalchemy.dialects.postgresql.psycopg2.PGExecutionContext_psycopg2 object at 0x000001EBBB7C27A0>
+
+    def do_execute(self, cursor, statement, parameters, context=None):
+>       cursor.execute(statement, parameters)
+E       sqlalchemy.exc.IntegrityError: (psycopg2.errors.ForeignKeyViolation) insert or update on table "erro" violates foreign key constraint "erro_execucao_id_fkey"
+E       DETAIL:  Key (execucao_id)=(4) is not present in table "execucao".
+E       
+E       [SQL: INSERT INTO ctl.erro (execucao_id, etapa, tipo, mensagem, detalhe) VALUES (%(id)s, %(e)s, %(t)s, %(m)s, CAST(%(d)s AS jsonb))]
+E       [parameters: {'id': 4, 'e': 'fact_relatorio_vendas', 't': 'OperationalError', 'm': '(psycopg2.OperationalError) server closed the connection unexpectedly\n\tThis probably means the server terminated abnormally\n\tbefore or while processing the request.\n\n[SQL: SELECT count(*) FROM raw.venda_semanal_relatorio]\n(Background on this error at: https://sqlalche.me/e/21/e3q8)', 'd': '{"traceback": ["  File \\"C:\\\\Users\\\\al80884\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\812d9f5035d7d2d6\\\\9f964c33-4653-465d-8c37-43841b3f0ab6\\\ ... (1717 characters truncated) ... essing the request.\\n\\n[SQL: SELECT count(*) FROM raw.venda_semanal_relatorio]\\n(Background on this error at: https://sqlalche.me/e/21/e3q8)\\n"]}'}]
+E       (Background on this error at: https://sqlalche.me/e/21/gkpj)
+
+.venv\Lib\site-packages\sqlalchemy\engine\default.py:1192: IntegrityError
+---------------------------- Captured stdout call -----------------------------
+  aplicado 01_esquemas.sql
+  aplicado 02_ctl.sql
+  aplicado 03_raw.sql
+  aplicado 04_stg.sql
+  aplicado 05_dimensoes.sql
+  aplicado 06_factos_internos.sql
+  aplicado 07_google_trends.sql
+  aplicado 08_factos_analiticos.sql
+  aplicado 09_ml.sql
+  aplicado 10_vistas.sql
+  aplicado 11_vistas_bi.sql
+[   9.0s] Extraídos 5577 produtos, 129 lojas e marcos à data 2020-04-27
+[  13.9s] Dimensões carregadas (COMMIT)
+[  34.3s] origem.compra_cliente: extraídas 3,165,446 linhas (watermark None, referência 2020-04-27)
+[  85.0s]   raw: 3,165,446 linhas
+[ 100.6s]   transformação: 3,165,445 linhas para stg
+[ 168.3s]   stg e quarentena: 7 deteções
+[ 338.9s] dw.fact_compra: 3,165,445 linhas inseridas/alteradas, 7 deteções na quarentena (COMMIT)
+[  18.7s] origem.reposicao: extraídas 939,680 linhas (watermark None, referência 2020-04-27)
+[  41.5s]   raw: 939,680 linhas
+[  43.4s]   transformação: 939,679 linhas para stg
+[  56.9s]   stg e quarentena: 2 deteções
+[  74.9s] dw.fact_reposicao: 939,679 linhas inseridas/alteradas, 2 deteções na quarentena (COMMIT)
+[  19.9s] origem.venda_semanal_relatorio: extraídas 1,282,200 linhas (watermark None, referência 2020-04-27)
+============================= slowest 3 durations =============================
+461.08s call     tests/test_fase5_analise.py::test_anomalia_sinaliza_marco_de_2020
+
+(2 durations < 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ===========================
+FAILED tests/test_fase5_analise.py::test_anomalia_sinaliza_marco_de_2020 - sq...
+1 failed in 499.01s (0:08:19)

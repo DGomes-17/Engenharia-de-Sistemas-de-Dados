@@ -1,0 +1,48 @@
+# ADR-R-0001 — Dois servidores PostgreSQL (origem e DW) sem ligação direta
+
+**Estado:** Proposta (rascunho retroativo da auditoria de 2026-11-08) · **Data:** 2026-11-08 · **Decisores:** grupo ZAZA (a confirmar; decisão tomada durante a implementação e registada em `docs/decisoes.md` como D1, D3 e I15)
+
+## Contexto
+
+Os dados chegam como CSV do Visuelle 2.0. O enunciado pede uma arquitetura em camadas com ingestão, transformação, limpeza e preparação, e o grupo quis aplicar as técnicas dos laboratórios (extração com watermark, quarentena, transações por carga). Para isso era preciso um «sistema operacional» de onde extrair e um sistema analítico separado.
+
+## Opções consideradas
+
+| Opção | Prós | Contras |
+|---|---|---|
+| **A. Dois servidores PostgreSQL** (origem que simula o sistema transacional + DW), ETL em Python entre eles — *escolhida* | separação OLTP/OLAP realista; extração incremental demonstrável; falhas isoladas; segue o padrão dos laboratórios | dois contentores, duas portas; dados duplicados (origem 863 MB + DW 1,8 GB) |
+| B. Um só PostgreSQL com esquemas `origem` e `dw`, transformações em SQL (ELT) | mais simples e rápido; menos memória | mistura sistema operacional e analítico; a extração deixa de ser um passo real |
+| C. Carregar os CSV diretamente no DW | mínimo esforço | não há extração incremental nem watermark para mostrar; perde a narrativa do sistema operacional |
+| Não fazer (análise direta sobre CSV com pandas/DuckDB) | zero infraestrutura | não cumpre a arquitetura em camadas pedida |
+
+## Decisão e trade-off
+
+Opção A. O que decidiu foi poder demonstrar, com realismo, a extração de um sistema operacional para um sistema analítico, aceitando mais espaço em disco e mais configuração.
+
+## Consequências
+
+- **Mais fácil:** demonstrar a extração por janela `]watermark, referência[` com `COPY … TO STDOUT` numa transação só de leitura; testar que origem e DW são servidores distintos.
+- **Mais difícil:** arranque e reprodução (duas bases, ≈ 4 min de importação nesta máquina); uso de disco.
+- **Dívida aceite:** a origem é uma importação estática (bootstrap) e não um sistema vivo; não há CDC (ver ADR-R-0005).
+
+## Validação
+
+`tests/test_fase0_bases.py::test_origem_e_dw_sao_servidores_distintos` (passou na auditoria); reconciliação origem↔DW da Fase 8 reproduzida pela auditoria (68 grandezas iguais, secção 3.5 do relatório da auditoria).
+
+## Como explicar ao professor
+
+Numa empresa real, as lojas escrevem num sistema transacional e a análise corre noutro sistema, para não interferir com a operação. Reproduzimos isso com duas bases PostgreSQL: a de origem faz de sistema operacional da ZAZA e o DW só recebe dados através do nosso ETL. Assim conseguimos mostrar a extração incremental, a quarentena e o controlo de execuções que vimos nas aulas. O preço é mais espaço em disco e um contentor a mais, aceitável num protótipo.
+
+## Perguntas prováveis do júri
+
+- **P:** Porque não uma única base com dois esquemas? — **R:** Porque queríamos separação de responsabilidades e de falhas e uma extração verdadeira; com um só servidor, o ETL podia ser substituído por `INSERT … SELECT` e deixava de haver nada para demonstrar.
+- **P:** A base de origem é um sistema real? — **R:** Não. É uma simulação: os CSV são importados uma vez (bootstrap) e tratados como se fossem o sistema das lojas. Está declarado no relatório.
+- **P:** Quanto custa esta separação? — **R:** Cerca de 2,7 GB em disco e uns 4 minutos de importação; medido na auditoria.
+
+## Gatilhos de revisão
+
+Máquina de demonstração com pouco disco ou memória; adoção de uma fonte com CDC real (Debezium); mudança para processamento em ficheiros (DuckDB/Parquet).
+
+## Referências
+
+`docs/decisoes.md` (D1, D3, I15); `docker/docker-compose.yml`; `src/etl/extratores/extract_origem.py:67-84`; `tests/test_fase0_bases.py`.
