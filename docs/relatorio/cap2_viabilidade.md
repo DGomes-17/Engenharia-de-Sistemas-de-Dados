@@ -105,7 +105,7 @@ Os benefícios esperados (2.5) são operacionais: reposições mais bem dirigida
 
 ### Perfis
 
-Os sete perfis de utilização propostos estão descritos no Capítulo 4 (Tabela 4.1). Do ponto de vista da viabilidade, dividem-se em dois grupos:
+Os sete perfis de utilização propostos estão descritos no Capítulo 4 (Tabela 4.3). Do ponto de vista da viabilidade, dividem-se em dois grupos:
 - **Perfis técnicos** (engenheiro de dados, cientista de dados, analista de BI): necessários para operar e manter o sistema. No projeto foram desempenhados pelo grupo.
 - **Perfis de negócio** (direção, gestor de categoria, planeamento e reposição, marketing e CRM): usam os dashboards só em leitura. No projeto não há utilizadores reais.
 
@@ -161,7 +161,7 @@ O sistema não toma decisões sobre pessoas. Os alertas e as previsões incidem 
 
 ### Licença e condições de acesso aos dados
 
-- **Visuelle 2.0:** o artigo de Skenderi et al. (2022) indica a página de distribuição do conjunto de dados, mas não indica uma licença nem termos de utilização. A página oficial do conjunto de dados (Humatics Lab, s.d.) disponibiliza os dados mediante um formulário e pede a citação do artigo, mas não apresenta uma licença explícita. O grupo não conseguiu verificar eventuais condições indicadas no próprio formulário. Por isso, não se afirma que os dados tenham uma licença aberta. O projeto usa os dados apenas para fins académicos, cita o artigo e não altera os ficheiros originais. Uma reutilização fora deste contexto, ou uma redistribuição, exigiria confirmar os termos com os autores.
+- **Visuelle 2.0:** o artigo de Skenderi et al. (2022) indica a página de distribuição do conjunto de dados, mas não indica uma licença nem termos de utilização. A página oficial do conjunto de dados (Humatics Lab, s.d.) disponibiliza os dados mediante um formulário e pede a citação do artigo, mas não apresenta uma licença explícita. Os ficheiros usados no projeto foram obtidos através desse formulário oficial, e não de espelhos não oficiais (`data/sources/README.md`). O grupo não conseguiu verificar eventuais condições indicadas no próprio formulário. Por isso, não se afirma que os dados tenham uma licença aberta. O projeto usa os dados apenas para fins académicos, cita o artigo e não altera os ficheiros originais. Uma reutilização fora deste contexto, ou uma redistribuição, exigiria confirmar os termos com os autores.
 - **Google Trends:** as séries vêm do próprio Visuelle 2.0. Não foram obtidas através de uma API nem recolhidas pelo projeto. Segundo a documentação do Google (Google, s.d.), os valores são calculados sobre uma amostra das pesquisas e normalizados numa escala de 0 a 100, relativa ao período e à região. São, por isso, índices relativos, não volumes de pesquisa. Em produção, a recolha regular destes dados teria de respeitar os termos de utilização do Google, que não foram analisados neste trabalho.
 
 ### Questões éticas
@@ -216,7 +216,7 @@ O protótipo é viável como demonstração académica. A adoção em produção
 - Humatics Lab (s.d.). *Visuelle 2.0*. https://humaticslab.github.io/forecasting/visuelle (consultado pelo grupo a 31/10/2026).
 
 **Fontes internas:**
-- Capítulos 1, 3, 4 (Tabelas 4.1 a 4.5), 5 e 7 deste relatório;
+- Capítulos 1, 3, 4 (Tabelas 4.3 a 4.7), 5 e 7 deste relatório;
 - `requirements.txt` e metadados dos pacotes instalados (licenças das bibliotecas);
 - `docker/docker-compose.yml` (versões e portas);
 - `docs/registo_progresso.md` (tempos e resultados dos testes).

@@ -1,0 +1,87 @@
+# Diário do projeto
+
+Uma entrada por sessão de trabalho (`CLAUDE.md` §4.3): data, o que foi feito, decisões e ADR, testes corridos e resultado, próximos passos. Decisões menores de implementação: uma linha (o quê + porquê).
+
+O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
+
+---
+
+## 2026-11-07/08 — Auditoria inicial externa (só leitura)
+
+- **Feito:** auditoria completa do commit 2641f0f (áreas A–N), com execução num clone limpo em Windows (stack Docker isolada `zaza_auditoria`, portas 15434/15433/13000). Relatório em `docs/auditoria/2026-11-08-auditoria-inicial.md`.
+- **Decisões:** nenhuma tomada nesta sessão; 14 decisões propostas (D-01 a D-14, secção 9 do relatório) e 18 ADR retroativos em rascunho (`docs/auditoria/adr-rascunhos/`, estado Proposta).
+- **Testes corridos e resultado:** pipeline do README sem erros (≈ 24,5 min nesta máquina); `verificar_fase5` 18/18, `verificar_fase6` 13/13, `verificar_fase7` 12/12; idempotência confirmada (2.ª execução: 42 tabelas iguais nos dados de negócio); pytest 208/208 (201 rápidos, 5 `completo`, 2 `lento`); 1 falha esperada num clone fresco antes da carga do Google Trends (`data/landing/gtrends`, achado B-01).
+- **Próximos passos:** reunião de decisões até 13/11; pedir o modelo do relatório ao docente; PR de higiene.
+
+## 2026-11-08 — Decisões aprovadas e estudo de viabilidade da fonte semiestruturada
+
+- **Feito:** o grupo aprovou as recomendações da auditoria (comunicado por Diogo Borges), com uma revisão da D-01: a fonte semiestruturada (reviews do Amazon Reviews 2023, categoria Amazon_Fashion) passa a prioridade 1 e as imagens a prioridade 2. Estudo de viabilidade dessa fonte: ficheiros oficiais descarregados para `TP/amazon_reviews_2023/` (fora do Git, com manifesto SHA-256) e medidos em streaming. Criados `docs/ideias.md` (P-01, P-02, decisões aprovadas e tarefas independentes) e este diário; adenda datada na secção 9 do relatório da auditoria.
+- **Decisões:** D-01a a D-14 aprovadas conforme `docs/ideias.md`; a D-10 continua por confirmar (pergunta factual sobre a origem dos CSV). Os ADR de cada decisão estrutural ficam por escrever antes da implementação.
+- **Testes e resultado:** estudo de viabilidade (não altera o sistema): 1 288 505 reviews de 447 864 produtos na janela do Visuelle; 464 348 reviews de vestuário; 14 séries atributo × semana com volume suficiente (7 categorias, 7 cores) e 2 tecidos; ≈ 2,5 min por passagem; memória máxima ≈ 0,37 GB. Nenhum teste do sistema foi corrido nesta sessão porque o código não foi alterado.
+- **Decisões menores:** filtro de vestuário pelo título, porque `main_category` tem um só valor e as cores e tecidos apanhavam acessórios; correspondência pelo texto, porque as chaves estruturadas de `details` são raras no vestuário (Material 0,7%).
+- **Próximos passos:** ADR da P-01 (MongoDB vs JSONB) e plano de implementação; plano de levantamento de requisitos (C2a-01); atribuição de componentes e ensaios (N-01); pergunta ao docente; confirmar a D-10.
+
+## 2026-11-09 — Dono único, ADR-0019 (MongoDB) e as duas tarefas de severidade Alta
+
+- **Feito:**
+  - D-10 confirmada (CSV do Visuelle obtidos pelo formulário oficial): secção «Proveniência» em `data/sources/README.md` e uma frase no cap. 2 (licença e condições de acesso).
+  - Diogo Borges passa a fazer todo o trabalho restante: `docs/ideias.md` atualizado (responsáveis, D-10, D-14 adaptada, estado das tarefas) e adenda datada na secção 8 do relatório da auditoria.
+  - ADR-0019 (reviews da Amazon em MongoDB, Aceite) e índice `docs/decisoes/README.md`, com os 18 rascunhos retroativos por aprovar.
+  - C2a-01: nova secção 4.1 «Plano de levantamento de requisitos» (Tabela 4.1, plano do sistema em seis etapas; Tabela 4.2, plano por processo); a antiga 4.1 passa a 4.2 «Método efetivamente seguido»; secções 4.3–4.9 e Tabelas 4.3–4.13 renumeradas; referências atualizadas no cap. 2, na bibliografia (Kimball e Ross, 2013, passa a ser citado no cap. 4) e em `docs/relatorio/indice_proposto.md`.
+  - N-01: `docs/apresentacao/notas.md` (16 blocos, plano de estudo semanal e dois ensaios), `perguntas-dificeis.md` (36 perguntas com resposta e evidência) e `roteiro-demo.md` (10 minutos, verificação prévia e plano B).
+- **Decisões e ADR:** D-10 confirmada; dono único do trabalho restante; MongoDB para a P-01 (ADR-0019). Na comparação, o JSONB no PostgreSQL era a opção de menor custo de operação; o decisor deu mais peso à diversidade de sistemas de dados (entregável 5, H8, C2b-01).
+- **Decisões menores:**
+  - o plano de levantamento usa «etapas», para não se confundir com as Fases 1–8 do projeto;
+  - a secção 4.1 fala de «a empresa», sem nome, até a D-04 (ZAZA na narrativa) ser aplicada ao relatório;
+  - data de obtenção dos CSV registada como «antes de 30/10/2026», porque a data exata do pedido não ficou registada;
+  - ADR numerado 0019, para deixar 0001–0018 aos rascunhos retroativos;
+  - corrigidas duas ocorrências anteriores das palavras proibidas pelo `CLAUDE.md` §9: na Tabela 4.3 do cap. 4 e em `data/sources/README.md`;
+  - `docs/relatorio/montagem/` não foi regenerado (é gerado na consolidação final).
+- **Testes e resultado:** o código do sistema não foi alterado, por isso não se correu o pytest. Verificações da documentação: secções 4.1–4.9 e Tabelas 4.1–4.13 sequenciais e sem duplicados; todas as referências ao cap. 4 resolvem, sem referências antigas no cap. 2 nem na bibliografia; ADR-0019 com os 9 campos do `CLAUDE.md` §4.3; 36 perguntas, todas com evidência; nenhuma palavra proibida pelo `CLAUDE.md` §9 nem brasileirismos nos ficheiros criados ou alterados; fins de linha CRLF mantidos.
+- **Pontos a confirmar:** a 4 e 8 semanas, o cap. 2 diz que o ganho «só se mantém na categoria» e a auditoria diz que «nenhum modelo bate a referência com segurança»; ver o intervalo no dashboard 4 antes da defesa. A D-11 (PR com revisão) pressupõe revisores e pode ter de ser revista com um só responsável.
+- **Próximos passos:** plano de implementação da P-01 em MongoDB (versões da imagem e do `pymongo`, serviço no Compose, carregador, ETL, facto, testes); pedir ao docente o modelo do relatório; aprovar os ADR retroativos sem dependências; PR de higiene e estado do RM1 (C2c-01); estudo semanal segundo `docs/apresentacao/notas.md`.
+
+## 2026-11-09 (continuação) — Confirmações, D-11 revista e implementação da P-01 (Fase 9)
+
+- **Feito:**
+  - **Confirmações:**
+    - Na categoria, o momentum mantém um ganho pequeno, com o IC acima de 0: +0,055 [+0,023; +0,089] a 4 semanas e +0,031 [+0,005; +0,054] a 8 semanas (cap. 7, Tabela 7.9). A frase da auditoria só vale para a cor e o tecido.
+    - Corrigidos a pergunta 18, o bloco 13 das notas e a secção 11.2 da auditoria, esta com uma nota datada.
+    - A D-11 foi revista para um só responsável. Verificado no GitHub que o `main` não tem proteção.
+  - **P-01 implementada** no ramo `p01-reviews-mongodb`, sem commit, segundo o ADR-0019:
+    - serviço `mongo_reviews` (`mongo:8.0.34`), `configurar_mongo` e `importar_reviews` (com manifesto SHA-256);
+    - `12_reviews.sql` e a etapa `reviews` do ETL;
+    - `verificar_fase9`, a experiência `experiencia_reviews` e 23 testes;
+    - documentação em `docs/fase9_reviews.md`;
+    - atualizados o README, `data/sources/README.md`, `.env.example`, o ADR-0019, `docs/ideias.md` e os materiais da defesa.
+  - **Ambiente:** stack `visuelle` nova (portas 55433, 55434, 53000 e 57017), sem tocar na `zaza_auditoria`. Correu o pipeline completo até à análise, e o Metabase foi configurado e provisionado nesta stack.
+- **Decisões e ADR:**
+  - ADR-0019 atualizado com os resultados medidos.
+  - Extração por blocos de 13 semanas: o pico do ETL passou de 2,7 GB para 0,6 GB, como pedia o gatilho de memória do plano.
+  - O `A_MOMENTUM_REV` passou a ser comparado com o momentum na mesma amostra (`A_MOMENTUM_AMOSTRA_REV`).
+  - Resultado: as reviews não melhoram a previsão e ficam descritivas.
+- **Decisões menores:**
+  - **Janela:** alinhada às segundas-feiras, de 31/10/2016 a 23/02/2020 (173 semanas).
+  - **Qualidade:** regras por registo (Q11–Q13) separadas dos pressupostos que param a carga.
+  - **Modelação:**
+    - medidas aditivas no facto e taxas na vista;
+    - produtos no `raw` guardados uma vez por conteúdo;
+    - a carga em coleções vazias insere em lote e cria os índices no fim.
+  - **Testes e verificadores antigos:** os testes das Fases 0, 2 e 6 que contavam objetos foram atualizados; no `verificar_fase7`, a vista da Fase 9 deixa de contar.
+  - **Operação:**
+    - uma execução da análise que o sistema terminou por falta de memória ficou presa como «em_curso» e foi fechada como «falha», com uma mensagem a explicar;
+    - uma medição interrompida deixou uma base temporária, criada por ela própria (13 MB), que foi apagada;
+    - a cache de ficheiros do WSL foi libertada duas vezes, com autorização, sem apagar dados.
+- **Testes e resultado:**
+  - `tests/test_fase9_reviews.py`: 23 passed (13 unitários e 10 de integração).
+  - Verificadores: `verificar_fase9` 14/14; `verificar_fase4` 30/30; `verificar_fase5` 18/18; `verificar_fase6` 13/13; `verificar_fase7` 12/12.
+  - `tests/test_fase7_metabase.py`: 32 passed.
+  - Bateria rápida, 1.ª execução: 197 passed e 25 failed. Dois testes contavam objetos e foram corrigidos. Os outros 23 eram do Metabase, ainda por configurar nesta stack, e passam depois de configurado.
+  - Bateria rápida, 2.ª execução, com o Metabase ligado: 224 passed e 7 deselected, em 32 min, sem falhas.
+  - Idempotência: a 2.ª carga no MongoDB teve 0 inseridos e 0 alterados, e a reexecução do ETL alterou 0 linhas.
+- **Próximos passos:**
+  - validar à mão as 100 correspondências de `docs/fase9_amostra_correspondencias.md` e registar a precisão no ADR-0019 e em `docs/fase9_reviews.md` §9.2;
+  - decidir a Fase F (cartão opcional no dashboard 5);
+  - commit e PR do ramo, quando Diogo Borges pedir;
+  - escrever os cap. 5–7 e 9 e acrescentar Hou et al. (2024) à bibliografia (semana de 30/11);
+  - criar `docs/rastreabilidade.md`, pedido pelo `CLAUDE.md` mas ainda inexistente.

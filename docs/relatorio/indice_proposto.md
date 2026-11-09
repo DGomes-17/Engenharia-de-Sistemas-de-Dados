@@ -69,13 +69,15 @@ Capa, grupo, resumo e *abstract*, palavras-chave, índices (geral, figuras, tabe
 - 🆕 Diagrama de arquitetura (componentes, camadas e fluxos).
 
 ## 4. Levantamento de requisitos e perfis de utilização (ponto 4)
-4.1 Método de levantamento (análise documental: enunciado, dataset, análise exploratória, aulas e NextByte; sem entrevistas)
-4.2 Perfis de utilização: direção, gestor de categoria, planeamento e reposição, marketing/CRM, engenheiro de dados, cientista de dados, analista BI
-4.3 Requisitos de suporte à decisão (**RSD1–RSD6**), cada um com data, prioridade MoSCoW, justificação e agente de decisão
-4.4 Requisitos de ordem operacional (RO), de controlo (RC) e de manutenção (RM)
-4.5 Requisitos por processo: integração, transformação, visualização, análise
-4.6 Matriz perfil × processo e perfil × requisito
-4.7 Áreas operacionais: recursos físicos e humanos, serviços, informação e integração (exigido pelo enunciado)
+4.1 Plano de levantamento de requisitos, para o sistema e para cada processo (acrescentado a 09/11/2026, achado C2a-01 da auditoria)
+4.2 Método efetivamente seguido (análise documental: enunciado, dataset, análise exploratória, aulas e NextByte; sem entrevistas)
+4.3 Perfis de utilização: direção, gestor de categoria, planeamento e reposição, marketing/CRM, engenheiro de dados, cientista de dados, analista BI
+4.4 Requisitos de suporte à decisão (**RSD1–RSD6**), cada um com data, prioridade MoSCoW, justificação e agente de decisão
+4.5 Requisitos de ordem operacional (RO), de controlo (RC) e de manutenção (RM)
+4.6 Requisitos por processo: integração, transformação, visualização, análise
+4.7 Matriz perfil × processo e perfil × requisito
+4.8 Áreas operacionais: recursos físicos e humanos, serviços, informação e integração (exigido pelo enunciado)
+4.9 Rastreabilidade entre requisitos, implementação e testes
 
 - ✅ RSD1–RSD6 e perfis (`fase7_metabase.md` §6).
 - ✅ Regras de qualidade Q01–Q10 (base de RC); anti-fuga C1 (requisito de controlo).

@@ -1,0 +1,267 @@
+# Notas para a apresentação
+
+> Materiais da defesa oral: resposta ao achado N-01 da auditoria inicial e ao `CLAUDE.md` §4.4. Criado a 09/11/2026. Diogo Borges faz todo o trabalho restante e defende sozinho todos os componentes, por isso estas notas são também um plano de estudo. Atualizar o bloco de um componente sempre que ele mudar (o bloco 8 muda com a implementação da P-01).
+
+Ficheiros desta pasta:
+- `notas.md` (este): um bloco por componente;
+- `perguntas-dificeis.md`: perguntas de um professor exigente, com resposta curta e evidência;
+- `roteiro-demo.md`: a demonstração de 10 minutos, com verificação prévia e plano B.
+
+Os ADR-R são rascunhos retroativos da auditoria (`docs/auditoria/adr-rascunhos/`, estado Proposta). Cada um tem as secções «Como explicar ao professor» e «Perguntas prováveis do júri», que também servem para estudar. As alternativas indicadas nos blocos que remetem para ADR-R foram reconstruídas pela auditoria: na altura não houve comparação formal (o cap. 8 admite-o). Se o júri perguntar, dizer isso.
+
+## Plano de estudo e ensaios
+
+**Método por bloco:**
+1. ler os ficheiros indicados em «Para dominar»;
+2. correr o comando;
+3. explicar o componente em voz alta, em 2 minutos e sem notas;
+4. responder às três perguntas de autoavaliação e às perguntas do mesmo tema em `perguntas-dificeis.md`;
+5. dar o bloco como dominado só quando as respostas saírem sem hesitar.
+
+| Semana | Blocos | Também nessa semana |
+|---|---|---|
+| 9–15/11 | 1 Arquitetura · 2 Origem simulada · 3 ETL incremental · 4 Qualidade · 5 Idempotência | pedir ao docente o modelo do relatório |
+| 16–22/11 | 6 Classificação das fontes · 7 Google Trends · 8 Reviews e MongoDB · 9 Requisitos | implementação da P-01 (até 29/11) |
+| 23–29/11 | 10 Indicadores · 11 Anti-fuga · 12 Deteção precoce | fim da P-01; D-03 e D-09 |
+| 30/11–6/12 | 13 Previsão · 14 Metabase · 15 Testes · 16 Big data e 5 V | todas as perguntas difíceis em voz alta; uma demonstração completa |
+| 7–18/12 | revisão dos blocos mais fracos | ensaios; código congelado a 13/12 |
+
+**Ensaios** (cronometrados e gravados, para rever depois):
+- **Ensaio 1 (até 10/12):** apresentação, demonstração completa (`roteiro-demo.md`) e 10 perguntas sorteadas de `perguntas-dificeis.md`, cada uma respondida em menos de 1 minuto. As perguntas falhadas voltam aos blocos respetivos.
+- **Ensaio 2 (18/12, com o relatório final):** repetição completa, incluindo o plano B (Metabase desligado a meio).
+- Entre os dois ensaios: uma demonstração por semana num clone limpo.
+
+## Mapa rápido
+
+| # | Componente | ADR | Onde está | Como se mostra |
+|---|---|---|---|---|
+| 1 | Arquitetura e camadas | ADR-R-0001, ADR-R-0002 | `docker/docker-compose.yml`; `database/dw/` | diagrama do cap. 5; `docker compose ps` |
+| 2 | Origem simulada | ADR-R-0001 | `src/bootstrap/importar_origem.py` | pgAdmin: base `visuelle_origem` |
+| 3 | ETL incremental e watermark | ADR-R-0005 | `src/main_etl.py`; `src/utils/controlo.py` | `ctl.watermark` |
+| 4 | Qualidade e quarentena | ADR-R-0013 | `src/etl/transforms/`; `src/utils/quarentena.py` | dashboard 6 |
+| 5 | Idempotência | ADR-R-0002, ADR-R-0006 | `src/etl/loaders/loader.py` | repetir a carga |
+| 6 | Classificação das fontes | P-02 (`docs/ideias.md`) | — | um CSV e um JSON lado a lado |
+| 7 | Google Trends | ADR-R-0004 | `src/main_etl.py` (etapa `google_trends`) | dashboard 5 |
+| 8 | Reviews e MongoDB | ADR-0019 | implementado a 09/11 (`docs/fase9_reviews.md`) | `verificar_fase9` 14/14; `tests/test_fase9_reviews.py` 23 passed |
+| 9 | Requisitos e perfis | — (cap. 4) | `docs/relatorio/cap4_requisitos.md` | Tabelas 4.1, 4.2 e 4.13 |
+| 10 | Indicadores e normalização | ADR-R-0007, ADR-R-0008 | `src/analise/indicadores.py` | dashboard 1 |
+| 11 | Regras anti-fuga | ADR-R-0009 | `src/analise/`; testes | testes de perturbação |
+| 12 | Deteção precoce | ADR-R-0010 | `src/analise/deteccao_precoce.py` | dashboard 2 |
+| 13 | Previsão e avaliação | ADR-R-0011 | `src/analise/previsao.py`, `avaliacao.py` | dashboards 3 e 4 |
+| 14 | Metabase | ADR-R-0012 | `src/metabase/` | dashboards 1 a 6 |
+| 15 | Testes e reprodutibilidade | ADR-R-0016 | `tests/`, `pytest.ini` | registo da bateria |
+| 16 | Big data e 5 V | — (achado C1-01) | cap. 1 e 2 (a escrever) | números verificados |
+
+---
+
+## 1. Arquitetura e camadas
+
+- **O que é:** dois PostgreSQL 16 em Docker Compose: `visuelle_origem`, que simula o sistema transacional da empresa, e o DW; mais o Metabase. O DW tem cinco esquemas: `raw` (cópia do que foi extraído em cada execução), `stg` (dados limpos e conformados), `dw` (modelo em estrela, com seis tabelas de factos), `ml` (tabelas de trabalho dos modelos) e `ctl` (execuções, watermarks, erros, regras de qualidade e quarentena).
+- **Porque foi feito assim:** separar o sistema operacional do analítico e tornar a extração um passo explícito e testável (ADR-R-0001); separar o bruto, o limpo e o publicado (ADR-R-0002). Correspondência com a arquitetura de referência: os CSV imutáveis com manifesto e o `raw` fazem de bronze, o `stg` de silver e o `dw` de gold.
+- **Alternativas rejeitadas:** um só PostgreSQL com transformações em SQL (mais simples, mas mistura operacional e analítico); um lago de ficheiros (sem ganho a esta escala). O MongoDB entra só para as reviews (ADR-0019).
+- **Limitações:** um só computador, sem alta disponibilidade; as portas por omissão colidem com as dos laboratórios (decisão D-07).
+- **Como demonstrar:** diagrama do cap. 5; `docker compose ps`; esquemas no pgAdmin.
+- **Para dominar:**
+  - ler: `docker/docker-compose.yml:16-78` (serviços e portas); `database/dw/01_esquemas.sql`; ADR-R-0001 e ADR-R-0002;
+  - correr: `docker compose --env-file .env -f docker/docker-compose.yml ps`;
+  - autoavaliação: (1) Porque dois servidores e não um? (2) O que guarda cada esquema? (3) Onde está o «lago de dados»?
+
+## 2. Origem simulada
+
+- **O que é:** o projeto cria `visuelle_origem` a partir dos CSV do Visuelle 2.0, uma única vez, com verificação SHA-256 e validação de pressupostos. Daí em diante, o ETL trata-a como o sistema transacional da empresa e só a lê, numa transação só de leitura (RO3).
+- **Porque foi feito assim:** para demonstrar a extração a partir de um sistema de origem, como numa empresa real (ADR-R-0001).
+- **Alternativas rejeitadas:** ler os CSV diretamente no ETL (sem passo de extração); ligar os servidores por *foreign data wrapper* (acoplamento entre origem e DW).
+- **Limitações:** a importação inicial escreve na origem uma vez (*bootstrap*); os dados são históricos e não mudam.
+- **Proveniência (D-10, confirmada a 09/11/2026):** CSV obtidos pelo formulário oficial do HumaticsLab antes de 30/10/2026; sem licença declarada; uso académico, citação de Skenderi et al. (2022), sem redistribuição (`data/sources/README.md`).
+- **Como demonstrar:** pgAdmin na base `visuelle_origem`; contagens por tabela.
+- **Para dominar:**
+  - ler: `src/bootstrap/importar_origem.py:73` (`validar_pressupostos`), `:129` (`transformar`), `:221` (`importar`); `database/sources/origem_schema.sql`; `data/sources/README.md`;
+  - correr: `python -m src.utils.integridade verificar`;
+  - autoavaliação: (1) Que pressupostos sobre os CSV são verificados antes de importar? (2) O que quer dizer «o ETL não escreve na origem» e como é testado? (3) De onde vieram os CSV e em que condições podem ser usados?
+
+## 3. ETL incremental e watermark
+
+- **O que é:** o ETL corre por etapas (`dimensoes`, `factos_internos`, `google_trends`) com uma **data de referência** que simula o dia da execução. No modo `inicial` carrega o histórico até essa data; no modo `incremental` carrega só o que fica entre o watermark da fonte e a data de referência. O watermark (`ctl.watermark`) guarda, por fonte, a última data de negócio carregada.
+- **Porque foi feito assim:** emular a operação semanal de uma empresa com dados históricos (ADR-R-0005). Cada fonte carrega numa só transação (I32): ou entra tudo, ou nada, e o watermark só avança com os dados.
+- **Alternativas rejeitadas:** CDC com Debezium e Kafka (pesado para o prazo; a D-02 decidiu demonstrar a velocidade em micro-lotes com o ETL existente); recarregar tudo em cada execução (não mostra incrementalidade).
+- **Limitações:** não é CDC nem streaming; a execução é manual (RO7 não implementado).
+- **Como demonstrar:** `SELECT * FROM ctl.watermark;` antes e depois de uma carga incremental.
+- **Para dominar:**
+  - ler: `src/main_etl.py:188` (`verificar_modo`), `:226` (`carregar_fonte`), `:304` (`etapa_factos_internos`), `:452-455` (argumentos); `src/utils/controlo.py:48-69` (ler e atualizar o watermark); `database/dw/02_ctl.sql:31` (tabela `ctl.watermark`, comentada como «NÃO é CDC»); `src/etl/extratores/extract_origem.py:92` (janela de extração);
+  - correr: `python -m src.main_etl --etapa factos_internos --modo incremental --data-referencia 2020-02-24` (repetir à mesma data não altera os dados);
+  - autoavaliação: (1) Porque é que isto não é CDC? (2) O que acontece ao watermark se a carga falhar a meio? (3) Como se prova que várias cargas incrementais dão o mesmo resultado que uma carga inicial?
+
+## 4. Qualidade e quarentena
+
+- **O que é:** dez regras (Q01 a Q10), catalogadas em `ctl.regra_qualidade`. Cada linha que falha vai para `ctl.quarentena` com a regra, a fonte, a chave de origem e o registo original em JSON. Nada é apagado. Os clientes anómalos são tratados por uma lista fechada.
+- **Porque foi feito assim:** rastreabilidade e revisão dos problemas, sem os esconder (RC1; ADR-R-0013).
+- **Alternativas rejeitadas:** apagar ou corrigir em silêncio; parar a carga ao primeiro erro.
+- **Limitações:** a resolução é manual (colunas `resolvido` e `resolucao`); as regras estão fixas no código.
+- **Variedade não é veracidade:** valores impossíveis (por exemplo, 3 386 unidades negativas) são um problema de qualidade e não mudam a forma dos dados (bloco 6).
+- **Como demonstrar:** dashboard 6; `SELECT regra, count(*) FROM ctl.quarentena GROUP BY regra ORDER BY regra;`
+- **Para dominar:**
+  - ler: `database/dw/02_ctl.sql:53` (regras) e `:82` (quarentena); `src/utils/quarentena.py:32` (`enviar`); onde nasce cada regra: `src/etl/transforms/transform_relatorio.py:45-46` (Q01, Q02), `transform_compras.py:52-54` (Q03, Q05, Q06), `transform_reposicoes.py:50-51` (Q04, Q06), `transform_gtrends.py:56` (Q09), `src/main_etl.py:103` (Q07), `:276` (Q08) e `:348` (Q10); `src/etl/transforms/validacoes.py:31` (clientes anómalos);
+  - correr: a consulta acima, no pgAdmin, sobre o DW;
+  - autoavaliação: (1) Porque é que as linhas inválidas não são apagadas? (2) O que é que cada uma das regras Q01 a Q10 deteta? (3) Porque é que os clientes anómalos estão numa lista fechada e não numa regra automática?
+
+## 5. Idempotência
+
+- **O que é:** repetir uma carga ou uma análise com a mesma data de referência não altera os dados de negócio. Os factos são escritos por *upsert* na chave do grão, e a atualização só acontece quando os valores mudam (`IS DISTINCT FROM`). As cargas interrompidas podem ser retomadas.
+- **Porque foi feito assim:** repetir com segurança depois de uma falha (RO2).
+- **Verificado na auditoria:** segunda execução completa com as 42 tabelas iguais nos dados de negócio; só os registos técnicos de `ctl` mudam, por desenho.
+- **Alternativas rejeitadas:** apagar e recarregar (perde o histórico e não é incremental); `ON CONFLICT DO UPDATE` sem comparação (reescreve linhas iguais e esconde o que mudou).
+- **Limitações:** cada execução cria registos técnicos novos; a idempotência é medida nos dados de negócio.
+- **Como demonstrar:** correr o teste de reexecução ou repetir a carga e comparar contagens e somas antes e depois.
+- **Para dominar:**
+  - ler: `src/etl/loaders/loader.py:95` (cópia versionada para `raw`), `:118` e `:195` (`IS DISTINCT FROM`), `:190` (`carregar_facto`); `src/main_analise.py:102-104` (o mesmo padrão na análise); `tests/test_fase3_factos.py:334` (reexecução à mesma data), `:556` e `:651` (retoma);
+  - correr: `python -m pytest tests/test_fase3_factos.py -k "idempotente or retoma" -q`;
+  - autoavaliação: (1) O que muda se a mesma carga correr duas vezes? (2) Porque não basta `ON CONFLICT DO UPDATE`? (3) Como se retoma uma carga inicial interrompida?
+
+## 6. Classificação das fontes (P-02)
+
+- **O que é:** as fontes classificam-se pelo **modelo de dados**, não pelo formato do ficheiro nem pela qualidade dos valores:
+  - estruturado: esquema fixo, todos os registos com os mesmos campos simples (CSV do Visuelle, Google Trends);
+  - semiestruturado: o esquema viaja com os dados, com campos opcionais, listas e objetos aninhados (JSON das reviews e dos produtos da Amazon);
+  - não estruturado: sem campos, o significado tem de ser extraído (texto livre das reviews; imagens, se a D-01b avançar).
+- **Porque foi feito assim:** é o critério que separa variedade (forma) de veracidade (qualidade).
+- **Ressalva:** o CSV não impõe tipos (tudo é texto até ser lido); por isso o ETL valida os tipos e põe em quarentena as linhas inválidas.
+- **Frase para a defesa:** «Classificamos as fontes pelo modelo de dados e não pela qualidade. Os CSV do Visuelle têm o mesmo esquema em todas as linhas e carregam diretamente em tabelas relacionais, por isso são estruturados; os valores impossíveis são um problema de veracidade, que tratamos com as regras de qualidade.»
+- **Como demonstrar:** a primeira linha de um CSV ao lado do primeiro registo de `meta_Amazon_Fashion.jsonl.gz` (campo `details` com chaves que mudam de produto para produto).
+- **Para dominar:**
+  - ler: `docs/ideias.md` (P-02); `data/sources/README.md`; cap. 5;
+  - correr: `python -c "import gzip, json; r = json.loads(next(gzip.open('../amazon_reviews_2023/meta_Amazon_Fashion.jsonl.gz', 'rt', encoding='utf-8'))); print(json.dumps(r, indent=1, ensure_ascii=False)[:1500])"`;
+  - autoavaliação: (1) Um CSV com valores impossíveis é semiestruturado? (2) Porque é que o JSON das reviews é semiestruturado e o texto da review é não estruturado? (3) O Google Trends é uma fonte de «natureza distinta» e, mesmo assim, estruturada: como se explica?
+
+## 7. Google Trends
+
+- **O que é:** séries semanais de interesse de pesquisa (índice de 0 a 100) por termo, incluídas no próprio Visuelle 2.0 e ligadas aos atributos (categoria, cor, tecido) através de `dw.dim_atributo`. A carga guarda uma cópia de aterragem datada e controla o ficheiro externo. Uso descritivo no dashboard 5; testado como variável nos modelos (`A_GT`, `P_M1_GT`).
+- **Porque foi feito assim:** é a fonte externa de natureza distinta que cumpre o mínimo do enunciado (ADR-R-0004).
+- **Resultado:** a comparação emparelhada, com intervalos de confiança, mostra ganho nulo. Por isso fica como informação descritiva (RSD5, prioridade Should), com aviso de utilidade preditiva não demonstrada.
+- **Alternativas rejeitadas:** recolher pela API do Google (termos de utilização e instabilidade); não usar.
+- **Limitações:** índices relativos, não volumes; valores calculados sobre uma amostra das pesquisas (Google, s.d.).
+- **Como demonstrar:** dashboard 5.
+- **Para dominar:**
+  - ler: `src/main_etl.py:352` (`etapa_google_trends`); `src/etl/extratores/extract_gtrends.py`; `src/etl/transforms/transform_gtrends.py:56` (Q09); `database/dw/07_google_trends.sql`; `src/analise/variaveis.py:47` (só semanas terminadas);
+  - correr: `python -m pytest tests/test_fase4_google_trends.py -q`;
+  - autoavaliação: (1) Porque é que o Google Trends não ajuda a prever, e porque é que isso é um resultado? (2) Porque não se pode usar a semana em curso? (3) O que significa o valor 100?
+
+## 8. Reviews da Amazon e MongoDB (implementado a 09/11/2026; `docs/fase9_reviews.md`)
+
+- **O que é:** fonte semiestruturada (JSON Lines, com `details` de chaves variáveis e listas) e não estruturada (texto das reviews): Amazon Reviews 2023, categoria Amazon_Fashion (Hou et al., 2024). Os documentos ficam no MongoDB; o ETL extrai uma projeção por pipeline de agregação e carrega `dw.fact_opiniao_atributo` (atributo × semana).
+- **Porque foi feito assim:** o enunciado pede diversidade estrutural e os tipos de sistemas de dados adequados (entregável 5); todas as fontes eram estruturadas (C2b-01). O MongoDB foi escolhido em vez do JSONB no PostgreSQL porque a diversidade de sistemas pesou mais do que o custo de mais um serviço (ADR-0019).
+- **Números da implementação (09/11/2026):**
+  - **Carga:** 1 276 674 reviews únicas e 448 080 produtos na janela de 31/10/2016 a 23/02/2020. As 11 013 reviews repetidas no ficheiro ficam sinalizadas (Q11).
+  - **Facto:** 6 402 linhas, de 67 termos ao longo de 173 semanas.
+  - **Idempotência:** a 2.ª carga no MongoDB insere e altera 0 documentos, e repetir o ETL altera 0 linhas.
+  - **Validação:** a recontagem a partir dos ficheiros originais coincide com o facto em 3 semanas sorteadas.
+  - **Memória:** a extração por blocos de 13 semanas baixou o pico do ETL de 2,7 GB para 0,6 GB.
+  - **Valor preditivo:** as reviews não melhoram a previsão. Sozinhas, ficam pior do que o sazonal ingénuo nas 9 combinações. Juntas ao momentum, pioram-no nas 9, comparadas na mesma amostra.
+- **Alternativas rejeitadas:** JSONB no PostgreSQL (mais simples; mantém uma só tecnologia); ler os JSONL diretamente no ETL; não fazer.
+- **Limitações:** ligação à ZAZA só por atributo (pressuposto documentado); reviews como sinal relativo de opinião online, nunca como procura; só 2 tecidos com volume suficiente; correspondência pelo texto, com a precisão ainda por validar à mão; MongoDB num só nó; o Metabase não lê o MongoDB.
+- **Como demonstrar:** um documento de produto no `mongosh`, com `details` variável; a agregação de extração; o facto no DW; a 2.ª carga com 0 alterações.
+- **Para dominar:**
+  - ler: `docs/fase9_reviews.md` (sobretudo §4, §6 e §10); `docs/decisoes/ADR-0019-reviews-amazon-mongodb.md` (desenho e perguntas do júri);
+  - correr: `python -m src.utils.verificar_fase9` (14 verificações, ≈ 2,5 min) e `python -m pytest tests/test_fase9_reviews.py -m unitario` (13 testes, segundos);
+  - autoavaliação: (1) Porque MongoDB e não JSONB? (2) Como é que a carga é idempotente sem transações entre os dois sistemas? (3) Que pressuposto liga as reviews à ZAZA e que limitação traz? (4) Porque é que extrair por blocos de semanas não muda o grão do facto? (5) Porque é que a comparação do `A_MOMENTUM_REV` tem de ser feita na mesma amostra?
+
+## 9. Requisitos, perfis e plano de levantamento
+
+- **O que é:** 7 perfis de utilização (Tabela 4.3); 32 requisitos (6 RSD, 8 RO, 9 RC, 9 RM) com prioridade MoSCoW e estado; plano de levantamento em seis etapas para o sistema (Tabela 4.1) e por processo (Tabela 4.2); método efetivamente seguido, sem acesso à empresa (4.2); ligação de cada RSD ao dashboard e aos testes (Tabela 4.13).
+- **Porque foi feito assim:** ponto 4 do enunciado; o plano responde ao achado C2a-01.
+- **Limitações:** perfis propostos, sem utilizadores reais; RO, RC e RM formalizados depois da implementação (o capítulo di-lo); RC8 e RM1 parciais.
+- **Como demonstrar:** seguir um RSD da Tabela 4.4 até ao dashboard e ao teste (Tabela 4.13).
+- **Para dominar:**
+  - ler: `docs/relatorio/cap4_requisitos.md` (secções 4.1 e 4.2; Tabelas 4.3, 4.12 e 4.13);
+  - correr: abrir o dashboard de cada perfil principal da Tabela 4.10;
+  - autoavaliação: (1) Como levantariam os requisitos numa empresa real, e porque por esta ordem? (2) O que fizeram em vez das entrevistas, e que risco isso traz? (3) Que requisitos Must estão parciais e porquê?
+
+## 10. Indicadores de tendência e normalização pelo sortido
+
+- **O que é:** indicadores por atributo × semana (`dw.fact_tendencia_atributo`): intensidade (unidades de talões de clientes fidelizados por par produto × loja ativo), crescimento e aceleração, e subidas ou quedas anómalas por z-score robusto (janela de 52 semanas, mínimo de 26, limiar 3,0): 77 subidas e 115 quedas. Um par está ativo a partir da segunda-feira da 1.ª reposição + 7 dias, durante 12 semanas (ADR-R-0008). Só se usam talões: o relatório de vendas é um subconjunto selecionado e nunca é somado aos talões (ADR-R-0007).
+- **Porque foi feito assim:** separar «a empresa comprou mais» de «os clientes querem mais». Mais produtos em loja aumentam as vendas sem aumento de procura.
+- **Alternativas rejeitadas:** vendas totais por semana (confundem sortido com procura); *sell-through* (falta o stock completo).
+- **Limitações:** só clientes fidelizados, não o total das vendas; janela de 12 semanas por par.
+- **Como demonstrar:** dashboard 1.
+- **Para dominar:**
+  - ler: `src/analise/indicadores.py:4` (regra do fim da semana), `:30-31` (limiar e janela), `:39` (`_zscore_robusto`), `:57` (`_taxas`), `:79` (`calcular_indicadores`); `src/analise/variaveis.py:4` (lançamento); `database/dw/08_factos_analiticos.sql:11` (o relatório nunca é usado aqui);
+  - correr: `python -m src.utils.verificar_fase5` (só leitura);
+  - autoavaliação: (1) Porque dividir pelos pares ativos? (2) Porque não usaram o `sales.csv`, a fonte do artigo? (3) Porque um z-score robusto e não média e desvio-padrão?
+
+## 11. Regras anti-fuga de informação
+
+- **O que é:** nenhum indicador, variável ou modelo usa informação posterior ao instante em que seria calculado. Exemplos: o indicador da semana *s* só usa talões com dia anterior a *s* + 7; as variáveis aos 14 dias só usam talões anteriores à origem e semanas de reposição terminadas; o Google Trends da semana em curso não entra (I54); a escala do MASE usa só semanas terminadas antes da origem.
+- **Porque foi feito assim:** sem estas regras, os resultados seriam otimistas e inválidos (ADR-R-0009).
+- **Como é testado:** testes de perturbação com dados reais (alterar o futuro não muda o passado) e testes de que nenhum passo incremental carrega informação futura.
+- **Limitações:** as regras são testadas, não provadas; a avaliação de 2019 não é independente, porque o desenho foi afinado com esses dados.
+- **Como demonstrar:** correr os testes e explicar um deles.
+- **Para dominar:**
+  - ler: `src/analise/indicadores.py:4`; `src/analise/variaveis.py:11`; `src/analise/avaliacao.py:45`; `tests/test_fase3_factos.py:421`; `tests/test_fase5_analise.py:198`;
+  - correr: `python -m pytest tests/test_fase3_factos.py tests/test_fase5_analise.py -k futur -q`;
+  - autoavaliação: (1) Dê um exemplo concreto de fuga de informação que o sistema evita. (2) Como é que um teste de perturbação deteta uma fuga? (3) Porque é que a avaliação de 2019 não é independente?
+
+## 12. Deteção precoce
+
+- **O que é:** para cada produto, aos 14 dias do lançamento, um modelo HistGradientBoosting prevê as unidades de talões dos dias 14 a 83 (10 semanas). Compara quatro conjuntos de variáveis (`P_M0` base; `P_M1_GT` com Google Trends; `P_M2_TALOES` com os talões das duas primeiras semanas; `P_M3_TALOES_GT` com ambos) e um ingénuo por categoria. Gera alerta quando a previsão fica acima do percentil 90 das previsões do treino.
+- **Resultados (origens de 2019, 1 887 produtos):** o modelo com os talões dos primeiros 14 dias (`P_M2_TALOES`) melhora o modelo base (`P_M0`): WAPE 0,482 → 0,412 e precisão no top-10% 0,39 → 0,53. Alertas: 333 avaliáveis, com precisão de 37,5% e cobertura de 65,8% do top-10% real, contra 10% ao acaso (cap. 2, Tabela 2.5).
+- **Armadilha:** 0,53 (precisão da ordenação no top-10%) e 37,5% (precisão dos alertas) são métricas diferentes.
+- **Porque foi feito assim:** o sinal útil para detetar cedo é o dos talões das primeiras semanas (ADR-R-0010).
+- **Alternativas rejeitadas:** classificador binário top-10% sim/não (perde a ordenação); regra simples sobre as vendas da 1.ª semana (fica como referência).
+- **Limitações:** antecedência fixa por desenho (14 dias); falta medir a antecedência e avaliar os alertas por corte (D-03, aprovada); sem lançamentos depois de 12/2019, por isso não há alertas atuais.
+- **Como demonstrar:** dashboard 2.
+- **Para dominar:**
+  - ler: `src/analise/deteccao_precoce.py:28-36` (cortes, modelos, percentil), `:43` (`precisao_top`), `:62` (`previsoes_por_corte`), `:90` (`avaliar`); `src/analise/variaveis.py:63` (`variaveis_d14`); `src/main_analise.py:47` (horizonte) e `:141` (`_deteccao`);
+  - correr: `python -m pytest tests/test_fase5_analise.py -q`;
+  - autoavaliação: (1) O que prevê o modelo, quando, e porquê aos 14 dias? (2) O que significam 37,5% de precisão e 65,8% de cobertura, e qual é a referência? (3) Porque o percentil 90 das previsões do treino como limiar?
+
+## 13. Previsão e avaliação
+
+- **O que é:** previsão por atributo × semana a 1, 4 e 8 semanas, com origem móvel. Modelos: sazonal ingénuo (referência), ETS (Holt-Winters) e regressões sobre os resíduos com sinais (momentum dos talões; Google Trends em `A_GT`). Métricas: MAE em escala log, MASE, WAPE e viés. Comparação emparelhada com intervalos de confiança de 95% por *bootstrap* em blocos de 28 dias (400 réplicas, semente fixa).
+- **Resultados (origens de 2019):** a 1 semana, o momentum dos talões melhora o MAE face ao sazonal ingénuo em 12% na categoria, 6% na cor e 5% no tecido, onde o intervalo toca o zero. A 4 e 8 semanas, só a categoria mantém um ganho pequeno com o intervalo acima de zero (+0,055 [+0,023; +0,089] e +0,031 [+0,005; +0,054]); na cor não há ganho e no tecido, a 8 semanas, o momentum é pior (cap. 7, Tabela 7.9). De dezembro de 2019 a fevereiro de 2020, o momentum perde a 1 e 4 semanas (Tabela 7.10).
+- **Porque foi feito assim:** comparar sempre com uma referência simples e com a incerteza explícita (ADR-R-0011).
+- **Alternativas rejeitadas:** Prophet, LightGBM global, SARIMA (mais modelos não mudariam a conclusão).
+- **Limitações:** 2019 não é independente; só dez/2019 a fev/2020 é novo e a amostra é pequena; sMAPE e RMSE em falta (D-09, aprovada).
+- **Como demonstrar:** dashboards 3 e 4.
+- **Para dominar:**
+  - ler: `src/analise/previsao.py:41-49` (horizontes, origens, sinais, modelos), `:92` (`_regressoes`), `:121` (`ets_por_origem`), `:152` (`prever`); `src/analise/avaliacao.py:6` e `:22` (*bootstrap* em blocos), `:25` (`escala_mase`), `:42` (`metricas`); `src/analise/catalogo_modelos.py`;
+  - correr: `python -m src.utils.verificar_fase6` (só leitura, com a comparação com o sazonal ingénuo);
+  - autoavaliação: (1) Porque é o sazonal ingénuo a referência certa? (2) Porque *bootstrap* em blocos e não simples? (3) Que decisão de negócio se toma com estes resultados?
+
+## 14. Metabase e dashboards
+
+- **O que é:** 6 dashboards, um por RSD, com 43 cartões, provisionados por código e de forma idempotente (`src/metabase/provisionar.py`); consultas SQL versionadas em `database/queries/`. O Metabase lê só o esquema `dw`, com o papel `metabase_leitura`; as vistas sobre `ml` e `ctl` devolvem só agregados; portas só em `127.0.0.1`; partilha pública desligada.
+- **Porque foi feito assim:** ferramenta aberta, baseada em SQL e fácil de correr em Docker (ADR-R-0012); a D-05 mantém o Metabase e documenta o pgAdmin para inspeção.
+- **Alternativas rejeitadas:** Superset (mais pesado), Power BI (licença e Windows), Streamlit (código à medida).
+- **Limitações:** só a conta de administrador; grupos sem contas de utilizador (RO8 parcial); sem vista por loja (D-12, aprovada); arranque de ≈ 2 min e provisionamento de ≈ 5 min.
+- **Como demonstrar:** dashboards 1 a 6.
+- **Para dominar:**
+  - ler: `src/metabase/provisionar.py:183` (`provisionar`), `:235` (`seguranca`), `:262` (`verificar`); `src/metabase/dashboards.py`; `database/queries/01_tendencias_atributo.sql` a `06_qualidade_dados.sql`; `database/dw/11_vistas_bi.sql`;
+  - correr: `python -m src.utils.verificar_fase7` (só leitura);
+  - autoavaliação: (1) Porque é que o Metabase só lê o esquema `dw`? (2) Como se recriam os dashboards do zero? (3) O que vê hoje o responsável de uma loja e o que falta?
+
+## 15. Testes e reprodutibilidade
+
+- **O que é:** testes `pytest` por fase (12 ficheiros) contra bases reais em contentor, com os marcadores `lento` e `completo`; verificadores só de leitura (`verificar_fase4` a `verificar_fase7`); manifesto SHA-256 dos CSV.
+- **Verificado na auditoria** (clone limpo, Windows): 208/208 testes (201 rápidos, 5 `completo`, 2 `lento`); pipeline completo em ≈ 24,5 min; Metabase recriado numa stack isolada (12/12), por isso o estado «RM1 parcial» pode ser corrigido (C2c-01).
+- **Porque foi feito assim:** testes de aceitação por fase, que reconciliam com os dados reais (RM4; ADR-R-0016).
+- **Alternativas rejeitadas:** só unitários com dados sintéticos (rápidos, mas não reconciliam com os dados reais); a D-08 acrescenta-os, com CI.
+- **Limitações:** a bateria completa demora mais de 1 hora; ainda sem CI nem unitários isolados.
+- **Como demonstrar:** mostrar o registo de uma execução (não correr a bateria completa ao vivo).
+- **Para dominar:**
+  - ler: `pytest.ini` (marcadores); `tests/test_fase3_factos.py` (idempotência, retoma, equivalência); `src/utils/integridade.py:45`; secção 3 do relatório da auditoria;
+  - correr: `python -m pytest -m "not lento and not completo" -q`;
+  - autoavaliação: (1) Que tipos de teste existem e o que verifica cada um? (2) Como se prova que o sistema é reproduzível noutro computador? (3) O que falta na estratégia de testes e como vai ser resolvido?
+
+## 16. Big data e os 5 V (texto ainda por escrever, achado C1-01)
+
+- **Números verificados:** 3,2 M de linhas de talões; ≈ 2,7 GB entre origem e DW; 129 lojas; 5 ficheiros CSV; reviews: 2,5 M no ficheiro e 1,29 M na janela.
+- **Rascunho dos 5 V:**
+  - volume: real, mas moderado (gigabytes);
+  - velocidade: emulada (carga incremental por data de referência; micro-lotes da D-02);
+  - variedade: estruturados (CSV, Google Trends), semiestruturados (JSON das reviews, ADR-0019) e não estruturados (texto das reviews; imagens se a D-01b avançar);
+  - veracidade: regras Q01 a Q10, quarentena e manifesto SHA-256;
+  - valor: RSD1 a RSD6 e os resultados medidos da deteção e da previsão.
+- **Escalabilidade (a escrever com medições):** o que mudaria a 10× e a 100× o volume (partições por data no PostgreSQL, motor colunar, *sharding* do MongoDB).
+- **Para dominar:**
+  - ler: cap. 1 e 2 quando estiverem escritos; secção 3 do relatório da auditoria;
+  - correr: `SELECT pg_size_pretty(pg_database_size(current_database()));` em cada base;
+  - autoavaliação: (1) Porque é que isto é um cenário de big data, se cabe num portátil? (2) Que V são reais e quais são emulados? (3) O que mudaria com 10× e 100× o volume?
