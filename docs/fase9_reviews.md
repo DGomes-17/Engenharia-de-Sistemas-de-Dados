@@ -1,10 +1,10 @@
 # Fase 9 — Reviews da Amazon em MongoDB (fonte semiestruturada)
 
-**Estado:** implementada a 09/11/2026 no ramo `p01-reviews-mongodb` (sem commit), seguindo o
+**Estado:** implementada a 09/11/2026 no ramo `p01-reviews-mongodb`, seguindo o
 [ADR-0019](decisoes/ADR-0019-reviews-amazon-mongodb.md). Verificação: `verificar_fase9` 14/14;
-`tests/test_fase9_reviews.py` 23 passed; bateria rápida (`-m "not lento and not completo"`, com o Metabase ligado):
-224 passed, 7 deselected, em 32 min. Sem regressões: `verificar_fase4` 30/30, `verificar_fase5` 18/18,
-`verificar_fase6` 13/13, `verificar_fase7` 12/12. Falta a validação manual da amostra de 100
+`tests/test_fase9_reviews.py` 25 passed; bateria rápida (`-m "not lento and not completo"`, com o Metabase ligado):
+224 passed, 7 deselected, em 32 min, antes dos 2 testes unitários da amostra (§8). Sem regressões:
+`verificar_fase4` 30/30, `verificar_fase5` 18/18, `verificar_fase6` 13/13, `verificar_fase7` 12/12. Falta a validação manual da amostra de 100
 correspondências (§9.2), feita por Diogo Borges.
 
 ## 1. Objetivo
@@ -57,7 +57,7 @@ por isso tinha 447 864 produtos; a diferença vem da segunda-feira 31/10/2016.
 | `src/main_etl.py` (`etapa_reviews`) | orquestração numa só transação no DW |
 | `src/utils/verificar_fase9.py` | verificação só de leitura e amostra para validação manual |
 | `src/analise/experiencia_reviews.py` | experiência de valor preditivo, isolada dos modelos de produção |
-| `tests/test_fase9_reviews.py` | 23 testes (§8) |
+| `tests/test_fase9_reviews.py` | 25 testes (§8) |
 
 ## 4. Fluxo
 
@@ -154,9 +154,9 @@ carga. Q12 e Q13 têm 0 casos nos dados reais; existem para a carga não depende
 - `ctl.execucao.parametros` guarda o identificador da carga do MongoDB e os SHA-256; o watermark chama-se
   `mongo.reviews_amazon`.
 
-## 8. Testes (`tests/test_fase9_reviews.py`, 23 testes)
+## 8. Testes (`tests/test_fase9_reviews.py`, 25 testes)
 
-**13 unitários** (marcador `unitario`, dados sintéticos):
+**15 unitários** (marcador `unitario`, dados sintéticos):
 - leitura: janela, linhas repetidas, produtos sem metadados;
 - os pressupostos fazem falhar a leitura;
 - filtro de vestuário (*dress shoes* fica de fora);
@@ -166,7 +166,9 @@ carga. Q12 e Q13 têm 0 casos nos dados reais; existem para a carga não depende
 - blocos contíguos, alinhados às segundas-feiras;
 - agregação ao grão e Q11–Q13;
 - SHA-256 do produto independente da ordem das chaves;
-- o sinal só usa semanas terminadas.
+- o sinal só usa semanas terminadas;
+- amostra de validação manual: realce do termo com limites de palavra, excerto do contexto, leitura das marcas e
+  precisão com o intervalo de Wilson.
 
 **10 de integração** (marcadores `integracao` e `mongo`; saltam se o MongoDB não estiver acessível):
 - carga no MongoDB idempotente: 0 inseridos e 0 alterados na 2.ª carga;
@@ -199,9 +201,20 @@ carga. Q12 e Q13 têm 0 casos nos dados reais; existem para a carga não depende
 ### 9.2 Validação manual das correspondências
 
 `python -m src.utils.verificar_fase9 --amostra 100` escreve `docs/fase9_amostra_correspondencias.md`, com
-100 correspondências produto × termo sorteadas entre 230 344 (semente 20261109). Diogo Borges marca cada uma como
-certa ou errada; a precisão estimada entra aqui e no ADR-0019. Se houver muitos falsos positivos, o ADR manda rever o
-filtro de vestuário e os termos. **Estado:** por fazer.
+100 correspondências produto × termo sorteadas entre 230 344 (semente 20261109): 33 de categoria, 48 de cor e 19 de
+tecido. O ficheiro fica fora do Git (`.gitignore`), porque tem títulos de produtos da Amazon; a semente permite
+refazê-lo. Cada item mostra o título completo, com o termo a negrito, e o excerto onde o termo aparece quando não
+está no título.
+
+Diogo Borges marca cada item segundo as regras no topo do ficheiro:
+- «s»: o termo descreve o produto;
+- «n»: o termo não descreve o produto;
+- «?»: o texto não chega para decidir, e o item fica fora da conta.
+
+`python -m src.utils.verificar_fase9 --precisao` calcula a precisão, s ÷ (s + n), com o intervalo de confiança de 95 %
+de Wilson, no total e por tipo. A precisão entra aqui e no ADR-0019. Se houver muitos falsos positivos, o ADR manda
+rever o filtro de vestuário e os termos. Para não se perderem marcas, o gerador recusa substituir um ficheiro já
+marcado. **Estado:** amostra pronta para marcar (09/11).
 
 ## 10. Valor preditivo (experiência isolada)
 
@@ -279,6 +292,7 @@ python -m src.bootstrap.importar_reviews
 python -m src.bootstrap.criar_dw --atualizar
 python -m src.main_etl --etapa reviews --modo inicial --data-referencia 2020-02-24
 python -m src.utils.verificar_fase9 --amostra 100
+python -m src.utils.verificar_fase9 --precisao      # depois de marcar a amostra à mão
 python -m src.analise.experiencia_reviews --data-referencia 2020-02-24
 python -m pytest tests/test_fase9_reviews.py
 ```

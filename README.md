@@ -114,6 +114,7 @@ python -m src.bootstrap.importar_reviews     # verifica o manifesto e carrega a 
 python -m src.bootstrap.criar_dw --atualizar # aplica 12_reviews.sql
 python -m src.main_etl --etapa reviews --modo inicial --data-referencia 2020-02-24
 python -m src.utils.verificar_fase9          # verificação só de leitura (relê os ficheiros originais, ≈ 2 min)
+python -m src.utils.verificar_fase9 --amostra 100   # + amostra local (fora do Git) para validação manual; depois: --precisao
 python -m src.analise.experiencia_reviews --data-referencia 2020-02-24   # valor preditivo (experiência isolada)
 
 # 11. Testes de aceitação — verificação normal

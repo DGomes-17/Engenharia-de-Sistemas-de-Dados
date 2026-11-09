@@ -6,8 +6,10 @@ com os ficheiros originais, lidos de forma independente do MongoDB e do ETL, em 
 Uso (a partir da raiz do projeto, com o ambiente virtual ativo):
     python -m src.utils.verificar_fase9                 # verificações (≈ 2 min: relê os ficheiros originais)
     python -m src.utils.verificar_fase9 --amostra 100   # + amostra de correspondências para validação manual
+    python -m src.utils.verificar_fase9 --precisao      # precisão da amostra marcada à mão (não liga às bases)
 
-Termina com código 0 se todas as verificações passarem e 1 caso contrário.
+Termina com código 0 se todas as verificações passarem e 1 caso contrário (com --precisao: 1 se faltar o ficheiro
+ou houver itens por marcar).
 """
 from __future__ import annotations
 
@@ -15,11 +17,14 @@ import argparse
 import gzip
 import json
 import random
+import re
 import sys
 from collections import Counter, defaultdict
 from datetime import date, timedelta
+from pathlib import Path
 
 from sqlalchemy import text
+from statsmodels.stats.proportion import proportion_confint
 
 from src.config import RAIZ_PROJETO, carregar_config
 from src.etl.extratores.extract_reviews import ultima_carga
@@ -33,7 +38,9 @@ FONTE = "mongo.reviews_amazon"
 SEMANAS = (JANELA_FIM - JANELA_INICIO).days // 7                     # 173
 SEMENTE = 20261109
 VIABILIDADE = {"categoria": 7, "cor": 7, "tecido": 2}                  # séries robustas no estudo de 2026-11-08
-AMOSTRA = RAIZ_PROJETO / "docs" / "fase9_amostra_correspondencias.md"
+AMOSTRA = RAIZ_PROJETO / "docs" / "fase9_amostra_correspondencias.md"   # fora do Git: tem títulos da Amazon
+MARCAS = ("s", "n", "?")
+PERGUNTA = "Correto (s/n/?):"
 
 resultados: list[tuple[bool, str, str]] = []
 
@@ -74,38 +81,143 @@ def recontar_dos_ficheiros(pasta, semanas: list[date], termos: list[str]) -> dic
     return {k: (n, total[k[1]]) for k, n in contagem.items()}
 
 
-def escrever_amostra(db, termos: list[str], n: int) -> int:
-    padrao = padrao_termos(termos)
+def partes_produto(p) -> dict[str, str]:
+    return {"título": texto_produto(p.get("title"), None, None, None),
+            "categorias": texto_produto(None, p.get("categories"), None, None),
+            "características": texto_produto(None, None, p.get("features"), None),
+            "detalhes": texto_produto(None, None, None, p.get("details"))}
+
+
+def realcar(texto: str, termo: str) -> str:
+    """Põe o termo a negrito onde aparece como palavra inteira, sem distinguir maiúsculas (como no ETL)."""
+    return re.sub(rf"\b({re.escape(termo)})\b", r"**\1**", texto, flags=re.IGNORECASE)
+
+
+def contexto(texto: str, termo: str, margem: int = 60) -> str:
+    """Excerto à volta da 1.ª ocorrência do termo, com o termo a negrito ('' se não aparecer)."""
+    m = re.search(rf"\b{re.escape(termo)}\b", texto, flags=re.IGNORECASE)
+    if m is None:
+        return ""
+    i, f = max(0, m.start() - margem), min(len(texto), m.end() + margem)
+    return ("…" if i > 0 else "") + realcar(" ".join(texto[i:f].split()), termo) + ("…" if f < len(texto) else "")
+
+
+def formatar_amostra(escolhidos: list[tuple], n_candidatos: int, n: int) -> str:
+    """escolhidos: (parent_asin, termo, tipo, onde, documento do produto). Ordena por tipo, termo e produto."""
+    total = f"{n_candidatos:,}".replace(",", " ")
+    linhas = [
+        "# Fase 9 — validação manual das correspondências produto × atributo", "",
+        f"Gerada por `python -m src.utils.verificar_fase9 --amostra {n}` (semente {SEMENTE}): {len(escolhidos)} "
+        f"correspondências sorteadas entre {total} de produtos de vestuário. Ficheiro local, fora do Git, porque tem "
+        "títulos de produtos da Amazon.", "",
+        "## Porquê", "",
+        "O ETL liga cada review às categorias, cores e tecidos cujo termo aparece no texto do produto (título, "
+        "categorias, características e detalhes). A recontagem do `verificar_fase9` confirma as contagens, mas não que "
+        "cada ligação está certa: «dress pants» contém «dress» e não é um vestido. Esta amostra estima a precisão da "
+        "ligação.", "",
+        "## Como marcar", "",
+        f"Em cada item, escreve uma letra a seguir a «{PERGUNTA}», com base no texto mostrado.", "",
+        "- **s**: o termo descreve o produto: a peça ou o corte (`dress` num vestido, `long sleeve` numa peça de manga "
+        "comprida), uma cor em que o produto existe (basta uma, ex.: «3 Black / 2 White») ou um tecido da composição.",
+        "- **n**: o termo aparece, mas não descreve o produto: tem outro sentido (`dress pants`, «Black Friday», nomes "
+        "de equipas ou de marcas) ou refere-se a outra peça ou a um acessório.",
+        "- **?**: o texto não chega para decidir; fica fora da conta.", "",
+        "No fim, `python -m src.utils.verificar_fase9 --precisao` dá a precisão, s ÷ (s + n), com o intervalo de "
+        "confiança de 95 % (Wilson), no total e por tipo.", ""]
+    for i, (pa, termo, tipo, onde, p) in enumerate(sorted(escolhidos, key=lambda x: (x[2], x[1], x[0])), 1):
+        linhas += [f"### {i}. `{termo}` · {tipo} · {pa}", "",
+                   f"- Título: {realcar(' '.join((p.get('title') or '').split()), termo)}",
+                   f"- Encontrado em: {onde}"]
+        if "título" not in onde:
+            campo = onde.split(", ")[0]
+            texto = (partes_produto(p).get(campo) or
+                     texto_produto(p.get("title"), p.get("categories"), p.get("features"), p.get("details")))
+            linhas.append(f"- Contexto ({campo}): {contexto(texto, termo)}")
+        linhas += ["", f"{PERGUNTA} ", ""]
+    return "\n".join(linhas)
+
+
+def escrever_amostra(db, tipos: dict[str, str], n: int, destino: Path = AMOSTRA) -> int:
+    """tipos: termo (minúsculas) -> tipo do atributo. Mesma lista de candidatos e semente: mesma amostra."""
+    padrao = padrao_termos(tipos)
+    campos = {"title": 1, "categories": 1, "features": 1, "details": 1}
     candidatos = []
-    for p in db.produtos.find({}, {"title": 1, "categories": 1, "features": 1, "details": 1}).sort("_id", 1):
+    for p in db.produtos.find({}, campos).sort("_id", 1):
         if not e_vestuario(p.get("title")):
             continue
-        partes = {"título": texto_produto(p.get("title"), None, None, None),
-                  "categorias": texto_produto(None, p.get("categories"), None, None),
-                  "características": texto_produto(None, None, p.get("features"), None),
-                  "detalhes": texto_produto(None, None, None, p.get("details"))}
-        por_parte = {onde: set(padrao.findall(txt)) for onde, txt in partes.items()}
+        por_parte = {onde: set(padrao.findall(txt)) for onde, txt in partes_produto(p).items()}
         texto = texto_produto(p.get("title"), p.get("categories"), p.get("features"), p.get("details"))
         for termo in sorted(set(padrao.findall(texto))):
             onde = ", ".join(o for o, achados in por_parte.items() if termo in achados) or "fronteira entre campos"
-            candidatos.append((p["_id"], (p.get("title") or "")[:90].replace("|", "/"), termo, onde))
+            candidatos.append((p["_id"], termo, onde))
     amostra = random.Random(SEMENTE).sample(candidatos, min(n, len(candidatos)))
-    linhas = ["# Fase 9 — amostra de correspondências produto × atributo para validação manual", "",
-              f"Gerada por `python -m src.utils.verificar_fase9 --amostra {n}` (semente {SEMENTE}), entre "
-              f"{len(candidatos):,} correspondências de produtos de vestuário. Marcar a última coluna com «s» se o "
-              "termo descreve mesmo o produto (atributo certo) e «n» caso contrário; a precisão estimada é a "
-              "proporção de «s».", "",
-              "| # | parent_asin | título | termo | onde | correto? |", "|---|---|---|---|---|---|"]
-    linhas += [f"| {i} | {pa} | {titulo} | {termo} | {onde} |  |" for i, (pa, titulo, termo, onde) in
-               enumerate(sorted(amostra, key=lambda x: (x[2], x[0])), 1)]
-    AMOSTRA.write_text("\n".join(linhas) + "\n", encoding="utf-8")
+    produtos = {p["_id"]: p for p in db.produtos.find({"_id": {"$in": sorted({pa for pa, _, _ in amostra})}}, campos)}
+    escolhidos = [(pa, termo, tipos[termo], onde, produtos[pa]) for pa, termo, onde in amostra]
+    destino.write_text(formatar_amostra(escolhidos, len(candidatos), n) + "\n", encoding="utf-8")
     return len(amostra)
+
+
+def ler_marcas(texto: str) -> list[tuple[str, str]]:
+    """(tipo, 1.ª letra da resposta) de cada item; '' se ainda não foi marcado."""
+    marcas, tipo = [], ""
+    for linha in texto.splitlines():
+        if linha.startswith("### "):
+            tipo = linha.split(" · ")[1].strip()
+        elif linha.startswith(PERGUNTA):
+            marcas.append((tipo, linha[len(PERGUNTA):].strip().lower()[:1]))
+    return marcas
+
+
+def precisao(marcas: list[tuple[str, str]]) -> dict[str, dict]:
+    """Por tipo e no total: s, n, ?, por marcar, precisão s/(s+n) e IC de 95 % de Wilson (None sem itens julgados)."""
+    grupos: dict[str, Counter] = defaultdict(Counter)
+    for tipo, marca in marcas:
+        chave = marca if marca in MARCAS else "por marcar"
+        grupos["total"][chave] += 1
+        grupos[tipo][chave] += 1
+    resultado = {}
+    for nome, c in grupos.items():
+        julgados = c["s"] + c["n"]
+        resultado[nome] = {**{k: c[k] for k in (*MARCAS, "por marcar")},
+                           "precisao": c["s"] / julgados if julgados else None,
+                           "ic95": tuple(proportion_confint(c["s"], julgados, alpha=0.05, method="wilson"))
+                           if julgados else None}
+    return resultado
+
+
+def imprimir_precisao(caminho: Path = AMOSTRA) -> int:
+    if not caminho.exists():
+        print(f"{caminho.name} não existe: gera-o com --amostra 100")
+        return 1
+    marcas = ler_marcas(caminho.read_text(encoding="utf-8"))
+    if not marcas:
+        print(f"{caminho.name} não tem itens no formato esperado: gera-o de novo com --amostra 100")
+        return 1
+    pct = lambda x: f"{100 * x:.1f}".replace(".", ",") + " %"
+    r = precisao(marcas)
+    print(f"{caminho.name}: {len(marcas)} itens")
+    for nome in ["total", *sorted(k for k in r if k != "total")]:
+        x = r[nome]
+        p = ("sem itens julgados" if x["precisao"] is None else
+             f"precisão {pct(x['precisao'])} [IC 95 %: {pct(x['ic95'][0])}; {pct(x['ic95'][1])}]")
+        print(f"  {nome:<10} s={x['s']:<3} n={x['n']:<3} ?={x['?']:<3} por marcar={x['por marcar']:<3} {p}")
+    falta = r["total"]["por marcar"]
+    if falta:
+        print(f"Faltam {falta} itens por marcar (ou com resposta que não é s, n ou ?).")
+    return 1 if falta else 0
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Verificação só de leitura da Fase 9 (reviews em MongoDB).")
     parser.add_argument("--amostra", type=int, default=0, help="escreve N correspondências para validação manual")
+    parser.add_argument("--precisao", action="store_true",
+                        help="calcula a precisão a partir da amostra marcada à mão (não liga às bases)")
     args = parser.parse_args(argv)
+    if args.precisao:
+        return imprimir_precisao()
+    if args.amostra and AMOSTRA.exists() and any(m in MARCAS for _, m in ler_marcas(AMOSTRA.read_text(encoding="utf-8"))):
+        print(f"{AMOSTRA.name} já tem marcas e está fora do Git: muda-lhe o nome antes de gerar outra amostra")
+        return 1
     cfg, cr = carregar_config(), config_reviews()
     dw = criar_engine(cfg.dw)
     try:
@@ -156,8 +268,9 @@ def main(argv: list[str] | None = None) -> int:
                                                            for r in ("Q12", "Q13"))), (0, 0, 0))
 
             # ---- 4. reconciliação independente com os ficheiros, em 3 semanas sorteadas
-            termos = [t for (t,) in todos("""SELECT termo_pesquisa FROM dw.dim_atributo WHERE termo_pesquisa IS NOT NULL
-                                             AND NOT termo_ambiguo AND atributo_key > 0""")]
+            atributos = todos("""SELECT termo_pesquisa, tipo FROM dw.dim_atributo WHERE termo_pesquisa IS NOT NULL
+                                 AND NOT termo_ambiguo AND atributo_key > 0""")
+            termos = [t for t, _ in atributos]
             semanas_dw = [d for (d,) in todos("""SELECT DISTINCT d.data FROM dw.fact_opiniao_atributo f
                                                  JOIN dw.dim_data d USING (data_key) ORDER BY 1""")]
             sorteadas = sorted(random.Random(SEMENTE).sample(semanas_dw, 3))
@@ -179,7 +292,10 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Séries atributo x semana com >= 30 reviews em mais de metade das semanas: {robustas} "
                   f"(estudo de viabilidade: {VIABILIDADE})")
             if args.amostra:
-                n = escrever_amostra(db, termos, args.amostra)
+                tipos: dict[str, set[str]] = defaultdict(set)
+                for t, tipo in atributos:
+                    tipos[t.strip().lower()].add(tipo)
+                n = escrever_amostra(db, {t: "/".join(sorted(v)) for t, v in tipos.items()}, args.amostra)
                 print(f"Amostra de {n} correspondências escrita em {AMOSTRA.relative_to(RAIZ_PROJETO)}")
     finally:
         dw.dispose()

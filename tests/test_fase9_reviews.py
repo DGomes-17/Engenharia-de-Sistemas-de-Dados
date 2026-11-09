@@ -4,7 +4,7 @@ Três grupos:
 
 1. Funções puras (marcador `unitario`, sem bases): leitura dos ficheiros (janela, repetidas, pressupostos),
    filtro de vestuário, correspondência de termos com limites de palavra, semana em UTC, agregação ao grão,
-   regras Q11–Q13, janela de extração.
+   regras Q11–Q13, janela de extração, amostra de validação manual (formato, leitura das marcas e precisão).
 2. MongoDB e DW TEMPORÁRIOS (marcadores `integracao` e `mongo`; criados e apagados pelos testes) com ficheiros
    sintéticos: carga idempotente, manifesto, equivalência incremental vs carga única, modos recusados, falha
    simulada, ausência de informação futura.
@@ -29,6 +29,7 @@ import numpy as np
 import pandas as pd
 import pytest
 from sqlalchemy import text
+from statsmodels.stats.proportion import proportion_confint
 
 from src.analise.experiencia_reviews import COLUNA, comparar, dados, sinal_reviews
 
@@ -45,6 +46,7 @@ from src.reviews import (FICHEIRO_PRODUTOS, FICHEIRO_REVIEWS, FICHEIROS_REVIEWS,
                          ms)
 from src.utils.bd import criar_engine
 from src.utils.integridade import gerar_manifesto
+from src.utils.verificar_fase9 import PERGUNTA, contexto, formatar_amostra, ler_marcas, precisao, realcar
 
 CFG = carregar_config()
 CFG_REV = config_reviews()
@@ -246,6 +248,36 @@ def test_sinal_das_reviews_so_usa_semanas_terminadas():
     assert s1[COLUNA].iloc[:55].isna().all() and s1[COLUNA].iloc[55:].notna().all()  # 4 + 52 semanas de histórico
     sem_semana = sinal_reviews(base.drop(index=60))                              # semana sem reviews: quota 0
     assert sem_semana.loc[sem_semana["semana"] == semanas[61], COLUNA].iloc[0] < s1.loc[s1["semana"] == semanas[61], COLUNA].iloc[0]
+
+
+@unitario
+def test_amostra_de_validacao_realca_o_termo_com_limites_de_palavra():
+    assert realcar("Black Lace Dress", "lace") == "Black **Lace** Dress"
+    assert realcar("Pearl Necklace", "lace") == "Pearl Necklace"                  # como no ETL: só palavras inteiras
+    excerto = contexto("x" * 100 + " material 100% cotton " + "y" * 100, "cotton", margem=20)
+    assert excerto.startswith("…") and excerto.endswith("…") and "**cotton**" in excerto
+    assert contexto("sem o termo", "cotton") == "" and contexto("cotton top", "cotton") == "**cotton** top"
+
+
+@unitario
+def test_amostra_formatada_le_se_e_a_precisao_usa_o_ic_de_wilson():
+    escolhidos = [("P2", "cotton", "tecido", "detalhes", {"title": "Basic Tee", "details": {"Material": "100% Cotton"}}),
+                  ("P1", "black", "cor", "título", {"title": "Women's  Black\nMidi Dress"}),
+                  ("P3", "dress", "categoria", "título", {"title": "Slim Dress Pants"})]
+    texto = formatar_amostra(escolhidos, 1234, 3)
+    assert "1 234" in texto and "- Título: Women's **Black** Midi Dress" in texto
+    assert "- Contexto (detalhes): material 100% **cotton**" in texto
+    assert ler_marcas(texto) == [("categoria", ""), ("cor", ""), ("tecido", "")]  # por tipo, termo e produto
+    respostas = iter(["n", "Sim", "?"])
+    marcado = "\n".join(f"{PERGUNTA} {next(respostas)}" if linha.startswith(PERGUNTA) else linha
+                        for linha in texto.splitlines())
+    assert ler_marcas(marcado) == [("categoria", "n"), ("cor", "s"), ("tecido", "?")]
+
+    r = precisao([("cor", "s"), ("cor", "s"), ("cor", "n"), ("tecido", "?"), ("tecido", ""), ("tecido", "x")])
+    assert {k: r["total"][k] for k in ("s", "n", "?", "por marcar")} == {"s": 2, "n": 1, "?": 1, "por marcar": 2}
+    assert r["total"]["precisao"] == pytest.approx(2 / 3)
+    assert r["cor"]["ic95"] == pytest.approx(proportion_confint(2, 3, alpha=0.05, method="wilson"))
+    assert r["tecido"]["precisao"] is None and r["tecido"]["ic95"] is None
 
 
 # ====================================================================== 2. MongoDB e DW temporários
