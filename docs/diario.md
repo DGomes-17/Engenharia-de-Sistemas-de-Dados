@@ -85,3 +85,38 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
   - commit e PR do ramo, quando Diogo Borges pedir;
   - escrever os cap. 5–7 e 9 e acrescentar Hou et al. (2024) à bibliografia (semana de 30/11);
   - criar `docs/rastreabilidade.md`, pedido pelo `CLAUDE.md` mas ainda inexistente.
+
+## 2026-11-09 (fecho) — Amostra de validação, commits e PR da P-01
+
+- **Feito:**
+  - **Amostra de validação manual refeita:**
+    - mantém os mesmos 100 itens: os pares ASIN × termo são iguais aos da versão anterior;
+    - cada item mostra o título completo com o termo a negrito, o excerto quando o termo vem de outro campo, o tipo do atributo e as regras de marcação;
+    - a versão anterior cortava o título aos 90 caracteres e, em alguns itens, escondia o termo.
+  - `verificar_fase9 --precisao` calcula a precisão, s ÷ (s + n), com o IC de 95 % de Wilson, no total e por tipo.
+  - A amostra passa a estar fora do Git (`.gitignore`).
+  - Ramo `p01-reviews-mongodb`:
+    - commits temáticos: auditoria; decisões e defesa; P-01; amostra; este fecho;
+    - PR para o `main`, por integrar.
+- **Decisões:**
+  - **Fase F (cartão das reviews no dashboard 5): não se faz.**
+    - As reviews não têm valor preditivo, por isso um cartão no dashboard de decisão sugeria um uso que não têm.
+    - A demo não precisa dele.
+    - Ficou registada no ADR-0019, em `docs/fase9_reviews.md` §13 e na pergunta 34.
+  - **Amostra fora do Git:** tem títulos de produtos da Amazon, que não se redistribuem; refaz-se com a mesma semente.
+- **Decisões menores:**
+  - mensagens de commit no formato «área: descrição (ID)», como recomendou a auditoria;
+  - a pergunta nova entrou como 34, junto das das reviews, e as antigas 34–36 passaram a 35–37, porque nenhum documento as referia pelo número;
+  - o gerador da amostra recusa substituir um ficheiro já marcado, porque as marcas não estão no Git.
+- **Testes e resultado:**
+  - `tests/test_fase9_reviews.py`: 25 passed (15 unitários e 10 de integração), em 3 min;
+  - `verificar_fase9 --amostra 100`: 14/14, com os 100 pares iguais aos da amostra anterior;
+  - `verificar_fase9 --precisao` com a amostra por marcar: 100 itens (33 de categoria, 48 de cor e 19 de tecido) e código 1, como esperado.
+- **Operação:**
+  - a stack `visuelle` fica parada no fim da sessão, com os volumes;
+  - os volumes da `zaza_auditoria` (5 GB) ficam até pedido em contrário.
+- **Próximos passos:**
+  - Diogo Borges marca as 100 correspondências e corre `--precisao`; o resultado fica no ADR-0019, em `docs/fase9_reviews.md` §9.2 e neste diário;
+  - rever e integrar o PR (D-11), de preferência com «Create a merge commit», para manter os commits;
+  - escrever os cap. 5–7 e 9 e acrescentar Hou et al. (2024) à bibliografia (semana de 30/11);
+  - criar `docs/rastreabilidade.md`.

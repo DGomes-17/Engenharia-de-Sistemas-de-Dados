@@ -157,7 +157,7 @@ Os ADR-R são rascunhos retroativos da auditoria (`docs/auditoria/adr-rascunhos/
   - **Memória:** a extração por blocos de 13 semanas baixou o pico do ETL de 2,7 GB para 0,6 GB.
   - **Valor preditivo:** as reviews não melhoram a previsão. Sozinhas, ficam pior do que o sazonal ingénuo nas 9 combinações. Juntas ao momentum, pioram-no nas 9, comparadas na mesma amostra.
 - **Alternativas rejeitadas:** JSONB no PostgreSQL (mais simples; mantém uma só tecnologia); ler os JSONL diretamente no ETL; não fazer.
-- **Limitações:** ligação à ZAZA só por atributo (pressuposto documentado); reviews como sinal relativo de opinião online, nunca como procura; só 2 tecidos com volume suficiente; correspondência pelo texto, com a precisão ainda por validar à mão; MongoDB num só nó; o Metabase não lê o MongoDB.
+- **Limitações:** ligação à ZAZA só por atributo (pressuposto documentado); reviews como sinal relativo de opinião online, nunca como procura; só 2 tecidos com volume suficiente; correspondência pelo texto, com a precisão ainda por validar à mão; MongoDB num só nó; o Metabase não lê o MongoDB, e as reviews ficam fora dos dashboards porque não têm valor preditivo (decisão de 09/11; pergunta 34).
 - **Como demonstrar:** um documento de produto no `mongosh`, com `details` variável; a agregação de extração; o facto no DW; a 2.ª carga com 0 alterações.
 - **Para dominar:**
   - ler: `docs/fase9_reviews.md` (sobretudo §4, §6 e §10); `docs/decisoes/ADR-0019-reviews-amazon-mongodb.md` (desenho e perguntas do júri);

@@ -305,6 +305,10 @@ python -m pytest tests/test_fase9_reviews.py
   da validação manual (§9.2). 21 dos 88 termos não aparecem nas reviews de vestuário. No tecido, só 2 séries têm
   volume suficiente.
 - **Termos ambíguos excluídos:** os 8 de `TERMOS_AMBIGUOS`, como no Google Trends.
+- **Fora dos dashboards:** as reviews não entram no Metabase, porque a Fase F, opcional, não se fez (decisão de
+  09/11). Não têm valor preditivo (§10), por isso um cartão no dashboard de decisão sugeria um uso que não têm. Além
+  disso, são opinião na Amazon, não procura da empresa. Ficam em `dw.vw_opiniao_atributo` para consulta, e a demo
+  mostra-as no MongoDB e no facto.
 - **Experiência:** só as origens de 2019, que não são independentes entre si. Os intervalos de confiança do
   `A_MOMENTUM` diferem ligeiramente dos da Fase 6 (por exemplo, h = 4: [+0,024; +0,084] em vez de [+0,023; +0,089]).
   O *bootstrap* de `avaliacao.metricas` usa a mesma semente, mas um único gerador para todos os grupos: com mais

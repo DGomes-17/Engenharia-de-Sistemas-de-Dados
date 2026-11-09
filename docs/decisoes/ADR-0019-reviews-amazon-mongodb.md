@@ -66,7 +66,7 @@ Na comparação feita a 2026-11-09, o JSONB (opção B) foi identificado como a 
 - MongoDB num só nó, sem réplicas nem *sharding*: a escalabilidade horizontal fica descrita, não demonstrada;
 - só a janela do Visuelle é carregada (1,29 M de 2,5 M reviews);
 - o texto livre é guardado, mas só é usado através da nota e das contagens;
-- o Metabase não lê o MongoDB: vê apenas o facto do DW;
+- o Metabase não lê o MongoDB; o facto fica no DW, fora dos dashboards (ver «Valor» em «Resultados medidos»);
 - a correspondência é feita com texto em inglês de um marketplace dos EUA e termos de um catálogo italiano: só 2 tecidos têm volume suficiente.
 
 **Pressupostos documentados:** a ligação ao catálogo da ZAZA é só por atributo; as reviews medem a opinião online sobre o atributo, não a procura dos clientes da ZAZA, e usam-se como sinal relativo (variação no tempo), nunca em totais; licença não declarada pelos autores, por isso uso académico, citação e nenhuma redistribuição.
@@ -134,14 +134,15 @@ A decisão mantém-se. Detalhes fixados durante a implementação (`docs/fase9_r
 - **ETL:** 6 402 linhas no facto, de 67 termos ao longo de 173 semanas. Q12 e Q13 com 0 casos. Repetir à mesma data altera 0 linhas.
 - **Validação:**
   - `verificar_fase9` 14/14, incluindo uma recontagem a partir dos ficheiros originais em 3 semanas sorteadas: as 109 combinações termo × semana coincidem;
-  - `tests/test_fase9_reviews.py`: 23 passed;
+  - `tests/test_fase9_reviews.py`: 25 passed, incluindo 2 testes unitários da amostra de validação;
   - a amostra de 10 000 linhas prevista na secção «Validação» foi substituída por ficheiros sintéticos nos testes e pela verificação dos dados reais completos;
-  - falta a verificação manual das 100 correspondências.
+  - falta a verificação manual das 100 correspondências. A amostra está pronta: fica num ficheiro local, fora do Git, porque tem títulos da Amazon, e `verificar_fase9 --precisao` calcula a precisão com o intervalo de Wilson.
 - **Recursos:** o MongoDB chegou a 1,5–1,7 GB (`docker stats`) e o ETL a 0,6 GB com os blocos. O gatilho dos 8 GB não foi acionado, mas a folga é pequena.
 - **Valor:**
   - sozinho, o sinal das reviews (`A_REV`) fica pior do que o sazonal ingénuo nas 9 combinações de tipo e horizonte; em 8 delas, o intervalo de confiança a 95% fica todo abaixo de 0;
   - junto ao momentum, piora-o nas 9 combinações, comparado na mesma amostra;
-  - por isso, as reviews ficam como informação descritiva e os modelos de produção não mudam.
+  - por isso, as reviews ficam como informação descritiva e os modelos de produção não mudam;
+  - também não entram nos dashboards: a Fase F, opcional, não se fez. Um cartão no dashboard de decisão sugeria um uso que as reviews não têm. Ficam em `dw.vw_opiniao_atributo` para consulta.
 
 ## Referências
 
