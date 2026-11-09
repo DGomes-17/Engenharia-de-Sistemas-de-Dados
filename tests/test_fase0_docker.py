@@ -30,9 +30,11 @@ def test_compose_e_valido_e_define_os_dois_servicos():
     r = _docker("config", "--format", "json")
     assert r.returncode == 0, r.stderr
     cfg = json.loads(r.stdout)
-    assert set(cfg["services"]) == {"postgres_origem", "postgres_dw", "metabase"}      # metabase: Fase 7
+    # metabase: Fase 7; mongo_reviews: Fase 9 (ADR-0019)
+    assert set(cfg["services"]) == {"postgres_origem", "postgres_dw", "metabase", "mongo_reviews"}
+    imagens = {"metabase": "metabase/metabase:v0.58.38", "mongo_reviews": "mongo:8.0.34"}
     for nome, servico in cfg["services"].items():
-        assert servico["image"] == ("metabase/metabase:v0.58.38" if nome == "metabase" else "postgres:16")
+        assert servico["image"] == imagens.get(nome, "postgres:16")
         assert "healthcheck" in servico
 
 

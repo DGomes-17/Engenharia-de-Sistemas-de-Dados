@@ -7,7 +7,7 @@ real **Visuelle 2.0**. Integra o histórico de compras e reposições da empresa
 pesquisas online (Google Trends) num Data Warehouse em camadas, calcula indicadores de tendência,
 deteta precocemente produtos em aceleração e prevê a procura por produto e por categoria, cor e tecido.
 
-**Estado:** Fases 0 a 7 concluídas (origem, Data Warehouse, factos internos com carga incremental simulada, Google Trends, indicadores e deteção precoce, previsão por atributo, Metabase com 6 dashboards) · Fase 8 em curso: [auditoria técnica global](docs/auditoria_fase8.md) feita, a aguardar aprovação antes do relatório. Ver [registo de progresso](docs/registo_progresso.md).
+**Estado:** Fases 0 a 7 concluídas (origem, Data Warehouse, factos internos com carga incremental simulada, Google Trends, indicadores e deteção precoce, previsão por atributo, Metabase com 6 dashboards) · Fase 8 em curso: [auditoria técnica global](docs/auditoria_fase8.md) feita, a aguardar aprovação antes do relatório · Fase 9 (reviews da Amazon em MongoDB, fonte semiestruturada, ADR-0019) implementada a 09/11/2026: ver [documentação](docs/fase9_reviews.md). Ver [registo de progresso](docs/registo_progresso.md).
 
 ---
 
@@ -22,6 +22,7 @@ visuelle_origem (PostgreSQL)          visuelle_dw (PostgreSQL)                  
  ├ desconto_semanal                     ctl  ─ execuções, watermarks, quarentena
  └ reposicao
 CSV Google Trends ──ETL──▶ raw
+JSONL Amazon Reviews ─▶ MongoDB reviews_amazon ─ETL─▶ raw   (Fase 9, fonte semiestruturada)
 ```
 
 ## 📁 Estrutura do repositório
@@ -33,18 +34,19 @@ visuelle-tendencias/
 │   └── landing/gtrends/      # cópias datadas do CSV do Google Trends (uma por conteúdo; Fase 4)
 ├── database/
 │   ├── sources/              # origem_schema.sql, origem_indices.sql (Fase 1)
-│   ├── dw/                   # 01–05 (Fase 2), 06 factos internos (3), 07 Google Trends (4), 08 analíticos e 09 ml (5), 10 vistas (6), 11 vistas BI (7)
+│   ├── dw/                   # 01–05 (Fase 2), 06 factos internos (3), 07 Google Trends (4), 08 analíticos e 09 ml (5), 10 vistas (6), 11 vistas BI (7), 12 reviews (9)
 │   └── queries/              # consultas dos 6 dashboards do Metabase (Fase 7)
-├── docker/docker-compose.yml # postgres_origem, postgres_dw, metabase (Fase 7)
+├── docker/docker-compose.yml # postgres_origem, postgres_dw, metabase (Fase 7), mongo_reviews (Fase 9)
 ├── docs/                     # proposta, plano, decisões, documentação por fase, diagramas, relatório
 ├── notebooks/analise_exploratoria/   # testes exploratórios que fundamentaram as decisões
 ├── src/
 │   ├── config.py             # configuração central (.env)
-│   ├── bootstrap/            # importar_origem.py (Fase 1), criar_dw.py (Fase 2)
-│   ├── main_etl.py           # orquestrador do ETL (etapas dimensoes, factos_internos e google_trends)
+│   ├── bootstrap/            # importar_origem.py (Fase 1), criar_dw.py (Fase 2), configurar_mongo.py e importar_reviews.py (Fase 9)
+│   ├── main_etl.py           # orquestrador do ETL (etapas dimensoes, factos_internos, google_trends e reviews)
 │   ├── etl/{extratores,transforms,loaders}/
-│   ├── analise/              # painel, indicadores, variáveis D+14, deteção precoce (Fase 5); previsão e avaliação (Fase 6)
+│   ├── analise/              # painel, indicadores, variáveis D+14, deteção precoce (Fase 5); previsão e avaliação (Fase 6); experiência das reviews (Fase 9)
 │   ├── metabase/             # dashboards como código: especificação e provisionamento pela API (Fase 7)
+│   ├── reviews/              # configuração do MongoDB das reviews: ligação, utilizadores, janela (Fase 9)
 │   └── utils/                # bd.py, integridade.py, controlo.py, quarentena.py, verificar_faseN.py
 ├── modelos/                  # reservada; os modelos são treinados pelo pipeline em cada execução (determinísticos)
 │                             # e os resultados ficam no DW (fact_previsao); a pasta pode estar vazia
@@ -56,8 +58,10 @@ visuelle-tendencias/
 
 ## 🚀 Utilização
 
-Pré-requisitos: Docker Desktop, Python (versão testada: 3.14; o mínimo declarado, 3.10, não foi testado) e a pasta
-do Visuelle 2.0 ao lado do repositório (`../visuelle2/visuelle2`) ou indicada em `DADOS_ORIGEM_DIR`.
+Pré-requisitos: Docker Desktop, Python (versão testada: 3.14; o mínimo declarado, 3.11, exigido pelo pymongo 4.19,
+não foi testado) e a pasta do Visuelle 2.0 ao lado do repositório (`../visuelle2/visuelle2`) ou indicada em
+`DADOS_ORIGEM_DIR`. Para a Fase 9, os dois ficheiros do Amazon Reviews 2023 em `../amazon_reviews_2023` ou em
+`DADOS_REVIEWS_DIR` (ver [fontes de dados](data/sources/README.md)).
 
 ```powershell
 # 1. Configuração
@@ -103,11 +107,20 @@ docker compose --env-file .env -f docker/docker-compose.yml up -d metabase
 python -m src.metabase.provisionar           # cria/atualiza a ligação e os 6 dashboards (idempotente)
 python -m src.utils.verificar_fase7          # verificação só de leitura
 
-# 10. Testes de aceitação — verificação normal
+# 10. Reviews da Amazon em MongoDB (Fase 9, ADR-0019) — fonte semiestruturada; ficheiros em DADOS_REVIEWS_DIR
+docker compose --env-file .env -f docker/docker-compose.yml up -d mongo_reviews
+python -m src.bootstrap.configurar_mongo     # utilizadores (carga e só leitura), coleções e índices (idempotente)
+python -m src.bootstrap.importar_reviews     # verifica o manifesto e carrega a janela do Visuelle (idempotente)
+python -m src.bootstrap.criar_dw --atualizar # aplica 12_reviews.sql
+python -m src.main_etl --etapa reviews --modo inicial --data-referencia 2020-02-24
+python -m src.utils.verificar_fase9          # verificação só de leitura (relê os ficheiros originais, ≈ 2 min)
+python -m src.analise.experiencia_reviews --data-referencia 2020-02-24   # valor preditivo (experiência isolada)
+
+# 11. Testes de aceitação — verificação normal
 python -m pytest -m "not lento and not completo"   # bateria rápida (não escreve na origem)
 ```
 
-Os testes rápidos não escrevem na base de origem. Os 4 testes de idempotência (Fases 3 a 6) repetem as cargas
+Os testes rápidos não escrevem na base de origem. Os 5 testes de idempotência (Fases 3 a 6 e 9) repetem as cargas
 no DW principal só para confirmar que os dados de negócio não mudam; deixam registos técnicos (por exemplo, novas
 linhas em `ctl.execucao`).
 
@@ -126,9 +139,9 @@ Parar sem remover contentores nem volumes: `docker compose --env-file .env -f do
 
 | Componente | Tecnologia |
 |---|---|
-| Linguagem | Python (testado com 3.14; mínimo declarado 3.10) |
-| Bases de dados | PostgreSQL 16 (origem e Data Warehouse) |
-| ETL | pandas, SQLAlchemy, psycopg2 |
+| Linguagem | Python (testado com 3.14; mínimo declarado 3.11) |
+| Bases de dados | PostgreSQL 16 (origem e Data Warehouse); MongoDB 8.0 (reviews da Amazon, Fase 9) |
+| ETL | pandas, SQLAlchemy, psycopg2, pymongo |
 | Modelos | scikit-learn, statsmodels |
 | Visualização | Metabase v0.58 (Fase 7) |
 | Infraestrutura | Docker Compose |
@@ -147,6 +160,7 @@ Parar sem remover contentores nem volumes: `docker compose --env-file .env -f do
 - [Fase 5 — Indicadores de tendência e deteção precoce](docs/fase5_analise.md)
 - [Fase 6 — Previsão por atributo e avaliação dos modelos](docs/fase6_previsao.md)
 - [Fase 7 — Metabase e dashboards](docs/fase7_metabase.md)
+- [Fase 9 — Reviews da Amazon em MongoDB](docs/fase9_reviews.md)
 - [Registo de progresso](docs/registo_progresso.md)
 - [Passagem de contexto para um novo chat](docs/contexto_novo_chat.md)
 - [Fontes de dados](data/sources/README.md)

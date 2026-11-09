@@ -162,6 +162,14 @@ _COLUNAS_FACTO = {
            FROM stg.interesse_pesquisa s
            JOIN dw.dim_atributo a ON a.termo_pesquisa = s.termo AND a.atributo_key > 0
            JOIN dw.dim_data d     ON d.data = s.semana"""),
+    "dw.fact_opiniao_atributo": (
+        ["atributo_key", "data_key"],
+        ["n_reviews", "n_produtos", "soma_notas", "n_positivas", "n_verificadas", "n_reviews_vestuario_semana"],
+        """SELECT a.atributo_key, d.data_key, s.n_reviews, s.n_produtos, s.soma_notas, s.n_positivas, s.n_verificadas,
+                  s.n_reviews_vestuario_semana, :e
+           FROM stg.opiniao_atributo s
+           JOIN dw.dim_atributo a ON a.termo_pesquisa = s.termo AND a.atributo_key > 0
+           JOIN dw.dim_data d     ON d.data = s.semana"""),
 }
 
 # Consultas Q08: registos de stg sem correspondência numa dimensão (não são carregados)
@@ -244,6 +252,18 @@ def interesse_sem_dimensao(conn: Connection) -> pd.DataFrame:
         SELECT s.termo, count(*) AS semanas, bool_or(a.atributo_key IS NULL) AS sem_atributo,
                bool_or(d.data_key IS NULL) AS sem_data, min(s.semana)::text AS primeira, max(s.semana)::text AS ultima
         FROM stg.interesse_pesquisa s
+        LEFT JOIN dw.dim_atributo a ON a.termo_pesquisa = s.termo AND a.atributo_key > 0
+        LEFT JOIN dw.dim_data d     ON d.data = s.semana
+        WHERE a.atributo_key IS NULL OR d.data_key IS NULL
+        GROUP BY s.termo ORDER BY s.termo"""), conn)
+
+
+def opiniao_sem_dimensao(conn: Connection) -> pd.DataFrame:
+    """Linhas de stg.opiniao_atributo (reviews) cujo termo ou semana não existem nas dimensões (Q08), por termo."""
+    return pd.read_sql(text("""
+        SELECT s.termo, count(*) AS semanas, sum(s.n_reviews) AS reviews, bool_or(a.atributo_key IS NULL) AS sem_atributo,
+               bool_or(d.data_key IS NULL) AS sem_data, min(s.semana)::text AS primeira, max(s.semana)::text AS ultima
+        FROM stg.opiniao_atributo s
         LEFT JOIN dw.dim_atributo a ON a.termo_pesquisa = s.termo AND a.atributo_key > 0
         LEFT JOIN dw.dim_data d     ON d.data = s.semana
         WHERE a.atributo_key IS NULL OR d.data_key IS NULL

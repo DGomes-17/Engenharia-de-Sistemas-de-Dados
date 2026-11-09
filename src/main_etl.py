@@ -6,6 +6,8 @@ Etapas:
                        fact_compra, fact_reposicao e fact_relatorio_vendas, uma fonte de cada vez
   * google_trends    (Fase 4) — fonte externa: lê vis2_gtrends_data.csv (verificado contra o manifesto),
                        guarda a cópia datada em data/landing/gtrends e carga fact_interesse_pesquisa
+  * reviews          (Fase 9) — fonte semiestruturada: extrai do MongoDB (reviews da Amazon carregadas por
+                       src.bootstrap.importar_reviews) e carrega fact_opiniao_atributo (ADR-0019)
 
 Carga incremental SIMULADA (decisão D6 — não é CDC): cada fonte tem um watermark em ctl.watermark
 (maior data de negócio já carregada + data de referência da última carga). Em cada execução só se
@@ -18,6 +20,7 @@ Uso (a partir da raiz do projeto):
     python -m src.main_etl --etapa factos_internos --modo inicial --data-referencia 2020-02-24
     python -m src.main_etl --etapa factos_internos --modo incremental --data-referencia 2020-03-02
     python -m src.main_etl --etapa google_trends --modo inicial --data-referencia 2020-02-24
+    python -m src.main_etl --etapa reviews --modo inicial --data-referencia 2020-02-24
 
 A data de referência simula "o dia em que o ETL corre": só entra informação com data de
 negócio anterior a ela (por omissão, 2020-02-24 = fim do período de análise).
@@ -27,8 +30,9 @@ from __future__ import annotations
 import argparse
 import sys
 import time
+from collections import Counter
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Callable
 
 import pandas as pd
@@ -42,13 +46,16 @@ from types import SimpleNamespace
 
 from src.etl.extratores import extract_gtrends as gt
 from src.etl.extratores import extract_origem as ext
+from src.etl.extratores import extract_reviews as ext_rev
 from src.etl.loaders import loader
 from src.etl.transforms.transform_compras import transformar_compras
 from src.etl.transforms.transform_gtrends import qualidade_series, transformar_interesse
 from src.etl.transforms.transform_dimensoes import gerar_calendario, transformar_atributos, transformar_produtos
 from src.etl.transforms.transform_relatorio import transformar_relatorio
 from src.etl.transforms.transform_reposicoes import transformar_reposicoes
+from src.etl.transforms.transform_reviews import transformar_reviews
 from src.etl.transforms.validacoes import ResultadoTransformacao
+from src.reviews import MANIFESTO_REVIEWS, ConfigReviews, cliente, config_reviews
 from src.utils import controlo, quarentena
 from src.utils.bd import criar_engine
 
@@ -442,9 +449,131 @@ def etapa_google_trends(data_referencia: date, modo: str = "incremental", cfg: C
         dw.dispose()
 
 
+# ====================================================================== Reviews da Amazon (Fase 9)
+FONTE_REVIEWS = SimpleNamespace(nome="mongo.reviews_amazon", etapa="fact_opiniao_atributo",
+                                facto="dw.fact_opiniao_atributo")
+
+
+def _contar_factos_reviews(c: Connection) -> int:
+    return c.execute(text("SELECT count(*) FROM (SELECT 1 FROM dw.fact_opiniao_atributo LIMIT 1) x")).scalar_one()
+
+
+def etapa_reviews(data_referencia: date, modo: str = "incremental", cfg: Config | None = None,
+                  cfg_reviews: ConfigReviews | None = None, db=None, manifesto: Path = MANIFESTO_REVIEWS,
+                  apos_carga: Callable[[Connection], None] | None = None) -> dict[str, int]:
+    """Reviews da Amazon: MongoDB -> DW numa única transação (raw -> stg -> facto + quarentena + watermark).
+
+    Precisa de dim_atributo (etapa dimensoes) e de uma carga no MongoDB feita a partir dos ficheiros do
+    manifesto (python -m src.bootstrap.importar_reviews). Lê o MongoDB com o utilizador só de leitura.
+    `db` e `manifesto` permitem aos testes usar uma base e ficheiros temporários; `apos_carga` simula uma falha
+    depois do facto.
+    """
+    from pymongo.errors import PyMongoError
+
+    t0 = time.perf_counter()
+    cfg = cfg or carregar_config()
+    cr = cfg_reviews or config_reviews()
+    ref, fonte = data_referencia, FONTE_REVIEWS
+    dw = criar_engine(cfg.dw)
+    ligacao = None
+    try:
+        with dw.connect() as c:          # verificações prévias, só leitura: nada é escrito se falharem
+            _verificar_modo(controlo.ler_estado_watermark(c, fonte.nome, bloquear=False),
+                            _contar_factos_reviews(c), fonte, modo, ref)
+            termos = [t for (t,) in c.execute(text(
+                "SELECT termo_pesquisa FROM dw.dim_atributo WHERE termo_pesquisa IS NOT NULL "
+                "AND NOT termo_ambiguo AND atributo_key > 0 ORDER BY 1"))]
+        if not termos:
+            raise CargaRecusada("dim_atributo ainda não tem termos: corra primeiro a etapa dimensoes.")
+        if db is None:
+            ligacao = cliente(cr, "leitura")
+            db = ligacao[cr.base]
+        try:
+            carga = ext_rev.ultima_carga(db, manifesto)
+        except ext_rev.CargaMongoInvalida as erro:
+            raise CargaRecusada(str(erro)) from None
+        except PyMongoError as erro:
+            raise CargaRecusada(f"MongoDB inacessível ({cr.host}:{cr.porta}): {erro}") from None
+        execucao_id = controlo.iniciar_execucao(dw, "etl", fonte.etapa, modo, ref, {
+            "data_referencia": ref.isoformat(), "fonte": fonte.nome, "carga_mongo": str(carga["_id"]),
+            "sha256": carga["sha256"]})
+    except Exception:
+        dw.dispose()
+        if ligacao is not None:
+            ligacao.close()
+        raise
+    try:
+        with dw.begin() as c:
+            c.execute(text("SELECT pg_advisory_xact_lock(hashtext(:f))"), {"f": "etl:" + fonte.nome})
+            estado = controlo.ler_estado_watermark(c, fonte.nome)
+            _verificar_modo(estado, _contar_factos_reviews(c), fonte, modo, ref)
+
+            # ---- janela [início, fim): semanas terminadas na referência e posteriores ao watermark
+            inicio, fim = ext_rev.janela(ref, estado.ultima_data_negocio if estado else None)
+            vazia = inicio is not None and inicio >= fim          # nenhuma semana nova terminou
+
+            # ---- por blocos de semanas (memória limitada): raw (projeção extraída), stg e quarentena (Q11–Q13)
+            c.execute(text("TRUNCATE stg.opiniao_atributo"))
+            n_reviews = n_raw = n_raw_produtos = n_stg = n_q = 0
+            asins: set[str] = set()
+            regras: Counter[str] = Counter()
+            partes = ext_rev.blocos(inicio, fim)
+            for b_inicio, b_fim in partes:
+                reviews = ext_rev.extrair_reviews(db, b_inicio, b_fim)
+                produtos = ext_rev.extrair_produtos(db, b_inicio, b_fim)
+                n_reviews += len(reviews)
+                asins.update(produtos["parent_asin"])
+                n_raw += loader.copiar(c, "raw.reviews_amazon", ext_rev.reviews_para_raw(reviews, execucao_id))
+                c.execute(text("TRUNCATE stg.produtos_amazon"))
+                loader.copiar(c, "stg.produtos_amazon", ext_rev.produtos_para_raw(produtos, execucao_id))
+                n_raw_produtos += c.execute(text("""
+                    INSERT INTO raw.produtos_amazon (parent_asin, conteudo_sha256, execucao_id, tem_metadados, titulo,
+                                                     categorias, caracteristicas, detalhes)
+                    SELECT parent_asin, conteudo_sha256, execucao_id, tem_metadados, titulo, categorias,
+                           caracteristicas, detalhes
+                    FROM stg.produtos_amazon ON CONFLICT DO NOTHING""")).rowcount
+                resultado = transformar_reviews(reviews, produtos, termos)
+                n_stg += loader.copiar(c, "stg.opiniao_atributo", resultado.stg)
+                for p in resultado.problemas:
+                    n_q += quarentena.enviar(c, execucao_id, p.regra, fonte.nome, fonte.facto, p.registos,
+                                             p.colunas_chave, p.coluna_detalhe)
+                regras.update(resultado.contagens())
+                del reviews, produtos, resultado          # liberta o bloco antes de extrair o seguinte
+            _log(f"{fonte.nome}: {n_reviews:,d} reviews e {len(asins):,d} produtos extraídos do MongoDB em "
+                 f"{len(partes)} blocos (semanas de {inicio or 'início'} a {fim - timedelta(days=7)}; "
+                 f"referência {ref})", t0)
+
+            # ---- Q08 e facto
+            sem_dim = loader.opiniao_sem_dimensao(c)
+            if not sem_dim.empty:
+                n_q += quarentena.enviar(c, execucao_id, "Q08", fonte.nome, fonte.facto, sem_dim, ["termo"])
+            n_facto = loader.carregar_facto(c, fonte.facto, execucao_id)
+            if apos_carga:
+                apos_carga(c)
+
+            # ---- watermark na MESMA transação: última semana terminada processada
+            novo_wm = None if vazia else datetime.combine(fim - timedelta(days=7), datetime.min.time())
+            controlo.atualizar_watermark(c, fonte.nome, novo_wm, execucao_id, ref)
+        _log(f"{fonte.facto}: {n_facto:,d} linhas inseridas/alteradas, {n_q} deteções na quarentena (COMMIT)", t0)
+        resumo = {"reviews": n_reviews, "produtos": len(asins), "raw": n_raw, "raw_produtos_novos": n_raw_produtos,
+                  "stg": n_stg, "facto": n_facto, "quarentena": n_q,
+                  **{f"q_{k}": v for k, v in sorted(regras.items())}, "q_Q08": len(sem_dim)}
+        controlo.terminar_execucao(dw, execucao_id, "sucesso", linhas_lidas=n_reviews,
+                                   linhas_carregadas=n_facto, linhas_quarentena=n_q, mensagem=str(resumo))
+        return resumo
+    except Exception as erro:
+        controlo.registar_erro(dw, execucao_id, fonte.etapa, erro)
+        controlo.terminar_execucao(dw, execucao_id, "falha", mensagem=str(erro)[:500])
+        raise
+    finally:
+        dw.dispose()
+        if ligacao is not None:
+            ligacao.close()
+
+
 ETAPAS = {"dimensoes": etapa_dimensoes, "factos_internos": etapa_factos_internos,
-          "google_trends": etapa_google_trends}
-COM_MODO = ("factos_internos", "google_trends")
+          "google_trends": etapa_google_trends, "reviews": etapa_reviews}
+COM_MODO = ("factos_internos", "google_trends", "reviews")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -453,7 +582,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--data-referencia", type=date.fromisoformat, default=DATA_REFERENCIA_PADRAO,
                         help="data de referência simulada (AAAA-MM-DD), por omissão 2020-02-24")
     parser.add_argument("--modo", choices=MODOS, default=None,
-                        help="factos_internos e google_trends: 'inicial' (primeira carga) ou 'incremental' (seguintes)")
+                        help="factos_internos, google_trends e reviews: 'inicial' (primeira carga) ou 'incremental' (seguintes)")
     args = parser.parse_args(argv)
     if args.etapa in COM_MODO:
         if args.modo is None:
@@ -465,7 +594,7 @@ def main(argv: list[str] | None = None) -> int:
             return 2
     else:
         if args.modo is not None:
-            parser.error("--modo só se aplica às etapas factos_internos e google_trends")
+            parser.error("--modo só se aplica às etapas factos_internos, google_trends e reviews")
         resumo = etapa_dimensoes(args.data_referencia)
     print("\nResumo:")
     for nome, n in resumo.items():

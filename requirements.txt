@@ -1,4 +1,4 @@
-# Dependências Python do projeto (Python 3.10+).
+# Dependências Python do projeto (Python 3.11+; o pymongo 4.19 exige-o).
 # Instalação: python -m pip install -r requirements.txt
 
 # Configuração
@@ -7,6 +7,7 @@ python-dotenv>=1.0,<2
 # Acesso às bases de dados (ETL e análise)
 SQLAlchemy>=2.0,<3
 psycopg2-binary>=2.9,<3
+pymongo>=4.19,<5          # reviews da Amazon em MongoDB (Fase 9, ADR-0019)
 
 # Transformação e análise de dados
 pandas>=2.1,<4

@@ -47,18 +47,23 @@ MIN_ETS = 104
 SINAIS = {"A_MOMENTUM": ["s2"], "A_MOMENTUM_ACEL": ["s2", "s3"], "A_GT": ["g1"], "A_MOMENTUM_GT": ["s2", "g1"]}
 COM_GT = {"A_GT", "A_MOMENTUM_GT"}
 MODELOS = ["A_B0_PURO", "A_B0_CONST", "A_ETS"] + list(SINAIS)
+COLUNAS_SINAIS = {"s2": "momentum_14d", "s3": "aceleracao_7d", "g1": "interesse_homologo_gt"}
+# sinal sem o qual o modelo não faz previsão (sem índice na origem, como o Google Trends depois de 2019-12-16)
+OBRIGATORIOS = {codigo: "g1" for codigo in COM_GT}
 
 
-def series(tendencia: pd.DataFrame) -> dict[str, dict[str, pd.DataFrame]]:
-    """Por tipo de atributo: matrizes semana x termo de y, momentum, aceleração e GT (índice contínuo)."""
+def series(tendencia: pd.DataFrame, extra: dict[str, str] | None = None) -> dict[str, dict[str, pd.DataFrame]]:
+    """Por tipo de atributo: matrizes semana x termo de y, momentum, aceleração e GT (índice contínuo).
+
+    `extra` acrescenta sinais {nome: coluna de `tendencia`} (ex.: a experiência das reviews da Fase 9)."""
     t = tendencia.copy()
     t["y"] = np.log(t["intensidade"] + EPS)
+    colunas = COLUNAS_SINAIS | (extra or {})
     out = {}
     for tipo, g in t.groupby("tipo"):
         idx = pd.date_range(g["semana"].min(), g["semana"].max(), freq="7D")
         piv = lambda col: g.pivot(index="semana", columns="atributo_key", values=col).reindex(idx)
-        out[tipo] = {"y": piv("y"), "s2": piv("momentum_14d"), "s3": piv("aceleracao_7d"),
-                     "g1": piv("interesse_homologo_gt")}
+        out[tipo] = {"y": piv("y"), **{nome: piv(coluna) for nome, coluna in colunas.items()}}
     return out
 
 
@@ -72,6 +77,7 @@ def selecionar_termos(m: dict[str, pd.DataFrame]) -> list[int]:
 def tabela_origens(m: dict[str, pd.DataFrame], termos: list[int], h: int) -> pd.DataFrame:
     """Uma linha por termo x origem: alvo, y real, sazonal ingénuo e sinais (linha da semana t - 7)."""
     y, ultimo = m["y"], m["y"].index.max()
+    sinais = [s for s in m if s != "y"]
     linhas = []
     for t in pd.date_range(INICIO_ORIGENS, ultimo, freq="7D"):
         alvo = t + h * W
@@ -80,30 +86,31 @@ def tabela_origens(m: dict[str, pd.DataFrame], termos: list[int], h: int) -> pd.
         linhas.append(pd.DataFrame({
             "atributo_key": termos, "origem": t, "alvo": alvo,
             "y": y.loc[alvo, termos].to_numpy(), "y_naive": y.reindex([alvo - 52 * W])[termos].to_numpy()[0],
-            **{s: m[s].reindex([t - W])[termos].to_numpy()[0] for s in ("s2", "s3", "g1")}}))
+            **{s: m[s].reindex([t - W])[termos].to_numpy()[0] for s in sinais}}))
     d = pd.concat(linhas, ignore_index=True).dropna(subset=["y", "y_naive"])
     treino_inicial = d["origem"] < INICIO_TESTE                    # padronização só com o período de treino
-    for s in ("s2", "s3", "g1"):
+    for s in sinais:
         sd = d[treino_inicial].groupby("atributo_key")[s].std()
         d[s + "_z"] = d[s] / d["atributo_key"].map(sd).replace(0, np.nan)
     return d.reset_index(drop=True)
 
 
-def _regressoes(d: pd.DataFrame) -> pd.DataFrame:
+def _regressoes(d: pd.DataFrame, sinais: dict[str, list[str]] = SINAIS,
+                obrigatorios: dict[str, str] = OBRIGATORIOS) -> pd.DataFrame:
     """Previsões dos modelos de regressão e do B0 (puro e com constante), reajuste mensal."""
     teste = d[d["origem"] >= INICIO_TESTE]
     saida = [teste.assign(modelo_codigo="A_B0_PURO", previsto=teste["y_naive"], corte=teste["origem"])]
     for _, bloco in teste.groupby(teste["origem"].dt.to_period("M")):
         corte = bloco["origem"].min()
         treino = d[d["alvo"] < corte]                              # alvo já terminado no corte
-        modelos = {"A_B0_CONST": []} | {k: [c + "_z" for c in v] for k, v in SINAIS.items()}
+        modelos = {"A_B0_CONST": []} | {k: [c + "_z" for c in v] for k, v in sinais.items()}
         for codigo, cols in modelos.items():
             tr = treino.dropna(subset=cols)
             X = np.column_stack([np.ones(len(tr))] + [tr[c] for c in cols])
             coef = np.linalg.lstsq(X, tr["y"] - tr["y_naive"], rcond=None)[0]
             b = bloco
-            if codigo in COM_GT:
-                b = bloco[bloco["g1"].notna()]                     # sem GT na origem: sem previsão
+            if codigo in obrigatorios:
+                b = bloco[bloco[obrigatorios[codigo]].notna()]     # sem o sinal na origem: sem previsão
             Xb = np.column_stack([np.ones(len(b))] + [b[c].fillna(0) for c in cols])
             saida.append(b.assign(modelo_codigo=codigo, previsto=b["y_naive"] + Xb @ coef, corte=corte))
     return pd.concat(saida, ignore_index=True)
@@ -149,16 +156,20 @@ def _ets(d: pd.DataFrame, cache: dict) -> pd.DataFrame:
     return t.assign(modelo_codigo="A_ETS", previsto=prev, corte=t["origem"])     # ETS reajustado em cada origem
 
 
-def prever(tendencia: pd.DataFrame, com_ets: bool = True) -> pd.DataFrame:
-    """Previsões de todos os modelos, tipos e horizontes (origens de teste: de 2019-01-07 em diante)."""
+def prever(tendencia: pd.DataFrame, com_ets: bool = True, sinais: dict[str, list[str]] = SINAIS,
+           obrigatorios: dict[str, str] = OBRIGATORIOS, extra: dict[str, str] | None = None) -> pd.DataFrame:
+    """Previsões de todos os modelos, tipos e horizontes (origens de teste: de 2019-01-07 em diante).
+
+    Por omissão, os modelos de produção da Fase 6. `sinais`, `obrigatorios` e `extra` permitem experiências
+    com outros sinais (Fase 9, reviews) sem alterar esses modelos."""
     saida = []
-    for tipo, m in series(tendencia).items():
+    for tipo, m in series(tendencia, extra).items():
         termos = selecionar_termos(m)
         origens = pd.date_range(INICIO_TESTE, m["y"].index.max(), freq="7D")
         cache = ets_por_origem(m, termos, origens) if com_ets else {}
         for h in HORIZONTES:
             d = tabela_origens(m, termos, h)
-            partes = [_regressoes(d)] + ([_ets(d, cache)] if com_ets else [])
+            partes = [_regressoes(d, sinais, obrigatorios)] + ([_ets(d, cache)] if com_ets else [])
             p = pd.concat(partes, ignore_index=True)
             saida.append(p.assign(tipo=tipo, horizonte=h))
     p = pd.concat(saida, ignore_index=True)

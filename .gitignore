@@ -4,6 +4,7 @@
 # Dados (os CSV originais ficam fora do repositório; ver data/sources/README.md)
 data/sources/*.csv
 !data/sources/manifesto_sha256.csv
+!data/sources/manifesto_reviews_sha256.csv
 data/landing/**
 !data/landing/**/.gitkeep
 
