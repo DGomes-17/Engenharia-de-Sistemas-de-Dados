@@ -120,3 +120,30 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
   - rever e integrar o PR (D-11), de preferência com «Create a merge commit», para manter os commits;
   - escrever os cap. 5–7 e 9 e acrescentar Hou et al. (2024) à bibliografia (semana de 30/11);
   - criar `docs/rastreabilidade.md`.
+
+## 2026-11-10 — Validação da amostra de correspondências (P-01)
+
+- **Feito:**
+  - Validação das 100 correspondências produto × termo da amostra:
+    - Diogo Borges marcou 23 itens: os 17 primeiros e 6 dos 7 que têm o termo fora do título;
+    - o modelo de linguagem Claude Opus 5.5 marcou os outros 77, a pedido dele, com uma justificação por item.
+  - O resultado ficou registado:
+    - em `docs/fase9_reviews.md` (§9.2 e §13), no ADR-0019 e em `docs/ideias.md`;
+    - nas notas (bloco 8) e na nova pergunta 35.
+- **Decisões:**
+  - **Validação mista, declarada:** Diogo Borges considerou que, com o termo no título, a correspondência é quase sempre certa, e pediu ao modelo que marcasse o resto. O relatório diz quem marcou o quê. Os dois conjuntos não se sobrepõem, por isso não há concordância medida.
+  - **Termos e filtro sem alterações:** 4 falsos positivos em 100 não justificam mexer agora. Ficam como melhorias possíveis: procurar «t-shirt dress» antes de «shirt dress» e excluir meias de liga e collants do filtro.
+- **Decisões menores:**
+  - o #59 («blue» numa lista de palavras-chave) fica com «s», como Diogo Borges o marcou, e é referido como caso discutível;
+  - a pergunta nova ficou com o número 35, junto das das reviews, e as antigas 35–37 passaram a 36–38.
+- **Testes e resultado:**
+  - `verificar_fase9 --precisao`:
+    - 100 itens, 96 «s» e 4 «n»: precisão de 96,0 % [IC 95 %: 90,2 %; 98,4 %], com código 0;
+    - por tipo: categoria 30/33, cor 48/48 e tecido 18/19.
+  - Contagem à parte, pelo sítio do termo: 89/93 no título e 7/7 fora do título.
+  - Contagem à parte, por quem marcou: Diogo Borges 23/23 e o modelo 73/77.
+  - O código não mudou, por isso não se correu o pytest.
+- **Próximos passos:**
+  - rever e integrar o PR #1 (D-11);
+  - escrever os cap. 5–7 e 9 e acrescentar Hou et al. (2024) à bibliografia (semana de 30/11);
+  - criar `docs/rastreabilidade.md`.

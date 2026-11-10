@@ -4,8 +4,8 @@
 [ADR-0019](decisoes/ADR-0019-reviews-amazon-mongodb.md). Verificação: `verificar_fase9` 14/14;
 `tests/test_fase9_reviews.py` 25 passed; bateria rápida (`-m "not lento and not completo"`, com o Metabase ligado):
 224 passed, 7 deselected, em 32 min, antes dos 2 testes unitários da amostra (§8). Sem regressões:
-`verificar_fase4` 30/30, `verificar_fase5` 18/18, `verificar_fase6` 13/13, `verificar_fase7` 12/12. Falta a validação manual da amostra de 100
-correspondências (§9.2), feita por Diogo Borges.
+`verificar_fase4` 30/30, `verificar_fase5` 18/18, `verificar_fase6` 13/13, `verificar_fase7` 12/12. Validação da
+amostra de 100 correspondências (§9.2): precisão de 96 % [90,2 %; 98,4 %].
 
 ## 1. Objetivo
 
@@ -206,15 +206,47 @@ tecido. O ficheiro fica fora do Git (`.gitignore`), porque tem títulos de produ
 refazê-lo. Cada item mostra o título completo, com o termo a negrito, e o excerto onde o termo aparece quando não
 está no título.
 
-Diogo Borges marca cada item segundo as regras no topo do ficheiro:
+Cada item é marcado segundo as regras no topo do ficheiro:
 - «s»: o termo descreve o produto;
 - «n»: o termo não descreve o produto;
 - «?»: o texto não chega para decidir, e o item fica fora da conta.
 
 `python -m src.utils.verificar_fase9 --precisao` calcula a precisão, s ÷ (s + n), com o intervalo de confiança de 95 %
-de Wilson, no total e por tipo. A precisão entra aqui e no ADR-0019. Se houver muitos falsos positivos, o ADR manda
-rever o filtro de vestuário e os termos. Para não se perderem marcas, o gerador recusa substituir um ficheiro já
-marcado. **Estado:** amostra pronta para marcar (09/11).
+de Wilson, no total e por tipo. Para não se perderem marcas, o gerador recusa substituir um ficheiro já marcado.
+
+**Quem marcou (10/11/2026):**
+- Diogo Borges marcou 23 itens: os 17 primeiros, todos de categoria, e 6 dos 7 que têm o termo fora do título.
+- O modelo de linguagem Claude Opus 5.5 marcou os outros 77, a pedido de Diogo Borges, com uma justificação curta
+  por item.
+- Os dois conjuntos não se sobrepõem, por isso não há medida de concordância entre eles.
+
+**Resultado:**
+
+| Grupo | Itens | «s» | «n» | Precisão | IC 95 % (Wilson) |
+|---|---|---|---|---|---|
+| Total | 100 | 96 | 4 | 96,0 % | 90,2 %–98,4 % |
+| Categoria | 33 | 30 | 3 | 90,9 % | 76,4 %–96,9 % |
+| Cor | 48 | 48 | 0 | 100 % | 92,6 %–100 % |
+| Tecido | 19 | 18 | 1 | 94,7 % | 75,4 %–99,1 % |
+
+Nenhum item ficou com «?».
+- **Onde está o termo:** 93 dos 100 itens têm o termo no título, e 89 desses estão certos. Os outros 7 têm-no
+  noutros campos, e estão todos certos.
+- **Os 4 erros:** estão todos no título e foram todos marcados pelo modelo.
+  - Três têm outro sentido:
+    - «shirt dress» foi apanhado dentro de «T-Shirt Dress» (#18 e #20), e um vestido-T-shirt não é um
+      vestido-camisa;
+    - «shorts» foi apanhado num macacão curto, em «Top Shorts Rompers» (#24).
+  - O quarto vem do filtro de vestuário: umas meias de liga com «Lace Top» passaram como vestuário (#95), porque as
+    meias de liga e os collants não estão nas exclusões.
+- **Caso discutível:** no #59, o «blue» vem de uma lista de palavras-chave nas características. Diogo Borges
+  marcou-o «s».
+- **Conclusão:**
+  - Com 96 % de precisão, o resultado negativo de §10 dificilmente se explica por falsos positivos na
+    correspondência.
+  - Não são falsos positivos suficientes para rever os termos agora.
+  - Ficam como melhorias possíveis: procurar «t-shirt dress» antes de «shirt dress» e excluir meias de liga e
+    collants do filtro.
 
 ## 10. Valor preditivo (experiência isolada)
 
@@ -301,9 +333,13 @@ python -m pytest tests/test_fase9_reviews.py
 
 - **Ligação só por atributo:** as reviews são de clientes da Amazon dos EUA, não da Nuna Lie nem da ZAZA. Mostram a
   opinião online sobre o atributo, não as vendas.
-- **Correspondência pelo texto:** o filtro de vestuário e os termos são listas fixas, em inglês. A precisão depende
-  da validação manual (§9.2). 21 dos 88 termos não aparecem nas reviews de vestuário. No tecido, só 2 séries têm
-  volume suficiente.
+- **Correspondência pelo texto:**
+  - o filtro de vestuário e os termos são listas fixas, em inglês;
+  - na amostra de 100, a precisão é de 96 % [90,2 %; 98,4 %] (§9.2), mas a amostra só mede os falsos positivos,
+    não as correspondências que faltam;
+  - nenhuma validação pelo texto resolve as variantes: um anúncio (`parent_asin`) pode juntar várias cores, e uma
+    review contada numa cor pode ser de outra variante, o que afeta sobretudo as cores;
+  - 21 dos 88 termos não aparecem nas reviews de vestuário, e no tecido só 2 séries têm volume suficiente.
 - **Termos ambíguos excluídos:** os 8 de `TERMOS_AMBIGUOS`, como no Google Trends.
 - **Fora dos dashboards:** as reviews não entram no Metabase, porque a Fase F, opcional, não se fez (decisão de
   09/11). Não têm valor preditivo (§10), por isso um cartão no dashboard de decisão sugeria um uso que não têm. Além

@@ -164,17 +164,21 @@
 - **Resposta:** porque a experiência mostrou que não melhoram a previsão. Sozinhas, ficam pior do que o sazonal ingénuo nas 9 combinações; juntas ao momentum, pioram-no nas 9, comparadas na mesma amostra. Um cartão no dashboard de decisão sugeria um uso que não têm, e são opinião na Amazon, não procura da ZAZA. Ficam no DW como informação descritiva (`dw.vw_opiniao_atributo`), e a demo mostra-as no MongoDB e no facto. Só entram num dashboard se uma nova experiência mostrar valor, com uma decisão nova.
 - **Evidência:** `docs/fase9_reviews.md` §10 e §13; ADR-0019, «Resultados medidos»; `docs/diario.md` (09/11, fecho).
 
+**35. Como sabem que a correspondência pelo texto está certa? (bloco 8)**
+- **Resposta:** medimos a precisão numa amostra sorteada de 100 correspondências: 96 % [IC 95 %: 90,2 %; 98,4 %]. Diogo Borges marcou 23 itens e um modelo de linguagem marcou os outros 77, com uma justificação por item; isso está declarado. A correspondência em si é feita por regras de texto, não pelo modelo, que só julgou o resultado. Os 4 erros vêm de termos compostos com outro sentido («T-Shirt Dress» não é um «shirt dress») e de meias de liga que passaram o filtro de vestuário. A amostra não mede as correspondências que faltam nem as variantes: um anúncio pode juntar várias cores.
+- **Evidência:** `docs/fase9_reviews.md` §9.2 e §13; `python -m src.utils.verificar_fase9 --precisao`.
+
 ## Classificação das fontes e requisitos
 
-**35. Os CSV têm valores impossíveis e linhas inválidas: não são semiestruturados? (bloco 6)**
+**36. Os CSV têm valores impossíveis e linhas inválidas: não são semiestruturados? (bloco 6)**
 - **Resposta:** não. Classificamos pelo modelo de dados, não pela qualidade: os CSV têm o mesmo esquema em todas as linhas e carregam diretamente em tabelas relacionais. Os valores impossíveis (por exemplo, 3 386 unidades negativas) são um problema de veracidade, tratado pelas regras Q01 a Q10. Ressalva: o CSV não impõe tipos, por isso o ETL valida-os.
 - **Evidência:** `docs/ideias.md` (P-02); `ctl.regra_qualidade`.
 
-**36. O plano de levantamento foi escrito depois de o sistema estar construído. Não é um plano feito a posteriori? (bloco 9)**
+**37. O plano de levantamento foi escrito depois de o sistema estar construído. Não é um plano feito a posteriori? (bloco 9)**
 - **Resposta:** sim, foi acrescentado a 09/11/2026, depois de a auditoria identificar a falta, e o capítulo não o esconde: o plano (4.1) descreve como seria feito numa empresa real, e o método efetivamente seguido está descrito à parte (4.2). Os RO, RC e RM são apresentados como formalização posterior, não como requisitos levantados antes da implementação.
 - **Evidência:** `docs/relatorio/cap4_requisitos.md` (nota no topo, secções 4.1 e 4.2).
 
-**37. Que requisitos Must não estão cumpridos?**
+**38. Que requisitos Must não estão cumpridos?**
 - **Resposta:** dois estão parciais: RC8 (proteção de dados: falta a política de retenção e os pedidos de eliminação, propostas para produção) e RM1 (recriar o sistema por scripts). A auditoria recriou também o Metabase numa stack isolada, por isso o RM1 pode passar a implementado (C2c-01).
 - **Evidência:** cap. 4, Tabela 4.12; secção 3 do relatório da auditoria.
 - **Falta:** corrigir o estado do RM1 (C2c-01).

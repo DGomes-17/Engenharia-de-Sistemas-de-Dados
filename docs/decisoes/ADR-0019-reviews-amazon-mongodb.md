@@ -80,7 +80,7 @@ Na comparação feita a 2026-11-09, o JSONB (opção B) foi identificado como a 
 - **Idempotência:** segunda carga com 0 documentos inseridos ou modificados no MongoDB e 0 linhas alteradas no DW.
 - **Anti-fuga:** reviews da semana em curso não entram no facto.
 - **Recursos:** tempo da carga completa e memória máxima do contentor MongoDB (`docker stats`), comparados com os valores da auditoria.
-- **Correspondência:** 100 correspondências atributo × produto verificadas à mão.
+- **Correspondência:** 100 correspondências atributo × produto verificadas à mão. Feito a 10/11/2026, com 23 itens marcados à mão e 77 por um modelo de linguagem: ver «Resultados medidos».
 - **Valor:** comparação emparelhada com o mesmo esquema do Google Trends (`src/analise/previsao.py`, modelo `A_GT`), com intervalos de confiança; o resultado é reportado, mesmo que o ganho seja nulo.
 
 ## Como explicar ao professor
@@ -136,7 +136,7 @@ A decisão mantém-se. Detalhes fixados durante a implementação (`docs/fase9_r
   - `verificar_fase9` 14/14, incluindo uma recontagem a partir dos ficheiros originais em 3 semanas sorteadas: as 109 combinações termo × semana coincidem;
   - `tests/test_fase9_reviews.py`: 25 passed, incluindo 2 testes unitários da amostra de validação;
   - a amostra de 10 000 linhas prevista na secção «Validação» foi substituída por ficheiros sintéticos nos testes e pela verificação dos dados reais completos;
-  - falta a verificação manual das 100 correspondências. A amostra está pronta: fica num ficheiro local, fora do Git, porque tem títulos da Amazon, e `verificar_fase9 --precisao` calcula a precisão com o intervalo de Wilson.
+  - amostra de 100 correspondências (10/11/2026): a precisão é de 96 % [IC 95 %: 90,2 %; 98,4 %]. Diogo Borges marcou 23 itens e o modelo de linguagem Claude Opus 5.5 marcou os outros 77, com justificação. Os 4 erros vêm de termos compostos com outro sentido («T-Shirt Dress», «Shorts Rompers») e de meias de liga que passaram o filtro de vestuário. Não são falsos positivos suficientes para rever os termos (`docs/fase9_reviews.md` §9.2).
 - **Recursos:** o MongoDB chegou a 1,5–1,7 GB (`docker stats`) e o ETL a 0,6 GB com os blocos. O gatilho dos 8 GB não foi acionado, mas a folga é pequena.
 - **Valor:**
   - sozinho, o sinal das reviews (`A_REV`) fica pior do que o sazonal ingénuo nas 9 combinações de tipo e horizonte; em 8 delas, o intervalo de confiança a 95% fica todo abaixo de 0;

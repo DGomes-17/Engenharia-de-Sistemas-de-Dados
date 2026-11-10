@@ -153,11 +153,11 @@ Os ADR-R são rascunhos retroativos da auditoria (`docs/auditoria/adr-rascunhos/
   - **Carga:** 1 276 674 reviews únicas e 448 080 produtos na janela de 31/10/2016 a 23/02/2020. As 11 013 reviews repetidas no ficheiro ficam sinalizadas (Q11).
   - **Facto:** 6 402 linhas, de 67 termos ao longo de 173 semanas.
   - **Idempotência:** a 2.ª carga no MongoDB insere e altera 0 documentos, e repetir o ETL altera 0 linhas.
-  - **Validação:** a recontagem a partir dos ficheiros originais coincide com o facto em 3 semanas sorteadas.
+  - **Validação:** a recontagem a partir dos ficheiros originais coincide com o facto em 3 semanas sorteadas. A precisão da correspondência é de 96 % [90,2 %; 98,4 %] numa amostra de 100 (pergunta 35).
   - **Memória:** a extração por blocos de 13 semanas baixou o pico do ETL de 2,7 GB para 0,6 GB.
   - **Valor preditivo:** as reviews não melhoram a previsão. Sozinhas, ficam pior do que o sazonal ingénuo nas 9 combinações. Juntas ao momentum, pioram-no nas 9, comparadas na mesma amostra.
 - **Alternativas rejeitadas:** JSONB no PostgreSQL (mais simples; mantém uma só tecnologia); ler os JSONL diretamente no ETL; não fazer.
-- **Limitações:** ligação à ZAZA só por atributo (pressuposto documentado); reviews como sinal relativo de opinião online, nunca como procura; só 2 tecidos com volume suficiente; correspondência pelo texto, com a precisão ainda por validar à mão; MongoDB num só nó; o Metabase não lê o MongoDB, e as reviews ficam fora dos dashboards porque não têm valor preditivo (decisão de 09/11; pergunta 34).
+- **Limitações:** ligação à ZAZA só por atributo (pressuposto documentado); reviews como sinal relativo de opinião online, nunca como procura; só 2 tecidos com volume suficiente; correspondência pelo texto, com 96 % de precisão numa amostra de 100 (23 marcadas à mão e 77 por um modelo de linguagem), sem resolver as variantes de cor de um anúncio; MongoDB num só nó; o Metabase não lê o MongoDB, e as reviews ficam fora dos dashboards porque não têm valor preditivo (decisão de 09/11; pergunta 34).
 - **Como demonstrar:** um documento de produto no `mongosh`, com `details` variável; a agregação de extração; o facto no DW; a 2.ª carga com 0 alterações.
 - **Para dominar:**
   - ler: `docs/fase9_reviews.md` (sobretudo §4, §6 e §10); `docs/decisoes/ADR-0019-reviews-amazon-mongodb.md` (desenho e perguntas do júri);

@@ -8,7 +8,7 @@ Estados: **Proposta** · **Aprovada** · **Rejeitada** · **Implementada**.
 
 ## P-01 — Fonte semiestruturada: reviews de clientes (Amazon Reviews 2023, Amazon_Fashion)
 
-**Estado:** Aprovada pelo grupo a 2026-11-08 (comunicado por Diogo Borges), com base na recomendação revista da auditoria (D-01a). Armazenamento decidido a 2026-11-09: MongoDB ([ADR-0019](decisoes/ADR-0019-reviews-amazon-mongodb.md), Aceite). **Implementada a 2026-11-09** no ramo `p01-reviews-mongodb`, ainda sem commit: ver [Fase 9](fase9_reviews.md). Falta a validação manual da amostra de 100 correspondências. Resultado da experiência: as reviews não melhoram a previsão e ficam como informação descritiva. **Responsável:** Diogo Borges. **Prazo:** 16–29/11/2026.
+**Estado:** Aprovada pelo grupo a 2026-11-08 (comunicado por Diogo Borges), com base na recomendação revista da auditoria (D-01a). Armazenamento decidido a 2026-11-09: MongoDB ([ADR-0019](decisoes/ADR-0019-reviews-amazon-mongodb.md), Aceite). **Implementada a 2026-11-09** no ramo `p01-reviews-mongodb` (PR #1, por integrar): ver [Fase 9](fase9_reviews.md). Amostra de 100 correspondências validada a 2026-11-10, com precisão de 96 %. Resultado da experiência: as reviews não melhoram a previsão e ficam como informação descritiva. **Responsável:** Diogo Borges. **Prazo:** 16–29/11/2026.
 
 ### O quê e porquê
 
@@ -110,7 +110,7 @@ Detalhe das opções na secção 9 de `docs/auditoria/2026-11-08-auditoria-inici
 
 | Decisão | Opção aprovada | Próxima ação |
 |---|---|---|
-| D-01a | Fonte semiestruturada: reviews Amazon_Fashion com MongoDB (P-01) | ADR-0019 aceite e implementado a 2026-11-09 (`docs/fase9_reviews.md`); falta a validação manual da amostra |
+| D-01a | Fonte semiestruturada: reviews Amazon_Fashion com MongoDB (P-01) | ADR-0019 aceite e implementado a 2026-11-09 (`docs/fase9_reviews.md`); amostra de correspondências validada a 2026-11-10 (precisão de 96 %) |
 | D-01b | Imagens do Visuelle como fonte não estruturada (prioridade 2) | só se houver capacidade depois de 29/11 |
 | D-02 | Velocidade demonstrada em micro-lotes com o ETL existente (data de referência a avançar), sem Kafka | script de demonstração + enquadramento dos 5 V |
 | D-03 | Manter a deteção por produto e medir a antecedência; avaliar os alertas por z-score | métricas novas + texto do cap. 7 |
