@@ -46,7 +46,7 @@ Os ADR-R são rascunhos retroativos da auditoria (`docs/auditoria/adr-rascunhos/
 | 9 | Requisitos e perfis | — (cap. 4) | `docs/relatorio/cap4_requisitos.md` | Tabelas 4.1, 4.2 e 4.13 |
 | 10 | Indicadores e normalização | ADR-0007, ADR-0008 | `src/analise/indicadores.py` | dashboard 1 |
 | 11 | Regras anti-fuga | ADR-0009 | `src/analise/`; testes | testes de perturbação |
-| 12 | Deteção precoce | ADR-R-0010 | `src/analise/deteccao_precoce.py` | dashboard 2 |
+| 12 | Deteção precoce | ADR-0010 | `src/analise/deteccao_precoce.py` | dashboard 2 |
 | 13 | Previsão e avaliação | ADR-R-0011 | `src/analise/previsao.py`, `avaliacao.py` | dashboards 3 e 4 |
 | 14 | Metabase | ADR-0012 | `src/metabase/` | dashboards 1 a 6 |
 | 15 | Testes e reprodutibilidade | ADR-R-0016 | `tests/`, `pytest.ini` | registo da bateria |
@@ -204,9 +204,9 @@ Os ADR-R são rascunhos retroativos da auditoria (`docs/auditoria/adr-rascunhos/
 - **O que é:** para cada produto, aos 14 dias do lançamento, um modelo HistGradientBoosting prevê as unidades de talões dos dias 14 a 83 (10 semanas). Compara quatro conjuntos de variáveis (`P_M0` base; `P_M1_GT` com Google Trends; `P_M2_TALOES` com os talões das duas primeiras semanas; `P_M3_TALOES_GT` com ambos) e um ingénuo por categoria. Gera alerta quando a previsão fica acima do percentil 90 das previsões do treino.
 - **Resultados (origens de 2019, 1 887 produtos):** o modelo com os talões dos primeiros 14 dias (`P_M2_TALOES`) melhora o modelo base (`P_M0`): WAPE 0,482 → 0,412 e precisão no top-10% 0,39 → 0,53. Alertas: 333 avaliáveis, com precisão de 37,5% e cobertura de 65,8% do top-10% real, contra 10% ao acaso (cap. 2, Tabela 2.5).
 - **Armadilha:** 0,53 (precisão da ordenação no top-10%) e 37,5% (precisão dos alertas) são métricas diferentes.
-- **Porque foi feito assim:** o sinal útil para detetar cedo é o dos talões das primeiras semanas (ADR-R-0010).
+- **Porque foi feito assim:** o sinal útil para detetar cedo é o dos talões das primeiras semanas (ADR-0010).
 - **Alternativas rejeitadas:** classificador binário top-10% sim/não (perde a ordenação); regra simples sobre as vendas da 1.ª semana (fica como referência).
-- **Limitações:** antecedência fixa por desenho (14 dias); falta medir a antecedência e avaliar os alertas por corte (D-03, aprovada); sem lançamentos depois de 12/2019, por isso não há alertas atuais.
+- **Limitações:** antecedência fixa por desenho (14 dias), mas medida contra a alternativa sem modelo: o M2 vale 17 dias de vendas, e os modelos sem talões não batem a regra simples (D-03; `docs/fase5_analise.md` §7.5); os alertas por atributo persistem 3,7 a 4 vezes mais do que a taxa de base, exceto as subidas das cores; sem lançamentos depois de 12/2019, por isso não há alertas atuais.
 - **Como demonstrar:** dashboard 2.
 - **Para dominar:**
   - ler: `src/analise/deteccao_precoce.py:28-36` (cortes, modelos, percentil), `:43` (`precisao_top`), `:62` (`previsoes_por_corte`), `:90` (`avaliar`); `src/analise/variaveis.py:63` (`variaveis_d14`); `src/main_analise.py:47` (horizonte) e `:141` (`_deteccao`);

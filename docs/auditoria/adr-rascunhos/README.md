@@ -19,7 +19,7 @@ Como usar:
 | [ADR-0007](../../decisoes/ADR-0007-taloes-como-medida-de-procura.md) | Talões de clientes fidelizados como medida da procura; relatório fora dos modelos | C1, D8, I35, I53, I66 | **Aceite** (2026-11-10) | — |
 | [ADR-0008](../../decisoes/ADR-0008-par-ativo-e-lancamento.md) | Par ativo e data de lançamento: 1.ª reposição + 7 dias, 12 semanas | C2, I22, I51, I52 | **Aceite** (2026-11-10) | — |
 | [ADR-0009](../../decisoes/ADR-0009-regras-anti-fuga.md) | Regras anti-fuga de informação como regra de desenho testada | C1, D7, I54, I61, I62 | **Aceite** (2026-11-10) | — |
-| [ADR-R-0010](ADR-R-0010-detecao-precoce-por-produto.md) | Deteção precoce por produto aos 14 dias e alerta pelo percentil 90 do treino | I53, I55, I56, I73 | Proposta, a completar | D-03 |
+| [ADR-0010](../../decisoes/ADR-0010-detecao-precoce-por-produto.md) | Deteção precoce por produto aos 14 dias e alerta pelo percentil 90 do treino | I53, I55, I56, I73 | **Aceite** (2026-11-10) | D-03 (feita) |
 | [ADR-R-0011](ADR-R-0011-previsao-e-protocolo-de-avaliacao.md) | Previsão por atributo e protocolo de avaliação | I59–I65 | Proposta | D-09 |
 | [ADR-0012](../../decisoes/ADR-0012-metabase-como-visualizacao.md) | Metabase como camada de visualização | D3, I67–I71, I74 | **Aceite** (2026-11-10) | D-05 |
 | [ADR-0013](../../decisoes/ADR-0013-qualidade-e-quarentena.md) | Catálogo Q01–Q10, quarentena e clientes anómalos por lista fechada | I13, I18, I29, I37, I43, I44 | **Aceite** (2026-11-10) | — |

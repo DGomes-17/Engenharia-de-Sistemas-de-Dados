@@ -15,6 +15,7 @@ Estados: **Proposta** · **Aceite** · **Substituída**.
 | [ADR-0007](ADR-0007-taloes-como-medida-de-procura.md) | Talões de clientes fidelizados como medida da procura; relatório fora dos modelos | 2026-11-10 | grupo; aceite por Diogo Borges | retroativo (C1, D8, I21, I35, I53, I66) |
 | [ADR-0008](ADR-0008-par-ativo-e-lancamento.md) | Par ativo e data de lançamento: 1.ª reposição + 7 dias, 12 semanas | 2026-11-10 | grupo; aceite por Diogo Borges | retroativo (C2, I22, I51, I52) |
 | [ADR-0009](ADR-0009-regras-anti-fuga.md) | Regras anti-fuga de informação como regra de desenho testada | 2026-11-10 | grupo; aceite por Diogo Borges | retroativo (C1, D7, I21, I23, I54, I61, I62) |
+| [ADR-0010](ADR-0010-detecao-precoce-por-produto.md) | Deteção precoce por produto aos 14 dias e alerta pelo percentil 90 do treino | 2026-11-10 | grupo; aceite por Diogo Borges | retroativo (I53, I55, I56, I73); completado com a D-03 (antecedência e persistência dos alertas) |
 | [ADR-0012](ADR-0012-metabase-como-visualizacao.md) | Metabase como camada de visualização | 2026-11-10 | grupo; aceite por Diogo Borges | retroativo (D3, I67–I71, I74); D-05; nota da Fase 9 |
 | [ADR-0013](ADR-0013-qualidade-e-quarentena.md) | Catálogo de regras de qualidade, quarentena e clientes anómalos por lista fechada | 2026-11-10 | grupo; aceite por Diogo Borges | retroativo (I13, I18, I29, I37, I43, I44); nota da Fase 9 (Q11–Q13) |
 | [ADR-0019](ADR-0019-reviews-amazon-mongodb.md) | Reviews da Amazon (fonte semiestruturada) guardadas em MongoDB | 2026-11-09 | Diogo Borges | P-01 e D-01a (`docs/ideias.md`); revê, nesta parte, ADR-R-0003 e ADR-R-0018 |
@@ -23,13 +24,13 @@ Estados: **Proposta** · **Aceite** · **Substituída**.
 
 Os ADR-0001 a ADR-0018 estão reservados para as decisões já tomadas durante a implementação. A auditoria de 2026-11-08 redigiu-as como rascunhos em [`docs/auditoria/adr-rascunhos/`](../auditoria/adr-rascunhos/README.md).
 - A 2026-11-10 foram aceites os 9 que não dependiam de decisões em curso (tabela acima). Os ficheiros foram movidos para esta pasta, e o texto original só mudou no estado e nas notas datadas da Fase 9.
+- No mesmo dia foi aceite o ADR-0010, completado com os resultados da D-03.
 - Os restantes continuam no estado **Proposta**. Quando um for aprovado, passa para esta pasta como `ADR-NNNN-titulo.md` (sem o prefixo `R-`), com o estado «Aceite» e uma linha na tabela acima.
 
 | Rascunho | Decisão | Depende de |
 |---|---|---|
 | ADR-R-0003 | Só fontes estruturadas; exclusão de imagens, meteorologia, reviews e stfore | rever à luz do ADR-0019 |
 | ADR-R-0005 | Carga incremental simulada por data de referência em vez de CDC/streaming | D-02 |
-| ADR-R-0010 | Deteção precoce por produto aos 14 dias e alerta pelo percentil 90 do treino | D-03 |
 | ADR-R-0011 | Previsão por atributo e protocolo de avaliação | D-09 |
 | ADR-R-0014 | Dados fora do Git com manifesto SHA-256; binários do relatório no Git | D-06, feita a 2026-11-10: rever o texto antes de aceitar |
 | ADR-R-0015 | Python 3.14, dependências em intervalos, um só .env, portas e nomes fixos | D-07 |

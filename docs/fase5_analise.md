@@ -38,6 +38,9 @@ Regras seguidas:
 | `tests/test_fase5_analise.py` | novo | 18 testes (17 rápidos + 1 `completo`) |
 | `tests/test_fase2_dw.py`, `tests/test_fase3_factos.py`, `src/utils/verificar_fase4.py` | alterados | adaptações aos objetos novos (§12) |
 | `docs/diagramas/modelo_dw_fase5.mmd` / `.png` | novo | diagrama da Fase 5 |
+| `database/dw/13_avaliacao_alertas.sql` | novo (D-03, 10/11/2026) | `ml.antecedencia_deteccao`, `ml.curva_espera_deteccao`, `ml.persistencia_alertas` (§7.5) |
+| `src/analise/avaliacao_alertas.py` | novo (D-03) | antecedência equivalente da deteção e persistência dos alertas por atributo (funções puras) |
+| `tests/test_fase5_alertas.py` | novo (D-03) | 7 testes: 5 unitários e 2 de integração |
 
 ## 3. Execução e controlo
 
@@ -199,6 +202,58 @@ O M0 piora um pouco (WAPE 0,449 → 0,482), sobretudo por perder o preço. O M2 
   - **37,5%** deles ficaram de facto no top-10% real da coorte, contra 10% ao acaso.
 - **Sem corte operacional de 2020:** o corte de 2020-01-01 está implementado mas fica **vazio**. O dataset não tem lançamentos depois de dezembro de 2019 (os últimos são 7 produtos lançados nesse mês).
 
+### 7.5 Avaliação dos alertas (decisão D-03, 10/11/2026)
+
+A avaliação anterior deixava duas perguntas sem resposta:
+- quanto tempo o modelo poupa face a esperar pelas vendas;
+- se os alertas por atributo (*z*-score) assinalam mudanças que se mantêm.
+
+As definições estão em `src/analise/avaliacao_alertas.py`. Os resultados ficam em três tabelas `ml` (`database/dw/13_avaliacao_alertas.sql`), regeneradas pelas etapas `deteccao` e `tendencias`.
+
+**Antecedência equivalente da deteção por produto** (`ml.antecedencia_deteccao`, `ml.curva_espera_deteccao`)
+- **A alternativa sem modelo:** esperar. Ordenam-se os produtos pelas unidades vendidas desde o lançamento até à origem + *k* dias e marca-se o top-10% dessa ordenação. Para cada *k* de 0 a 69, mede-se a precisão no top-10%, a mesma métrica dos modelos. Em *k* = 0 a regra só usa os talões D1–14, que os modelos M2 e M3 também conhecem.
+- **Antecedência equivalente de um modelo:** o menor *k* em que essa regra iguala a precisão do modelo, ou seja, os dias de vendas que o modelo poupa. Vale 0 quando a regra, já na origem, ordena tão bem como o modelo.
+
+| Modelo | Precisão no top-10% | Antecedência equivalente | Alertas | Precisão dos alertas | Cobertura dos alertas |
+|---|---|---|---|---|---|
+| P_M2_TALOES | 0,530 | **17 dias** | 333 | 37,5% | 65,8% |
+| P_M3_TALOES_GT | 0,504 | 11 dias | 346 | 36,7% | 66,8% |
+| P_M0 | 0,394 | 0 | 494 | 22,9% | 59,5% |
+| P_M1_GT | 0,355 | 0 | 449 | 22,5% | 53,2% |
+| P_INGENUO_CAT | 0,182 | 0 | 367 | 16,1% | 31,1% |
+
+Precisão da regra sem modelo por dias de espera: 0,447 (origem), 0,475 (7), 0,510 (14), 0,572 (21), 0,650 (28), 0,745 (42), 0,818 (56) e 0,874 (69).
+
+Leitura:
+- **O M2 vale 17 dias de vendas.** No dia 14 após o lançamento, ordena os produtos como a regra sem modelo depois de mais duas semanas e meia de vendas.
+- **Sem talões, os modelos não batem a regra simples.** O M0 e o M1 ficam abaixo de ordenar pelos talões D1–14. O valor da deteção precoce vem desses talões, combinados com os atributos e com o abastecimento.
+- **Alertas** (percentil 90 das previsões do treino, já descritos em 7.4): no M2, 37,5% dos alertas acertam no top-10% real, contra 10% ao acaso, e cobrem 65,8% desse top-10%.
+
+**Persistência dos alertas por atributo** (`ml.persistencia_alertas`)
+
+Um alerta (|z| >= 3) na semana *s* é **persistente** se a média do crescimento homólogo nas 4 semanas seguintes fica a pelo menos 1 MAD escalado da linha de base da semana *s*, no mesmo sentido. A linha de base é a do próprio *z*-score. A mesma medida nas semanas sem alerta dá a **taxa de base**, e o *lift* é a razão entre as duas. Só contam as semanas cujas 4 seguintes já terminaram.
+
+| Tipo | Sentido | Alertas | Avaliáveis | Persistentes | Taxa | Taxa de base | *Lift* |
+|---|---|---|---|---|---|---|---|
+| categoria | subida | 31 | 25 | 14 | 56,0% | 13,5% | 4,1 |
+| categoria | queda | 36 | 29 | 21 | 72,4% | 16,4% | 4,4 |
+| cor | subida | 15 | 13 | 2 | 15,4% | 12,6% | 1,2 |
+| cor | queda | 25 | 23 | 13 | 56,5% | 18,1% | 3,1 |
+| tecido | subida | 31 | 22 | 12 | 54,5% | 11,6% | 4,7 |
+| tecido | queda | 54 | 41 | 33 | 80,5% | 19,6% | 4,1 |
+| **todos** | **subida** | **77** | **60** | **28** | **46,7%** | **12,5%** | **3,7** |
+| **todos** | **queda** | **115** | **93** | **67** | **72,0%** | **18,0%** | **4,0** |
+
+Leitura:
+- **Os alertas não são ruído.** Um alerta é 3,7 a 4 vezes mais provável de ser seguido por 4 semanas desviadas no mesmo sentido do que uma semana sem alerta.
+- **As quedas persistem mais do que as subidas** (72% contra 47%).
+- **Nas cores, as subidas quase não persistem** (*lift* 1,2), o que pede cautela ao usá-las.
+
+**Ressalvas:**
+- **Cortes e semanas:** a antecedência vem de médias dos 4 cortes de 2019, sem intervalos de confiança. A persistência usa todas as semanas com *z*-score (de meados de 2018 a fevereiro de 2020), e um episódio que dura várias semanas gera alertas em semanas seguidas, que não são independentes.
+- **Persistência não é efeito no negócio:** um alerta persistente não prova que a mudança afetou as vendas.
+- **Comparação ex post:** o top-10% de cada corte define-se dentro da coorte, como na métrica `prec_top10` dos modelos. É uma comparação entre ordenações, não uma regra pronta a usar.
+
 ## 8. Sensibilidade (C2)
 
 ### 8.1 Data de lançamento: +0 ou +7 dias
@@ -247,6 +302,9 @@ A justificação é **metodológica**, baseada na disponibilidade da informaçã
 | `dw.fact_previsao` (nível produto) | 9 435 |
 | `ml.avaliacao_deteccao` | 40 (2 variantes × 5 modelos × 4 cortes) |
 | `ml.sensibilidade_par_ativo` | 9 |
+| `ml.antecedencia_deteccao` (D-03) | 5 (um por modelo) |
+| `ml.curva_espera_deteccao` (D-03) | 70 (dias de espera 0 a 69) |
+| `ml.persistencia_alertas` (D-03) | 8 (4 tipos × 2 sentidos) |
 
 ## 10. Como se garante que não há informação futura
 
@@ -280,6 +338,18 @@ A justificação é **metodológica**, baseada na disponibilidade da informaçã
 - **`completo`:** **5/5** (os 4 da Fase 3 e o de março de 2020) em 9 min 57 s, sem avisos.
 
 Os testes rápidos passam a demorar cerca de 5 min. A reexecução idempotente (cerca de 80 s) e a reconciliação do painel (cerca de 40 s) são os mais lentos.
+
+**Avaliação dos alertas (D-03, `tests/test_fase5_alertas.py`, 10/11/2026):**
+- **5 unitários com cenários construídos à mão:**
+  - curva de espera;
+  - antecedência equivalente de dois modelos;
+  - precisão e cobertura dos alertas;
+  - vendas fora da janela;
+  - a linha de base da persistência coincide com a do *z*-score;
+  - um degrau persiste, um pico isolado não.
+- **2 de integração:** as tabelas novas batem com os alertas de `dw.fact_previsao` e `dw.fact_tendencia_atributo`, e a precisão no top-10% bate com `ml.avaliacao_deteccao`.
+- **Idempotência:** o teste de reexecução idempotente passa a comparar também as 3 tabelas novas.
+- **Resultado:** 7 passed; `tests/test_fase5_analise.py` sem falhas; `verificar_fase5` 18/18.
 
 ### Testes e verificações das fases anteriores (adaptados, sem retirar verificações)
 

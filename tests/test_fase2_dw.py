@@ -112,6 +112,8 @@ DW_FASE7 = {"vw_taloes_semanais_atributo", "vw_relatorio_semanal_atributo", "vw_
 # Acrescentadas pela Fase 9 (12_reviews.sql, ADR-0019): reviews da Amazon e o facto atributo × semana
 RAW_FASE9, STG_FASE9 = {"reviews_amazon", "produtos_amazon"}, {"produtos_amazon", "opiniao_atributo"}
 DW_FASE9, ML_FASE9 = {"fact_opiniao_atributo", "vw_opiniao_atributo"}, {"comparacao_reviews"}
+# Acrescentadas pela decisão D-03 (13_avaliacao_alertas.sql): avaliação dos alertas, regenerada pela análise
+ML_D03 = {"antecedencia_deteccao", "curva_espera_deteccao", "persistencia_alertas"}
 
 
 def test_tabelas_de_controlo(dw):
@@ -132,7 +134,7 @@ def test_as_cinco_dimensoes_e_so_os_factos_implementados(dw):
     Mais nenhum."""
     assert _tabelas(dw, "dw") == {"dim_data", "dim_produto", "dim_loja", "dim_atributo", "dim_modelo"} \
         | FACTOS_FASE3 | FACTOS_FASE4 | FACTOS_FASE5 | DW_FASE6 | DW_FASE7 | DW_FASE9
-    assert _tabelas(dw, "ml") == ML_FASE5 | ML_FASE6 | ML_FASE9
+    assert _tabelas(dw, "ml") == ML_FASE5 | ML_FASE6 | ML_FASE9 | ML_D03
 
 
 def test_todas_as_tabelas_do_dw_tem_chave_primaria(dw):

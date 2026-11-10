@@ -2,8 +2,10 @@
 
 Etapas (cada uma numa ÚNICA transação; registo em ctl.execucao com processo = 'analise'):
   * tendencias     ml.painel_par_semana (par x semana, com zeros) -> dw.fact_tendencia_atributo
+                   + persistência dos alertas por atributo em ml.persistencia_alertas (D-03)
   * deteccao       ml.variaveis_produto_d14 -> modelos M0–M3 e ingénuo (origem móvel) -> dw.fact_previsao
                    (nível produto) + métricas em ml.avaliacao_deteccao (variante oficial e lançamento + 0 dias)
+                   + alertas e antecedência equivalente em ml.antecedencia_deteccao e ml.curva_espera_deteccao (D-03)
   * sensibilidade  ml.sensibilidade_par_ativo (definição de par ativo: 0/7/14 dias x 8/12/16 semanas)
   * previsao       (Fase 6) previsões por categoria/cor/tecido a 1, 4 e 8 semanas -> dw.fact_previsao (nível
                    atributo) + comparação emparelhada com o sazonal ingénuo em ml.comparacao_atributo;
@@ -32,6 +34,8 @@ from sqlalchemy.engine import Connection
 
 from src.analise import extracao, painel
 from src.analise.avaliacao import escala_mase, metricas
+from src.analise.avaliacao_alertas import (curva_espera, curva_espera_por_corte, persistencia_por_semana,
+                                           resumo_antecedencia, resumo_persistencia)
 from src.analise.deteccao_precoce import avaliar
 from src.analise.previsao import prever
 from src.analise.indicadores import calcular_indicadores
@@ -131,6 +135,12 @@ def _tendencias(ref: date):
                     "FROM tmp_tendencia t JOIN dw.dim_data d ON d.data = t.semana")
         alertas = ind["alerta"].value_counts().to_dict()
         _log(f"dw.fact_tendencia_atributo: {len(ind):,d} linhas calculadas, {n:,d} inseridas/alteradas; alertas {alertas}", t0)
+        tipos = pd.read_sql(text("SELECT atributo_key, tipo FROM dw.dim_atributo"), c).set_index("atributo_key")["tipo"]
+        persistencia = resumo_persistencia(persistencia_por_semana(ind), tipos)
+        c.execute(text("DELETE FROM ml.persistencia_alertas"))
+        loader.copiar(c, "ml.persistencia_alertas", persistencia.assign(execucao_id=execucao_id))
+        print("Persistência dos alertas por atributo (4 semanas seguintes):")
+        print(persistencia.round(3).to_string(index=False))
         resumo = {"painel": n_painel, "linhas": len(ind), "facto": n,
                   **{f"alerta_{k}": int(v) for k, v in alertas.items()}}
         return resumo, ind["semana"].max().to_pydatetime() if len(ind) else None
@@ -181,7 +191,17 @@ def _deteccao(ref: date):
         _log(f"dw.fact_previsao (nível produto): {len(prev):,d} previsões, {n:,d} inseridas/alteradas", t0)
         if len(met):
             print(met.groupby("modelo_codigo")[["wape", "spearman", "prec_top10"]].mean().round(3).to_string())
-        resumo = {"variaveis": len(var), "previsoes": len(prev), "facto": n, "metricas": len(metricas)}
+        curva = curva_espera(curva_espera_por_corte(var, prev, comp))
+        antecedencia = resumo_antecedencia(prev, curva)
+        c.execute(text("DELETE FROM ml.antecedencia_deteccao"))
+        c.execute(text("DELETE FROM ml.curva_espera_deteccao"))
+        loader.copiar(c, "ml.antecedencia_deteccao", antecedencia.assign(execucao_id=execucao_id))
+        loader.copiar(c, "ml.curva_espera_deteccao", curva.assign(execucao_id=execucao_id))
+        if len(antecedencia):
+            print("Alertas e antecedência equivalente (dias de vendas que a regra sem modelo espera para igualar o modelo):")
+            print(antecedencia.round(3).to_string(index=False))
+        resumo = {"variaveis": len(var), "previsoes": len(prev), "facto": n, "metricas": len(metricas),
+                  "antecedencia": len(antecedencia)}
         return resumo, var["data_origem"].max().to_pydatetime() if len(var) else None
     return corpo
 
