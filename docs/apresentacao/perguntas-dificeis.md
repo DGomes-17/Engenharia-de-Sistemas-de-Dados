@@ -18,7 +18,7 @@
 
 **3. O que é real e o que é simulado?**
 - **Resposta:** reais: os dados (Visuelle 2.0 e reviews da Amazon). Simulados: o sistema operacional (origem importada dos CSV), a passagem do tempo (data de referência) e a empresa (ZAZA, idealizada a partir da Nuna Lie).
-- **Evidência:** ADR-R-0001, ADR-R-0005, ADR-R-0017.
+- **Evidência:** ADR-0001, ADR-R-0005, ADR-R-0017.
 - **Falta:** uma tabela única «real / emulado / em falta» no cap. 1 ou 5.
 
 **4. Como obtiveram os dados e em que condições os podem usar? (bloco 2)**
@@ -34,15 +34,15 @@
 
 **6. Qual é o grão de cada tabela de factos? (bloco 1)**
 - **Resposta:** cada facto tem a chave primária no grão; treinar a frase «uma linha é…» para os seis factos.
-- **Evidência:** `database/dw/06_factos_internos.sql`, `08_factos_analiticos.sql`; ADR-R-0006.
+- **Evidência:** `database/dw/06_factos_internos.sql`, `08_factos_analiticos.sql`; ADR-0006.
 
 **7. Porque dois PostgreSQL e não um? E porque mais um MongoDB? (blocos 1 e 8)**
 - **Resposta:** a origem simula o sistema transacional e o DW é o sistema analítico; separá-los torna a extração um passo explícito e testável. O MongoDB guarda os documentos das reviews na sua forma original. Cada sistema guarda a forma de dados para que foi feito.
-- **Evidência:** ADR-R-0001; ADR-0019; `docker/docker-compose.yml`.
+- **Evidência:** ADR-0001; ADR-0019; `docker/docker-compose.yml`.
 
 **8. Onde está o data lake? (bloco 1)**
 - **Resposta:** não há um lago com esse nome. Os ficheiros originais ficam imutáveis, fora do Git, com manifesto SHA-256 (aterragem); o esquema `raw` guarda o que cada execução extraiu; `stg` e `dw` fazem de silver e gold. As reviews seguem o mesmo padrão de aterragem.
-- **Evidência:** ADR-R-0002; `data/sources/README.md`; `src/etl/loaders/loader.py:95`.
+- **Evidência:** ADR-0002; `data/sources/README.md`; `src/etl/loaders/loader.py:95`.
 
 **9. Isto é CDC? Onde está a velocidade? (bloco 3)**
 - **Resposta:** não é CDC. É extração incremental por data de referência, com watermark por fonte. A velocidade vai ser demonstrada em micro-lotes com o mesmo ETL, com a data de referência a avançar semana a semana (D-02). Kafka e Debezium ficaram de fora pelo custo e pelo prazo.
@@ -55,17 +55,17 @@
 
 **11. Como sabem que os modelos não usam informação do futuro? (bloco 11)**
 - **Resposta:** por regra de desenho testada. Exemplo: o Google Trends da semana em curso não entra, e o indicador da semana *s* só usa talões com dia anterior a *s* + 7. Os testes de perturbação mostram que alterar o futuro não muda o passado.
-- **Evidência:** `src/analise/indicadores.py:4`; `tests/test_fase3_factos.py:421`; `tests/test_fase5_analise.py:198`; ADR-R-0009.
+- **Evidência:** `src/analise/indicadores.py:4`; `tests/test_fase3_factos.py:421`; `tests/test_fase5_analise.py:198`; ADR-0009.
 
 ## Análise e modelos
 
 **12. Porque não usaram o `sales.csv`, que é a fonte do artigo? (bloco 10)**
 - **Resposta:** é um subconjunto selecionado de pares produto × loja, e medir a procura com uma seleção dependente do resultado enviesaria os indicadores. A procura mede-se com os talões de clientes fidelizados; o relatório fica fora dos modelos e nunca é somado aos talões.
-- **Evidência:** `data/sources/README.md` («subconjunto selecionado»); `database/dw/08_factos_analiticos.sql:11`; ADR-R-0007.
+- **Evidência:** `data/sources/README.md` («subconjunto selecionado»); `database/dw/08_factos_analiticos.sql:11`; ADR-0007.
 
 **13. Como distinguem «a empresa comprou mais» de «os clientes querem mais»? (bloco 10)**
 - **Resposta:** pela intensidade: unidades por par produto × loja ativo. Mais produtos em loja aumentam as vendas sem aumento de procura; dividir pelos pares ativos retira esse efeito.
-- **Evidência:** `src/analise/indicadores.py:79`; ADR-R-0008. É um ponto forte: dizê-lo cedo.
+- **Evidência:** `src/analise/indicadores.py:79`; ADR-0008. É um ponto forte: dizê-lo cedo.
 
 **14. O que é a deteção precoce no vosso sistema e com quanta antecedência? (bloco 12)**
 - **Resposta:** aos 14 dias do lançamento, o modelo prevê as unidades dos dias 14 a 83 e gera alerta acima do percentil 90 das previsões do treino. A antecedência é fixa por desenho; a D-03 acrescenta a sua medição e a avaliação dos alertas por corte.
@@ -84,7 +84,7 @@
 
 **17. Porque é que o Google Trends não ajuda? (bloco 7)**
 - **Resposta:** foi testado com comparação emparelhada e intervalos de confiança, na deteção e na previsão, e não houve ganho consistente. É um resultado: com estes dados, o interesse de pesquisa por atributo não melhorou a previsão da procura dos clientes fidelizados. Por isso fica só descritivo, e nunca se diz que «antecipa» a procura.
-- **Evidência:** cap. 2, Tabela 2.5; dashboards 4 e 5; ADR-R-0004.
+- **Evidência:** cap. 2, Tabela 2.5; dashboards 4 e 5; ADR-0004.
 
 **18. Que modelo de previsão escolhem e porquê? (bloco 13)**
 - **Resposta:** a 1 semana, o momentum dos talões, que melhora o MAE face ao sazonal ingénuo em 12% na categoria, 6% na cor e 5% no tecido (intervalo a tocar o zero). A 4 e 8 semanas, só a categoria mantém um ganho pequeno com o intervalo acima de zero (+0,055 [+0,023; +0,089] e +0,031 [+0,005; +0,054]); na cor não há ganho e no tecido, a 8 semanas, o momentum é pior (−0,019 [−0,034; −0,003]). Nesses níveis fica o sazonal ingénuo. Tudo isto só nas origens de 2019, que não são independentes; de dezembro de 2019 a fevereiro de 2020, o momentum perde a 1 e 4 semanas.
@@ -179,6 +179,5 @@
 - **Evidência:** `docs/relatorio/cap4_requisitos.md` (nota no topo, secções 4.1 e 4.2).
 
 **38. Que requisitos Must não estão cumpridos?**
-- **Resposta:** dois estão parciais: RC8 (proteção de dados: falta a política de retenção e os pedidos de eliminação, propostas para produção) e RM1 (recriar o sistema por scripts). A auditoria recriou também o Metabase numa stack isolada, por isso o RM1 pode passar a implementado (C2c-01).
-- **Evidência:** cap. 4, Tabela 4.12; secção 3 do relatório da auditoria.
-- **Falta:** corrigir o estado do RM1 (C2c-01).
+- **Resposta:** um está parcial: RC8 (proteção de dados), porque a política de retenção e os pedidos de eliminação ficam como propostas para produção. O RM1 (recriar o sistema por scripts) passou a implementado: a auditoria recriou o sistema completo, incluindo o Metabase, num clone limpo em Windows, numa stack Docker Compose isolada.
+- **Evidência:** cap. 4, Tabela 4.12; cap. 8, Tabela 8.9; secção 3 do relatório da auditoria.

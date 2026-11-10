@@ -219,18 +219,27 @@ Com autorização do grupo, a sequência do README foi executada a partir de bas
 - **ETS:** as previsões são iguais, porque as duas bases foram calculadas em Linux. A diferença na 3.ª casa decimal entre Windows e Linux, já documentada, não foi medida de novo;
 - **14 tabelas diferem, todas técnicas ou de histórico:** o registo de execuções e de deteções da quarentena (o DW de referência foi construído fase a fase, com reexecuções); 4 erros de desenvolvimento já corrigidos; a forma como os ficheiros SQL foram aplicados (`criar` ou `--atualizar`); cópias repetidas de dados mestre da Fase 2, anteriores a I31; e as tabelas transitórias `stg`, esvaziadas no início de cada carga.
 
+**Reprodução na auditoria inicial (07–08/11/2026).** A auditoria repetiu a sequência do README num clone limpo do repositório, em Windows, numa stack Docker Compose isolada (projeto `zaza_auditoria`, com portas próprias), incluindo o Metabase. Resultados:
+- todos os passos terminaram sem erros, em cerca de 24,5 minutos;
+- as contagens e somas de negócio coincidiram com as registadas na Fase 8;
+- repetir a carga à mesma data não alterou os dados de negócio;
+- a bateria completa deu 208/208 testes, incluindo os 5 `completo` e os 2 `lento`;
+- o Metabase, configurado e provisionado do zero, deu 12/12 em `verificar_fase7`, com os 43 cartões a devolver dados.
+
+O detalhe está na secção 3 de `docs/auditoria/2026-11-08-auditoria-inicial.md`.
+
 **Tabela 8.9 — Âmbito da reprodução de ponta a ponta**
 
-| Componente | Reproduzido a partir de bases vazias? |
-|---|---|
-| Base de origem (a partir dos CSV) | **sim**, igual à origem de referência do ambiente de desenvolvimento |
-| DW: estrutura, dimensões, factos, quarentena, *watermarks* | **sim**, igual ao DW de referência do ambiente de desenvolvimento nos dados de negócio |
-| Indicadores, modelos, previsões e avaliação | **sim**, igual nos dados de negócio |
-| Metabase e dashboards | **não**: o Metabase não foi recriado num ambiente isolado. O provisionamento está validado separadamente pelos testes da Fase 7, no computador do grupo, sobre o DW do grupo |
-| Arranque por Docker Compose | **não**: as bases temporárias foram criadas diretamente no PostgreSQL |
-| Execução no computador do grupo (Windows) | **não**: a reprodução foi feita no ambiente de desenvolvimento |
+| Componente | 31/10/2026: Linux, bases temporárias | 07–08/11/2026: auditoria, Windows, clone limpo e stack Compose isolada |
+|---|---|---|
+| Base de origem (a partir dos CSV) | **sim**, igual à origem de referência do ambiente de desenvolvimento | **sim**, com os CSV verificados pelo manifesto |
+| DW: estrutura, dimensões, factos, quarentena, *watermarks* | **sim**, igual ao DW de referência do ambiente de desenvolvimento nos dados de negócio | **sim**: contagens e somas de negócio iguais às da Fase 8 |
+| Indicadores, modelos, previsões e avaliação | **sim**, igual nos dados de negócio | **sim**; o ETS difere na 3.ª casa decimal entre Windows e Linux, como já documentado |
+| Metabase e dashboards | **não** | **sim**: `verificar_fase7` 12/12 e 43 cartões com dados |
+| Arranque por Docker Compose | **não**: as bases temporárias foram criadas diretamente no PostgreSQL | **sim** |
+| Execução em Windows, num computador do grupo | **não** | **sim**, incluindo os testes `completo` e `lento` |
 
-O relatório não afirma, por isso, que todo o sistema, incluindo a interface, foi reproduzido do zero. O requisito RM1 mantém-se **parcial** (Capítulo 4): a cadeia de dados e análise está validada, mas falta a recriação do Metabase num ambiente isolado.
+Com as duas reproduções, todo o sistema, incluindo a interface, foi recriado a partir dos scripts. O requisito RM1 passa a **implementado** (Capítulo 4).
 
 ## 8.7 Documentação
 
@@ -259,11 +268,11 @@ A documentação também foi corrigida quando se afastava do código. Por exempl
 |---|---|
 | Construção por fases, com testes de aceitação | implementado e validado |
 | Bateria rápida (201 testes) no computador do grupo | validada (31/10/2026) |
-| Testes `completo` e `lento` | validados só no ambiente de desenvolvimento |
+| Testes `completo` e `lento` | validados no ambiente de desenvolvimento e, na auditoria de 07–08/11/2026, em Windows, sobre bases isoladas |
 | Auditoria técnica interna e correções aprovadas | concluída; correções validadas no computador do grupo |
 | Recriação por scripts e dashboards como código | implementado |
 | Reprodução de ponta a ponta da cadeia de dados e análise, a partir de bases vazias, com a versão final do código | **validada** em Linux, no ambiente de desenvolvimento (31/10/2026): igual ao DW de referência desse ambiente nos dados de negócio; sem qualquer alteração ao sistema do computador do grupo |
-| Reprodução do sistema completo, com um Metabase isolado | **por validar** (RM1 parcial) |
+| Reprodução do sistema completo, com um Metabase isolado | **validada** na auditoria de 07–08/11/2026 (Windows, stack Compose isolada); RM1 implementado |
 | Documentação por fase, decisões e registo | implementado e mantido |
 
 ---

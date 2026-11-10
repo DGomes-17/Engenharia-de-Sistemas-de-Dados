@@ -1,6 +1,8 @@
-# ADR-R-0006 — Grão dos factos, membros especiais e um único facto de previsões com dois níveis
+# ADR-0006 — Grão dos factos, membros especiais e um único facto de previsões com dois níveis
 
-**Estado:** Proposta (rascunho retroativo da auditoria de 2026-11-08) · **Data:** 2026-11-08 · **Decisores:** grupo ZAZA (a confirmar; registada em `docs/decisoes.md` como C3, I19, I20, I21, I35, I36, I59)
+**Estado:** Aceite a 2026-11-10 por Diogo Borges (rascunho retroativo da auditoria de 2026-11-08) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como C3, I19, I20, I21, I35, I36, I59)
+
+> **Nota de 2026-11-10 (Fase 9):** A Fase 9 acrescenta `dw.fact_opiniao_atributo`, com grão atributo × semana e medidas aditivas (contagens e somas). As taxas calculam-se na vista `dw.vw_opiniao_atributo` (ADR-0019).
 
 ## Contexto
 

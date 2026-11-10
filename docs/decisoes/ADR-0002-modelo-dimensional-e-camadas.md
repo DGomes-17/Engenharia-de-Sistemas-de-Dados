@@ -1,6 +1,8 @@
-# ADR-R-0002 — Modelo dimensional e camadas raw/stg/dw/ml/ctl num só PostgreSQL
+# ADR-0002 — Modelo dimensional e camadas raw/stg/dw/ml/ctl num só PostgreSQL
 
-**Estado:** Proposta (rascunho retroativo da auditoria de 2026-11-08) · **Data:** 2026-11-08 · **Decisores:** grupo ZAZA (a confirmar; registada em `docs/decisoes.md` como I5, I16, I19, I20, I26, I28)
+**Estado:** Aceite a 2026-11-10 por Diogo Borges (rascunho retroativo da auditoria de 2026-11-08) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como I5, I16, I19, I20, I26, I28)
+
+> **Nota de 2026-11-10 (Fase 9):** As reviews da Amazon (Fase 9, ADR-0019) ficam numa base documental (MongoDB), fora do DW. No DW entram pelas mesmas camadas: `raw.reviews_amazon` e `raw.produtos_amazon`, `stg.opiniao_atributo`, `dw.fact_opiniao_atributo` e a vista `dw.vw_opiniao_atributo`. O DW continua a ser um só PostgreSQL.
 
 ## Contexto
 

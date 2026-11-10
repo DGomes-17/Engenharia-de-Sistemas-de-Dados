@@ -1,15 +1,31 @@
 # Credenciais e configuração local
 .env
 
-# Dados (os CSV originais ficam fora do repositório; ver data/sources/README.md)
-data/sources/*.csv
-!data/sources/manifesto_sha256.csv
-!data/sources/manifesto_reviews_sha256.csv
-data/landing/**
-!data/landing/**/.gitkeep
+# Dados: nada em data/ entra no Git, exceto o README, os manifestos SHA-256 e os .gitkeep
+# (os ficheiros originais ficam fora do repositório; ver data/sources/README.md)
+data/**
+!data/**/
+!data/sources/README.md
+!data/sources/manifesto_*.csv
+!data/**/.gitkeep
+# Cópias de conjuntos de dados e arquivos, em qualquer pasta
+visuelle2/
+*.zip
+*.gz
+*.7z
+*.parquet
+# Imagens só em docs/ (figuras do relatório e diagramas)
+*.jpg
+*.jpeg
+!docs/**/*.jpg
+!docs/**/*.jpeg
 # Amostra para a validação manual da Fase 9: tem títulos de produtos da Amazon (não redistribuir);
 # gerada por `python -m src.utils.verificar_fase9 --amostra 100`
 docs/fase9_amostra_correspondencias.md
+
+# Relatório consolidado provisório: publicado como release, não no Git (D-06)
+docs/relatorio/montagem/*.pdf
+docs/relatorio/montagem/*.docx
 
 # Modelos treinados
 modelos/*

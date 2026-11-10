@@ -90,13 +90,16 @@ Os requisitos não implementados têm todos prioridade Could e só fazem sentido
 
 Parcialmente implementados:
 - **proteção de dados (RC8):** base jurídica, retenção e direitos dos titulares não tratados (Capítulo 2);
-- **contas por utilizador de negócio (RO8):** os grupos sem administração estão configurados só para ver, mas não foram criadas contas de utilizadores;
-- **recriação do sistema a partir dos scripts (RM1):** ver 9.2.5.
+- **contas por utilizador de negócio (RO8):** os grupos sem administração estão configurados só para ver, mas não foram criadas contas de utilizadores.
 
 ### 9.2.5 Limitações da validação
 
-- **Validação de ponta a ponta incompleta.** A cadeia de dados e análise foi reproduzida a partir de bases vazias, mas em Linux, no ambiente de desenvolvimento, e comparada com o DW de referência desse ambiente. Não foram reproduzidos o Metabase num ambiente isolado, o arranque por Docker Compose nem a execução integral no computador do grupo (Windows).
-- **Testes destrutivos e completos não executados no computador do grupo.** Os 2 testes `lento` e os 5 `completo` só correram no ambiente de desenvolvimento.
+- **Validação de ponta a ponta feita dentro do projeto.** O sistema foi reproduzido duas vezes a partir de bases vazias:
+  - a cadeia de dados e análise, em Linux, a 31/10;
+  - o sistema completo, com Docker Compose e o Metabase, num clone limpo em Windows, na auditoria de 07–08/11.
+
+  As duas reproduções foram feitas pelo próprio projeto, com apoio de IA, e não noutra máquina por outra pessoa.
+- **Testes destrutivos e completos só em bases isoladas.** Os 2 testes `lento` e os 5 `completo` correram no ambiente de desenvolvimento e na auditoria, nunca sobre as bases principais do grupo, por desenho.
 - **Auditoria interna.** A auditoria técnica foi feita no próprio projeto, com apoio de IA, e não por uma entidade externa.
 - **Sem utilizadores reais.** Os dashboards nunca foram usados por quem toma decisões. A sua utilidade, a clareza dos avisos e a carga de trabalho criada pelos alertas não foram avaliadas.
 
@@ -137,7 +140,7 @@ As propostas abaixo estão ordenadas por prioridade, combinando a **utilidade** 
 | # | Melhoria | Utilidade | Viabilidade | Observação |
 |---|---|---|---|---|
 | 1 | **Validação independente** dos modelos em dados não usados na análise exploratória | alta: é a lacuna principal | média: o dataset não tem um ano normal posterior a 2019 | os talões vão até 2021, mas 2020–2021 é um período de pandemia; poderia servir como teste de robustez, não como validação em condições normais |
-| 2 | **Recriar o Metabase num ambiente isolado** e completar a validação de ponta a ponta, incluindo Docker Compose e o computador do grupo | média | alta: os scripts de provisionamento já existem | completaria o RM1 |
+| 2 | **Recriar o Metabase num ambiente isolado** e completar a validação de ponta a ponta, incluindo Docker Compose e o computador do grupo | média | alta: os scripts de provisionamento já existem | **feito** na auditoria de 07–08/11/2026 (Capítulo 8): o RM1 passou a implementado |
 | 3 | **Monitorização dos modelos** (RM7): comparar previsões com valores reais a cada semana e assinalar deriva | alta em produção | alta: as previsões e os valores reais já estão em `fact_previsao` | base para decidir retreinos |
 | 4 | **Recalibrar o limiar dos alertas** quando o nível das vendas muda | média | alta | atacaria a sobre-sinalização observada em 2019 |
 | 5 | **Testar um momentum por par ativo** (numerador e denominador do mesmo universo) | média | alta | é uma hipótese nova; teria de ser avaliada em dados independentes, para não repetir a escolha pelo teste |

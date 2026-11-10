@@ -104,6 +104,8 @@ A cadeia de dados e análise foi reproduzida de ponta a ponta a partir de bases 
 
 Esta validação não cobre o Metabase nem os dashboards, que não foram recriados num ambiente isolado, nem o computador do grupo. O requisito RM1 mantém-se **parcial**, com esta evidência.
 
+> **Nota de 10/11/2026:** a auditoria de 07–08/11/2026 recriou o sistema completo, incluindo o Metabase, num clone limpo em Windows e numa stack Docker Compose isolada (`docs/auditoria/2026-11-08-auditoria-inicial.md`, secção 3). O RM1 passou a implementado (C2c-01).
+
 As bases temporárias foram mantidas para eventual inspeção. Podem ser apagadas depois, confirmando antes `current_database()`.
 
 ## 6. Evidência

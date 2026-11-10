@@ -11,6 +11,8 @@
 | `relatorio_consolidado.md` | fonte única montada a partir dos capítulos, da bibliografia e dos anexos aprovados (não editar: é gerada) |
 | `montar.py`, `render.py`, `estilo.css`, `00_capa.html`, `01_resumos.md`, `02_siglas.md` | montagem reprodutível; só leem os ficheiros aprovados |
 
+**Nota de 10/11/2026 (decisão D-06):** o PDF e o DOCX deixaram de estar no Git. A versão de 01/11 está publicada como *release* [`v0.1-relatorio-provisorio`](https://github.com/DGomes-17/Engenharia-de-Sistemas-de-Dados/releases/tag/v0.1-relatorio-provisorio). As versões novas geram-se localmente com `render.py` e ficam fora do Git (`.gitignore`).
+
 **Organização sem modelo do docente:** não foram inventados requisitos de formatação. Foi usada uma apresentação académica neutra: A4, serifa no texto, títulos numerados como nos capítulos, cada capítulo e cada anexo numa página nova.
 
 ## 2. Estrutura e paginação

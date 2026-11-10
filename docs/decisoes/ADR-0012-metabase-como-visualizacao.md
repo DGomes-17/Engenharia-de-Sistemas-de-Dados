@@ -1,6 +1,8 @@
-# ADR-R-0012 — Metabase como camada de visualização (dashboards como código e papel só de leitura)
+# ADR-0012 — Metabase como camada de visualização (dashboards como código e papel só de leitura)
 
-**Estado:** Proposta (rascunho retroativo da auditoria de 2026-11-08) · **Data:** 2026-11-08 · **Decisores:** grupo ZAZA (a confirmar; registada em `docs/decisoes.md` como D3, I67–I71, I74; o CLAUDE.md §5 pede ADR para ferramentas fora da base das aulas)
+**Estado:** Aceite a 2026-11-10 por Diogo Borges (rascunho retroativo da auditoria de 2026-11-08) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como D3, I67–I71, I74; o CLAUDE.md §5 pede ADR para ferramentas fora da base das aulas)
+
+> **Nota de 2026-11-10 (Fase 9):** As reviews da Amazon (Fase 9) ficam fora dos dashboards: a experiência mostrou que não melhoram a previsão, e um cartão no dashboard de decisão sugeria um uso que não têm (decisão de 2026-11-09; ADR-0019). O Metabase continua a ler só o DW.
 
 ## Contexto
 

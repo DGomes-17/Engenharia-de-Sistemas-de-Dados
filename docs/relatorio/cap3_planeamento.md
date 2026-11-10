@@ -195,7 +195,7 @@ Os critérios técnicos de sucesso vêm dos testes de aceitação definidos no p
 | Reprodução da referência de previsão | sazonal ingénuo com o MAE exploratório | igual (categoria e cor); diferença < 0,001 (tecido) | cumprido |
 | Visualização | um dashboard por requisito; todas as consultas com dados | 6 dashboards; 43 cartões com dados | cumprido |
 | Validação no computador do grupo | testes de todas as fases aprovados | bateria rápida de todas as fases: 201 passed, 0 falhas. Os 2 testes `lento` e os 5 `completo` só correram no ambiente de desenvolvimento | cumprido (bateria rápida) |
-| Reprodutibilidade de ponta a ponta | recriar tudo a partir de bases vazias | cadeia de dados e análise reproduzida a partir de bases vazias, igual ao DW principal nos dados de negócio (ambiente de desenvolvimento, 31/10/2026); Metabase não recriado num ambiente isolado | parcial |
+| Reprodutibilidade de ponta a ponta | recriar tudo a partir de bases vazias | cadeia de dados e análise reproduzida a partir de bases vazias, igual ao DW principal nos dados de negócio (ambiente de desenvolvimento, 31/10/2026); sistema completo, incluindo o Metabase, recriado num clone limpo em Windows, numa stack Docker Compose isolada (auditoria de 07–08/11/2026) | cumprido |
 | Entrega | relatório completo no modelo do docente | — | por fazer (20/12/2026) |
 
 Os ganhos para o negócio, como a redução de ruturas ou de excesso de stock, não podem ser medidos com este conjunto de dados: não há preços absolutos nem custos. São discutidos qualitativamente no Capítulo 2.

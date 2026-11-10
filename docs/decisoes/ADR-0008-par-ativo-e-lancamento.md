@@ -1,10 +1,10 @@
-# ADR-R-0008 — Par ativo e data de lançamento: 1.ª reposição + 7 dias, janela de 12 semanas
+# ADR-0008 — Par ativo e data de lançamento: 1.ª reposição + 7 dias, janela de 12 semanas
 
-**Estado:** Proposta (rascunho retroativo da auditoria de 2026-11-08) · **Data:** 2026-11-08 · **Decisores:** grupo ZAZA (a confirmar; registada em `docs/decisoes.md` como C2, I22, I51, I52)
+**Estado:** Aceite a 2026-11-10 por Diogo Borges (rascunho retroativo da auditoria de 2026-11-08) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como C2, I22, I51, I52)
 
 ## Contexto
 
-As métricas de tendência têm de ser normalizadas pelo sortido: uma subida de vendas pode ser só a empresa ter lançado mais produtos em mais lojas. Para isso é preciso saber, em cada semana, quantos pares produto × loja estavam «ativos». O `release_date` só existe para os pares do relatório (subconjunto selecionado) e não pode ser usado (ADR-R-0007).
+As métricas de tendência têm de ser normalizadas pelo sortido: uma subida de vendas pode ser só a empresa ter lançado mais produtos em mais lojas. Para isso é preciso saber, em cada semana, quantos pares produto × loja estavam «ativos». O `release_date` só existe para os pares do relatório (subconjunto selecionado) e não pode ser usado (ADR-0007).
 
 ## Opções consideradas
 
