@@ -2,6 +2,12 @@
 
 **Estado:** concluída e validada a 30/10/2026 — 24/24 testes no computador do grupo, com os contentores Docker (ver §4).
 
+> **Nota de 2026-11-10 (D-07, ADR-0015):** este documento regista a Fase 0 tal como foi feita.
+> - **Portas por omissão:** passaram a ser origem 15434, DW 15433, Metabase 13000 e MongoDB 17017. Ficam fora das portas dos laboratórios e da gama dinâmica do Windows.
+> - **Contentores:** deixaram de ter nome fixo e chamam-se `visuelle-<serviço>-1`.
+> - **Dependências:** instalam-se a partir de `requirements.lock`, com as versões exatas do ambiente validado.
+> - **Onde está o resto:** os procedimentos atuais estão no README e no anexo H.
+
 ## 1. Objetivo
 
 Criar o esqueleto do projeto ao estilo da NextByte, configurar os dois serviços PostgreSQL e garantir que

@@ -4,9 +4,10 @@
 
 ## Na véspera
 
-1. **Portas:** os laboratórios da UC usam 5432 e 5433, e o DW usa 5433 por omissão. Confirmar que nada está a escutar nas portas do `.env`, ou parar os contentores dos laboratórios (`docker ps`, depois `docker stop <nome>`; nunca apagar volumes):
+1. **Portas:** desde a D-07, as portas por omissão (origem 15434, DW 15433, Metabase 13000, MongoDB 17017) não colidem com as dos laboratórios (5432 e 5433) e ficam fora da gama dinâmica do Windows. Na máquina da apresentação, confirmar que estão livres e que nenhuma está numa gama reservada:
    ```
-   Get-NetTCPConnection -State Listen -LocalPort 5432,5433,5434,3000 -ErrorAction SilentlyContinue
+   Get-NetTCPConnection -State Listen -LocalPort 15434,15433,13000,17017 -ErrorAction SilentlyContinue
+   netsh int ipv4 show excludedportrange protocol=tcp
    ```
 2. **Stack arrancada e Metabase provisionado** (tempos medidos na auditoria: bases ≈ 19 s; Metabase ≈ 2 min até responder; provisionamento ≈ 5 min):
    ```

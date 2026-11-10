@@ -115,7 +115,7 @@ O modelo está na terceira forma normal e reflete a estrutura das fontes:
 
 ## 5.3 Separação entre o sistema operacional e o *data warehouse*
 
-O *data warehouse* `visuelle_dw` corre num **segundo servidor PostgreSQL**, independente da origem (portas 5434 e 5433, contentores Docker distintos). Não existe ligação direta entre as bases (`dblink`, `postgres_fdw`). O DW só recebe dados através do processo de integração em Python, que lê a origem em modo de leitura (I15).
+O *data warehouse* `visuelle_dw` corre num **segundo servidor PostgreSQL**, independente da origem (portas por omissão 15434 e 15433, contentores Docker distintos). Não existe ligação direta entre as bases (`dblink`, `postgres_fdw`). O DW só recebe dados através do processo de integração em Python, que lê a origem em modo de leitura (I15).
 
 Esta separação:
 - reproduz a distinção entre sistemas OLTP e sistemas analíticos;

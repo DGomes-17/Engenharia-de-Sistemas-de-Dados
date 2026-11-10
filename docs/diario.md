@@ -276,3 +276,26 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
   - `verificar_fase7` 12/12 e `verificar_fase5` 18/18;
   - `provisionar` e `provisionar --demo`: todos os cartões com dados.
 - **Próximos passos:** D-07, D-09, D-12 e D-08.
+
+## 2026-11-10 (noite, continuação) — D-07: ambiente fixado
+
+- **Feito** (ramo `d07-ambiente`, que parte do `d02-microlotes`):
+  - **`requirements.lock`:** gerado do `.venv` validado (Python 3.14.7), com uma alteração. O `wrapt` passou da pré-versão 2.6.0.dev1 à estável 2.5.2: o requisito do `formulaic`, `wrapt>=1.17.0rc1`, admitia pré-versões. O `requirements.txt` fica com os intervalos, para atualizações.
+  - **Portas por omissão:** 15434, 15433, 13000 e 17017, no Compose, no `.env.example` e nos valores por omissão do código (Metabase e MongoDB).
+  - **Contentores:** sem `container_name`; passam a chamar-se `visuelle-<serviço>-1`.
+  - **Versão do Python:** a mesma frase no README, no `requirements.txt`, no *lock* e no anexo H.
+  - **Documentação:** README, anexo H, cap. 3 (Tabela 3.4) e cap. 5, roteiro da demonstração, notas, notas datadas nas Fases 0 e 7, ideias, rastreabilidade e ADR-0015 aceite.
+- **Decisões menores:**
+  - **Portas:** ficam abaixo de 49152. Nesta máquina, o Windows reservava 11 blocos acima de 50000, um deles a 56859–56958.
+  - **Testes:** as portas que os testes injetam (5434/5433) são valores sintéticos e não mudam.
+  - **Documentos datados:** levam notas datadas; o texto original não muda.
+- **Operação:**
+  - o `.env` local foi alinhado com as portas novas (só as 4 linhas de portas; cópia anterior no *scratchpad* da sessão);
+  - o `.venv` do projeto foi alinhado com o lock (só o `wrapt` mudou);
+  - os contentores foram recriados com `docker compose up -d`, e os volumes mantiveram-se. As contagens da origem, do DW e da base de demonstração ficaram iguais antes e depois.
+  - No pgAdmin desktop, as portas dos 2 servidores passam a 15434 e 15433.
+- **Testes e resultado:**
+  - venv novo a partir do lock: igual ao lock (27 pacotes) e `pytest -m unitario` 32 passed;
+  - `test_fase0_config`, `test_fase0_docker` e `test_fase0_bases`: 22 passed;
+  - `test_fase7_metabase`: 32 passed, com o Metabase na porta 13000.
+- **Próximos passos:** D-09, D-12 e D-08.

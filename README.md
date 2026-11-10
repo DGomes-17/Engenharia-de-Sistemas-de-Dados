@@ -54,12 +54,13 @@ visuelle-tendencias/
 ├── tests/                    # testes de aceitação por fase
 ├── .env.example
 ├── pytest.ini
-└── requirements.txt
+├── requirements.lock         # versões exatas do ambiente validado (instalação reprodutível, D-07)
+└── requirements.txt          # intervalos de versões (para atualizar o lock)
 ```
 
 ## 🚀 Utilização
 
-Pré-requisitos: Docker Desktop, Python (versão testada: 3.14; o mínimo declarado, 3.11, exigido pelo pymongo 4.19,
+Pré-requisitos: Docker Desktop, Python 3.14 (suportado e testado; o mínimo técnico, 3.11, exigido pelo pymongo 4.19,
 não foi testado) e a pasta do Visuelle 2.0 ao lado do repositório (`../visuelle2/visuelle2`) ou indicada em
 `DADOS_ORIGEM_DIR`. Para a Fase 9, os dois ficheiros do Amazon Reviews 2023 em `../amazon_reviews_2023` ou em
 `DADOS_REVIEWS_DIR` (ver [fontes de dados](data/sources/README.md)).
@@ -69,7 +70,7 @@ não foi testado) e a pasta do Visuelle 2.0 ao lado do repositório (`../visuell
 copy .env.example .env                       # Linux/macOS: cp .env.example .env
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1                 # Linux/macOS: source .venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pip install -r requirements.lock    # versões exatas do ambiente validado (D-07); requirements.txt só para atualizar
 
 # 2. Só as duas bases de dados (o Metabase arranca no passo 9, depois de configurar_metabase)
 docker compose --env-file .env -f docker/docker-compose.yml up -d postgres_origem postgres_dw
@@ -102,7 +103,7 @@ python -m src.utils.verificar_fase5          # verificação só de leitura
 python -m src.utils.verificar_fase6          # verificação só de leitura + comparação com o sazonal ingénuo
 # (só para repetir apenas a previsão: python -m src.main_analise --etapa previsao --data-referencia 2020-02-24)
 
-# 9. Metabase e dashboards (Fase 7) — http://localhost:3000
+# 9. Metabase e dashboards (Fase 7) — http://localhost:13000 (porta METABASE_PORT do .env)
 python -m src.bootstrap.configurar_metabase  # utilizador só de leitura + base de metadados (ANTES do 1.º arranque)
 docker compose --env-file .env -f docker/docker-compose.yml up -d metabase
 python -m src.metabase.provisionar           # cria/atualiza a ligação e os 6 dashboards (idempotente)
@@ -135,6 +136,13 @@ linhas em `ctl.execucao`).
 
 Parar sem remover contentores nem volumes: `docker compose --env-file .env -f docker/docker-compose.yml stop`
 
+**Portas e contentores** (D-07, [ADR-0015](docs/decisoes/ADR-0015-ambiente-de-execucao.md)):
+- **Portas por omissão:** origem 15434, DW 15433, Metabase 13000 e MongoDB 17017. Ficam fora das portas dos laboratórios da UC (5432 e 5433) e da gama dinâmica do Windows (49152–65535), onde o Hyper-V reserva blocos de portas.
+  - Mudam-se no `.env`.
+  - Para confirmar que estão livres: `Get-NetTCPConnection -State Listen -LocalPort 15434,15433,13000,17017` e `netsh int ipv4 show excludedportrange protocol=tcp`.
+- **Nomes dos contentores:** são os do Compose, `visuelle-<serviço>-1` (ver `docker compose ps`), sem nomes fixos.
+- **Uma 2.ª instância,** por exemplo ao lado dos contentores das aulas: outro nome de projeto e outras portas num 2.º ficheiro `.env`, com `docker compose -p <nome> --env-file <ficheiro> -f docker/docker-compose.yml up -d`.
+
 **Inspeção com o pgAdmin 4 desktop** (opcional; D-05, [ADR-0012](docs/decisoes/ADR-0012-metabase-como-visualizacao.md)). Os dashboards são o Metabase; o pgAdmin serve para inspecionar as bases.
 - Registar dois servidores com host `localhost` e as portas do `.env` (`ORIGEM_PORT` e `DW_PORT`).
 - Para ler só o esquema `dw`, usar o utilizador só de leitura `metabase_leitura`.
@@ -155,7 +163,7 @@ Parar sem remover contentores nem volumes: `docker compose --env-file .env -f do
 
 | Componente | Tecnologia |
 |---|---|
-| Linguagem | Python (testado com 3.14; mínimo declarado 3.11) |
+| Linguagem | Python 3.14 (suportado e testado; versões exatas em `requirements.lock`) |
 | Bases de dados | PostgreSQL 16 (origem e Data Warehouse); MongoDB 8.0 (reviews da Amazon, Fase 9) |
 | ETL | pandas, SQLAlchemy, psycopg2, pymongo |
 | Modelos | scikit-learn, statsmodels |

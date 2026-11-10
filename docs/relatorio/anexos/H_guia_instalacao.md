@@ -1,13 +1,13 @@
 # Anexo H — Guia de instalação e execução
 
-Este guia reproduz a secção "Utilização" do `README.md`, atualizada a 01/11/2026 (alteração só documental). A versão anterior do README tinha três problemas, corrigidos aqui e no README: a ordem de arranque do Metabase, a ativação do ambiente virtual em PowerShell e a separação entre testes rápidos e destrutivos (H.4).
+Este guia reproduz a secção "Utilização" do `README.md`, atualizada a 01/11/2026 (alteração só documental) e a 10/11/2026 (portas, nomes dos contentores e `requirements.lock`, decisão D-07). A versão anterior do README tinha três problemas, corrigidos aqui e no README: a ordem de arranque do Metabase, a ativação do ambiente virtual em PowerShell e a separação entre testes rápidos e destrutivos (H.4).
 
 Todos os comandos usam scripts, opções e serviços que existem no repositório: os serviços são os do `docker/docker-compose.yml` (`postgres_origem`, `postgres_dw`, `metabase`). As credenciais e os segredos aparecem só como marcadores (`<...>`). Os valores reais ficam no `.env` de cada instalação, que não é versionado.
 
 ## H.1 Pré-requisitos
 
 - Docker Desktop.
-- Python: a versão **comprovadamente usada e testada** é a 3.14, no computador do grupo e no ambiente de desenvolvimento. O README declara 3.10 ou superior como mínimo, mas as versões 3.10 a 3.13 **não foram testadas**.
+- Python 3.14: é a versão suportada e testada. As versões exatas das bibliotecas estão em `requirements.lock` (decisão D-07, ADR-0015). O mínimo técnico é o 3.11, que o pymongo 4.19 exige, mas não foi testado.
 - A pasta do Visuelle 2.0 ao lado do repositório (`../visuelle2/visuelle2`), ou indicada em `DADOS_ORIGEM_DIR`. Os CSV originais nunca são alterados (D5) e não fazem parte do repositório.
 
 ## H.2 Configuração
@@ -18,13 +18,16 @@ O ficheiro `.env` é criado a partir de `.env.example` e lido pelo Docker Compos
 
 | Variável | Função | Valor |
 |---|---|---|
-| `ORIGEM_DB`, `ORIGEM_USER`, `ORIGEM_PASSWORD`, `ORIGEM_HOST`, `ORIGEM_PORT` | base de origem | `<nome>`, `<utilizador>`, `<palavra-passe>`, `<servidor>`, `<porta>` (por omissão, 5434) |
-| `DW_DB`, `DW_USER`, `DW_PASSWORD`, `DW_HOST`, `DW_PORT` | *data warehouse* | `<nome>`, `<utilizador>`, `<palavra-passe>`, `<servidor>`, `<porta>` (por omissão, 5433) |
-| `METABASE_PORT` | porta do Metabase | `<porta>` (por omissão, 3000) |
+| `ORIGEM_DB`, `ORIGEM_USER`, `ORIGEM_PASSWORD`, `ORIGEM_HOST`, `ORIGEM_PORT` | base de origem | `<nome>`, `<utilizador>`, `<palavra-passe>`, `<servidor>`, `<porta>` (por omissão, 15434) |
+| `DW_DB`, `DW_USER`, `DW_PASSWORD`, `DW_HOST`, `DW_PORT` | *data warehouse* | `<nome>`, `<utilizador>`, `<palavra-passe>`, `<servidor>`, `<porta>` (por omissão, 15433) |
+| `METABASE_PORT` | porta do Metabase | `<porta>` (por omissão, 13000) |
+| `MONGO_PORT` (e as outras `MONGO_*`) | MongoDB das reviews (Fase 9) | `<porta>` (por omissão, 17017) |
 | `METABASE_LEITURA_USER`, `METABASE_LEITURA_PASSWORD` | papel PostgreSQL só de leitura usado pelo Metabase | `<utilizador>`, `<palavra-passe>` |
 | `METABASE_APP_DB`, `METABASE_APP_USER`, `METABASE_APP_PASSWORD` | base de metadados do Metabase | `<nome>`, `<utilizador>`, `<palavra-passe>` |
 | `METABASE_ADMIN_EMAIL`, `METABASE_ADMIN_PASSWORD` | administrador do Metabase | `<email>`, `<palavra-passe>` |
 | `DADOS_ORIGEM_DIR` | pasta dos CSV do Visuelle 2.0 | `<caminho>` |
+
+**Portas.** As portas por omissão ficam fora das dos laboratórios da UC (5432 e 5433) e da gama dinâmica do Windows (49152–65535), onde o Hyper-V reserva blocos de portas. Os contentores chamam-se `visuelle-<serviço>-1`. Uma 2.ª instância corre com outro nome de projeto (`docker compose -p <nome>`) e outras portas.
 
 **Segurança.** As palavras-passe predefinidas de `.env.example` servem só para desenvolvimento local, com as portas ligadas a `127.0.0.1`. Não são adequadas a produção e têm de ser substituídas antes de qualquer disponibilização a terceiros (Capítulo 9).
 
@@ -38,7 +41,7 @@ Comandos para Windows (PowerShell), na raiz do projeto. As alternativas para Lin
 copy .env.example .env                       # Linux/macOS: cp .env.example .env
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1                 # Linux/macOS: source .venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pip install -r requirements.lock   # versões exatas do ambiente validado (requirements.txt só para atualizar)
 ```
 
 ### 2. Arranque só das duas bases PostgreSQL
@@ -106,7 +109,7 @@ Primeiro prepara-se o servidor do DW: o papel só de leitura e a base `metabase_
 ```powershell
 python -m src.bootstrap.configurar_metabase  # utilizador só de leitura + base de metadados (antes do 1.º arranque)
 docker compose --env-file .env -f docker/docker-compose.yml up -d metabase
-python -m src.metabase.provisionar           # cria/atualiza a ligação e os 6 dashboards (idempotente); http://localhost:3000
+python -m src.metabase.provisionar           # cria/atualiza a ligação e os 6 dashboards (idempotente); http://localhost:13000
 python -m src.utils.verificar_fase7          # verificação só de leitura
 ```
 

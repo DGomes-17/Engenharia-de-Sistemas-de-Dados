@@ -117,7 +117,7 @@ Detalhe das opções na secção 9 de `docs/auditoria/2026-11-08-auditoria-inici
 | D-04 | Renomear para ZAZA só na narrativa e na interface; manter os identificadores técnicos | glossário ZAZA / Nuna Lie / Visuelle 2.0 |
 | D-05 | Manter o Metabase; documentar o pgAdmin desktop para inspeção | feito a 2026-11-10: ADR-0012 aceite e ligação do pgAdmin no README |
 | D-06 | PDF e DOCX do relatório fora do Git (releases) | feito a 2026-11-10: os dois ficheiros saíram do índice e estão na release `v0.1-relatorio-provisorio` (PR de higiene) |
-| D-07 | `requirements.lock`, portas fora das dos laboratórios, sem `container_name` | PR de ambiente |
+| D-07 | `requirements.lock`, portas fora das dos laboratórios, sem `container_name` | feito a 2026-11-10: `requirements.lock`, validado num venv novo (o `wrapt` passa da pré-versão 2.6.0.dev1 à estável 2.5.2); portas por omissão 15434/15433/13000/17017; contentores `visuelle-<serviço>-1`; ADR-0015 aceite |
 | D-08 | Testes unitários com dados sintéticos + CI | marcador `unitario` + workflow |
 | D-09 | Acrescentar sMAPE e RMSE | avaliação e vistas |
 | D-10 | **Confirmada a 2026-11-09:** os CSV do Visuelle vieram do formulário oficial do HumaticsLab | feito: secção «Proveniência» de `data/sources/README.md` e cap. 2 (licença e condições de acesso) |
