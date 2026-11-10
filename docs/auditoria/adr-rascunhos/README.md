@@ -25,7 +25,7 @@ Como usar:
 | [ADR-0013](../../decisoes/ADR-0013-qualidade-e-quarentena.md) | Catálogo Q01–Q10, quarentena e clientes anómalos por lista fechada | I13, I18, I29, I37, I43, I44 | **Aceite** (2026-11-10) | — |
 | [ADR-R-0014](ADR-R-0014-dados-e-binarios-no-git.md) | Dados fora do Git com manifesto SHA-256; binários do relatório no Git | D5, I11, I41 | Proposta, a rever | D-06 |
 | [ADR-0015](../../decisoes/ADR-0015-ambiente-de-execucao.md) | Python 3.14 com lock de versões, um só .env, portas fora das dos laboratórios, sem nomes de contentor fixos | I1–I4, I67 | **Aceite** (2026-11-10, revisto) | D-07 (feita) |
-| [ADR-R-0016](ADR-R-0016-estrategia-de-testes.md) | Testes de aceitação por fase contra as bases reais | D4, I38 | Proposta, a completar | D-08 |
+| [ADR-0016](../../decisoes/ADR-0016-estrategia-de-testes.md) | Pirâmide de testes: unitários, CI e hook, sobre os testes de aceitação por fase | D4, I38 | **Aceite** (2026-11-10) | D-08 (feita) |
 | [ADR-R-0017](ADR-R-0017-empresa-idealizada-zaza.md) | Empresa idealizada: da Nuna Lie para a ZAZA | decisão do grupo | Proposta | D-04 |
 | [ADR-R-0018](ADR-R-0018-tecnologias-excluidas.md) | Tecnologias excluídas: NoSQL, lake, Spark, Kafka, orquestrador | D3 | Proposta, a rever | D-01, D-02 |
 

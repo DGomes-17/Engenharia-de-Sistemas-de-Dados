@@ -49,7 +49,7 @@ Os ADR-R são rascunhos retroativos da auditoria (`docs/auditoria/adr-rascunhos/
 | 12 | Deteção precoce | ADR-0010 | `src/analise/deteccao_precoce.py` | dashboard 2 |
 | 13 | Previsão e avaliação | ADR-0011 | `src/analise/previsao.py`, `avaliacao.py` | dashboards 3 e 4 |
 | 14 | Metabase e perfis | ADR-0012, ADR-0020 | `src/metabase/` | dashboards 1 a 7; uma conta por perfil |
-| 15 | Testes e reprodutibilidade | ADR-R-0016 | `tests/`, `pytest.ini` | registo da bateria |
+| 15 | Testes e reprodutibilidade | ADR-0016, ADR-0015 | `tests/`, `tests/unitarios/`, `pytest.ini`, `.github/workflows/ci.yml`, `.githooks/` | a CI verde num PR; `pytest -m unitario` em segundos |
 | 16 | Big data e 5 V | ADR-0005 (velocidade); achado C1-01 | `docs/enquadramento_5v.md`; cap. 1 (a escrever) | tabela real / emulado com números medidos |
 
 ---
@@ -272,10 +272,22 @@ Os ADR-R são rascunhos retroativos da auditoria (`docs/auditoria/adr-rascunhos/
 
 - **O que é:** testes `pytest` por fase (12 ficheiros) contra bases reais em contentor, com os marcadores `lento` e `completo`; verificadores só de leitura (`verificar_fase4` a `verificar_fase7`); manifesto SHA-256 dos CSV.
 - **Verificado na auditoria** (clone limpo, Windows): 208/208 testes (201 rápidos, 5 `completo`, 2 `lento`); pipeline completo em ≈ 24,5 min; Metabase recriado numa stack isolada (12/12), por isso o estado «RM1 parcial» pode ser corrigido (C2c-01).
-- **Porque foi feito assim:** testes de aceitação por fase, que reconciliam com os dados reais (RM4; ADR-R-0016).
-- **Alternativas rejeitadas:** só unitários com dados sintéticos (rápidos, mas não reconciliam com os dados reais); a D-08 acrescenta-os, com CI.
-- **Limitações:** a bateria completa demora mais de 1 hora; ainda sem CI nem unitários isolados.
-- **Como demonstrar:** mostrar o registo de uma execução (não correr a bateria completa ao vivo).
+- **Porque foi feito assim:** testes de aceitação por fase, que reconciliam com os dados reais (RM4; ADR-0016).
+- **Pirâmide de testes (D-08, ADR-0016):**
+  - na base, 101 testes unitários (`pytest -m unitario`, ≈ 8 s), com dados sintéticos e valores calculados à mão;
+  - a CI no GitHub corre o `ruff` e esses testes em cada PR, sem bases;
+  - o *hook* de pré-commit do Git recusa ficheiros com mais de 5 MB e dados brutos, e corre os unitários.
+- **Ambiente fixado (D-07, ADR-0015):** `requirements.lock`, validado num venv novo.
+- **Alternativas rejeitadas:**
+  - só unitários, que não reconciliam com os dados reais;
+  - só o *hook* local, sem CI, porque ninguém veria o resultado nos PR.
+- **Limitações:**
+  - a bateria de aceitação demora mais de 1 hora com as longas, e corre à mão porque precisa dos dados;
+  - a cobertura de código não é medida.
+- **Como demonstrar:**
+  - `python -m pytest -m unitario` ao vivo (≈ 8 s);
+  - a CI verde num PR;
+  - o registo de uma execução da bateria de aceitação.
 - **Para dominar:**
   - ler: `pytest.ini` (marcadores); `tests/test_fase3_factos.py` (idempotência, retoma, equivalência); `src/utils/integridade.py:45`; secção 3 do relatório da auditoria;
   - correr: `python -m pytest -m "not lento and not completo" -q`;

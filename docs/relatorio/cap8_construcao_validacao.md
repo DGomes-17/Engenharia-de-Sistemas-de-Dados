@@ -122,6 +122,14 @@ Há duas exceções:
 
 Além dos testes, as Fases 4 a 7 têm verificações só de leitura sobre o DW principal de cada ambiente (`verificar_fase4` a `verificar_fase7`).
 
+### Pirâmide de testes, integração contínua e *hook* (decisão D-08, 10/11/2026)
+
+As Tabelas 8.4 e 8.5 contam os testes das Fases 0 a 7, a 31/10/2026. A bateria passou depois a 308 testes, com as Fases 9 e 10 e as decisões D-03, D-09, D-12 e D-08. Organiza-se em pirâmide (ADR-0016):
+- **Testes unitários:** 101, marcados `unitario`, em `tests/unitarios/` e nas fases. Usam dados sintéticos e valores calculados à mão, não precisam das bases e correm em ≈ 8 s. Cobrem as transformações e as regras de qualidade, o calendário, os indicadores e as variáveis D+14 (incluindo as regras anti-fuga), as métricas e a avaliação dos alertas.
+- **Integração contínua:** a CI do GitHub (`.github/workflows/ci.yml`) instala o `requirements.lock`, corre a verificação estática (`ruff`) e os testes unitários em cada *pull request*.
+- ***Hook* de pré-commit do Git:** recusa ficheiros com mais de 5 MB e dados brutos, e corre os testes unitários antes de cada commit com código.
+- **Testes de integração e de aceitação por fase:** continuam a correr sobre as bases e os dados reais, à mão, porque os dados não estão no Git.
+
 ## 8.4 Validação no computador do grupo
 
 Cada fase foi validada no computador do grupo (Windows, Docker Desktop, Python 3.14), além do ambiente de desenvolvimento. O Anexo E resume os testes e os resultados por fase e por ambiente.

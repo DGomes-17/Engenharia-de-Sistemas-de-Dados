@@ -51,7 +51,9 @@ visuelle-tendencias/
 │   └── utils/                # bd.py, integridade.py, controlo.py, quarentena.py, verificar_faseN.py
 ├── modelos/                  # reservada; os modelos são treinados pelo pipeline em cada execução (determinísticos)
 │                             # e os resultados ficam no DW (fact_previsao); a pasta pode estar vazia
-├── tests/                    # testes de aceitação por fase
+├── tests/                    # testes de aceitação por fase; tests/unitarios/ com a bateria unitária (D-08)
+├── .github/workflows/ci.yml  # CI: ruff + testes unitários (D-08)
+├── .githooks/pre-commit      # hook de pré-commit (ativar com git config core.hooksPath .githooks)
 ├── .env.example
 ├── pytest.ini
 ├── requirements.lock         # versões exatas do ambiente validado (instalação reprodutível, D-07)
@@ -127,9 +129,20 @@ python -m src.main_microlotes --semanas 1    # um micro-lote: ETL incremental + 
 python -m src.main_microlotes --semanas 1 --analise tendencias,deteccao   # + deteção precoce (≈ 3 min)
 python -m src.main_microlotes --estado       # watermarks e últimas execuções da base de demonstração
 
-# 12. Testes de aceitação — verificação normal
-python -m pytest -m "not lento and not completo"   # bateria rápida (não escreve na origem)
+# 12. Testes
+python -m pytest -m unitario                       # bateria unitária: funções puras, dados sintéticos, sem bases (≈ 8 s; a da CI)
+python -m pytest -m "not lento and not completo"   # bateria rápida de aceitação (precisa das bases; não escreve na origem)
+git config core.hooksPath .githooks                # uma vez por clone: ativa o hook de pré-commit (D-08)
 ```
+
+**Testes, CI e *hook*** (D-08, [ADR-0016](docs/decisoes/ADR-0016-estrategia-de-testes.md)):
+- **Pirâmide de testes:**
+  - na base, os testes unitários (`tests/unitarios/` e os marcados `unitario` nas fases), com dados sintéticos;
+  - acima, os testes de integração e de aceitação por fase, sobre as bases e os dados reais.
+- **CI** (`.github/workflows/ci.yml`): em cada PR e em cada *push* para o `main`, corre o `ruff` (`ruff.toml`) e a bateria unitária, sem bases.
+- ***Hook* de pré-commit** (`.githooks/pre-commit`):
+  - recusa ficheiros com mais de 5 MB e caminhos de dados;
+  - corre a bateria unitária quando o commit tem código, SQL ou configuração dos testes.
 
 Os testes rápidos não escrevem na base de origem. Os 5 testes de idempotência (Fases 3 a 6 e 9) repetem as cargas
 no DW principal só para confirmar que os dados de negócio não mudam; deixam registos técnicos (por exemplo, novas
