@@ -4,7 +4,7 @@ Idempotente: pode correr-se várias vezes; os cartões e dashboards com o mesmo 
 atualizados (não duplicados). Lê o SQL de database/queries/ e a disposição de src/metabase/dashboards.py.
 
 Pré-requisitos: DW atualizado (criar_dw --atualizar), python -m src.bootstrap.configurar_metabase e o serviço
-`metabase` do Docker Compose a correr (http://localhost:3000 por omissão).
+`metabase` do Docker Compose a correr (http://localhost:13000 por omissão; porta METABASE_PORT do .env).
 
 Uso (a partir da raiz do projeto):
     python -m src.metabase.provisionar              # configura e cria/atualiza os dashboards

@@ -134,11 +134,13 @@ A Figura 3.2 mostra os componentes do sistema e os serviços de que dependem. To
 
 **Tabela 3.4 — Serviços**
 
-| Serviço | Tecnologia | Função | Porta |
+| Serviço (Compose) | Tecnologia | Função | Porta por omissão |
 |---|---|---|---|
-| `visuelle_origem` | PostgreSQL 16 (Docker) | sistema operacional simulado: os 4 CSV internos em modelo relacional (Capítulo 5) | 5434 |
-| `visuelle_dw` | PostgreSQL 16 (Docker) | *data warehouse* em 5 camadas e base de metadados do Metabase (`metabase_app`) | 5433 |
-| `visuelle_metabase` | Metabase v0.58.38 (Docker) | dashboards; lê o DW com o papel `metabase_leitura` | 3000 |
+| `postgres_origem` | PostgreSQL 16 (Docker) | sistema operacional simulado: os 4 CSV internos em modelo relacional (Capítulo 5), na base `visuelle_origem` | 15434 |
+| `postgres_dw` | PostgreSQL 16 (Docker) | *data warehouse* em 5 camadas (base `visuelle_dw`) e base de metadados do Metabase (`metabase_app`) | 15433 |
+| `metabase` | Metabase v0.58.38 (Docker) | dashboards; lê o DW com o papel `metabase_leitura` | 13000 |
+
+As portas ficam fora das dos laboratórios da UC e da gama dinâmica do Windows, e mudam-se no `.env`. Os contentores chamam-se `visuelle-<serviço>-1` (decisão D-07, ADR-0015).
 
 **Tabela 3.5 — Componentes de software**
 

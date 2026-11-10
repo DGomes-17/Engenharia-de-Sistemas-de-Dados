@@ -68,8 +68,10 @@
 - **Evidência:** `src/etl/loaders/loader.py:118` e `:195` (`IS DISTINCT FROM`); `tests/test_fase3_factos.py:334`.
 
 **11. Como sabem que os modelos não usam informação do futuro? (bloco 11)**
-- **Resposta:** por regra de desenho testada. Exemplo: o Google Trends da semana em curso não entra, e o indicador da semana *s* só usa talões com dia anterior a *s* + 7. Os testes de perturbação mostram que alterar o futuro não muda o passado.
-- **Evidência:** `src/analise/indicadores.py:4`; `tests/test_fase3_factos.py:421`; `tests/test_fase5_analise.py:198`; ADR-0009.
+- **Resposta:**
+  - **Por regra de desenho testada.** Exemplo: o Google Trends da semana em curso não entra, e o indicador da semana *s* só usa talões com dia anterior a *s* + 7. Os testes de perturbação mostram que alterar o futuro não muda o passado.
+  - **Por uma prova independente (D-02).** A base de demonstração tinha dados só até 2019-10-28. Mesmo assim, deu exatamente as mesmas previsões do M2 que o DW principal, com dados até 2020-02-24, para os 71 produtos que chegaram ao dia 14 nessa semana, e os mesmos 14 alertas.
+- **Evidência:** `src/analise/indicadores.py:4`; `tests/test_fase3_factos.py:421`; `tests/test_fase5_analise.py:198`; ADR-0009; `docs/fase10_microlotes.md` §4.
 
 ## Análise e modelos
 
@@ -198,3 +200,9 @@
 **38. Que requisitos Must não estão cumpridos?**
 - **Resposta:** um está parcial: RC8 (proteção de dados), porque a política de retenção e os pedidos de eliminação ficam como propostas para produção. O RM1 (recriar o sistema por scripts) passou a implementado: a auditoria recriou o sistema completo, incluindo o Metabase, num clone limpo em Windows, numa stack Docker Compose isolada.
 - **Evidência:** cap. 4, Tabela 4.12; cap. 8, Tabela 8.9; secção 3 do relatório da auditoria.
+
+**39. Se eu instalar o sistema hoje noutra máquina, obtenho o mesmo ambiente? E corre ao lado dos contentores das aulas? (bloco 15)**
+- **Resposta:**
+  - **Ambiente:** sim, pelo `requirements.lock`, que tem as versões exatas do ambiente testado. Validámo-lo num venv novo: ficou igual ao lock e os testes passaram.
+  - **Ao lado das aulas:** sim. As portas por omissão (15434, 15433, 13000 e 17017) não colidem com as dos laboratórios e ficam fora da gama que o Windows reserva. Os contentores não têm nome fixo, por isso uma 2.ª instância arranca com `docker compose -p`.
+- **Evidência:** ADR-0015; `requirements.lock`; `docker/docker-compose.yml`; `netsh int ipv4 show excludedportrange protocol=tcp`.

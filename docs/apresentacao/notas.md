@@ -59,7 +59,11 @@ Os ADR-R são rascunhos retroativos da auditoria (`docs/auditoria/adr-rascunhos/
 - **O que é:** dois PostgreSQL 16 em Docker Compose: `visuelle_origem`, que simula o sistema transacional da empresa, e o DW; mais o Metabase. O DW tem cinco esquemas: `raw` (cópia do que foi extraído em cada execução), `stg` (dados limpos e conformados), `dw` (modelo em estrela, com seis tabelas de factos), `ml` (tabelas de trabalho dos modelos) e `ctl` (execuções, watermarks, erros, regras de qualidade e quarentena).
 - **Porque foi feito assim:** separar o sistema operacional do analítico e tornar a extração um passo explícito e testável (ADR-0001); separar o bruto, o limpo e o publicado (ADR-0002). Correspondência com a arquitetura de referência: os CSV imutáveis com manifesto e o `raw` fazem de bronze, o `stg` de silver e o `dw` de gold.
 - **Alternativas rejeitadas:** um só PostgreSQL com transformações em SQL (mais simples, mas mistura operacional e analítico); um lago de ficheiros (sem ganho a esta escala). O MongoDB entra só para as reviews (ADR-0019).
-- **Limitações:** um só computador, sem alta disponibilidade; as portas por omissão colidem com as dos laboratórios (decisão D-07).
+- **Limitações:** um só computador, sem alta disponibilidade.
+- **Ambiente (D-07, ADR-0015):**
+  - portas por omissão 15434, 15433, 13000 e 17017, fora das dos laboratórios e da gama dinâmica do Windows;
+  - contentores sem nome fixo, o que permite uma 2.ª instância com `-p`;
+  - versões exatas em `requirements.lock`, validado num venv novo.
 - **Como demonstrar:** diagrama do cap. 5; `docker compose ps`; esquemas no pgAdmin.
 - **Para dominar:**
   - ler: `docker/docker-compose.yml:16-78` (serviços e portas); `database/dw/01_esquemas.sql`; ADR-0001 e ADR-0002;

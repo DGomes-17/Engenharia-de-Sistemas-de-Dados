@@ -134,6 +134,7 @@ python -m src.utils.verificar_fase7                           # só leitura: esp
 ```
 
 - **Idempotência:** o provisionamento pode repetir-se. Atualiza os cartões e os dashboards com o mesmo nome e não os duplica.
+- **Portas (D-07), a 2026-11-10:** o Metabase passou a publicar, por omissão, a porta 13000, e o DW a 15433. O diagrama e a tabela B3 deste documento mostram as portas de origem, 3000 e 5433. Os contentores chamam-se `visuelle-<serviço>-1`. A ligação do Metabase ao DW usa o nome do serviço (`postgres_dw`), por isso não mudou.
 - **Fase 10 (D-02), a 2026-11-10:** `python -m src.metabase.provisionar --demo` cria uma 2.ª ligação, à base de demonstração `visuelle_dw_demo`, e a dashboard «Micro-lotes».
   - Fica numa coleção própria, só para o administrador (`seguranca()` dá-lhe «none» nos outros grupos).
   - Os 8 cartões reutilizam consultas dos dashboards 1, 2 e 6, sem SQL novo.

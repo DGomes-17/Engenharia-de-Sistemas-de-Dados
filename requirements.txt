@@ -1,5 +1,7 @@
-# Dependências Python do projeto (Python 3.11+; o pymongo 4.19 exige-o).
-# Instalação: python -m pip install -r requirements.txt
+# Dependências Python do projeto, em intervalos (para atualizações).
+# Python suportado e testado: 3.14; mínimo técnico 3.11 (o pymongo 4.19 exige-o), não testado.
+# Instalação reprodutível (versões exatas do ambiente validado, D-07): python -m pip install -r requirements.lock
+# Só para atualizar as versões: python -m pip install -r requirements.txt, correr os testes e regenerar o lock.
 
 # Configuração
 python-dotenv>=1.0,<2
