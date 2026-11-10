@@ -60,6 +60,7 @@ def csv_longo():
 
 
 # ====================================================================== 1. funções puras
+@pytest.mark.unitario
 def test_largo_para_longo_preserva_valores():
     largo = pd.DataFrame({"date": ["2016-01-04", "2016-01-11"], "a": ["0", "-1"], "b": ["54.5", "100"]})
     longo = gt.largo_para_longo(largo)
@@ -72,11 +73,13 @@ def test_largo_para_longo_preserva_valores():
     (pd.DataFrame({"date": ["2016-01-04", "2016-01-04"], "a": ["1", "2"]}), "repetidas"),
     (pd.DataFrame({"semana": ["2016-01-04"], "a": ["1"]}), "coluna 'date'"),
 ])
+@pytest.mark.unitario
 def test_largo_para_longo_recusa_estrutura_invalida(largo, erro):
     with pytest.raises(ValueError, match=erro):
         gt.largo_para_longo(largo)
 
 
+@pytest.mark.unitario
 def test_janela_so_semanas_terminadas_e_posteriores_ao_watermark():
     longo = pd.DataFrame({"semana": pd.to_datetime(["2016-01-04", "2016-01-11", "2016-01-18"]),
                           "termo": "a", "valor": 1.0})
@@ -88,6 +91,7 @@ def test_janela_so_semanas_terminadas_e_posteriores_ao_watermark():
     assert datas(date(2016, 1, 25), pd.Timestamp("2016-01-11").to_pydatetime()) == ["2016-01-18"]
 
 
+@pytest.mark.unitario
 def test_valores_invalidos_ficam_nulos_e_zero_mantem_se():
     longo = pd.DataFrame({"semana": pd.to_datetime(["2016-01-04"] * 6),
                           "termo": ["a", "b", "c", "d", "e", "f"],
@@ -105,6 +109,7 @@ def test_valores_invalidos_ficam_nulos_e_zero_mantem_se():
                        "f": {"fora_intervalo": 1}}
 
 
+@pytest.mark.unitario
 def test_qualidade_das_series():
     serie = pd.DataFrame({"termo": ["vazia"] * 4 + ["metade"] * 4 + ["esparsa"] * 4 + ["boa"] * 4,
                           "indice_interesse": [None] * 4 + [0, 0, 5, 7] + [0, 0, 0, 9] + [1, 2, 0, 4]})

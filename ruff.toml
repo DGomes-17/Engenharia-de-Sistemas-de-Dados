@@ -1,0 +1,12 @@
+# Verificação estática do código (decisão D-08, ADR-0016), corrida pela CI (.github/workflows/ci.yml):
+#   python -m ruff check src tests
+# Conjunto conservador: erros de sintaxe e de importação (E4, E7, E9) e os do pyflakes (F: nomes indefinidos,
+# importações e variáveis por usar). Sem regras de estilo nem formatação automática, para não reescrever o código.
+target-version = "py314"
+line-length = 120
+
+[lint]
+select = ["E4", "E7", "E9", "F"]
+# E731 (lambda atribuída a um nome) e E741 (nomes como `l`) são regras de estilo: o código usa lambdas curtas nos
+# verificadores e nos testes e `l` em compreensões. Mudá-las não corrige nenhum erro.
+ignore = ["E731", "E741"]

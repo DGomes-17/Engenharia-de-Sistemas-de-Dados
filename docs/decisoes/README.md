@@ -21,6 +21,7 @@ Estados: **Proposta** · **Aceite** · **Substituída**.
 | [ADR-0012](ADR-0012-metabase-como-visualizacao.md) | Metabase como camada de visualização | 2026-11-10 | grupo; aceite por Diogo Borges | retroativo (D3, I67–I71, I74); D-05; nota da Fase 9 |
 | [ADR-0013](ADR-0013-qualidade-e-quarentena.md) | Catálogo de regras de qualidade, quarentena e clientes anómalos por lista fechada | 2026-11-10 | grupo; aceite por Diogo Borges | retroativo (I13, I18, I29, I37, I43, I44); nota da Fase 9 (Q11–Q13) |
 | [ADR-0015](ADR-0015-ambiente-de-execucao.md) | Ambiente: Python 3.14 com lock de versões, um só .env, portas fora das dos laboratórios, sem nomes de contentor fixos | 2026-11-10 | grupo; aceite por Diogo Borges | retroativo (I1–I4, I67); revisto com a D-07 (opção B) |
+| [ADR-0016](ADR-0016-estrategia-de-testes.md) | Estratégia de testes: pirâmide com testes unitários, CI e hook de pré-commit, sobre os testes de aceitação por fase | 2026-11-10 | grupo; aceite por Diogo Borges | retroativo (D4, I38); completado com a D-08 (opção B) |
 | [ADR-0019](ADR-0019-reviews-amazon-mongodb.md) | Reviews da Amazon (fonte semiestruturada) guardadas em MongoDB | 2026-11-09 | Diogo Borges | P-01 e D-01a (`docs/ideias.md`); revê, nesta parte, ADR-R-0003 e ADR-R-0018 |
 | [ADR-0020](ADR-0020-vista-loja-e-perfis-metabase.md) | Vista agregada loja × semana e acesso por perfil no Metabase (coleções por dashboard) | 2026-11-10 | Diogo Borges | D-12 (`docs/ideias.md`); completa o RO8 e acrescenta o RSD7 |
 
@@ -32,14 +33,14 @@ Os ADR-0001 a ADR-0018 estão reservados para as decisões já tomadas durante a
   - o ADR-0010, completado com os resultados da D-03;
   - o ADR-0005, completado com a D-02;
   - o ADR-0015, revisto com a D-07;
-  - o ADR-0011, completado com a D-09.
+  - o ADR-0011, completado com a D-09;
+  - o ADR-0016, completado com a D-08.
 - Os restantes continuam no estado **Proposta**. Quando um for aprovado, passa para esta pasta como `ADR-NNNN-titulo.md` (sem o prefixo `R-`), com o estado «Aceite» e uma linha na tabela acima.
 
 | Rascunho | Decisão | Depende de |
 |---|---|---|
 | ADR-R-0003 | Só fontes estruturadas; exclusão de imagens, meteorologia, reviews e stfore | rever à luz do ADR-0019 |
 | ADR-R-0014 | Dados fora do Git com manifesto SHA-256; binários do relatório no Git | D-06, feita a 2026-11-10: rever o texto antes de aceitar |
-| ADR-R-0016 | Testes de aceitação por fase contra as bases reais | D-08 |
 | ADR-R-0017 | Empresa idealizada: da Nuna Lie para a ZAZA | D-04 |
 | ADR-R-0018 | Tecnologias excluídas: NoSQL, lake, Spark, Kafka, orquestrador | rever à luz do ADR-0019; D-02 |
 

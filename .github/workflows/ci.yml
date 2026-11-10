@@ -1,0 +1,33 @@
+# Integração contínua (decisão D-08, ADR-0016): verificação estática e bateria unitária, sem bases de dados.
+# Os testes de integração e de aceitação precisam das bases e dos dados reais, que não estão no Git: correm à mão
+# (README, «Testes»). Corre em cada pull request e em cada push para o main.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  unitarios:
+    name: ruff + testes unitários
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements.lock
+      - name: Dependências (versões exatas do ambiente validado, D-07)
+        run: python -m pip install -r requirements.lock
+      - name: Configuração de exemplo (os módulos de teste leem a configuração ao importar; não ligam às bases)
+        run: cp .env.example .env
+      - name: Verificação estática (ruff)
+        run: python -m ruff check src tests
+      - name: Testes unitários (pytest -m unitario)
+        run: python -m pytest -m unitario -q -p no:cacheprovider

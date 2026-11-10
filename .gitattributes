@@ -3,6 +3,8 @@
 
 # Scripts de shell usados em contentores: sempre LF (CLAUDE.md §5)
 *.sh text eol=lf
+# Hooks do Git (sem extensão; correm no sh do Git, também em Windows): sempre LF (D-08)
+.githooks/* text eol=lf
 
 # Binários: nunca converter
 *.pdf binary

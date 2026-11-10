@@ -15,6 +15,7 @@ BASE = {
 }
 
 
+@pytest.mark.unitario
 def test_config_completa_constroi_urls():
     cfg = carregar_config(BASE)
     assert cfg.origem.porta == 5434 and cfg.dw.porta == 5433
@@ -23,11 +24,13 @@ def test_config_completa_constroi_urls():
     assert cfg.dw.url().database == "visuelle_dw"
 
 
+@pytest.mark.unitario
 def test_pasta_relativa_resolvida_a_partir_da_raiz():
     cfg = carregar_config(BASE)
     assert cfg.dados_origem_dir == (RAIZ_PROJETO / "../visuelle2/visuelle2").resolve()
 
 
+@pytest.mark.unitario
 @pytest.mark.parametrize("variavel", ["ORIGEM_PASSWORD", "DW_PORT", "DADOS_ORIGEM_DIR"])
 def test_variavel_em_falta_da_mensagem_clara(variavel):
     env = {k: v for k, v in BASE.items() if k != variavel}
@@ -37,22 +40,26 @@ def test_variavel_em_falta_da_mensagem_clara(variavel):
     assert ".env.example" in str(erro.value)
 
 
+@pytest.mark.unitario
 def test_variavel_vazia_conta_como_em_falta():
     with pytest.raises(ConfigError, match="ORIGEM_USER"):
         carregar_config({**BASE, "ORIGEM_USER": "  "})
 
 
+@pytest.mark.unitario
 @pytest.mark.parametrize("valor", ["abc", "0", "70000"])
 def test_porta_invalida(valor):
     with pytest.raises(ConfigError, match="ORIGEM_PORT"):
         carregar_config({**BASE, "ORIGEM_PORT": valor})
 
 
+@pytest.mark.unitario
 def test_origem_e_dw_nao_podem_partilhar_porta():
     with pytest.raises(ConfigError, match="mesmo host e porta"):
         carregar_config({**BASE, "DW_PORT": "5434"})
 
 
+@pytest.mark.unitario
 def test_palavra_passe_com_caracteres_especiais_e_escapada():
     cfg = carregar_config({**BASE, "ORIGEM_PASSWORD": "p@ss:w/rd"})
     url = cfg.origem.url()
@@ -71,12 +78,14 @@ def test_pasta_de_dados_contem_os_cinco_csv():
     assert [p.name for p in caminhos] == list(FICHEIROS_FONTE)
 
 
+@pytest.mark.unitario
 def test_pasta_inexistente_da_erro_claro(tmp_path: Path):
     cfg = carregar_config({**BASE, "DADOS_ORIGEM_DIR": str(tmp_path / "nao_existe")})
     with pytest.raises(ConfigError, match="não existe"):
         verificar_ficheiros_fonte(cfg)
 
 
+@pytest.mark.unitario
 def test_estrutura_de_pastas_da_fase0():
     pastas = ["data/sources", "data/landing/gtrends", "database/sources", "database/dw",
               "database/queries", "docker", "docs/relatorio", "docs/diagramas", "notebooks",

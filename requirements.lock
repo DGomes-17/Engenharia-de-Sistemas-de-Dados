@@ -2,7 +2,7 @@
 #     python -m pip install -r requirements.lock
 #
 # Python suportado e testado: 3.14 (gerado com 3.14.7, em Windows 11).
-# Gerado a 2026-11-10 com `python -m pip freeze --exclude-editable` no .venv do projeto, com uma alteração:
+# Gerado a 2026-11-10 (e de novo com o ruff, D-08) com `python -m pip freeze --exclude-editable` no .venv do projeto, com uma alteração:
 # wrapt fixado na versão estável 2.5.2 em vez da pré-versão 2.6.0.dev1. O requisito do formulaic
 # (dependência do statsmodels), wrapt>=1.17.0rc1, admite pré-versões, e o pip escolheu-a.
 # colorama e tzdata vêm de dependências condicionais do Windows; instalam-se sem problemas noutros sistemas.
@@ -28,6 +28,7 @@ pymongo==4.19.0
 pytest==9.2.0
 python-dateutil==4.0.0
 python-dotenv==1.2.4
+ruff==0.17.4
 scikit-learn==1.9.1
 scipy==1.18.1
 SQLAlchemy==2.1.8

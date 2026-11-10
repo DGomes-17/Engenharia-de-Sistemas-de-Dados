@@ -374,3 +374,45 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
   - `tests/test_fase2_dw.py`: 34 passed;
   - `verificar_fase7`: 13/13.
 - **Próximos passos:** D-08 (testes unitários, CI e *hook*).
+
+## 2026-11-10 (noite, continuação) — D-08: testes unitários, CI e *hook* de pré-commit
+
+- **Feito** (ramo `d08-testes-ci`, que parte do `d12-vista-loja`):
+  - **`tests/unitarios/`:** 49 testes, com dados sintéticos e valores calculados à mão:
+    - as transformações e as regras Q01–Q10;
+    - o calendário, os produtos e os atributos;
+    - o Google Trends;
+    - os indicadores e as variáveis D+14, incluindo as regras anti-fuga;
+    - as métricas;
+    - o *hook*.
+  - **Testes que já existiam:** os puros da configuração e do Google Trends passam a ter o marcador `unitario`. No total, `pytest -m unitario` dá 101 testes, em ≈ 8 s.
+  - **CI (`.github/workflows/ci.yml`):** em cada PR e em cada *push* para o `main`, instala o *lock*, copia o `.env.example` e corre o `ruff` e os unitários.
+  - **`ruff.toml`:** regras E4, E7, E9 e F, com E731 e E741 desligadas por serem só de estilo.
+    - corrigidas 6 importações por usar, uma *f-string* sem variáveis e uma variável por usar no ETL;
+    - o `ruff` 0.17.4 entra no `requirements.txt` e no *lock*.
+  - ***Hook*:** `.githooks/pre-commit` chama `src/utils/antes_do_commit.py`.
+    - recusa ficheiros com mais de 5 MB e caminhos de dados;
+    - corre os unitários quando o commit tem código;
+    - o `.gitattributes` passa a pôr LF nos *hooks*.
+  - **Documentação:** README (testes, CI e *hook*), cap. 8 (pirâmide de testes), notas (bloco 15), rastreabilidade (E8), ideias e ADR-0016 aceite.
+- **Decisões menores:**
+  - **`ruff` conservador:** o 0.17 traz por omissão muitas regras de estilo (105 casos). Ficou o conjunto conservador do plano, para não reescrever o código do grupo.
+  - ***Hook* do Git em vez de um *hook* do Claude Code:** vale para todos os commits.
+  - **Execução dos testes:** o *hook* corre os unitários só quando há código, SQL ou configuração no commit.
+- **Operação:** o *hook* ficou ativo neste clone (`git config core.hooksPath .githooks`). O commit do código da D-08 já passou por ele (9 s).
+- **Testes e resultado:**
+  - `pytest -m unitario`: 101 passed em 5,5 s (7,7 s com o arranque);
+  - num clone novo sem `.env`, os passos da CI à mão: `ruff check src tests` sem erros e 101 passed;
+  - num clone de teste, o *hook* recusou um ficheiro de 6 MB e um CSV forçado em `data/`, e aceitou um commit normal.
+  - O resultado da CI no GitHub fica no PR da D-08.
+- **Próximos passos:** a verificação final, com a bateria rápida completa e os verificadores.
+
+## 2026-11-10 (fim da noite) — verificação final do plano (ADR-0010, D-02, D-07, D-09, D-12, D-08)
+
+- **CI no GitHub:** verde no PR #8 (execução 42847381498, ≈ 1 min em Ubuntu com Python 3.14).
+  - O `requirements.lock`, gerado em Windows, instalou-se em Linux.
+  - O `ruff` não apontou nada, e os 101 unitários passaram.
+- **Bateria rápida completa** (`pytest -m "not lento and not completo"`, no ramo `d08-testes-ci`, que tem as 5 tarefas): 297 passed e 11 desmarcados (`lento` e `completo`), em 2 015 s.
+- **Verificadores só de leitura:** `verificar_fase5` 18/18, `verificar_fase6` 13/13, `verificar_fase7` 13/13 e `verificar_fase9` 14/14.
+- **PR abertos, para integrar por esta ordem:** #1 → #2 → #3 → #4 (D-02) → #5 (D-07) → #6 (D-09) → #7 (D-12) → #8 (D-08).
+- **Rascunhos de ADR que ficam por aceitar:** R-0003 (âmbito das fontes, a rever à luz do ADR-0019), R-0014 (dados e binários no Git, a reescrever depois da D-06), R-0017 (ZAZA, D-04) e R-0018 (tecnologias excluídas).

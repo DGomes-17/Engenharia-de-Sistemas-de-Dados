@@ -106,7 +106,7 @@ def etapa_dimensoes(data_referencia: date, cfg: Config | None = None) -> dict[st
             n_prod = loader.carregar_dim_produto(c)
             n_loja = loader.carregar_dim_loja(c)
             n_data = loader.carregar_dim_data(c, calendario)
-            n_mod = loader.carregar_dim_modelo(c, modelos)
+            loader.carregar_dim_modelo(c, modelos)        # o resumo conta len(modelos)
             n_q = quarentena.enviar(c, execucao_id, "Q07", "origem.produto", "dw.dim_produto",
                                     sem_atributos, ["produto_id"])
         _log("Dimensões carregadas (COMMIT)", t0)
