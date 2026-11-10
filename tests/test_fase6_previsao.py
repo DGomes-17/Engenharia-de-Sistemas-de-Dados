@@ -203,26 +203,30 @@ def test_fact_previsao_nivel_atributo(dw, ref_previsao):
 
 
 def test_vista_de_avaliacao_igual_as_metricas_python(dw):
-    v = pd.DataFrame(q(dw, """SELECT nivel, modelo_codigo, horizonte, periodo, n, mae, mase, wape, vies
+    # D-09: inclui o sMAPE e o RMSE (escala da intensidade no nível atributo; unidades no nível produto)
+    v = pd.DataFrame(q(dw, """SELECT nivel, modelo_codigo, horizonte, periodo, n, mae, mase, wape, vies, smape, rmse
                              FROM dw.vw_avaliacao_modelo WHERE nivel <> 'produto'"""),
-                     columns=["tipo", "modelo_codigo", "horizonte", "periodo", "n", "mae", "mase", "wape", "vies"])
-    m = pd.DataFrame(q(dw, "SELECT tipo, modelo_codigo, horizonte, periodo, n, mae, mase, wape, vies FROM ml.comparacao_atributo"),
-                     columns=v.columns)
+                     columns=["tipo", "modelo_codigo", "horizonte", "periodo", "n", "mae", "mase", "wape", "vies",
+                              "smape", "rmse"])
+    m = pd.DataFrame(q(dw, "SELECT tipo, modelo_codigo, horizonte, periodo, n, mae, mase, wape, vies, smape, rmse "
+                           "FROM ml.comparacao_atributo"), columns=v.columns)
     j = v.merge(m, on=["tipo", "modelo_codigo", "horizonte", "periodo"], validate="1:1")
     assert len(j) == len(v) == len(m) == 3 * 3 * len(MODELOS) * 2
     assert (j["n_x"] == j["n_y"]).all()
-    for c in ("mae", "mase", "wape", "vies"):
-        assert np.allclose(j[c + "_x"], j[c + "_y"], atol=1e-9)
+    for c in ("mae", "mase", "wape", "vies", "smape", "rmse"):
+        assert np.allclose(j[c + "_x"], j[c + "_y"], atol=1e-9), c
+    assert j["smape_y"].between(0, 2).all() and (j["rmse_y"] >= 0).all()
     # nível produto: a vista reproduz ml.avaliacao_deteccao (variante oficial, média dos 4 cortes)
-    p = {r[0]: r[1:] for r in q(dw, "SELECT modelo_codigo, wape, vies, spearman, prec_top10, n_cortes "
+    p = {r[0]: r[1:] for r in q(dw, "SELECT modelo_codigo, wape, vies, spearman, prec_top10, n_cortes, smape, rmse "
                                     "FROM dw.vw_avaliacao_modelo WHERE nivel = 'produto'")}
-    a = {r[0]: r[1:] for r in q(dw, "SELECT modelo_codigo, avg(wape), avg(spearman), avg(prec_top10) "
+    a = {r[0]: r[1:] for r in q(dw, "SELECT modelo_codigo, avg(wape), avg(spearman), avg(prec_top10), avg(smape), avg(rmse) "
                                     "FROM ml.avaliacao_deteccao WHERE variante = 'oficial' GROUP BY 1")}
     assert p.keys() == a.keys() and len(p) == 5
     for k in p:
         assert p[k][4] == 4
         assert p[k][0] == pytest.approx(a[k][0], abs=1e-9) and p[k][2] == pytest.approx(a[k][1], abs=1e-9)
         assert p[k][3] == pytest.approx(a[k][2], abs=1e-9)
+        assert p[k][5] == pytest.approx(a[k][3], abs=1e-9) and p[k][6] == pytest.approx(a[k][4], rel=1e-9)
 
 
 def test_comparacao_emparelhada(dw):

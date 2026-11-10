@@ -165,7 +165,7 @@ def _deteccao(ref: date):
         if len(metricas):
             loader.copiar(c, "ml.avaliacao_deteccao", metricas.assign(execucao_id=execucao_id)[
                 ["variante", "modelo_codigo", "data_corte", "n_treino", "n_teste", "wape", "spearman", "prec_top10",
-                 "execucao_id"]])
+                 "smape", "rmse", "execucao_id"]])
 
         n = 0
         if len(prev):

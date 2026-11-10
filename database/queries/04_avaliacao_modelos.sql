@@ -15,7 +15,7 @@ WHERE tipo = {{tipo}} AND periodo = {{periodo}} AND modelo_codigo <> 'A_B0_PURO'
 ORDER BY modelo_nome, horizonte;
 
 -- [a_tabela] Comparação emparelhada com intervalo de confiança
--- descrição: IC 95% por bootstrap em blocos de 4 semanas de origens. "Conclusão" só afirma melhoria ou piora quando o IC exclui o zero. MASE < 1 = melhor do que o erro histórico do sazonal ingénuo; WAPE e viés na escala da intensidade.
+-- descrição: IC 95% por bootstrap em blocos de 4 semanas de origens. "Conclusão" só afirma melhoria ou piora quando o IC exclui o zero. MASE < 1 = melhor do que o erro histórico do sazonal ingénuo; WAPE, viés, sMAPE (0 a 2) e RMSE na escala da intensidade (o RMSE só se compara entre modelos da mesma linha de tipo e horizonte).
 SELECT horizonte AS "Horizonte (sem.)", modelo_nome AS "Modelo", n AS "Previsões", n_origens AS "Origens",
        round(mae::numeric, 3) AS "MAE (log)", round(mae_b0_puro::numeric, 3) AS "MAE sazonal ingénuo",
        round(ganho_vs_b0_puro::numeric, 3) AS "Ganho", round(ic95_inf::numeric, 3) AS "IC 95% inf.",
@@ -26,7 +26,8 @@ SELECT horizonte AS "Horizonte (sem.)", modelo_nome AS "Modelo", n AS "Previsõe
             WHEN ic95_inf IS NULL THEN 'sem IC (amostra mínima)'
             ELSE 'sem diferença clara' END AS "Conclusão",
        round(mase::numeric, 2) AS "MASE", round(wape::numeric, 3) AS "WAPE", round(vies::numeric, 3) AS "Viés",
-       CASE WHEN usa_gt THEN 'sim' ELSE 'não' END AS "Usa Google Trends", validade AS "Validade"
+       CASE WHEN usa_gt THEN 'sim' ELSE 'não' END AS "Usa Google Trends", validade AS "Validade",
+       round(smape::numeric, 3) AS "sMAPE", round(rmse::numeric, 3) AS "RMSE"
 FROM dw.vw_comparacao_modelos
 WHERE tipo = {{tipo}} AND periodo = {{periodo}} [[AND horizonte = {{horizonte}}]]
 ORDER BY horizonte, ganho_vs_b0_puro DESC;
@@ -41,10 +42,10 @@ FROM dw.vw_comparacao_modelos WHERE modelo_codigo <> 'A_B0_PURO'
 GROUP BY validade ORDER BY 1 DESC;
 
 -- [a_produto] Deteção precoce (nível produto): métricas por modelo
--- descrição: Médias dos 4 cortes trimestrais de 2019 (dw.vw_avaliacao_modelo). Unidades dos talões D+14 a D+83; métricas não comparáveis com o nível atributo.
+-- descrição: Médias dos 4 cortes trimestrais de 2019 (dw.vw_avaliacao_modelo). Unidades dos talões D+14 a D+83; métricas não comparáveis com o nível atributo. sMAPE entre 0 e 2; RMSE em unidades.
 SELECT modelo_codigo AS "Modelo", round(wape::numeric, 3) AS "WAPE", round(vies::numeric, 3) AS "Viés",
        round(spearman::numeric, 3) AS "Spearman", round(prec_top10::numeric, 3) AS "Precisão top-10%",
-       n AS "Produtos", n_cortes AS "Cortes"
+       n AS "Produtos", n_cortes AS "Cortes", round(smape::numeric, 3) AS "sMAPE", round(rmse::numeric, 1) AS "RMSE (unid.)"
 FROM dw.vw_avaliacao_modelo WHERE nivel = 'produto'
 ORDER BY wape;
 

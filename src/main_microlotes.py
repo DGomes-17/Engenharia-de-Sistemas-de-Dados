@@ -225,6 +225,10 @@ def avancar(cfg: Config, semanas: int, etapas: tuple[str, ...] = ANALISE_LOTE) -
         engine.dispose()
     if atual is None:
         raise MicroloteRecusado(f"A base '{cfg.dw.nome}' ainda não tem carga inicial: corra primeiro --preparar.")
+    from src.bootstrap.criar_dw import atualizar
+    aplicados = atualizar(cfg)            # o esquema da demonstração acompanha o do DW principal (ficheiros novos)
+    if aplicados:
+        print(f"Esquema da base '{cfg.dw.nome}' atualizado: {', '.join(aplicados)}")
     lotes = []
     for ref in calendario(atual, semanas):
         lote = executar_lote(cfg, ref, etapas)
