@@ -1,0 +1,12 @@
+# Fins de linha: LF no repositório; no checkout, o Git converte conforme a plataforma
+* text=auto
+
+# Scripts de shell usados em contentores: sempre LF (CLAUDE.md §5)
+*.sh text eol=lf
+
+# Binários: nunca converter
+*.pdf binary
+*.docx binary
+*.png binary
+*.jpg binary
+*.jpeg binary
