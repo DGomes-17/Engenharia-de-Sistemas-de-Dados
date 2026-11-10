@@ -103,7 +103,11 @@ Detalhes:
 | MASE | média \|ŷ − y\| / escala; escala = média de \|y_s − y_s−52\| das semanas terminadas antes da origem (erro do sazonal ingénuo dentro da amostra) | vista + `ml` |
 | WAPE | Σ\|ŷ − y\| / Σy, na escala da intensidade (exp(·) − 0,05, truncada em 0) | vista + `ml` |
 | Viés | (Σŷ − Σy) / Σy, na mesma escala | vista + `ml` |
+| sMAPE (D-09) | média de 2\|ŷ − y\| / (\|y\| + \|ŷ\|), entre 0 e 2, na escala da intensidade; um termo com y = ŷ = 0 vale 0 | vista + `ml` |
+| RMSE (D-09) | √média((ŷ − y)²), na escala da intensidade; pesa mais os erros grandes; só se compara nas mesmas linhas | vista + `ml` |
 | Spearman, top-10% | só nível produto (ordenação de produtos), média dos 4 cortes trimestrais; não se aplicam às séries por atributo | vista |
+
+O sMAPE e o RMSE entraram a 2026-11-10 (decisão D-09, ADR-0011, `database/dw/14_metricas_smape_rmse.sql`), também no nível produto (em unidades). Não têm IC, como o MASE e o WAPE, e não usam sorteios: os IC do ganho não mudaram.
 
 A vista `dw.vw_avaliacao_modelo` calcula tudo em SQL a partir de `fact_previsao`, separada por nível (C3). Um teste confirma que dá os mesmos valores que o Python: nível atributo igual a 10⁻⁹; nível produto igual a `ml.avaliacao_deteccao`.
 
@@ -171,6 +175,21 @@ Os valores absolutos (MAE, MASE, WAPE e viés de todos os modelos) estão em `ml
    - O **ETS** é **pior** a 4 e 8 semanas em todos os tipos (−4% a −22%). A 1 semana o ganho estimado é positivo, mas os IC incluem o 0 e só existe para o subconjunto de termos com 2 anos contíguos.
    - **B0 + constante** é sempre igual ou pior do que o B0 puro: a constante estimada no passado não se transfere para o ano seguinte.
 4. **Horizonte:** o erro relativo aumenta com *h* para todos os modelos com sinais recentes. A 8 semanas, nenhum modelo bate de forma clara o sazonal ingénuo fora da categoria.
+
+### 5.4 sMAPE e RMSE (decisão D-09, 2026-11-10)
+
+Ganho relativo do momentum face ao sazonal ingénuo puro, **nas mesmas linhas** (o `n` dos dois é igual), nas origens de 2019. São estimativas pontuais, sem IC.
+
+| Tipo | Horizonte | MAE | sMAPE | RMSE |
+|---|---|---|---|---|
+| categoria | 1 / 4 / 8 | +12,1% / +5,5% / +3,1% | +10,2% / +4,4% / +2,5% | +9,8% / +6,5% / +5,4% |
+| cor | 1 / 4 / 8 | +6,0% / +0,7% / −0,2% | +4,0% / +0,4% / −0,1% | +5,3% / +0,1% / −1,8% |
+| tecido | 1 / 4 / 8 | +5,2% / −0,6% / −1,9% | +4,1% / −0,6% / −1,6% | −1,6% / −4,3% / −3,7% |
+
+- **O sMAPE confirma o MAE** em todos os casos, com o mesmo sinal e ganhos um pouco menores.
+- **O RMSE confirma-o na categoria e na cor.** No **tecido a 1 semana**, piora (−1,6%) quando o MAE melhora (+5,2%). O momentum acerta mais vezes, mas falha por mais em algumas semanas, o que bate com o IC do ganho de MAE a tocar no 0.
+- **Valores absolutos:** estão em `ml.comparacao_atributo` e na vista. Por exemplo, na categoria a 1 semana, o sMAPE é 0,410 no momentum e 0,456 no sazonal ingénuo, e o RMSE é 0,263 e 0,291.
+- **Não comparar modelos com amostras diferentes:** o ETS e os modelos com GT têm sMAPE e RMSE mais baixos só porque cobrem um subconjunto de linhas. Compara-se sempre pelo ganho emparelhado (§4.4).
 
 ## 6. Resultados — origens 2019-12-23 a 2020-02 (não usadas na análise exploratória)
 

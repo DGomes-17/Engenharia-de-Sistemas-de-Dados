@@ -262,9 +262,20 @@ Os resultados completos das tabelas `ml.avaliacao_deteccao` (40 linhas) e `ml.co
 | MASE (Hyndman & Koehler, 2006) | MAE ÷ erro médio do sazonal ingénuo nas semanas anteriores à origem; abaixo de 1, melhor do que o sazonal ingénuo dentro da amostra | atributo |
 | WAPE | Σ\|ŷ − y\| / Σy, na escala das unidades ou da intensidade | produto e atributo |
 | Viés | (Σŷ − Σy) / Σy | atributo |
+| sMAPE | média de 2\|ŷ − y\| / (\|y\| + \|ŷ\|), entre 0 e 2; um termo com y = ŷ = 0 vale 0 | produto e atributo |
+| RMSE | √média((ŷ − y)²), nas unidades ou na intensidade; pesa mais os erros grandes | produto e atributo |
 | Spearman | correlação de ordens entre previsto e observado, por corte | produto |
 | Precisão top-10% (ordenação) | dos 10% de produtos com maior previsão na coorte, fração que ficou nos 10% com mais vendas reais | produto |
 | Precisão dos alertas | dos produtos com alerta (limiar do treino), fração que ficou no top-10% real | produto |
+
+**Porquê estas métricas.** Cada uma responde a uma pergunta:
+- o MAE, na escala logarítmica, mede o erro relativo típico e é comparável entre atributos de tamanhos muito diferentes;
+- o MASE compara com o sazonal ingénuo;
+- o WAPE e o viés pesam pelo volume;
+- o sMAPE é um erro relativo simétrico e limitado;
+- o RMSE pesa os erros grandes, os que levam a roturas ou a excesso de stock.
+
+O sMAPE e o RMSE entraram com a decisão D-09 (ADR-0011). Confirmam o MAE, com uma exceção: no tecido, a 1 semana, o momentum melhora o MAE (+5,2 %) e piora o RMSE (−1,6 %).
 
 As métricas estão na vista `dw.vw_avaliacao_modelo`, calculada em SQL sobre `fact_previsao` e separada por nível. Um teste confirma que dá os mesmos valores que o Python (diferença ≤ 10⁻⁹). Os intervalos de confiança ficam em `ml.comparacao_atributo`, porque o *bootstrap* não se calcula em SQL. A auditoria recalculou as métricas de forma independente (diferença ≤ 4,4 × 10⁻¹⁶).
 

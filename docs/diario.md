@@ -299,3 +299,38 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
   - `test_fase0_config`, `test_fase0_docker` e `test_fase0_bases`: 22 passed;
   - `test_fase7_metabase`: 32 passed, com o Metabase na porta 13000.
 - **Próximos passos:** D-09, D-12 e D-08.
+
+## 2026-11-10 (noite, continuação) — D-09: sMAPE e RMSE
+
+- **Feito** (ramo `d09-smape-rmse`, que parte do `d07-ambiente`):
+  - **Código:** as funções puras `smape()` e `rmse()`, ao lado de `wape()` (`src/analise/deteccao_precoce.py`), usadas por `avaliar()` (nível produto, em unidades) e por `metricas()` (nível atributo, na escala da intensidade).
+  - **`database/dw/14_metricas_smape_rmse.sql`:**
+    - as colunas novas em `ml.avaliacao_deteccao`, `ml.comparacao_atributo` e `ml.comparacao_reviews`;
+    - as vistas `dw.vw_avaliacao_modelo` e `dw.vw_comparacao_modelos` redefinidas, com as colunas no fim.
+  - **Metabase:** as colunas entram nos cartões `a_tabela` e `a_produto` (dashboard 4) e `p_metricas` (dashboard 2).
+  - **Micro-lotes:** o `main_microlotes` aplica os ficheiros SQL em falta antes de cada série de lotes, para o esquema da demonstração acompanhar o do DW. O 14 também foi aplicado à base de demonstração.
+  - **Testes:**
+    - `tests/unitarios/test_metricas.py`, o 1.º ficheiro da bateria unitária da D-08;
+    - os testes da Fase 6 e o `verificar_fase6` comparam também as duas métricas novas (vista = Python).
+  - **Documentação:**
+    - definições e resultados em `fase6_previsao.md` (§4.4 e §5.4) e em `fase5_analise.md`;
+    - a Tabela 7.12 do cap. 7, com a razão de cada métrica;
+    - a pergunta 19, as notas, a rastreabilidade (1.8), as ideias e o ADR-0011 aceite.
+- **Resultados (origens de 2019):**
+  - **Momentum vs sazonal ingénuo, nas mesmas linhas:** o sMAPE confirma o MAE em todos os casos. O RMSE também, exceto no tecido a 1 semana, onde o momentum dá +5,2 % de MAE e −1,6 % de RMSE.
+  - **Nível produto:** o M2 tem sMAPE 0,487 e RMSE 236,8 unidades. A ordem é a do WAPE, exceto o par M0 e M1, que o RMSE inverte por pouco.
+- **Decisões menores:**
+  - as duas métricas ficam sem IC, como o MASE e o WAPE;
+  - um termo do sMAPE com y = ŷ = 0 vale 0;
+  - **um quadro descartado:** juntei um quadro de «melhor modelo por métrica» entre todos os modelos e deitei-o fora. O ETS e os modelos com GT têm amostras diferentes, por isso só se compara pelo ganho emparelhado.
+- **Operação:**
+  - o 14 foi aplicado ao DW principal e à base de demonstração;
+  - as etapas `deteccao` (93 s) e `previsao` (165 s) e a experiência das reviews correram de novo a 2020-02-24, com 0 linhas alteradas nos factos;
+  - o Metabase foi reprovisionado;
+  - o MongoDB passou à porta 17017.
+  - Um 1.º lançamento da bateria não correu nenhum teste: a expressão do marcador ia sem aspas no `Start-Process`. Foi repetido com as aspas.
+- **Testes e resultado:**
+  - **Métricas antigas:** as 274 linhas das três tabelas `ml` ficaram iguais antes e depois, incluindo os IC.
+  - **Bateria:** `pytest tests/unitarios tests/test_fase2_dw.py tests/test_fase6_previsao.py tests/test_fase5_analise.py tests/test_fase7_metabase.py` + `test_atualizar_dw_da_fase2_consolida_quarentena` + o teste da experiência das reviews (`-m "not lento and not completo"`): 106 passed em 858 s.
+  - **Verificador:** `verificar_fase6` 13/13.
+- **Próximos passos:** D-12 e D-08.

@@ -110,10 +110,13 @@
 - **Evidência:** cap. 7, Tabelas 7.9 e 7.10; `docs/fase6_previsao.md` (5.2); dashboard 4.
 - **Falta:** traduzir em decisão de negócio (C2b-04).
 
-**19. Porque não sMAPE e RMSE? (bloco 13)**
-- **Resposta:** não estavam calculados; a D-09 acrescenta-os. Já existem o MAE em escala log, o MASE (comparação com o sazonal ingénuo) e o WAPE.
-- **Evidência:** `src/analise/avaliacao.py:25` e `:42`.
-- **Falta:** D-09.
+**19. Porque não sMAPE e RMSE? E o que acrescentam? (bloco 13)**
+- **Resposta:**
+  - **Já estão calculados** desde a D-09, nos dois níveis, ao lado do MAE (escala log), do MASE, do WAPE e do viés.
+  - **Cada métrica responde a uma pergunta:** o sMAPE mede o erro relativo, limitado entre 0 e 2; o RMSE pesa os erros grandes, os que causam roturas.
+  - **O sMAPE confirma o MAE** em todos os casos.
+  - **O RMSE tem uma exceção, no tecido a 1 semana:** o momentum melhora o MAE (+5,2 %) e piora o RMSE (−1,6 %). Acerta mais vezes, mas falha por mais em algumas semanas.
+- **Evidência:** `src/analise/deteccao_precoce.py` (`smape`, `rmse`); `database/dw/14_metricas_smape_rmse.sql`; `docs/fase6_previsao.md` §5.4; ADR-0011.
 
 **20. A avaliação de 2019 é independente? (bloco 11)**
 - **Resposta:** não, e o relatório di-lo: o desenho foi afinado com esses dados. Só dezembro de 2019 a fevereiro de 2020 é novo, e a amostra é pequena.

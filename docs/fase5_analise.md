@@ -157,6 +157,19 @@ Configuração igual à do teste exploratório 2a: HistGradientBoosting, alvo em
 | **M2** — + talões D1–14 | **0,412** | **0,657** | **0,530** | 0,396 / 0,64 / 0,47 |
 | M3 — + talões + Google Trends | 0,417 | 0,654 | 0,504 | — |
 
+**sMAPE e RMSE** (decisão D-09, 2026-11-10; também em `ml.avaliacao_deteccao` e `dw.vw_avaliacao_modelo`), nas unidades fidelizadas D+14 a D+83, com a média dos 4 cortes:
+
+| Modelo | sMAPE | RMSE |
+|---|---|---|
+| ingénuo | 0,693 | 346,6 |
+| M0 | 0,527 | 268,6 |
+| M1 | 0,521 | 272,8 |
+| **M2** | **0,487** | **236,8** |
+| M3 | 0,487 | 243,7 |
+
+- **A ordem é a do WAPE:** o M2 é o melhor nas três métricas.
+- **A exceção é o par M0 e M1.** O RMSE inverte-o por pouco: o Google Trends reduz o erro típico, mas aumenta alguns erros grandes.
+
 Por corte:
 
 | Corte (treino / teste) | M0: WAPE / Spearman / top-10% | M2 | M3 |
