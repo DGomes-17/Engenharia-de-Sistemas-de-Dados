@@ -112,7 +112,7 @@ Detalhe das opções na secção 9 de `docs/auditoria/2026-11-08-auditoria-inici
 |---|---|---|
 | D-01a | Fonte semiestruturada: reviews Amazon_Fashion com MongoDB (P-01) | ADR-0019 aceite e implementado a 2026-11-09 (`docs/fase9_reviews.md`); amostra de correspondências validada a 2026-11-10 (precisão de 96 %) |
 | D-01b | Imagens do Visuelle como fonte não estruturada (prioridade 2) | só se houver capacidade depois de 29/11 |
-| D-02 | Velocidade demonstrada em micro-lotes com o ETL existente (data de referência a avançar), sem Kafka | script de demonstração + enquadramento dos 5 V |
+| D-02 | Velocidade demonstrada em micro-lotes com o ETL existente (data de referência a avançar), sem Kafka | feito a 2026-11-10 (Fase 10, `docs/fase10_microlotes.md`): `src/main_microlotes.py` numa base de demonstração separada; um lote de uma semana demora cerca de 93 s com as tendências (17–28 s de ETL) e 182 s com a deteção; dashboard «Micro-lotes» no Metabase; tabela dos 5 V em `docs/enquadramento_5v.md`; ADR-0005 aceite. Falta o texto do cap. 1 |
 | D-03 | Manter a deteção por produto e medir a antecedência; avaliar os alertas por z-score | feito a 2026-11-10 (`docs/fase5_analise.md` §7.5): o M2 vale 17 dias de vendas face à regra sem modelo; os alertas por atributo persistem 3,7 a 4 vezes mais do que a taxa de base. ADR-0010 aceite a 2026-11-10. Falta o texto do cap. 7 |
 | D-04 | Renomear para ZAZA só na narrativa e na interface; manter os identificadores técnicos | glossário ZAZA / Nuna Lie / Visuelle 2.0 |
 | D-05 | Manter o Metabase; documentar o pgAdmin desktop para inspeção | feito a 2026-11-10: ADR-0012 aceite e ligação do pgAdmin no README |

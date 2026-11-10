@@ -13,6 +13,7 @@
    docker compose --env-file .env -f docker/docker-compose.yml up -d postgres_origem postgres_dw
    docker compose --env-file .env -f docker/docker-compose.yml up -d metabase
    python -m src.metabase.provisionar
+   python -m src.metabase.provisionar --demo     # dashboard dos micro-lotes (passo 4)
    ```
 3. **Verificadores só de leitura** (resultados da auditoria: 18/18, 13/13, 12/12):
    ```
@@ -20,7 +21,16 @@
    python -m src.utils.verificar_fase6
    python -m src.utils.verificar_fase7
    ```
-4. **Estado para a carga incremental:** uma base de demonstração com o watermark numa data anterior, para que o passo «carga incremental» carregue linhas novas (depois da D-02, com o script de micro-lotes). Até lá, mostrar o watermark e a última execução, e explicar com o teste de equivalência.
+4. **Base de demonstração dos micro-lotes** (D-02, `docs/fase10_microlotes.md`), preparada com antecedência:
+   ```
+   python -m src.main_microlotes --preparar --inicio 2019-10-07     # ≈ 28 min (carga inicial + análise completa)
+   python -m src.main_microlotes --semanas 2                        # 2019-10-14 e 2019-10-21 (≈ 3 min)
+   python -m src.main_microlotes --semanas 1 --analise tendencias,deteccao   # 2019-10-28: 14 alertas em 71 produtos (≈ 3 min)
+   python -m src.metabase.provisionar --demo                        # dashboard «Micro-lotes»
+   ```
+   - O lote ao vivo é o seguinte, a 2019-11-04, só com as tendências (≈ 1,5 min).
+   - Se a base já estiver mais à frente, mostrar `--estado` e correr o lote seguinte.
+   - Para recomeçar: `--preparar --inicio 2019-10-07 --recriar`, que apaga só a base de demonstração.
 5. **Plano B pronto:** capturas `docs/relatorio/figuras/fig7_3_dashboard1_tendencias.png` a `fig7_8_dashboard6_qualidade.png`; captura do watermark antes e depois; consultas SQL do plano B guardadas no pgAdmin.
 6. **Ecrã:** separadores abertos (diagrama da Figura 5.2, pgAdmin no DW, Metabase nos dashboards 1, 2, 3, 4 e 6); terminal na raiz do repositório com o `.venv` ativo; letra grande; notificações desligadas.
 
@@ -38,7 +48,7 @@ Abrir um dashboard no Metabase e confirmar que os cartões têm dados.
 | Min. | O quê | Comando ou ecrã | Frase-chave |
 |---|---|---|---|
 | 0–1 | arquitetura | Figura 5.2 (camadas) | «A origem simula o sistema da empresa e o DW serve a análise; cada camada tem um papel: bruto, limpo, publicado. As reviews ficam num sistema documental.» |
-| 1–3 | carga incremental e watermark | `SELECT fonte, ultima_data_negocio FROM ctl.watermark;` → `python -m src.main_etl --etapa factos_internos --modo incremental --data-referencia <data seguinte>` → o watermark outra vez | «Não é CDC: é extração incremental simulada por data de referência. Cada fonte carrega numa só transação; repetir dá o mesmo resultado.» |
+| 1–3 | carga incremental e velocidade (micro-lote) | `python -m src.main_microlotes --estado` → `python -m src.main_microlotes --semanas 1` (≈ 1,5 min; enquanto corre, explicar a janela ]watermark, referência[) → dashboard «Micro-lotes» atualizada | «Não é CDC: é a carga incremental por data de referência, em micro-lotes de uma semana de negócio. Este lote trouxe cerca de 23 mil linhas de talões, e o ETL demorou menos de 30 s. Cada fonte carrega numa só transação; repetir dá o mesmo resultado.» |
 | 3–4 | qualidade | dashboard 6 (quarentena por regra) | «Nada é apagado: cada problema fica em quarentena, com o registo original, a regra e a fonte.» |
 | 4–5 | reviews (P-01, implementada a 09/11) | um documento de produto no `mongosh`, com `details` variável; o facto `dw.fact_opiniao_atributo` | «Dados semiestruturados num sistema documental; para o DW vai só o agregado por atributo e semana, com as mesmas regras.» |
 | 5–6 | tendências | dashboard 1 | «A intensidade é por par ativo: separa o que a empresa comprou do que os clientes querem.» |
@@ -54,7 +64,7 @@ A P-01 está implementada desde 09/11/2026, por isso o minuto 4–5 fica com as 
 |---|---|
 | Metabase não arranca ou falha a meio | mostrar as capturas `fig7_3` a `fig7_8`; consultar no pgAdmin `dw.vw_qualidade_quarentena`, `dw.vw_avaliacao_modelo` e `dw.vw_comparacao_modelos` |
 | Porta ocupada | parar o contentor que a ocupa (sem apagar volumes) ou mudar a porta no `.env` e voltar a arrancar só o serviço afetado |
-| Carga incremental lenta ou com erro | mostrar a captura do watermark antes e depois e explicar o teste de equivalência (`tests/test_fase3_factos.py`) |
+| Micro-lote lento ou com erro | mostrar o resumo de um lote anterior (`--estado` e a tabela de tempos em `docs/fase10_microlotes.md` §4) e a dashboard «Micro-lotes»; explicar o teste de equivalência (`tests/test_fase3_factos.py`) e o da Fase 10 |
 | Base de dados indisponível | mostrar o registo da última bateria de testes e do pipeline (secção 3 do relatório da auditoria) |
 | MongoDB indisponível (depois da P-01) | captura de um documento e da agregação; o facto no DW continua consultável |
 

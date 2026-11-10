@@ -23,7 +23,7 @@ Opção A. O que decidiu foi poder demonstrar, com realismo, a extração de um 
 
 - **Mais fácil:** demonstrar a extração por janela `]watermark, referência[` com `COPY … TO STDOUT` numa transação só de leitura; testar que origem e DW são servidores distintos.
 - **Mais difícil:** arranque e reprodução (duas bases, ≈ 4 min de importação nesta máquina); uso de disco.
-- **Dívida aceite:** a origem é uma importação estática (bootstrap) e não um sistema vivo; não há CDC (ver ADR-R-0005).
+- **Dívida aceite:** a origem é uma importação estática (bootstrap) e não um sistema vivo; não há CDC (ver ADR-0005).
 
 ## Validação
 

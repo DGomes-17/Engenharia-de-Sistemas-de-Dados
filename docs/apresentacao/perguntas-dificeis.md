@@ -7,9 +7,15 @@
 ## Enquadramento e dados
 
 **1. Porque é que isto é um cenário de big data? (bloco 16)**
-- **Resposta:** o volume é real mas moderado: 3,2 M de linhas de talões e ≈ 2,7 GB entre origem e DW, mais 1,29 M de reviews na janela do Visuelle. A velocidade é emulada (data de referência e micro-lotes), a variedade passa a incluir dados semiestruturados (ADR-0019) e a veracidade é tratada por regras e quarentena. O crescimento a 10× e a 100× fica descrito, não demonstrado.
-- **Evidência:** secção 3 do relatório da auditoria; `docs/ideias.md` (P-01, estudo de viabilidade).
-- **Falta:** o texto dos 5 V e da escalabilidade, com medições, nos cap. 1 e 2 (achado C1-01).
+- **Resposta:**
+  - **Volume:** real mas moderado: 3,2 M de linhas de talões, 863 MB na origem e 2,3 GB no DW, mais 1,28 M de reviews.
+  - **Velocidade:** emulada e medida: um micro-lote de uma semana entra em cerca de 93 s.
+  - **Variedade:** relacional, séries externas e JSON (ADR-0019).
+  - **Veracidade:** 13 regras de qualidade e 14 631 registos em quarentena.
+  - **Valor:** a deteção poupa 17 dias de vendas.
+  - **Escala:** o crescimento a 10× e a 100× fica descrito, não demonstrado.
+- **Evidência:** `docs/enquadramento_5v.md` (tabela dos 5 V, com números de 10/11/2026); `docs/fase10_microlotes.md` §4.
+- **Falta:** passar o enquadramento para o cap. 1, quando chegar o modelo do docente (achado C1-01).
 
 **2. Onde estão os dados semiestruturados e não estruturados? (bloco 8)**
 - **Resposta:** nas reviews do Amazon Reviews 2023 (Amazon_Fashion): os registos JSON de reviews e produtos são semiestruturados; o texto das reviews é não estruturado. Ficam no MongoDB, e o ETL leva um facto atributo × semana para o DW.
@@ -18,8 +24,8 @@
 
 **3. O que é real e o que é simulado?**
 - **Resposta:** reais: os dados (Visuelle 2.0 e reviews da Amazon). Simulados: o sistema operacional (origem importada dos CSV), a passagem do tempo (data de referência) e a empresa (ZAZA, idealizada a partir da Nuna Lie).
-- **Evidência:** ADR-0001, ADR-R-0005, ADR-R-0017.
-- **Falta:** uma tabela única «real / emulado / em falta» no cap. 1 ou 5.
+- **Evidência:** ADR-0001, ADR-0005, ADR-R-0017; a tabela «real / emulado» dos 5 V em `docs/enquadramento_5v.md`.
+- **Falta:** levar essa tabela para o cap. 1.
 
 **4. Como obtiveram os dados e em que condições os podem usar? (bloco 2)**
 - **Resposta:** pelo formulário oficial do HumaticsLab, antes de 30/10/2026. Os autores não declaram uma licença, por isso o uso é só académico, com citação de Skenderi et al. (2022) e sem redistribuição; os CSV não estão no Git e a integridade é verificada por SHA-256. As reviews da Amazon também não têm licença declarada: mesmas regras, com citação de Hou et al. (2024).
@@ -45,9 +51,17 @@
 - **Evidência:** ADR-0002; `data/sources/README.md`; `src/etl/loaders/loader.py:95`.
 
 **9. Isto é CDC? Onde está a velocidade? (bloco 3)**
-- **Resposta:** não é CDC. É extração incremental por data de referência, com watermark por fonte. A velocidade vai ser demonstrada em micro-lotes com o mesmo ETL, com a data de referência a avançar semana a semana (D-02). Kafka e Debezium ficaram de fora pelo custo e pelo prazo.
-- **Evidência:** `database/dw/02_ctl.sql:31-37` (tabela `ctl.watermark`, comentada como «NÃO é CDC»); ADR-R-0005.
-- **Falta:** o script de micro-lotes (D-02).
+- **Resposta:**
+  - Não é CDC: é extração incremental por data de referência, com *watermark* por fonte.
+  - A velocidade é emulada e medida em micro-lotes de uma semana de negócio, numa base de demonstração (D-02).
+    - O ETL de uma semana demora 17 a 28 s.
+    - Com as tendências, o lote demora cerca de 93 s; com a deteção, 182 s.
+  - Kafka e Debezium ficaram de fora pelo custo, pela memória e pelo prazo, e porque as decisões apoiadas são semanais. O CDC fica descrito como evolução.
+- **Evidência:**
+  - `database/dw/02_ctl.sql:31-37`, a tabela `ctl.watermark`, comentada como «NÃO é CDC»;
+  - ADR-0005;
+  - `docs/fase10_microlotes.md` §4;
+  - um lote ao vivo, com `python -m src.main_microlotes --semanas 1`, e a dashboard dos micro-lotes.
 
 **10. Se correrem a carga duas vezes, o que muda? (bloco 5)**
 - **Resposta:** nada nos dados de negócio; só os registos técnicos de `ctl`. A auditoria verificou-o: 42 tabelas iguais depois da segunda execução.

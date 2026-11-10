@@ -37,7 +37,7 @@ Os ADR-R são rascunhos retroativos da auditoria (`docs/auditoria/adr-rascunhos/
 |---|---|---|---|---|
 | 1 | Arquitetura e camadas | ADR-0001, ADR-0002 | `docker/docker-compose.yml`; `database/dw/` | diagrama do cap. 5; `docker compose ps` |
 | 2 | Origem simulada | ADR-0001 | `src/bootstrap/importar_origem.py` | pgAdmin: base `visuelle_origem` |
-| 3 | ETL incremental e watermark | ADR-R-0005 | `src/main_etl.py`; `src/utils/controlo.py` | `ctl.watermark` |
+| 3 | ETL incremental, watermark e micro-lotes | ADR-0005 | `src/main_etl.py`; `src/utils/controlo.py`; `src/main_microlotes.py` | um micro-lote ao vivo e a dashboard dos micro-lotes |
 | 4 | Qualidade e quarentena | ADR-0013 | `src/etl/transforms/`; `src/utils/quarentena.py` | dashboard 6 |
 | 5 | Idempotência | ADR-0002, ADR-0006 | `src/etl/loaders/loader.py` | repetir a carga |
 | 6 | Classificação das fontes | P-02 (`docs/ideias.md`) | — | um CSV e um JSON lado a lado |
@@ -50,7 +50,7 @@ Os ADR-R são rascunhos retroativos da auditoria (`docs/auditoria/adr-rascunhos/
 | 13 | Previsão e avaliação | ADR-R-0011 | `src/analise/previsao.py`, `avaliacao.py` | dashboards 3 e 4 |
 | 14 | Metabase | ADR-0012 | `src/metabase/` | dashboards 1 a 6 |
 | 15 | Testes e reprodutibilidade | ADR-R-0016 | `tests/`, `pytest.ini` | registo da bateria |
-| 16 | Big data e 5 V | — (achado C1-01) | cap. 1 e 2 (a escrever) | números verificados |
+| 16 | Big data e 5 V | ADR-0005 (velocidade); achado C1-01 | `docs/enquadramento_5v.md`; cap. 1 (a escrever) | tabela real / emulado com números medidos |
 
 ---
 
@@ -82,10 +82,22 @@ Os ADR-R são rascunhos retroativos da auditoria (`docs/auditoria/adr-rascunhos/
 ## 3. ETL incremental e watermark
 
 - **O que é:** o ETL corre por etapas (`dimensoes`, `factos_internos`, `google_trends`) com uma **data de referência** que simula o dia da execução. No modo `inicial` carrega o histórico até essa data; no modo `incremental` carrega só o que fica entre o watermark da fonte e a data de referência. O watermark (`ctl.watermark`) guarda, por fonte, a última data de negócio carregada.
-- **Porque foi feito assim:** emular a operação semanal de uma empresa com dados históricos (ADR-R-0005). Cada fonte carrega numa só transação (I32): ou entra tudo, ou nada, e o watermark só avança com os dados.
-- **Alternativas rejeitadas:** CDC com Debezium e Kafka (pesado para o prazo; a D-02 decidiu demonstrar a velocidade em micro-lotes com o ETL existente); recarregar tudo em cada execução (não mostra incrementalidade).
-- **Limitações:** não é CDC nem streaming; a execução é manual (RO7 não implementado).
-- **Como demonstrar:** `SELECT * FROM ctl.watermark;` antes e depois de uma carga incremental.
+- **Porque foi feito assim:** emular a operação semanal de uma empresa com dados históricos (ADR-0005). Cada fonte carrega numa só transação (I32): ou entra tudo, ou nada, e o watermark só avança com os dados.
+- **Micro-lotes (D-02, Fase 10, `docs/fase10_microlotes.md`):** o mesmo ETL corre uma semana de negócio de cada vez, numa base de demonstração (`visuelle_dw_demo`).
+  - O ETL de uma semana demora 17 a 28 s, para 62 a 67 mil linhas lidas nas fontes de factos.
+  - Com as tendências, o lote demora cerca de 93 s; com a deteção, 182 s.
+  - **Prova anti-fuga:** com dados só até 2019-10-28, a base de demonstração deu as mesmas previsões e os mesmos 14 alertas que o DW principal, para os 71 produtos dessa semana.
+- **Alternativas rejeitadas:**
+  - CDC com Debezium e Kafka: pesado para o prazo e para a memória; fica descrito como evolução;
+  - *replay* para a origem com ETL a cada N segundos: altera a origem e depende do relógio;
+  - recarregar tudo em cada execução: não mostra incrementalidade.
+- **Limitações:**
+  - não é CDC nem *streaming*; a latência é de minutos por semana de negócio;
+  - a análise recalcula sobre todo o histórico;
+  - a execução é manual (RO7 não implementado).
+- **Como demonstrar:**
+  - `python -m src.main_microlotes --estado`, depois `--semanas 1`;
+  - a dashboard «Micro-lotes» antes e depois, com os *watermarks*, as cargas e o *ranking* da última semana.
 - **Para dominar:**
   - ler: `src/main_etl.py:188` (`verificar_modo`), `:226` (`carregar_fonte`), `:304` (`etapa_factos_internos`), `:452-455` (argumentos); `src/utils/controlo.py:48-69` (ler e atualizar o watermark); `database/dw/02_ctl.sql:31` (tabela `ctl.watermark`, comentada como «NÃO é CDC»); `src/etl/extratores/extract_origem.py:92` (janela de extração);
   - correr: `python -m src.main_etl --etapa factos_internos --modo incremental --data-referencia 2020-02-24` (repetir à mesma data não altera os dados);
@@ -251,16 +263,23 @@ Os ADR-R são rascunhos retroativos da auditoria (`docs/auditoria/adr-rascunhos/
   - correr: `python -m pytest -m "not lento and not completo" -q`;
   - autoavaliação: (1) Que tipos de teste existem e o que verifica cada um? (2) Como se prova que o sistema é reproduzível noutro computador? (3) O que falta na estratégia de testes e como vai ser resolvido?
 
-## 16. Big data e os 5 V (texto ainda por escrever, achado C1-01)
+## 16. Big data e os 5 V (achado C1-01; base em `docs/enquadramento_5v.md`)
 
-- **Números verificados:** 3,2 M de linhas de talões; ≈ 2,7 GB entre origem e DW; 129 lojas; 5 ficheiros CSV; reviews: 2,5 M no ficheiro e 1,29 M na janela.
-- **Rascunho dos 5 V:**
-  - volume: real, mas moderado (gigabytes);
-  - velocidade: emulada (carga incremental por data de referência; micro-lotes da D-02);
-  - variedade: estruturados (CSV, Google Trends), semiestruturados (JSON das reviews, ADR-0019) e não estruturados (texto das reviews; imagens se a D-01b avançar);
-  - veracidade: regras Q01 a Q10, quarentena e manifesto SHA-256;
-  - valor: RSD1 a RSD6 e os resultados medidos da deteção e da previsão.
-- **Escalabilidade (a escrever com medições):** o que mudaria a 10× e a 100× o volume (partições por data no PostgreSQL, motor colunar, *sharding* do MongoDB).
+- **Números verificados a 10/11/2026:**
+  - origem com 863 MB, 3,18 M de linhas de talões, 129 lojas e 665 285 clientes;
+  - DW principal com 2,3 GB, dos quais 1,2 GB na `raw`;
+  - 1,28 M de reviews no MongoDB;
+  - 14 631 registos em quarentena.
+- **Os 5 V** (tabela completa em `docs/enquadramento_5v.md`):
+  - **volume:** real, mas moderado (gigabytes);
+  - **velocidade:** emulada e medida. Um micro-lote de uma semana demora cerca de 93 s, dos quais 17 a 28 s de ETL (D-02);
+  - **variedade:**
+    - estruturados: CSV e Google Trends;
+    - semiestruturados: JSON das reviews, em MongoDB (ADR-0019);
+    - o texto das reviews fica guardado, mas não é analisado;
+  - **veracidade:** regras Q01 a Q13, quarentena, manifesto SHA-256 e regras anti-fuga testadas;
+  - **valor:** a deteção poupa 17 dias de vendas, e os alertas acertam 37,5 %.
+- **Escalabilidade:** o que mudaria a 10× e a 100× o volume está descrito, não medido: partições por mês, retenção da `raw`, processamento distribuído e CDC.
 - **Para dominar:**
   - ler: cap. 1 e 2 quando estiverem escritos; secção 3 do relatório da auditoria;
   - correr: `SELECT pg_size_pretty(pg_database_size(current_database()));` em cada base;
