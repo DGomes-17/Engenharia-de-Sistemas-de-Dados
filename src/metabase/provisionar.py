@@ -9,6 +9,8 @@ Pré-requisitos: DW atualizado (criar_dw --atualizar), python -m src.bootstrap.c
 Uso (a partir da raiz do projeto):
     python -m src.metabase.provisionar              # configura e cria/atualiza os dashboards
     python -m src.metabase.provisionar --verificar  # só verifica: executa todos os cartões no Metabase
+    python -m src.metabase.provisionar --demo       # Fase 10 (D-02): ligação à base de demonstração e a
+                                                    # dashboard dos micro-lotes, numa coleção só do administrador
 """
 from __future__ import annotations
 
@@ -24,7 +26,8 @@ from sqlalchemy import text
 
 from src.metabase import ConfigMetabase, config_metabase
 from src.metabase.consultas import Consulta, ler_consultas
-from src.metabase.dashboards import BASE_METABASE, COLECAO, DASHBOARDS, FILTROS, TIPOS
+from src.metabase.dashboards import (BASE_DEMO_METABASE, BASE_METABASE, COLECAO, COLECAO_DEMO, DASHBOARD_DEMO,
+                                     DASHBOARDS, FILTROS, TIPOS)
 from src.utils.bd import criar_engine
 
 SUBCOLECAO = "Perguntas dos dashboards (SQL)"
@@ -90,18 +93,18 @@ def autenticar(api: Api, mb: ConfigMetabase) -> str:
     return "sessão iniciada"
 
 
-def base_dados(api: Api, mb: ConfigMetabase) -> int:
-    """Liga o Metabase ao DW com o utilizador SÓ DE LEITURA e só ao esquema dw."""
+def base_dados(api: Api, mb: ConfigMetabase, nome: str = BASE_METABASE) -> int:
+    """Liga o Metabase ao DW (`mb.dw.nome`) com o utilizador SÓ DE LEITURA e só ao esquema dw."""
     detalhes = {"host": HOST_DW_NO_DOCKER, "port": 5432, "dbname": mb.dw.nome, "user": mb.leitura.utilizador,
                 "password": mb.leitura.palavra_passe, "ssl": False, "tunnel-enabled": False, "advanced-options": False,
                 "schema-filters-type": "inclusion", "schema-filters-patterns": "dw"}
     bases = api.get("/api/database")
     bases = bases.get("data", bases) if isinstance(bases, dict) else bases
-    existente = next((b for b in bases if b["name"] == BASE_METABASE), None)
+    existente = next((b for b in bases if b["name"] == nome), None)
     if existente:
-        api.put(f"/api/database/{existente['id']}", {"details": detalhes, "engine": "postgres", "name": BASE_METABASE})
+        api.put(f"/api/database/{existente['id']}", {"details": detalhes, "engine": "postgres", "name": nome})
         return existente["id"]
-    return api.post("/api/database", {"engine": "postgres", "name": BASE_METABASE, "details": detalhes,
+    return api.post("/api/database", {"engine": "postgres", "name": nome, "details": detalhes,
                                       "is_full_sync": True, "auto_run_queries": True})["id"]
 
 
@@ -181,14 +184,28 @@ def _texto(conteudo: str) -> dict:
 
 
 def provisionar(api: Api, mb: ConfigMetabase, base_id: int) -> list[dict]:
-    consultas = ler_consultas()
-    listas = valores_filtros(mb)
     raiz = colecao(api, COLECAO)
-    sub = colecao(api, SUBCOLECAO, raiz)
+    resumo = _dashboards(api, valores_filtros(mb), base_id, DASHBOARDS, raiz, colecao(api, SUBCOLECAO, raiz))
+    preferencias(api, resumo[0]["id"])
+    seguranca(api)
+    return resumo
+
+
+def provisionar_demo(api: Api, mb_demo: ConfigMetabase, base_id: int) -> list[dict]:
+    """Fase 10 (D-02): a dashboard dos micro-lotes, ligada à base de demonstração, numa coleção à parte."""
+    raiz = colecao(api, COLECAO_DEMO)
+    resumo = _dashboards(api, valores_filtros(mb_demo), base_id, [DASHBOARD_DEMO], raiz,
+                         colecao(api, SUBCOLECAO, raiz))
+    seguranca(api)
+    return resumo
+
+
+def _dashboards(api: Api, listas: dict, base_id: int, dashboards: list[dict], raiz: int, sub: int) -> list[dict]:
+    consultas = ler_consultas()
     cartoes_existentes = _itens(api, sub, "card")
     dashboards_existentes = _itens(api, raiz, "dashboard")
     resumo = []
-    for d in DASHBOARDS:
+    for d in dashboards:
         numero = d["nome"].split(" ")[0]
         parametros = [_parametro(k, listas) for k in d["filtros"]]
         dashcards = []
@@ -227,14 +244,21 @@ def provisionar(api: Api, mb: ConfigMetabase, base_id: int) -> list[dict]:
         api.put(f"/api/dashboard/{dash_id}", {**corpo, "width": "full", "dashcards": dashcards, "tabs": []})
         resumo.append({"id": dash_id, "nome": d["nome"], "cartoes": sum("chave" in c for c in d["cartoes"]),
                        "filtros": len(parametros)})
-    preferencias(api, resumo[0]["id"])
-    seguranca(api)
     return resumo
+
+
+def _colecoes_demo(api: Api) -> set[str]:
+    """Ids (como texto, tal como no grafo de permissões) da coleção da demonstração e das suas subcoleções."""
+    todas = [c for c in api.get("/api/collection") if isinstance(c.get("id"), int) and not c.get("archived")]
+    raiz = {c["id"] for c in todas if c.get("name") == COLECAO_DEMO}
+    return {str(c["id"]) for c in todas
+            if c["id"] in raiz or any(f"/{r}/" in (c.get("location") or "") for r in raiz)}
 
 
 def seguranca(api: Api) -> None:
     """Auditoria da Fase 8 (M2, B2): sem partilha pública; os grupos que não são de administradores só veem
-    os dashboards e as perguntas (sem SQL nativo, sem editor de consultas, sem descargas, coleções só de leitura)."""
+    os dashboards e as perguntas (sem SQL nativo, sem editor de consultas, sem descargas, coleções só de leitura).
+    A coleção da demonstração dos micro-lotes (Fase 10) fica só para o administrador."""
     api.put("/api/setting/enable-public-sharing", {"value": False})
     admin = next((g["id"] for g in api.get("/api/permissions/group")
                   if g.get("magic_group_type") == "admin" or g.get("name") == "Administrators"), 2)
@@ -242,8 +266,10 @@ def seguranca(api: Api) -> None:
     dados = {gid: {db: {"view-data": "unrestricted", "create-queries": "no", "download": {"schemas": "none"}}
                    for db in bases} for gid, bases in grafo["groups"].items() if int(gid) != admin}
     api.put("/api/permissions/graph", {"revision": grafo["revision"], "groups": dados})
+    demo = _colecoes_demo(api)
     colecoes = api.get("/api/collection/graph")
-    leitura = {gid: {c: "read" for c in cols} for gid, cols in colecoes["groups"].items() if int(gid) != admin}
+    leitura = {gid: {c: ("none" if str(c) in demo else "read") for c in cols}
+               for gid, cols in colecoes["groups"].items() if int(gid) != admin}
     api.put("/api/collection/graph", {"revision": colecoes["revision"], "groups": leitura})
 
 
@@ -259,9 +285,9 @@ def preferencias(api: Api, dashboard_inicial: int) -> None:
 
 
 # ============================================================================================ verificação
-def verificar(api: Api) -> list[tuple[str, str, int | None, str]]:
-    """Executa, no Metabase, cada cartão de cada dashboard com os filtros por omissão."""
-    raiz = colecao(api, COLECAO)
+def verificar(api: Api, nome_colecao: str = COLECAO) -> list[tuple[str, str, int | None, str]]:
+    """Executa, no Metabase, cada cartão de cada dashboard da coleção com os filtros por omissão."""
+    raiz = colecao(api, nome_colecao)
     resultados = []
     for nome, dash_id in sorted(_itens(api, raiz, "dashboard").items()):
         d = api.get(f"/api/dashboard/{dash_id}")
@@ -286,6 +312,8 @@ def verificar(api: Api) -> list[tuple[str, str, int | None, str]]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Provisionamento dos dashboards do Metabase (Fase 7).")
     parser.add_argument("--verificar", action="store_true", help="só executa os cartões e mostra o resultado")
+    parser.add_argument("--demo", action="store_true",
+                        help="Fase 10: ligação à base de demonstração dos micro-lotes e a dashboard da demonstração")
     args = parser.parse_args(argv)
     mb = config_metabase()
     api = Api(mb.url)
@@ -293,13 +321,29 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Metabase em {mb.url} ...", flush=True)
         esperar(api)
         print(f"  {autenticar(api, mb)} ({mb.admin_email})")
-        if not args.verificar:
+        nome_colecao = COLECAO
+        if args.demo:
+            from src.config import carregar_config
+            from src.main_microlotes import BASE_DEMO, base_existe, config_demo
+            cfg = carregar_config()
+            if not base_existe(cfg, BASE_DEMO):
+                print(f"ERRO: a base '{BASE_DEMO}' não existe: corra primeiro python -m src.main_microlotes --preparar")
+                return 1
+            mb_demo = config_metabase(config_demo(cfg))
+            nome_colecao = COLECAO_DEMO
+            if not args.verificar:
+                base_id = base_dados(api, mb_demo, BASE_DEMO_METABASE)
+                print(f"  ligação '{BASE_DEMO_METABASE}' (id {base_id}): base {mb_demo.dw.nome}, utilizador "
+                      f"{mb_demo.leitura.utilizador}")
+                for r in provisionar_demo(api, mb_demo, base_id):
+                    print(f"  dashboard {r['id']:3d}  {r['nome']:60s} {r['cartoes']:2d} cartões, {r['filtros']} filtros")
+        elif not args.verificar:
             base_id = base_dados(api, mb)
             print(f"  ligação '{BASE_METABASE}' (id {base_id}): utilizador {mb.leitura.utilizador}, só o esquema dw")
             for r in provisionar(api, mb, base_id):
                 print(f"  dashboard {r['id']:3d}  {r['nome']:60s} {r['cartoes']:2d} cartões, {r['filtros']} filtros")
         falhas = 0
-        for dash, cartao, linhas, estado in verificar(api):
+        for dash, cartao, linhas, estado in verificar(api, nome_colecao):
             ok = estado == "completed" and (linhas or 0) > 0
             falhas += not ok
             print(f"  {'OK   ' if ok else 'FALHA'} {dash[:45]:45s} {cartao[:60]:60s} {linhas!s:>6} linhas  {'' if ok else estado}")

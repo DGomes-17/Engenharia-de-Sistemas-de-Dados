@@ -8,6 +8,9 @@ from __future__ import annotations
 
 COLECAO = "Nuna Lie — Tendências e Previsão (ESD 2026/27)"
 BASE_METABASE = "Visuelle DW (só leitura)"
+# Fase 10 (D-02): a dashboard dos micro-lotes lê a base de demonstração, numa coleção só do administrador.
+COLECAO_DEMO = "Micro-lotes — demonstração da velocidade (ESD 2026/27)"
+BASE_DEMO_METABASE = "Visuelle DW demo — micro-lotes (só leitura)"
 
 # ------------------------------------------------------------------------------------------- filtros
 # tipo da variável no SQL (template tag) -> tipo do filtro do dashboard
@@ -118,6 +121,12 @@ TEXTO_LIMITACOES = """### Limitações dos dados
 * Sem preços em euros, sem lojas georreferenciadas e sem imagens (fora do âmbito)."""
 
 
+TEXTO_MICROLOTES = """## Micro-lotes: a velocidade emulada (D-02)
+Esta dashboard lê a **base de demonstração** `visuelle_dw_demo`, **não** o DW principal. Cada micro-lote é uma semana de negócio: o ETL incremental extrai só a janela entre o *watermark* e a nova data de referência, e a análise recalcula as tendências e a deteção precoce.
+* Avançar uma semana: `python -m src.main_microlotes --semanas 1` e depois atualizar esta página.
+* Não é *streaming* nem CDC: é a mesma carga incremental por data de referência, em lotes curtos (ADR-0005)."""
+
+
 def texto(conteudo, row, col, size_x, size_y):
     return dict(texto=conteudo, row=row, col=col, size_x=size_x, size_y=size_y)
 
@@ -221,3 +230,21 @@ DASHBOARDS = [
              cartao("q_watermark", 21, 16, 8, 6, **TABELA),
          ]),
 ]
+
+# Fora de DASHBOARDS: só existe quando há base de demonstração (python -m src.metabase.provisionar --demo).
+# Reutiliza consultas dos dashboards 1, 2 e 6, sem SQL novo.
+DASHBOARD_DEMO = dict(
+    nome="Micro-lotes (demonstração da velocidade)", requisito="D-02",
+    descricao="Base de demonstração: cada micro-lote avança uma semana de negócio (ETL incremental + análise).",
+    filtros=["tipo", "modelo_produto"],
+    cartoes=[
+        texto(TEXTO_MICROLOTES, 0, 0, 24, 4),
+        cartao("q_referencia", 4, 0, 6, 3, **numero()),
+        cartao("t_ultima_semana", 4, 6, 6, 3, **numero()),
+        cartao("p_alertas", 4, 12, 6, 3, ["modelo_produto"], **numero()),
+        cartao("p_produtos", 4, 18, 6, 3, ["modelo_produto"], **numero()),
+        cartao("q_watermark", 7, 0, 10, 7, **TABELA),
+        cartao("q_cargas", 7, 10, 14, 7, **TABELA),
+        cartao("t_ranking", 14, 0, 12, 9, ["tipo"], **TABELA),
+        cartao("p_lista", 14, 12, 12, 9, ["modelo_produto"], **TABELA),
+    ])
