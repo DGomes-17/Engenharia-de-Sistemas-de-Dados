@@ -195,7 +195,7 @@ Os critérios técnicos de sucesso vêm dos testes de aceitação definidos no p
 | Deteção de situações extraordinárias | o indicador de anomalia sinaliza março de 2020 | 8 de 8 cores em queda anómala (base temporária) | cumprido |
 | Revalidação da deteção precoce | resultados exploratórios reproduzidos ou diferenças explicadas | M2 melhor do que M0 nos 4 cortes de 2019 | cumprido, com avaliação não independente |
 | Reprodução da referência de previsão | sazonal ingénuo com o MAE exploratório | igual (categoria e cor); diferença < 0,001 (tecido) | cumprido |
-| Visualização | um dashboard por requisito; todas as consultas com dados | 6 dashboards; 43 cartões com dados | cumprido |
+| Visualização | um dashboard por requisito; todas as consultas com dados | 7 dashboards (o 7.º da D-12); 47 cartões com dados; acesso por perfil | cumprido |
 | Validação no computador do grupo | testes de todas as fases aprovados | bateria rápida de todas as fases: 201 passed, 0 falhas. Os 2 testes `lento` e os 5 `completo` só correram no ambiente de desenvolvimento | cumprido (bateria rápida) |
 | Reprodutibilidade de ponta a ponta | recriar tudo a partir de bases vazias | cadeia de dados e análise reproduzida a partir de bases vazias, igual ao DW principal nos dados de negócio (ambiente de desenvolvimento, 31/10/2026); sistema completo, incluindo o Metabase, recriado num clone limpo em Windows, numa stack Docker Compose isolada (auditoria de 07–08/11/2026) | cumprido |
 | Entrega | relatório completo no modelo do docente | — | por fazer (20/12/2026) |

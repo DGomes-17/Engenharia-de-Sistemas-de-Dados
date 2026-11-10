@@ -35,7 +35,7 @@ visuelle-tendencias/
 ├── database/
 │   ├── sources/              # origem_schema.sql, origem_indices.sql (Fase 1)
 │   ├── dw/                   # 01–05 (Fase 2), 06 factos internos (3), 07 Google Trends (4), 08 analíticos e 09 ml (5), 10 vistas (6), 11 vistas BI (7), 12 reviews (9), 13 avaliação dos alertas (D-03)
-│   └── queries/              # consultas dos 6 dashboards do Metabase (Fase 7)
+│   └── queries/              # consultas dos 7 dashboards do Metabase (Fase 7; o 7.º da D-12)
 ├── docker/docker-compose.yml # postgres_origem, postgres_dw, metabase (Fase 7), mongo_reviews (Fase 9)
 ├── docs/                     # proposta, plano, decisões, documentação por fase, diagramas, relatório
 ├── notebooks/analise_exploratoria/   # testes exploratórios que fundamentaram as decisões
@@ -106,7 +106,8 @@ python -m src.utils.verificar_fase6          # verificação só de leitura + co
 # 9. Metabase e dashboards (Fase 7) — http://localhost:13000 (porta METABASE_PORT do .env)
 python -m src.bootstrap.configurar_metabase  # utilizador só de leitura + base de metadados (ANTES do 1.º arranque)
 docker compose --env-file .env -f docker/docker-compose.yml up -d metabase
-python -m src.metabase.provisionar           # cria/atualiza a ligação e os 6 dashboards (idempotente)
+python -m src.metabase.provisionar           # cria/atualiza a ligação, os 7 dashboards e as contas por perfil (idempotente)
+                                             # contas de demonstração <perfil>@zaza.local (palavra-passe METABASE_DEMO_PASSWORD)
 python -m src.utils.verificar_fase7          # verificação só de leitura
 
 # 10. Reviews da Amazon em MongoDB (Fase 9, ADR-0019) — fonte semiestruturada; ficheiros em DADOS_REVIEWS_DIR

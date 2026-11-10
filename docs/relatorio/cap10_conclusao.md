@@ -10,7 +10,7 @@ O sistema construído tem quatro partes:
 - uma base de origem que simula o sistema operacional, povoada a partir dos ficheiros originais sem os alterar;
 - um *data warehouse* dimensional em camadas, alimentado por um processo de integração com carga incremental simulada, regras de qualidade e quarentena;
 - uma camada analítica com indicadores de tendência, deteção de situações extraordinárias, deteção precoce por produto e previsão por atributo;
-- seis dashboards no Metabase, um por requisito de suporte à decisão, com acesso só de leitura e avisos de validade junto dos resultados.
+- sete dashboards no Metabase, um por requisito de suporte à decisão, com acesso só de leitura por perfil e avisos de validade junto dos resultados.
 
 O Google Trends foi integrado como fonte de natureza distinta pela origem, pelo canal, pelo grão e pela semântica.
 

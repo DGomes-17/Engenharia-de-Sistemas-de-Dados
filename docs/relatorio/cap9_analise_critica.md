@@ -88,9 +88,10 @@ Os requisitos não implementados têm todos prioridade Could e só fazem sentido
 - **cópias de segurança** e servidor próprio para os metadados do Metabase (RM8);
 - **versionamento** dos modelos treinados (RM9).
 
-Parcialmente implementados:
-- **proteção de dados (RC8):** base jurídica, retenção e direitos dos titulares não tratados (Capítulo 2);
-- **contas por utilizador de negócio (RO8):** os grupos sem administração estão configurados só para ver, mas não foram criadas contas de utilizadores.
+Parcialmente implementado:
+- **proteção de dados (RC8):** base jurídica, retenção e direitos dos titulares não tratados (Capítulo 2).
+
+As contas por utilizador de negócio (RO8) deixaram de ser parciais com a decisão D-12 (10/11/2026). Cada perfil tem um grupo e uma conta de demonstração, que só leem os seus dashboards. Continuam a ser contas de demonstração, com uma palavra-passe comum de desenvolvimento, e não contas reais com autenticação da organização.
 
 ### 9.2.5 Limitações da validação
 

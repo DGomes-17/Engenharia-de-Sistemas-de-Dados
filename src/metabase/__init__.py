@@ -21,6 +21,7 @@ POR_OMISSAO = {
     "METABASE_APP_PASSWORD": "metabase_app",
     "METABASE_ADMIN_EMAIL": "admin@nunalie.local",
     "METABASE_ADMIN_PASSWORD": "NunaLie-ESD-2026",
+    "METABASE_DEMO_PASSWORD": "ZAZA-Demo-2026",   # D-12: utilizadores de demonstração por perfil
 }
 
 # Objetos do esquema dw que o utilizador só de leitura pode consultar (tudo o resto lhe é negado:
@@ -30,6 +31,7 @@ OBJETOS_LEITURA = (
     "fact_tendencia_atributo", "fact_previsao", "fact_interesse_pesquisa",
     "vw_avaliacao_modelo", "vw_taloes_semanais_atributo", "vw_relatorio_semanal_atributo",
     "vw_comparacao_modelos", "vw_qualidade_quarentena", "vw_qualidade_cargas", "vw_qualidade_watermark",
+    "vw_loja_semana",                         # D-12: loja x semana, agregada e sem identificadores de cliente
 )
 
 
@@ -43,6 +45,7 @@ class ConfigMetabase:
     url: str
     admin_email: str
     admin_password: str
+    demo_password: str = POR_OMISSAO["METABASE_DEMO_PASSWORD"]
 
 
 def config_metabase(cfg: Config | None = None) -> ConfigMetabase:
@@ -53,4 +56,5 @@ def config_metabase(cfg: Config | None = None) -> ConfigMetabase:
     v.update({k: os.environ[k] for k in POR_OMISSAO if os.environ.get(k)})
     leitura = BaseDados(cfg.dw.nome, v["METABASE_LEITURA_USER"], v["METABASE_LEITURA_PASSWORD"], cfg.dw.host, cfg.dw.porta)
     return ConfigMetabase(cfg.dw, leitura, v["METABASE_APP_DB"], v["METABASE_APP_USER"], v["METABASE_APP_PASSWORD"],
-                          f"http://localhost:{v['METABASE_PORT']}", v["METABASE_ADMIN_EMAIL"], v["METABASE_ADMIN_PASSWORD"])
+                          f"http://localhost:{v['METABASE_PORT']}", v["METABASE_ADMIN_EMAIL"], v["METABASE_ADMIN_PASSWORD"],
+                          v["METABASE_DEMO_PASSWORD"])

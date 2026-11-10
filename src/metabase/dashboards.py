@@ -1,8 +1,9 @@
-"""Especificação dos 6 dashboards (Fase 7): filtros, cartões, disposição e textos.
+"""Especificação dos 7 dashboards (Fase 7; o 7.º e os perfis vêm da D-12): filtros, cartões, disposição e textos.
 
 O SQL de cada cartão está em database/queries/NN_*.sql (chave entre parênteses retos). Esta especificação diz
 só onde e como cada cartão aparece. A grelha do Metabase tem 24 colunas. Lida por src/metabase/provisionar.py.
-Cada dashboard corresponde a um requisito de suporte à decisão (RSD1–RSD6, docs/fase7_metabase.md).
+Cada dashboard corresponde a um requisito de suporte à decisão (RSD1–RSD7, docs/fase7_metabase.md) e fica numa
+coleção própria, para o acesso por perfil (PERFIS, no fim).
 """
 from __future__ import annotations
 
@@ -35,6 +36,9 @@ FILTROS = {
     "modelo": dict(nome="Modelo (nível atributo)", tipo="text", omissao="A_MOMENTUM",
                    valores=["A_MOMENTUM", "A_MOMENTUM_ACEL", "A_MOMENTUM_GT", "A_GT", "A_ETS", "A_B0_CONST", "A_B0_PURO"]),
     "periodo": dict(nome="Período de origens", tipo="text", omissao="2019", valores=["2019", "2019-12-23_a_2020-02"]),
+    # D-12 (dashboard 7): a semana por omissão é a de 2019-10-28, a de mais alertas de produtos em 2019
+    "loja": dict(nome="Loja", tipo="number", valores="lojas"),
+    "semana": dict(nome="Semana (segunda-feira)", tipo="date", omissao="2019-10-28"),
 }
 
 # ------------------------------------------------------------------------------------------- visualizações
@@ -120,6 +124,12 @@ TEXTO_LIMITACOES = """### Limitações dos dados
 * **Google Trends** até 2019-12-16, índice relativo, 3 termos sem série e 6 esparsos.
 * Sem preços em euros, sem lojas georreferenciadas e sem imagens (fora do âmbito)."""
 
+
+TEXTO_LOJAS = f"""## Planeamento e reposição por loja
+Uma linha por loja e semana (`dw.vw_loja_semana`, D-12), sem identificadores de clientes: unidades vendidas nos **talões**, unidades **repostas** e **produtos em alerta** (alerta do M2 aos 14 dias, contado nas semanas a que se refere, quando a loja vendeu ou repôs o produto).
+* A semana por omissão é a de 28/10/2019, com mais alertas; escolha outra segunda-feira no filtro.
+* A variação compara a semana com a média das 4 anteriores da mesma loja.
+{AVISO_FONTES}"""
 
 TEXTO_MICROLOTES = """## Micro-lotes: a velocidade emulada (D-02)
 Esta dashboard lê a **base de demonstração** `visuelle_dw_demo`, **não** o DW principal. Cada micro-lote é uma semana de negócio: o ETL incremental extrai só a janela entre o *watermark* e a nova data de referência, e a análise recalcula as tendências e a deteção precoce.
@@ -229,6 +239,34 @@ DASHBOARDS = [
              cartao("q_cargas", 21, 0, 16, 6, **TABELA),
              cartao("q_watermark", 21, 16, 8, 6, **TABELA),
          ]),
+    dict(nome="7 · Planeamento e reposição por loja", requisito="RSD7",
+         descricao="Vendas (talões), reposições e produtos em alerta por loja e semana, sem identificadores de clientes.",
+         filtros=["loja", "semana", "desde", "ate"],
+         cartoes=[
+             texto(TEXTO_LOJAS, 0, 0, 24, 5),
+             cartao("l_serie", 5, 0, 24, 8, ["loja", "desde", "ate"],
+                    **linha("Semana", ["Unidades vendidas (talões)", "Unidades repostas"])),
+             cartao("l_alertas", 13, 0, 12, 9, ["semana"], **TABELA),
+             cartao("l_variacao", 13, 12, 12, 9, ["semana"], **TABELA),
+             cartao("l_tabela", 22, 0, 24, 9, ["loja", "desde", "ate"], **TABELA),
+         ]),
+]
+
+# ------------------------------------------------------------------------------------------- perfis (D-12)
+# Um grupo e um utilizador de demonstração por perfil da Tabela 4.3 do cap. 4. Cada grupo vê as coleções dos
+# dashboards em que o perfil é utilizador principal ou secundário (Tabela 4.10, com a coluna RSD7). A palavra-passe
+# dos utilizadores de demonstração vem de METABASE_DEMO_PASSWORD (.env; só para desenvolvimento local).
+PREFIXO_GRUPO = "Perfil · "
+PERFIS = [
+    dict(nome="Direção", email="direcao@zaza.local", requisitos=["RSD1", "RSD4"]),
+    dict(nome="Gestor de categoria", email="gestor.categoria@zaza.local",
+         requisitos=["RSD1", "RSD2", "RSD3", "RSD5", "RSD7"]),
+    dict(nome="Planeamento e reposição", email="planeamento@zaza.local", requisitos=["RSD1", "RSD2", "RSD3", "RSD7"]),
+    dict(nome="Marketing e CRM", email="marketing@zaza.local", requisitos=["RSD1", "RSD5"]),
+    dict(nome="Engenheiro de dados", email="engenharia.dados@zaza.local", requisitos=["RSD6"]),
+    dict(nome="Cientista de dados", email="ciencia.dados@zaza.local", requisitos=["RSD2", "RSD3", "RSD4", "RSD5", "RSD6"]),
+    dict(nome="Analista de BI", email="analista.bi@zaza.local",
+         requisitos=["RSD1", "RSD2", "RSD3", "RSD4", "RSD5", "RSD6", "RSD7"]),
 ]
 
 # Fora de DASHBOARDS: só existe quando há base de demonstração (python -m src.metabase.provisionar --demo).

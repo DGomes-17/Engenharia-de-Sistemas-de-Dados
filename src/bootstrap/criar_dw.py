@@ -21,10 +21,11 @@ from src.utils.bd import criar_engine
 PASTA_SQL = RAIZ_PROJETO / "database" / "dw"
 # Numeração (decisão I28): 06 factos internos · 07 Google Trends · 08 factos analíticos · 09 ml · 10 vistas · 11 vistas BI
 # · 12 reviews da Amazon (ADR-0019) · 13 avaliação dos alertas (D-03) · 14 sMAPE e RMSE (D-09)
+# · 15 vista loja × semana (D-12)
 FICHEIROS_SQL = ("01_esquemas.sql", "02_ctl.sql", "03_raw.sql", "04_stg.sql", "05_dimensoes.sql",
                  "06_factos_internos.sql", "07_google_trends.sql", "08_factos_analiticos.sql", "09_ml.sql",
                  "10_vistas.sql", "11_vistas_bi.sql", "12_reviews.sql", "13_avaliacao_alertas.sql",
-                 "14_metricas_smape_rmse.sql")
+                 "14_metricas_smape_rmse.sql", "15_vista_loja_semana.sql")
 FICHEIROS_FASE2 = FICHEIROS_SQL[:5]
 ESQUEMAS_DW = ("raw", "stg", "dw", "ml", "ctl")
 

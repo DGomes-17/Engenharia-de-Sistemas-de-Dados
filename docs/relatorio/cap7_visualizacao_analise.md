@@ -7,7 +7,7 @@ Este capítulo descreve como o sistema transforma os dados integrados no DW (Cap
 - deteção precoce de produtos promissores aos 14 dias de vida (7.2);
 - previsão da procura por categoria, cor e tecido a 1, 4 e 8 semanas (7.3).
 
-Seguem-se a prevenção de fuga de informação (7.4), a avaliação dos modelos (7.5), o resultado da hipótese do Google Trends (7.6) e os seis dashboards do Metabase (7.7). A arquitetura analítica é apresentada antes, numa secção introdutória.
+Seguem-se a prevenção de fuga de informação (7.4), a avaliação dos modelos (7.5), o resultado da hipótese do Google Trends (7.6) e os sete dashboards do Metabase (7.7). A arquitetura analítica é apresentada antes, numa secção introdutória.
 
 Todos os resultados vêm do DW à data de referência 2020-02-24 e do código em `src/analise/` e `src/metabase/`. Na auditoria interna da Fase 8, os indicadores e as métricas foram recalculados com scripts próprios (`a1`–`a6`), independentes da lógica de implementação das fases, mas escritos e executados pela mesma equipa, com apoio de IA. O script `a7` é uma verificação posterior, feita na revisão deste capítulo, que acrescenta um teste anti-fuga ao período-alvo (7.4). O código não é reproduzido: os ficheiros são indicados para consulta.
 
@@ -369,11 +369,13 @@ Os dashboards usam o Metabase v0.58.38, executado no mesmo Docker Compose que as
 
 Os testes confirmam 13 tentativas recusadas (ler tabelas proibidas; `INSERT`, `UPDATE`, `DELETE` e `CREATE`), mesmo forçando uma transação de escrita.
 
-**Dashboards como código.** As 43 consultas estão em `database/queries/01–06_*.sql` e a disposição em `src/metabase/dashboards.py`. O script `src/metabase/provisionar.py` cria ou atualiza os dashboards pela API do Metabase, de forma idempotente. Assim, os dashboards recriam-se num ambiente novo e podem ser testados fora do Metabase.
+**Dashboards como código.** As 47 consultas estão em `database/queries/01–07_*.sql` e a disposição em `src/metabase/dashboards.py`. O script `src/metabase/provisionar.py` cria ou atualiza os dashboards pela API do Metabase, de forma idempotente. Assim, os dashboards recriam-se num ambiente novo e podem ser testados fora do Metabase.
 
-### Os seis dashboards
+### Os sete dashboards
 
-Há um dashboard por requisito de suporte à decisão (RSD), como no projeto NextByte. Os requisitos e os perfis são descritos no Capítulo 4.
+Há um dashboard por requisito de suporte à decisão (RSD), como no projeto NextByte. Os requisitos e os perfis são descritos no Capítulo 4. O dashboard 7 e as contas por perfil entraram a 10/11/2026 (decisão D-12, ADR-0020).
+- Cada dashboard fica numa coleção própria do Metabase, com os seus cartões.
+- Cada perfil tem um grupo e uma conta de demonstração, e só lê as coleções dos seus dashboards (Tabela 4.10).
 
 **Tabela 7.18 — Dashboards**
 
@@ -385,19 +387,21 @@ Há um dashboard por requisito de suporte à decisão (RSD), como no projeto Nex
 | 4 | **RSD4** — escolher modelos com base na avaliação | cientista de dados, direção | ganhos com IC, MASE, tabela emparelhada com conclusão, métricas por produto, quadro "exploratório vs DW" | 5 |
 | 5 | **RSD5** — comparar procura e interesse de pesquisa (**descritivo**) | marketing | qualidade da série, intensidade e Google Trends em eixos separados, talões e relatório em gráficos separados | 5 |
 | 6 | **RSD6** — confiar nos dados | engenheiro de dados, analista BI | data de referência, quarentena por regra, qualidade das séries, cargas, watermarks, limitações dos dados | 9 |
+| 7 | **RSD7** — planear a reposição por loja e semana | planeamento e reposição | vendas dos talões e reposições por semana, lojas com mais produtos em alerta, variação das vendas face às 4 semanas anteriores, tabela loja × semana (`dw.vw_loja_semana`, sem identificadores de clientes) | 4 |
 
 Cada dashboard começa por um texto que explica para que serve e os avisos que lhe dizem respeito:
 - dashboard 2: a avaliação de 2019 não é independente e não há alertas atuais;
 - dashboard 3: os níveis produto e atributo não são comparáveis;
 - dashboard 4: as origens de 2019 não são validação independente;
 - dashboard 5: a utilidade preditiva do Google Trends não foi demonstrada;
-- dashboard 6: o quadro de limitações dos dados.
+- dashboard 6: o quadro de limitações dos dados;
+- dashboard 7: os talões não são o total de vendas da loja, e os produtos em alerta contam só nas semanas a que o alerta se refere.
 
-Os dashboards não mostram valores em euros, preços, lojas, mapas nem imagens de produtos: o dataset não tem preços absolutos nem atributos de loja, e as imagens ficaram fora do âmbito (D9).
+Os dashboards não mostram valores em euros, preços, mapas nem imagens de produtos: o dataset não tem preços absolutos nem atributos de loja, e as imagens ficaram fora do âmbito (D9). O dashboard 7 identifica as lojas só pelo código.
 
 **Distinções sempre visíveis (Tabela 7.19).** Um teste verifica cada uma.
 
-**Tabela 7.19 — Distinções garantidas nos dashboards**
+**Tabela 7.19 — Distinções nos dashboards**
 
 | Distinção | Como aparece | Verificação |
 |---|---|---|
@@ -409,7 +413,7 @@ Os dashboards não mostram valores em euros, preços, lojas, mapas nem imagens d
 
 ### Os dashboards no Metabase
 
-As Figuras 7.3 a 7.8 mostram os seis dashboards no Metabase do grupo (31/10/2026), com o DW à data de referência 2020-02-24 e os filtros nos valores por omissão. Estão representados os 43 cartões (8 + 10 + 6 + 5 + 5 + 9). As tabelas longas mostram só as primeiras linhas, porque no Metabase têm deslocamento próprio.
+As Figuras 7.3 a 7.8 mostram os seis primeiros dashboards no Metabase do grupo (31/10/2026), com o DW à data de referência 2020-02-24 e os filtros nos valores por omissão. Estão representados 43 cartões (8 + 10 + 6 + 5 + 5 + 9). O dashboard 7 (D-12) ainda não tem figura. As tabelas longas mostram só as primeiras linhas, porque no Metabase têm deslocamento próprio.
 
 **Figura 7.3 — Dashboard 1: tendências por categoria, cor e tecido** (`figuras/fig7_3_dashboard1_tendencias.png`). Filtro *Tipo* = categoria. Intensidade semanal dos 6 atributos com mais unidades, crescimento homólogo e momentum, situação de cada atributo na última semana e semanas com alerta.
 

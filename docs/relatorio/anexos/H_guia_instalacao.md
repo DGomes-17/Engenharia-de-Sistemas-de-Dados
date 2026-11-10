@@ -109,7 +109,7 @@ Primeiro prepara-se o servidor do DW: o papel só de leitura e a base `metabase_
 ```powershell
 python -m src.bootstrap.configurar_metabase  # utilizador só de leitura + base de metadados (antes do 1.º arranque)
 docker compose --env-file .env -f docker/docker-compose.yml up -d metabase
-python -m src.metabase.provisionar           # cria/atualiza a ligação e os 6 dashboards (idempotente); http://localhost:13000
+python -m src.metabase.provisionar           # cria/atualiza a ligação, os 7 dashboards e as contas por perfil (idempotente); http://localhost:13000
 python -m src.utils.verificar_fase7          # verificação só de leitura
 ```
 

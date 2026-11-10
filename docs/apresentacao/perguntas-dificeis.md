@@ -135,9 +135,12 @@
 - **Falta:** aprovar os rascunhos e integrá-los nos cap. 5 a 8 (C2b-03).
 
 **23. O que vê o responsável de reposição de uma loja? (bloco 14)**
-- **Resposta:** hoje, nada específico da loja. A D-12 acrescenta uma vista agregada loja × semana e grupos por perfil no Metabase.
-- **Evidência:** cap. 4, Tabela 4.11 (as lojas só têm código).
-- **Falta:** D-12.
+- **Resposta:**
+  - **O que vê:** o dashboard 7 (RSD7), com a loja escolhida. Mostra as vendas dos talões e as reposições por semana, as lojas com mais produtos em alerta e a variação das vendas face às 4 semanas anteriores.
+  - **De onde vêm os dados:** de uma vista agregada loja × semana, sem identificadores de clientes.
+  - **Com que conta:** tem uma conta própria (`planeamento@zaza.local`) que só vê os dashboards 1, 2, 3 e 7, como manda a matriz perfil × requisito. Os outros dashboards são recusados.
+  - **Limite:** as lojas só têm código, por isso não há análise por região nem por tipo de loja.
+- **Evidência:** `database/dw/15_vista_loja_semana.sql`; ADR-0020; `tests/test_fase7_metabase.py` (`test_cada_perfil_ve_so_os_seus_dashboards`, `test_vista_loja_semana_reconcilia_com_os_factos`); cap. 4, Tabelas 4.10 e 4.11.
 
 **24. Como fizeram o levantamento de requisitos? (bloco 9)**
 - **Resposta:** o plano tem seis etapas para o sistema (Tabela 4.1) e um plano por processo (Tabela 4.2), segundo o ciclo de vida de Kimball e Ross (2013). Sem acesso à empresa, foi executado por análise documental e dos dados (secção 4.2); as entrevistas e a validação por utilizadores ficaram por fazer, e o capítulo di-lo.
