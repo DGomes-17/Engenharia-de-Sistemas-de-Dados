@@ -231,3 +231,12 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
   - D-02 (velocidade em micro-lotes);
   - D-09, D-07, D-12 e D-08;
   - texto do cap. 7 com estes resultados.
+
+## 2026-11-10 (noite) — ADR-0010 aceite
+
+- **Feito:** o rascunho ADR-R-0010 passou a `docs/decisoes/ADR-0010-detecao-precoce-por-produto.md`, aceite por Diogo Borges na aprovação do plano das tarefas D-02, D-07, D-09, D-12 e D-08.
+  - Entram os resultados da D-03: antecedência equivalente de 17 dias no M2 e persistência dos alertas por atributo.
+  - Saem da dívida a falta de métrica de antecedência e o *z*-score sem avaliação (H-01). Fica o limiar sobre as previsões do treino (H-02).
+- **Também mudaram:** o índice dos ADR, o README dos rascunhos e as notas da apresentação.
+- **Testes:** só documentação; não houve código alterado.
+- **Próximos passos:** D-02, D-07, D-09, D-12 e D-08, por esta ordem, um ramo e um PR por tarefa.

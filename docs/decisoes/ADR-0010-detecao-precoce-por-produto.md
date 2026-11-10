@@ -1,0 +1,73 @@
+# ADR-0010 — Deteção precoce por produto aos 14 dias (HistGradientBoosting) e alerta pelo percentil 90 do treino
+
+**Estado:** Aceite a 2026-11-10 por Diogo Borges (rascunho retroativo da auditoria de 2026-11-08, completado com a decisão D-03) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como I53, I55, I56, I73); a medição da D-03 foi aprovada pelo grupo a 2026-11-08
+
+> **Nota de 2026-11-10 (D-03):** A auditoria deixou duas perguntas em aberto: quanto tempo a deteção poupa e se os alertas acertam. A D-03 mediu as duas (`docs/fase5_analise.md` §7.5); os resultados estão em «Validação» e nas respostas do júri.
+
+## Contexto
+
+O entregável 7 pede modelos de aprendizagem máquina para a deteção precoce de tendências de aquisição. No Visuelle cada produto vende cerca de 12 semanas; a análise exploratória mostrou que as vendas dos primeiros 14 dias melhoram muito a previsão do resto do ciclo, e que o Google Trends não ajuda.
+
+## Opções consideradas
+
+| Opção | Prós | Contras |
+|---|---|---|
+| **A. Regressão HistGradientBoosting aos 14 dias do lançamento (alvo: unidades dos dias 14–83), alerta «aceleração forte» se a previsão ≥ percentil 90 das previsões do treino** — *escolhida* | sinal real e forte (talões D1–14); conhecido na data do alerta; avaliado com origem móvel | é sucesso de produto, não «tendência emergente» de atributo; antecedência fixa por desenho; limiar calculado dentro da amostra |
+| B. Classificador «atributo emergente nas próximas 4–8 semanas» (rótulo por limiar de crescimento) | corresponde à leitura literal de «tendência» | rótulo arbitrário; poucas séries; sem certeza de bater o sazonal ingénuo |
+| C. Só deteção de anomalias (z-score, Isolation Forest) | simples | deteta o extraordinário, não antecipa |
+| Não fazer | — | não cumpre o entregável 7 |
+
+## Decisão e trade-off
+
+Opção A: um sinal preditivo comprovado (WAPE 0,482 → 0,412 do M0 para o M2) acima da leitura literal de «tendência». O limiar do alerta é conhecido na origem, ao contrário de um top-10% da coorte. Ao nível do atributo, o sistema mantém a deteção de subidas e quedas anómalas pelo *z*-score, que a D-03 também avaliou.
+
+## Consequências
+
+- **Mais fácil:**
+  - alertas acionáveis por produto aos 14 dias;
+  - avaliação clara: WAPE, Spearman, precisão no top-10%, precisão e cobertura dos alertas, e a antecedência equivalente medida pela D-03.
+- **Mais difícil:** a taxa de alertas varia por corte (11–28%).
+- **Dívida aceite:**
+  - o limiar é calculado sobre as previsões do treino (achado H-02);
+  - a antecedência é uma média dos 4 cortes de 2019, que não são independentes, e não tem intervalo de confiança;
+  - as subidas das cores quase não persistem (*lift* 1,2), por isso valem pouco como alerta.
+
+## Validação
+
+- **Avaliação dos modelos:** 4 cortes trimestrais de 2019, com treino só com alvos terminados (`ml.avaliacao_deteccao`, dashboard 2, testes da Fase 5).
+- **Antecedência equivalente** (D-03, `ml.antecedencia_deteccao` e `ml.curva_espera_deteccao`): são os dias de vendas que uma regra sem modelo (ordenar pelas vendas desde o lançamento) tem de esperar para igualar a precisão no top-10% do modelo. Com os talões D1–14, essa regra tem 0,447.
+
+| Modelo | Precisão no top-10% | Antecedência equivalente | Precisão dos alertas | Cobertura dos alertas |
+|---|---|---|---|---|
+| P_M2_TALOES | 0,530 | **17 dias** | 37,5% | 65,8% |
+| P_M3_TALOES_GT | 0,504 | 11 dias | 36,7% | 66,8% |
+| P_M0, P_M1_GT e ingénuo | 0,394; 0,355; 0,182 | 0 | 22,9%; 22,5%; 16,1% | 59,5%; 53,2%; 31,1% |
+
+- **Persistência dos alertas por atributo** (D-03, `ml.persistencia_alertas`):
+  - 72% das quedas e 47% das subidas mantêm-se nas 4 semanas seguintes;
+  - nas semanas sem alerta, as taxas são de 18% e 12,5%, o que dá um *lift* de 4,0 e 3,7;
+  - a exceção são as subidas das cores, com *lift* 1,2.
+- **Testes:**
+  - `tests/test_fase5_alertas.py` (7 testes, 5 unitários com cenários calculados à mão);
+  - a reexecução idempotente da Fase 5, que compara também as tabelas novas;
+  - `verificar_fase5` 18/18.
+
+## Como explicar ao professor
+
+Num retalhista de moda rápida, a decisão crítica é reforçar ou não um produto logo no início da sua vida. O nosso modelo olha para as primeiras duas semanas de vendas, para a distribuição pelas lojas e para os atributos, e prevê quanto o produto vai vender nas dez semanas seguintes. Se a previsão está entre as 10% mais altas do histórico, emite um alerta. Os alertas acertam em cerca de 37% dos casos e apanham dois terços dos produtos que acabam no topo, contra 10% ao acaso. Medimos também o tempo que isto poupa: ao dia 14, o modelo ordena os produtos tão bem como quem esperasse mais 17 dias de vendas.
+
+## Perguntas prováveis do júri
+
+- **P:** Isto é deteção de tendências ou previsão de vendas? — **R:** É deteção precoce ao nível do produto: identificar, aos 14 dias, os produtos que vão acelerar. Ao nível do atributo, o sistema deteta subidas e quedas anómalas, e esses alertas mantêm-se 3,7 a 4 vezes mais do que a taxa de base.
+- **P:** Com quanta antecedência? — **R:** O alerta sai ao dia 14 e refere-se aos dias 14 a 83. Face à alternativa sem modelo, o M2 poupa 17 dias: ao dia 14 acerta tanto como esperar até ao dia 31 e ordenar os produtos pelas vendas.
+- **P:** Então o modelo não serve sem os talões? — **R:** Exato. O M0 e o M1, sem os talões D1–14, ficam abaixo de ordenar por esses talões. O valor vem dos talões, combinados com os atributos e o abastecimento.
+- **P:** Porque HistGradientBoosting? — **R:** Lida com variáveis heterogéneas e não lineares sem pré-processamento pesado, corre em CPU em segundos e foi o modelo da análise exploratória; a regressão linear foi a referência implícita pelo M0.
+
+## Gatilhos de revisão
+
+- Um novo período de avaliação independente (os cortes de 2019 não o são).
+- Um pedido do docente para a leitura literal de «tendência» por atributo (opção B).
+
+## Referências
+
+`src/analise/deteccao_precoce.py`; `src/analise/variaveis.py`; `src/analise/avaliacao_alertas.py`; `database/dw/13_avaliacao_alertas.sql`; `docs/fase5_analise.md` §7.4–7.5; `docs/decisoes.md` (I53, I55, I56, I73); `docs/auditoria_fase8.md` §2.8.
