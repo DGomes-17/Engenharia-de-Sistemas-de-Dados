@@ -240,3 +240,39 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
 - **Também mudaram:** o índice dos ADR, o README dos rascunhos e as notas da apresentação.
 - **Testes:** só documentação; não houve código alterado.
 - **Próximos passos:** D-02, D-07, D-09, D-12 e D-08, por esta ordem, um ramo e um PR por tarefa.
+
+## 2026-11-10 (noite, continuação) — D-02: velocidade em micro-lotes (Fase 10)
+
+- **Feito** (ramo `d02-microlotes`, que parte do `d03-avaliacao-alertas`):
+  - **`src/main_microlotes.py`:** micro-lotes semanais numa base de demonstração separada (`visuelle_dw_demo`).
+    - Modos `--preparar`, `--semanas`, `--estado` e `--recriar`.
+    - Recusa o DW e a origem do `.env`.
+    - Reutiliza as etapas do ETL e da análise, com o `cfg` da demonstração.
+  - **Metabase:**
+    - `provisionar --demo` cria uma 2.ª ligação e a dashboard «Micro-lotes»: 8 cartões, todos com consultas que já existiam, numa coleção só do administrador;
+    - o ciclo de criação das dashboards passou a uma função comum (`_dashboards`).
+  - **Documentação:**
+    - `docs/fase10_microlotes.md` e `docs/enquadramento_5v.md`, a tabela dos 5 V com números medidos;
+    - o ADR-0005 aceite;
+    - o roteiro da demonstração, as perguntas 1, 3 e 9, as notas, a rastreabilidade, as ideias, o README e a Fase 7.
+- **Resultados:**
+  - preparação a 2019-10-07 em 1 661 s, dos quais 7,7 min de ETL e 20 min de análise;
+  - um lote com as tendências demora 92–94 s, dos quais 17–28 s de ETL, para 62–67 mil linhas lidas nas fontes de factos;
+  - um lote com a deteção demora 182 s;
+  - **anti-fuga:** na semana de 2019-10-28, os 71 produtos que chegaram ao dia 14 têm as mesmas previsões do M2 na base de demonstração (dados até 2019-10-28) e no DW principal (dados até 2020-02-24): diferença máxima 0,0 e os mesmos 14 alertas.
+- **Decisões menores:**
+  - Os lotes correm, por omissão, só as tendências. Na preparação, a deteção demorou 504 s. É a alternativa do plano para lotes de mais de 3 min; a deteção pede-se com `--analise tendencias,deteccao`.
+  - Os produtos novos de um lote são os que têm origem em ]ref − 7, ref], porque a deteção avalia os produtos com origem até à referência, inclusive (`src/analise/variaveis.py:75`).
+    - A 1.ª versão contava [ref − 7, ref[ e mostrava produtos já avaliados no lote anterior. Foi corrigida antes do commit.
+  - A dashboard da demonstração fica fora de `DASHBOARDS`, para os testes e os verificadores da Fase 7 não mudarem.
+  - O início a 2019-10-07 foi escolhido pelas datas de lançamento e de alerta: em outubro há mais alertas do M2, com 14 em 71 produtos na semana de 2019-10-28.
+- **Operação:**
+  - a base `visuelle_dw_demo` (1,6 GB, a 2019-10-28) fica para a apresentação;
+  - a base temporária do teste foi criada e apagada pelo próprio teste;
+  - o Metabase ficou ligado.
+- **Testes e resultado:**
+  - `tests/test_fase10_microlotes.py`: 16 passed em 545 s (12 unitários e 4 de integração);
+  - `tests/test_fase7_metabase.py`: 32 passed;
+  - `verificar_fase7` 12/12 e `verificar_fase5` 18/18;
+  - `provisionar` e `provisionar --demo`: todos os cartões com dados.
+- **Próximos passos:** D-07, D-09, D-12 e D-08.

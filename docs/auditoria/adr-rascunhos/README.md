@@ -14,7 +14,7 @@ Como usar:
 | [ADR-0002](../../decisoes/ADR-0002-modelo-dimensional-e-camadas.md) | Modelo dimensional e camadas raw/stg/dw/ml/ctl num só PostgreSQL | I5, I16, I19, I20, I28 | **Aceite** (2026-11-10) | — |
 | [ADR-R-0003](ADR-R-0003-ambito-das-fontes.md) | Só fontes estruturadas; exclusão de imagens, meteorologia, reviews e stfore | D2, D8, D9, D10 | Proposta, a rever | D-01 |
 | [ADR-0004](../../decisoes/ADR-0004-google-trends-fonte-externa.md) | Google Trends como fonte externa estruturada e descritiva | D2, I40–I48, I54, I61 | **Aceite** (2026-11-10) | — |
-| [ADR-R-0005](ADR-R-0005-carga-incremental-simulada.md) | Carga incremental simulada por data de referência em vez de CDC/streaming | D6, I17, I30, I32, I75 | Proposta, a rever | D-02 |
+| [ADR-0005](../../decisoes/ADR-0005-carga-incremental-simulada.md) | Carga incremental simulada por data de referência em vez de CDC/streaming; micro-lotes para a velocidade | D6, I17, I30, I32, I75 | **Aceite** (2026-11-10) | D-02 (feita) |
 | [ADR-0006](../../decisoes/ADR-0006-grao-dos-factos.md) | Grão dos factos, membros especiais e um só facto de previsões com dois níveis | C3, I19–I21, I35, I36, I59 | **Aceite** (2026-11-10) | — |
 | [ADR-0007](../../decisoes/ADR-0007-taloes-como-medida-de-procura.md) | Talões de clientes fidelizados como medida da procura; relatório fora dos modelos | C1, D8, I35, I53, I66 | **Aceite** (2026-11-10) | — |
 | [ADR-0008](../../decisoes/ADR-0008-par-ativo-e-lancamento.md) | Par ativo e data de lançamento: 1.ª reposição + 7 dias, 12 semanas | C2, I22, I51, I52 | **Aceite** (2026-11-10) | — |

@@ -7,7 +7,7 @@ real **Visuelle 2.0**. Integra o histórico de compras e reposições da empresa
 pesquisas online (Google Trends) num Data Warehouse em camadas, calcula indicadores de tendência,
 deteta precocemente produtos em aceleração e prevê a procura por produto e por categoria, cor e tecido.
 
-**Estado:** Fases 0 a 7 concluídas (origem, Data Warehouse, factos internos com carga incremental simulada, Google Trends, indicadores e deteção precoce, previsão por atributo, Metabase com 6 dashboards) · Fase 8 em curso: [auditoria técnica global](docs/auditoria_fase8.md) feita, a aguardar aprovação antes do relatório · Fase 9 (reviews da Amazon em MongoDB, fonte semiestruturada, ADR-0019) implementada a 09/11/2026: ver [documentação](docs/fase9_reviews.md). Ver [registo de progresso](docs/registo_progresso.md).
+**Estado:** Fases 0 a 7 concluídas (origem, Data Warehouse, factos internos com carga incremental simulada, Google Trends, indicadores e deteção precoce, previsão por atributo, Metabase com 6 dashboards) · Fase 8 em curso: [auditoria técnica global](docs/auditoria_fase8.md) feita, a aguardar aprovação antes do relatório · Fase 9 (reviews da Amazon em MongoDB, fonte semiestruturada, ADR-0019) implementada a 09/11/2026: ver [documentação](docs/fase9_reviews.md) · Fase 10 (velocidade emulada em micro-lotes semanais, numa base de demonstração; D-02) implementada a 10/11/2026: ver [documentação](docs/fase10_microlotes.md). Ver [registo de progresso](docs/registo_progresso.md).
 
 ---
 
@@ -43,6 +43,7 @@ visuelle-tendencias/
 │   ├── config.py             # configuração central (.env)
 │   ├── bootstrap/            # importar_origem.py (Fase 1), criar_dw.py (Fase 2), configurar_mongo.py e importar_reviews.py (Fase 9)
 │   ├── main_etl.py           # orquestrador do ETL (etapas dimensoes, factos_internos, google_trends e reviews)
+│   ├── main_microlotes.py    # micro-lotes semanais numa base de demonstração (Fase 10, D-02)
 │   ├── etl/{extratores,transforms,loaders}/
 │   ├── analise/              # painel, indicadores, variáveis D+14, deteção precoce (Fase 5); previsão e avaliação (Fase 6); experiência das reviews (Fase 9)
 │   ├── metabase/             # dashboards como código: especificação e provisionamento pela API (Fase 7)
@@ -117,7 +118,14 @@ python -m src.utils.verificar_fase9          # verificação só de leitura (rel
 python -m src.utils.verificar_fase9 --amostra 100   # + amostra local (fora do Git) para validação manual; depois: --precisao
 python -m src.analise.experiencia_reviews --data-referencia 2020-02-24   # valor preditivo (experiência isolada)
 
-# 11. Testes de aceitação — verificação normal
+# 11. Velocidade em micro-lotes (Fase 10, D-02) — numa base de demonstração; o DW principal não é tocado
+python -m src.main_microlotes --preparar --inicio 2019-10-07   # cria visuelle_dw_demo, carga inicial e análise (≈ 28 min)
+python -m src.metabase.provisionar --demo    # ligação à base de demonstração e a dashboard dos micro-lotes
+python -m src.main_microlotes --semanas 1    # um micro-lote: ETL incremental + tendências (≈ 1,5 min)
+python -m src.main_microlotes --semanas 1 --analise tendencias,deteccao   # + deteção precoce (≈ 3 min)
+python -m src.main_microlotes --estado       # watermarks e últimas execuções da base de demonstração
+
+# 12. Testes de aceitação — verificação normal
 python -m pytest -m "not lento and not completo"   # bateria rápida (não escreve na origem)
 ```
 
@@ -138,8 +146,9 @@ Parar sem remover contentores nem volumes: `docker compose --env-file .env -f do
 | Comando | Efeito |
 |---|---|
 | `python -m pytest -m completo` | carrega todo o histórico em bases temporárias (vários minutos) |
-| `python -m pytest -m lento` / `python -m pytest` (todos) | os 2 testes `lento` apagam e recriam a base de origem |
+| `python -m pytest -m lento` / `python -m pytest` (todos) | os 2 testes `lento` da Fase 1 apagam e recriam a base de origem; os da Fase 10 criam e apagam uma base temporária (≈ 9 min) |
 | `python -m src.bootstrap.importar_origem --recriar` | apaga e reimporta a origem |
+| `python -m src.main_microlotes --preparar --inicio AAAA-MM-DD --recriar` | apaga só a base de demonstração `visuelle_dw_demo` e prepara-a de novo |
 | `docker compose --env-file .env -f docker/docker-compose.yml down -v` | remove os contentores e os volumes de dados |
 
 ## 🛠️ Stack tecnológica
@@ -168,6 +177,8 @@ Parar sem remover contentores nem volumes: `docker compose --env-file .env -f do
 - [Fase 6 — Previsão por atributo e avaliação dos modelos](docs/fase6_previsao.md)
 - [Fase 7 — Metabase e dashboards](docs/fase7_metabase.md)
 - [Fase 9 — Reviews da Amazon em MongoDB](docs/fase9_reviews.md)
+- [Fase 10 — Velocidade em micro-lotes (D-02)](docs/fase10_microlotes.md)
+- [Enquadramento de big data: os 5 V, o que é real e o que é emulado](docs/enquadramento_5v.md)
 - [Registo de progresso](docs/registo_progresso.md)
 - [Passagem de contexto para um novo chat](docs/contexto_novo_chat.md)
 - [Fontes de dados](data/sources/README.md)

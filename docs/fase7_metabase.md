@@ -134,6 +134,10 @@ python -m src.utils.verificar_fase7                           # só leitura: esp
 ```
 
 - **Idempotência:** o provisionamento pode repetir-se. Atualiza os cartões e os dashboards com o mesmo nome e não os duplica.
+- **Fase 10 (D-02), a 2026-11-10:** `python -m src.metabase.provisionar --demo` cria uma 2.ª ligação, à base de demonstração `visuelle_dw_demo`, e a dashboard «Micro-lotes».
+  - Fica numa coleção própria, só para o administrador (`seguranca()` dá-lhe «none» nos outros grupos).
+  - Os 8 cartões reutilizam consultas dos dashboards 1, 2 e 6, sem SQL novo.
+  - Os 6 dashboards, os 43 cartões e os testes desta fase não mudam (`docs/fase10_microlotes.md`).
 - **Alterar um dashboard:**
   1. muda-se o SQL em `database/queries/` ou a disposição em `src/metabase/dashboards.py`;
   2. corre-se de novo `provisionar`.

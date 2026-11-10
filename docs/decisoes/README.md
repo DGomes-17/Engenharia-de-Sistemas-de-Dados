@@ -11,6 +11,7 @@ Estados: **Proposta** · **Aceite** · **Substituída**.
 | [ADR-0001](ADR-0001-dois-servidores-postgresql.md) | Dois servidores PostgreSQL (origem simulada e DW) sem ligação direta | 2026-11-10 | grupo; aceite por Diogo Borges | retroativo (D1, D3, I15) |
 | [ADR-0002](ADR-0002-modelo-dimensional-e-camadas.md) | Modelo dimensional e camadas raw/stg/dw/ml/ctl num só PostgreSQL | 2026-11-10 | grupo; aceite por Diogo Borges | retroativo (I5, I16, I19, I20, I26, I28); nota da Fase 9 |
 | [ADR-0004](ADR-0004-google-trends-fonte-externa.md) | Google Trends como fonte externa estruturada e descritiva | 2026-11-10 | grupo; aceite por Diogo Borges | retroativo (D2, I40–I48, I54, I61) |
+| [ADR-0005](ADR-0005-carga-incremental-simulada.md) | Carga incremental simulada por data de referência e watermark, com micro-lotes semanais para a velocidade | 2026-11-10 | grupo; aceite por Diogo Borges | retroativo (D6, I17, I30, I32, I75); completado com a D-02 (Fase 10) |
 | [ADR-0006](ADR-0006-grao-dos-factos.md) | Grão dos factos, membros especiais e um só facto de previsões com dois níveis | 2026-11-10 | grupo; aceite por Diogo Borges | retroativo (C3, I19–I21, I35, I36, I59); nota da Fase 9 |
 | [ADR-0007](ADR-0007-taloes-como-medida-de-procura.md) | Talões de clientes fidelizados como medida da procura; relatório fora dos modelos | 2026-11-10 | grupo; aceite por Diogo Borges | retroativo (C1, D8, I21, I35, I53, I66) |
 | [ADR-0008](ADR-0008-par-ativo-e-lancamento.md) | Par ativo e data de lançamento: 1.ª reposição + 7 dias, 12 semanas | 2026-11-10 | grupo; aceite por Diogo Borges | retroativo (C2, I22, I51, I52) |
@@ -24,13 +25,12 @@ Estados: **Proposta** · **Aceite** · **Substituída**.
 
 Os ADR-0001 a ADR-0018 estão reservados para as decisões já tomadas durante a implementação. A auditoria de 2026-11-08 redigiu-as como rascunhos em [`docs/auditoria/adr-rascunhos/`](../auditoria/adr-rascunhos/README.md).
 - A 2026-11-10 foram aceites os 9 que não dependiam de decisões em curso (tabela acima). Os ficheiros foram movidos para esta pasta, e o texto original só mudou no estado e nas notas datadas da Fase 9.
-- No mesmo dia foi aceite o ADR-0010, completado com os resultados da D-03.
+- No mesmo dia foram aceites o ADR-0010, completado com os resultados da D-03, e o ADR-0005, completado com a D-02.
 - Os restantes continuam no estado **Proposta**. Quando um for aprovado, passa para esta pasta como `ADR-NNNN-titulo.md` (sem o prefixo `R-`), com o estado «Aceite» e uma linha na tabela acima.
 
 | Rascunho | Decisão | Depende de |
 |---|---|---|
 | ADR-R-0003 | Só fontes estruturadas; exclusão de imagens, meteorologia, reviews e stfore | rever à luz do ADR-0019 |
-| ADR-R-0005 | Carga incremental simulada por data de referência em vez de CDC/streaming | D-02 |
 | ADR-R-0011 | Previsão por atributo e protocolo de avaliação | D-09 |
 | ADR-R-0014 | Dados fora do Git com manifesto SHA-256; binários do relatório no Git | D-06, feita a 2026-11-10: rever o texto antes de aceitar |
 | ADR-R-0015 | Python 3.14, dependências em intervalos, um só .env, portas e nomes fixos | D-07 |
