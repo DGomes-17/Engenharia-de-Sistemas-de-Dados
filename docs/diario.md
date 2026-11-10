@@ -189,3 +189,45 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
   - integrar o PR #1 e depois o PR de higiene;
   - D-03, D-02 e as tarefas opcionais;
   - relatório (S2–S4): cenários aplicacionais, ZAZA, big data e a nova fonte nos cap. 3 e 5.
+
+## 2026-11-10 (continuação) — D-03: antecedência da deteção e persistência dos alertas
+
+- **Feito** (ramo `d03-avaliacao-alertas`):
+  - **Código novo:**
+    - `src/analise/avaliacao_alertas.py`, com funções puras;
+    - `database/dw/13_avaliacao_alertas.sql`, com três tabelas `ml` regeneradas pelas etapas `deteccao` e `tendencias`.
+  - **Antecedência equivalente da deteção por produto** (origens de 2019):
+    - a regra sem modelo ordena os produtos pelas vendas acumuladas; com os talões D1–14 dá 0,447 de precisão no top-10%;
+    - o M2 (0,530) vale 17 dias de vendas e o M3 (0,504) vale 11;
+    - o M0, o M1 e o ingénuo não batem a regra simples;
+    - alertas do M2: precisão de 37,5% e cobertura de 65,8%, iguais aos números da auditoria.
+  - **Persistência dos alertas por atributo:**
+    - 72% das quedas e 47% das subidas persistem, contra 18% e 12,5% nas semanas sem alerta (*lift* de 4,0 e 3,7);
+    - nas cores, as subidas quase não persistem (*lift* 1,2).
+  - **Documentação:** `docs/fase5_analise.md` §7.5, perguntas 14 e 15, notas, ideias, rastreabilidade e README.
+- **Decisões:**
+  - **Antecedência:** mede-se como «antecedência equivalente» face a uma regra sem modelo, na mesma métrica dos modelos (precisão no top-10%).
+    - A 1.ª versão foi abandonada antes do commit. Contava o dia em que uma regra reativa «revelava» os acertos do modelo, sem medir os falsos alarmes da própria regra.
+    - Dava uma mediana de 1 dia, enganadora.
+  - **Persistência:** a média das 4 semanas seguintes tem de ficar a pelo menos 1 MAD da linha de base do próprio *z*-score, com o *lift* face às semanas sem alerta.
+- **Decisões menores:**
+  - as avaliações correm dentro das etapas existentes, na mesma transação, sem etapa nova;
+  - os testes ficam num ficheiro próprio (`tests/test_fase5_alertas.py`), com o marcador `unitario` nos testes puros;
+  - o teste de reexecução idempotente da Fase 5 passa a comparar também as 3 tabelas novas.
+- **Operação:**
+  - As tabelas da 1.ª versão, criadas nesta sessão, foram apagadas e o registo do SQL 13 removido, antes de aplicar a versão final.
+  - Uma 1.ª corrida dos testes com o contentor da origem desligado deixou, no DW principal, 3 execuções de dimensões em «falha» (47, 48 e 50) e 3 erros associados.
+    - Foram removidos, porque eram um artefacto do ambiente e o teste da Fase 2 exige que todas as execuções de dimensões tenham sucesso.
+- **Testes e resultado:**
+  - `tests/test_fase5_alertas.py`: 7 passed (5 unitários e 2 de integração);
+  - `tests/test_fase5_analise.py`: sem falhas, incluindo a reexecução idempotente com as tabelas novas;
+  - `tests/test_fase2_dw.py`: 34 passed;
+  - `test_atualizar_dw_da_fase2_consolida_quarentena`: passed;
+  - `verificar_fase5`: 18/18;
+  - as etapas `tendencias` e `deteccao` alteraram 0 linhas dos factos.
+- **Próximos passos:**
+  - integrar os PR #1, #2 e #3, por esta ordem;
+  - aceitar o ADR-R-0010 (deteção precoce), que dependia da D-03;
+  - D-02 (velocidade em micro-lotes);
+  - D-09, D-07, D-12 e D-08;
+  - texto do cap. 7 com estes resultados.

@@ -206,7 +206,7 @@ Os ADR-R são rascunhos retroativos da auditoria (`docs/auditoria/adr-rascunhos/
 - **Armadilha:** 0,53 (precisão da ordenação no top-10%) e 37,5% (precisão dos alertas) são métricas diferentes.
 - **Porque foi feito assim:** o sinal útil para detetar cedo é o dos talões das primeiras semanas (ADR-R-0010).
 - **Alternativas rejeitadas:** classificador binário top-10% sim/não (perde a ordenação); regra simples sobre as vendas da 1.ª semana (fica como referência).
-- **Limitações:** antecedência fixa por desenho (14 dias); falta medir a antecedência e avaliar os alertas por corte (D-03, aprovada); sem lançamentos depois de 12/2019, por isso não há alertas atuais.
+- **Limitações:** antecedência fixa por desenho (14 dias), mas medida contra a alternativa sem modelo: o M2 vale 17 dias de vendas, e os modelos sem talões não batem a regra simples (D-03; `docs/fase5_analise.md` §7.5); os alertas por atributo persistem 3,7 a 4 vezes mais do que a taxa de base, exceto as subidas das cores; sem lançamentos depois de 12/2019, por isso não há alertas atuais.
 - **Como demonstrar:** dashboard 2.
 - **Para dominar:**
   - ler: `src/analise/deteccao_precoce.py:28-36` (cortes, modelos, percentil), `:43` (`precisao_top`), `:62` (`previsoes_por_corte`), `:90` (`avaliar`); `src/analise/variaveis.py:63` (`variaveis_d14`); `src/main_analise.py:47` (horizonte) e `:141` (`_deteccao`);

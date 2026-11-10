@@ -68,14 +68,17 @@
 - **Evidência:** `src/analise/indicadores.py:79`; ADR-0008. É um ponto forte: dizê-lo cedo.
 
 **14. O que é a deteção precoce no vosso sistema e com quanta antecedência? (bloco 12)**
-- **Resposta:** aos 14 dias do lançamento, o modelo prevê as unidades dos dias 14 a 83 e gera alerta acima do percentil 90 das previsões do treino. A antecedência é fixa por desenho; a D-03 acrescenta a sua medição e a avaliação dos alertas por corte.
-- **Evidência:** `src/main_analise.py:47`; `src/analise/deteccao_precoce.py:36`; ADR-R-0010.
-- **Falta:** D-03.
+- **Resposta:** aos 14 dias do lançamento, o modelo prevê as unidades dos dias 14 a 83 e gera alerta acima do percentil 90 das previsões do treino.
+  - Medimos a antecedência contra a alternativa sem modelo, que é esperar e ordenar os produtos pelas vendas acumuladas.
+  - Essa regra só iguala a precisão no top-10% do M2 (0,530) ao fim de mais 17 dias de vendas; com os talões D1–14 fica em 0,447. O M2 vale, portanto, 17 dias.
+  - Os modelos sem talões (M0 e M1) não batem a regra simples.
+- **Evidência:** `docs/fase5_analise.md` §7.5; `ml.antecedencia_deteccao` e `ml.curva_espera_deteccao`; `src/analise/avaliacao_alertas.py`.
 
 **15. Os alertas acertam? (bloco 12)**
-- **Resposta:** em 2019, 37,5% dos alertas avaliáveis estavam no top-10% real e os alertas cobriram 65,8% desse top-10%, contra 10% ao acaso. Não confundir com a precisão da ordenação no top-10% (0,53).
-- **Evidência:** cap. 2, Tabela 2.5; dashboard 2.
-- **Falta:** resultados por corte e taxa de produtos sinalizados (D-03).
+- **Resposta:**
+  - **Produtos:** em 2019, 37,5% dos 333 alertas avaliáveis do M2 estavam no top-10% real, e os alertas cobriram 65,8% desse top-10%, contra 10% ao acaso. Não confundir com a precisão da ordenação no top-10% (0,53).
+  - **Atributos (*z*-score):** 72% das quedas e 47% das subidas mantêm-se nas 4 semanas seguintes, contra 18% e 12,5% nas semanas sem alerta (*lift* de 4,0 e 3,7). Nas cores, as subidas quase não persistem (*lift* 1,2).
+- **Evidência:** `docs/fase5_analise.md` §7.4 e §7.5; `ml.antecedencia_deteccao` e `ml.persistencia_alertas`; dashboard 2.
 
 **16. E os 192 alertas de anomalia por atributo, acertam? (bloco 10)**
 - **Resposta:** ainda não foram avaliados: são descritivos (192 em 3 775 semanas, 5,1%). A D-03 prevê confrontá-los com acontecimentos conhecidos, como saldos, Black Friday e março de 2020.

@@ -34,7 +34,7 @@ visuelle-tendencias/
 │   └── landing/gtrends/      # cópias datadas do CSV do Google Trends (uma por conteúdo; Fase 4)
 ├── database/
 │   ├── sources/              # origem_schema.sql, origem_indices.sql (Fase 1)
-│   ├── dw/                   # 01–05 (Fase 2), 06 factos internos (3), 07 Google Trends (4), 08 analíticos e 09 ml (5), 10 vistas (6), 11 vistas BI (7), 12 reviews (9)
+│   ├── dw/                   # 01–05 (Fase 2), 06 factos internos (3), 07 Google Trends (4), 08 analíticos e 09 ml (5), 10 vistas (6), 11 vistas BI (7), 12 reviews (9), 13 avaliação dos alertas (D-03)
 │   └── queries/              # consultas dos 6 dashboards do Metabase (Fase 7)
 ├── docker/docker-compose.yml # postgres_origem, postgres_dw, metabase (Fase 7), mongo_reviews (Fase 9)
 ├── docs/                     # proposta, plano, decisões, documentação por fase, diagramas, relatório
