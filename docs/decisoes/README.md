@@ -22,6 +22,7 @@ Estados: **Proposta** · **Aceite** · **Substituída**.
 | [ADR-0013](ADR-0013-qualidade-e-quarentena.md) | Catálogo de regras de qualidade, quarentena e clientes anómalos por lista fechada | 2026-11-10 | grupo; aceite por Diogo Borges | retroativo (I13, I18, I29, I37, I43, I44); nota da Fase 9 (Q11–Q13) |
 | [ADR-0015](ADR-0015-ambiente-de-execucao.md) | Ambiente: Python 3.14 com lock de versões, um só .env, portas fora das dos laboratórios, sem nomes de contentor fixos | 2026-11-10 | grupo; aceite por Diogo Borges | retroativo (I1–I4, I67); revisto com a D-07 (opção B) |
 | [ADR-0019](ADR-0019-reviews-amazon-mongodb.md) | Reviews da Amazon (fonte semiestruturada) guardadas em MongoDB | 2026-11-09 | Diogo Borges | P-01 e D-01a (`docs/ideias.md`); revê, nesta parte, ADR-R-0003 e ADR-R-0018 |
+| [ADR-0020](ADR-0020-vista-loja-e-perfis-metabase.md) | Vista agregada loja × semana e acesso por perfil no Metabase (coleções por dashboard) | 2026-11-10 | Diogo Borges | D-12 (`docs/ideias.md`); completa o RO8 e acrescenta o RSD7 |
 
 ## Rascunhos retroativos por aprovar
 

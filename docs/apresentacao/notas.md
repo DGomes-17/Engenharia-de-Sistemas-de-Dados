@@ -48,7 +48,7 @@ Os ADR-R são rascunhos retroativos da auditoria (`docs/auditoria/adr-rascunhos/
 | 11 | Regras anti-fuga | ADR-0009 | `src/analise/`; testes | testes de perturbação |
 | 12 | Deteção precoce | ADR-0010 | `src/analise/deteccao_precoce.py` | dashboard 2 |
 | 13 | Previsão e avaliação | ADR-0011 | `src/analise/previsao.py`, `avaliacao.py` | dashboards 3 e 4 |
-| 14 | Metabase | ADR-0012 | `src/metabase/` | dashboards 1 a 6 |
+| 14 | Metabase e perfis | ADR-0012, ADR-0020 | `src/metabase/` | dashboards 1 a 7; uma conta por perfil |
 | 15 | Testes e reprodutibilidade | ADR-R-0016 | `tests/`, `pytest.ini` | registo da bateria |
 | 16 | Big data e 5 V | ADR-0005 (velocidade); achado C1-01 | `docs/enquadramento_5v.md`; cap. 1 (a escrever) | tabela real / emulado com números medidos |
 
@@ -248,11 +248,21 @@ Os ADR-R são rascunhos retroativos da auditoria (`docs/auditoria/adr-rascunhos/
 
 ## 14. Metabase e dashboards
 
-- **O que é:** 6 dashboards, um por RSD, com 43 cartões, provisionados por código e de forma idempotente (`src/metabase/provisionar.py`); consultas SQL versionadas em `database/queries/`. O Metabase lê só o esquema `dw`, com o papel `metabase_leitura`; as vistas sobre `ml` e `ctl` devolvem só agregados; portas só em `127.0.0.1`; partilha pública desligada.
+- **O que é:** 7 dashboards, um por RSD, com 47 cartões, provisionados por código e de forma idempotente (`src/metabase/provisionar.py`); consultas SQL versionadas em `database/queries/`. O Metabase lê só o esquema `dw`, com o papel `metabase_leitura`; as vistas sobre `ml` e `ctl` devolvem só agregados; portas só em `127.0.0.1`; partilha pública desligada.
+- **Perfis (D-12, ADR-0020):**
+  - cada dashboard fica numa coleção própria;
+  - cada perfil da Tabela 4.3 tem um grupo e uma conta de demonstração (`<perfil>@zaza.local`), que só leem as coleções dos seus dashboards (Tabela 4.10);
+  - o grupo «All Users» não lê nenhuma, porque as permissões do Metabase se somam.
+- **Dashboard 7:** planeamento e reposição por loja, sobre `dw.vw_loja_semana` (talões, reposições e produtos em alerta ativos na loja, sem identificadores de clientes).
 - **Porque foi feito assim:** ferramenta aberta, baseada em SQL e fácil de correr em Docker (ADR-0012); a D-05 mantém o Metabase e documenta o pgAdmin para inspeção.
-- **Alternativas rejeitadas:** Superset (mais pesado), Power BI (licença e Windows), Streamlit (código à medida).
-- **Limitações:** só a conta de administrador; grupos sem contas de utilizador (RO8 parcial); sem vista por loja (D-12, aprovada); arranque de ≈ 2 min e provisionamento de ≈ 5 min.
-- **Como demonstrar:** dashboards 1 a 6.
+- **Alternativas rejeitadas:**
+  - Superset (mais pesado), Power BI (licença e Windows), Streamlit (código à medida);
+  - para o acesso por perfil, a filtragem por linha (*sandboxing*), que só existe na edição paga.
+- **Limitações:**
+  - contas de demonstração, com uma palavra-passe comum de desenvolvimento;
+  - a vista por loja demora 5 a 7 s por consulta;
+  - o arranque leva ≈ 2 min e o provisionamento ≈ 7 min.
+- **Como demonstrar:** dashboards 1 a 7; entrar com `planeamento@zaza.local` e mostrar que só vê os dashboards 1, 2, 3 e 7.
 - **Para dominar:**
   - ler: `src/metabase/provisionar.py:183` (`provisionar`), `:235` (`seguranca`), `:262` (`verificar`); `src/metabase/dashboards.py`; `database/queries/01_tendencias_atributo.sql` a `06_qualidade_dados.sql`; `database/dw/11_vistas_bi.sql`;
   - correr: `python -m src.utils.verificar_fase7` (só leitura);

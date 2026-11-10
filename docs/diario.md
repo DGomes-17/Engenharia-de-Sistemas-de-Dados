@@ -334,3 +334,43 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
   - **Bateria:** `pytest tests/unitarios tests/test_fase2_dw.py tests/test_fase6_previsao.py tests/test_fase5_analise.py tests/test_fase7_metabase.py` + `test_atualizar_dw_da_fase2_consolida_quarentena` + o teste da experiência das reviews (`-m "not lento and not completo"`): 106 passed em 858 s.
   - **Verificador:** `verificar_fase6` 13/13.
 - **Próximos passos:** D-12 e D-08.
+
+## 2026-11-10 (noite, continuação) — D-12: vista por loja e perfis no Metabase
+
+- **Feito** (ramo `d12-vista-loja`, que parte do `d09-smape-rmse`):
+  - **`15_vista_loja_semana.sql`:** a vista `dw.vw_loja_semana`, uma linha por loja e semana, sem identificadores de clientes. Tem as unidades dos talões (sem anómalos nem fora do período), as reposições e os produtos com alerta do M2 ativos na loja, contados entre a origem e o fim do alvo.
+  - **Dashboard 7 (RSD7), «Planeamento e reposição por loja»:** 4 cartões (`database/queries/07_lojas.sql`) e os filtros novos `loja` e `semana`.
+  - **Perfis:**
+    - cada dashboard tem uma coleção própria, com os seus cartões;
+    - há um grupo e uma conta de demonstração por perfil da Tabela 4.3 (`dashboards.PERFIS`, `METABASE_DEMO_PASSWORD`);
+    - cada grupo só lê as coleções da sua linha da Tabela 4.10, e o «All Users» não lê nenhuma.
+  - **Testes:**
+    - a reconciliação da vista com os factos;
+    - o acesso por perfil, entrando com cada conta;
+    - a consistência dos perfis;
+    - as contagens, que passam a 47 consultas e RSD1–RSD7;
+    - o inventário da Fase 2;
+    - o `verificar_fase7`, que passa a 13 verificações.
+  - **Documentação:**
+    - cap. 4: RSD7, RO8 implementado, Tabela 4.10 com o RSD7 e Tabela 4.12 com 28 implementados em 33;
+    - cap. 3, 7, 8, 9 e 10, o anexo H e o README;
+    - a Fase 7, as notas, a pergunta 23, a rastreabilidade (E4, E7), as ideias e o ADR-0020.
+- **Decisões menores:**
+  - **A vista não é materializada.** As consultas medidas demoraram 5,4 a 7,4 s, abaixo do limite de ~10 s do plano.
+  - **A semana por omissão do dashboard 7 é 2019-10-28,** a semana com mais alertas.
+  - **Acesso secundário:** o gestor de categoria e o analista de BI também veem o RSD7, como utilizadores secundários.
+  - **A subcoleção única de perguntas foi arquivada,** porque ficou vazia depois da mudança. Arquivar é reversível.
+  - **Escrita:** o título da Tabela 7.19 tinha «garantidas» e passou a «Distinções nos dashboards».
+- **Problemas encontrados e corrigidos:**
+  - O Metabase recusou criar os utilizadores sem o grupo «All Users» na lista, porque o entendeu como um pedido para os retirar desse grupo.
+  - Os grafos de permissões só devolvem os grupos que já têm permissões, e os grupos novos ficavam sem leitura. Os grafos passaram a construir-se a partir das listas completas de grupos, coleções e bases.
+- **Operação:**
+  - o 15 foi aplicado ao DW principal, e o `configurar_metabase` reaplicado, com 15 objetos de leitura;
+  - provisionamento completo (427 s) e `--demo`, os dois sem erros;
+  - a base de demonstração recebe o 15 no próximo lote, porque o `main_microlotes` aplica os ficheiros em falta.
+- **Testes e resultado:**
+  - as 7 contas veem só os seus dashboards, e um dashboard de fora dá HTTP 403;
+  - `pytest tests/test_fase7_metabase.py`, `test_atualizar_dw_da_fase2_consolida_quarentena`, `tests/unitarios` e `tests/test_fase10_microlotes.py` (`-m "not lento and not completo"`): 57 passed;
+  - `tests/test_fase2_dw.py`: 34 passed;
+  - `verificar_fase7`: 13/13.
+- **Próximos passos:** D-08 (testes unitários, CI e *hook*).

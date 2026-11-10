@@ -80,6 +80,7 @@ Os perfis e os requisitos são, portanto, **propostos para o cenário académico
 |---|---|---|
 | Perfis de utilização | proposta técnica, 30/10/2026 | `docs/proposta_tecnica.md` |
 | RSD1–RSD6 | Fase 7, 31/10/2026, ao construir os dashboards | `docs/fase7_metabase.md` §6 |
+| RSD7, e o RO8 completo | decisão D-12 da auditoria, 10/11/2026 | `docs/decisoes/ADR-0020-vista-loja-e-perfis-metabase.md` |
 | Regras de qualidade (Q01–Q10) e anti-fuga (C1) | plano e Fases 2–5, 30–31/10/2026 | `docs/decisoes.md`, documentação de cada fase |
 | RO, RC e RM | **formalizados na redação deste capítulo** (31/10/2026), a partir das regras e decisões já implementadas | este capítulo |
 | Prioridades MoSCoW | atribuídas na redação deste capítulo | este capítulo |
@@ -108,9 +109,11 @@ Os sete perfis seguintes são **propostos para o cenário**. No projeto, os perf
 | **Cientista de dados** | desenvolver, avaliar e manter os modelos | escolher modelos; decidir retreinos | métricas, comparações emparelhadas, previsões vs real | esquema `ml`, dashboards 3 e 4 |
 | **Analista de BI** | manter os dashboards e apoiar os utilizadores de negócio | alterar consultas e textos | vistas do DW; consultas SQL versionadas | administração do Metabase e `database/queries/` |
 
+No Metabase, o acesso de cada perfil segue a Tabela 4.10, como utilizador principal ou secundário (decisão D-12). Por isso é um pouco mais largo do que a coluna «Acesso proposto»: por exemplo, o planeamento vê também os dashboards 1 e 7.
+
 ## 4.4 Requisitos de suporte à decisão (RSD)
 
-Cada RSD corresponde a um dashboard (Capítulo 7, 7.7). Todos foram definidos a 31/10/2026, na Fase 7.
+Cada RSD corresponde a um dashboard (Capítulo 7, 7.7). Os RSD1 a RSD6 foram definidos a 31/10/2026, na Fase 7, e o RSD7 a 10/11/2026 (decisão D-12).
 
 **Tabela 4.4 — Requisitos de suporte à decisão**
 
@@ -122,10 +125,11 @@ Cada RSD corresponde a um dashboard (Capítulo 7, 7.7). Todos foram definidos a 
 | RSD4 | Escolher modelos com base numa avaliação comparável e com a validade indicada | cientista de dados, direção | Must | avaliação com métricas apropriadas pedida pelo enunciado | implementado (dashboard 4) |
 | RSD5 | Comparar a procura com o interesse de pesquisa, de forma descritiva | marketing e CRM | Should | integra a fonte de natureza distinta; a utilidade preditiva não foi demonstrada | implementado (dashboard 5), só descritivo |
 | RSD6 | Confiar nos dados: qualidade, cargas e limitações | engenheiro de dados, analista de BI | Should | sem confiança nos dados, os restantes requisitos perdem valor | implementado (dashboard 6) |
+| RSD7 | Planear a reposição por loja e semana: vendas dos talões, reposições e produtos em alerta ativos na loja | planeamento e reposição | Should | a reposição é decidida loja a loja; acrescentado a 10/11/2026 (decisão D-12) | implementado (dashboard 7, `dw.vw_loja_semana`, sem identificadores de clientes) |
 
 **Fora do âmbito (Won't nesta versão):**
 - requisitos financeiros (margem, valor das vendas em euros, custo de ruturas): o dataset não tem preços absolutos nem custos;
-- requisitos por loja ou região: as lojas não têm atributos;
+- requisitos por região ou por tipo de loja: as lojas só têm código, sem localização nem tipo. A análise por loja individual passou a RSD7;
 - requisitos sobre imagens de produto (D9).
 
 ## 4.5 Requisitos operacionais, de controlo e de manutenção
@@ -143,7 +147,7 @@ As colunas "Estado" e "Evidência" ligam cada requisito ao que existe no reposit
 | RO5 | Disponibilizar os dashboards com os dados do DW à data de referência | Should | implementado | os 43 cartões executam no Metabase do grupo e devolvem dados. **Não houve avaliação formal de desempenho:** existe apenas um limite de 120 s por consulta, como salvaguarda, e uma otimização pontual (o cartão dos talões passou de cerca de 10 s para 0,4 s) |
 | RO6 | Correr num único computador, com os serviços acessíveis só localmente | Must | implementado | Docker Compose; portas em `127.0.0.1` (I74) |
 | RO7 | Agendar as cargas e as análises semanais e notificar falhas | Could | **não implementado** (proposta para produção) | — |
-| RO8 | Dar a cada utilizador de negócio uma conta própria, com acesso só aos seus dashboards | Should | **parcial**: grupos não administradores configurados só para ver; não foram criadas contas de utilizadores | `provisionar.py` (`seguranca()`); `verificar_fase7` |
+| RO8 | Dar a cada utilizador de negócio uma conta própria, com acesso só aos seus dashboards | Should | **implementado** (D-12, 10/11/2026): um grupo e uma conta de demonstração por perfil; cada grupo só lê as coleções dos seus dashboards (Tabela 4.10); os outros dashboards são recusados | `provisionar.py` (`utilizadores_demo()`, `seguranca()`); `tests/test_fase7_metabase.py` (`test_cada_perfil_ve_so_os_seus_dashboards`); `verificar_fase7` |
 
 **Tabela 4.6 — Requisitos de controlo (RC)**
 
@@ -185,7 +189,7 @@ O enunciado pede requisitos para cada processo de manipulação de dados. A Tabe
 | Integração | RO1, RO2, RO3, RC4, RC5 | carga incremental, repetível e retomável; origem só lida pelo ETL; execuções registadas |
 | Transformação | RC1, RC7, RM2 | regras de qualidade com quarentena; fontes e níveis nunca misturados |
 | Análise | RSD2, RSD3, RSD4, RO4, RC2, RM6, RM7, RM9 | modelos sem informação futura, reprodutíveis e avaliados de forma comparável |
-| Visualização | RSD1–RSD6, RO5, RO8, RC6, RC9, RM3 | um dashboard por requisito; acesso só de leitura; avisos de validade |
+| Visualização | RSD1–RSD7, RO5, RO8, RC6, RC9, RM3 | um dashboard por requisito; acesso só de leitura, por perfil; avisos de validade |
 
 ## 4.7 Matrizes de perfis
 
@@ -209,15 +213,17 @@ Na análise, a colaboração dos perfis de negócio é **proposta**: num sistema
 
 Legenda: **●**, utilizador principal; **○**, utilizador secundário.
 
-| Perfil | RSD1 | RSD2 | RSD3 | RSD4 | RSD5 | RSD6 |
-|---|---|---|---|---|---|---|
-| Direção | ● | | | ○ | | |
-| Gestor de categoria | ● | ● | ○ | | ○ | |
-| Planeamento e reposição | ○ | ● | ● | | | |
-| Marketing e CRM | ○ | | | | ● | |
-| Engenheiro de dados | | | | | | ● |
-| Cientista de dados | | ○ | ● | ● | ○ | ○ |
-| Analista de BI | ○ | ○ | ○ | ○ | ○ | ● |
+| Perfil | RSD1 | RSD2 | RSD3 | RSD4 | RSD5 | RSD6 | RSD7 |
+|---|---|---|---|---|---|---|---|
+| Direção | ● | | | ○ | | | |
+| Gestor de categoria | ● | ● | ○ | | ○ | | ○ |
+| Planeamento e reposição | ○ | ● | ● | | | | ● |
+| Marketing e CRM | ○ | | | | ● | | |
+| Engenheiro de dados | | | | | | ● | |
+| Cientista de dados | | ○ | ● | ● | ○ | ○ | |
+| Analista de BI | ○ | ○ | ○ | ○ | ○ | ● | ○ |
+
+Desde a D-12 (10/11/2026), esta matriz define também o acesso no Metabase: cada perfil tem um grupo e uma conta de demonstração, que só leem os dashboards marcados na sua linha (● ou ○). A regra está em `src/metabase/dashboards.py` (`PERFIS`) e é testada entrando com cada conta.
 
 ## 4.8 Áreas operacionais
 
@@ -243,17 +249,17 @@ Em todas as áreas, a informação de vendas vem dos talões de clientes fideliz
 
 ## 4.9 Rastreabilidade
 
-A Tabela 4.12 resume o estado dos 32 requisitos. O detalhe de cada um, com a evidência, está nas Tabelas 4.4 a 4.7.
+A Tabela 4.12 resume o estado dos 33 requisitos, já com o RSD7 e o RO8 da D-12 (10/11/2026). O detalhe de cada um, com a evidência, está nas Tabelas 4.4 a 4.7.
 
 **Tabela 4.12 — Estado dos requisitos**
 
 | Tipo | Total | Implementados | Parciais | Não implementados (propostas para produção) |
 |---|---|---|---|---|
-| RSD | 6 | 6 | 0 | 0 |
-| RO | 8 | 6 | 1 (RO8) | 1 (RO7) |
+| RSD | 7 | 7 | 0 | 0 |
+| RO | 8 | 7 | 0 | 1 (RO7) |
 | RC | 9 | 8 | 1 (RC8) | 0 |
 | RM | 9 | 6 | 0 | 3 (RM7, RM8, RM9) |
-| **Total** | **32** | **26** | **2** | **4** |
+| **Total** | **33** | **28** | **1** | **4** |
 
 Todos os requisitos **Must** estão implementados, exceto um, que está parcial:
 - **RC8:** a política de retenção e os pedidos de eliminação ficam como proposta para produção.

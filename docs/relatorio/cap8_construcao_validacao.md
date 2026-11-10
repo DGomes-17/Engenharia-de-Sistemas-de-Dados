@@ -37,7 +37,7 @@ O inventário dos ficheiros de código, com função e dimensão, está no Anexo
 | `src/bootstrap/` | criação da origem, do DW e da configuração do Metabase |
 | `src/etl/` | extratores, transformações, validações de qualidade e carregador |
 | `src/analise/` | painel, indicadores, variáveis, deteção precoce, previsão e avaliação |
-| `src/metabase/` | especificação dos 6 dashboards (cartões, filtros, textos) e provisionamento por API |
+| `src/metabase/` | especificação dos 7 dashboards (cartões, filtros, textos) e dos perfis, e provisionamento por API |
 | `src/utils/` | ligação às bases, controlo de execuções, quarentena, integridade dos CSV e verificações só de leitura (`verificar_fase4` a `verificar_fase7`) |
 | `src/main_etl.py`, `src/main_analise.py` | pontos de entrada do ETL e da análise, por etapa e data de referência |
 | `tests/` | 12 ficheiros de testes de aceitação, por fase |
@@ -61,7 +61,7 @@ As ferramentas foram escolhidas na decisão D3, antes da implementação, com do
 | **scikit-learn** (Pedregosa et al., 2011) | modelos de deteção precoce por produto (`HistGradientBoostingRegressor`) | implementação madura de *gradient boosting*; `random_state` fixo para resultados reprodutíveis | — |
 | **NumPy** (mínimos quadrados) | regressões com momentum da previsão por atributo | modelos pequenos, com poucas variáveis, sem necessidade de uma biblioteca adicional | — |
 | **statsmodels** (Seabold & Perktold, 2010) | alisamento exponencial (ETS) | implementação de referência de modelos de séries temporais | o ETS difere na 3.ª casa decimal entre Windows e Linux (documentado; sem efeito nas conclusões) |
-| **Metabase** (edição *open source*, v0.58.38; Metabase, s.d.-a) | 6 dashboards, um por RSD | usado no projeto de referência do ano anterior; liga-se diretamente ao PostgreSQL; tem uma API que permite criar os dashboards por código e controlar permissões | algumas opções de visualização não tiveram efeito na v0.58 (gráficos de barras com "Outros", B4); os metadados ficam no servidor do DW (RM8) |
+| **Metabase** (edição *open source*, v0.58.38; Metabase, s.d.-a) | 7 dashboards, um por RSD, com acesso por perfil | usado no projeto de referência do ano anterior; liga-se diretamente ao PostgreSQL; tem uma API que permite criar os dashboards por código e controlar permissões | algumas opções de visualização não tiveram efeito na v0.58 (gráficos de barras com "Outros", B4); os metadados ficam no servidor do DW (RM8) |
 | **Docker Compose** (Docker Inc., s.d.-a) | arranque das duas bases e do Metabase no computador do grupo | versões fixas das imagens e configuração num só ficheiro (I4). O computador do grupo (Windows, Docker Desktop) e o ambiente de desenvolvimento (Linux) são ambientes distintos, com o mesmo código, as mesmas versões principais (PostgreSQL 16, Python 3.14) e configurações comparáveis | exige Docker Desktop no Windows (condições de licença no Capítulo 2) |
 | **pytest** | testes de aceitação | marcadores para separar testes rápidos, lentos, completos, de Docker e de Metabase (8.3); bases temporárias criadas e apagadas pelos testes | a bateria rápida demora cerca de 20 minutos no computador do grupo |
 

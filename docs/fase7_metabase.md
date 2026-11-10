@@ -134,6 +134,12 @@ python -m src.utils.verificar_fase7                           # só leitura: esp
 ```
 
 - **Idempotência:** o provisionamento pode repetir-se. Atualiza os cartões e os dashboards com o mesmo nome e não os duplica.
+- **Dashboard 7 e perfis (D-12, ADR-0020), a 2026-11-10:**
+  - **Dashboard 7:** «Planeamento e reposição por loja» (RSD7), com 4 cartões em `database/queries/07_lojas.sql`, sobre a vista `dw.vw_loja_semana` (`15_vista_loja_semana.sql`, em `OBJETOS_LEITURA`).
+  - **Coleções:** cada dashboard passou a ter uma coleção própria, com os seus cartões. O provisionamento encontra os cartões antigos pelo nome, muda-os de coleção e arquiva a subcoleção única de perguntas, que fica vazia.
+  - **Perfis:** um grupo «Perfil · …» e uma conta de demonstração por perfil da Tabela 4.3 (`dashboards.PERFIS`). Cada grupo só lê as coleções dos seus dashboards (Tabela 4.10), e os outros grupos não leem nenhuma.
+  - **Contagens:** 7 dashboards e 47 cartões; `verificar_fase7` com 13 verificações, incluindo a dos perfis.
+  - O que este documento diz dos «6 dashboards» e da coleção única é o estado da Fase 7.
 - **Portas (D-07), a 2026-11-10:** o Metabase passou a publicar, por omissão, a porta 13000, e o DW a 15433. O diagrama e a tabela B3 deste documento mostram as portas de origem, 3000 e 5433. Os contentores chamam-se `visuelle-<serviço>-1`. A ligação do Metabase ao DW usa o nome do serviço (`postgres_dw`), por isso não mudou.
 - **Fase 10 (D-02), a 2026-11-10:** `python -m src.metabase.provisionar --demo` cria uma 2.ª ligação, à base de demonstração `visuelle_dw_demo`, e a dashboard «Micro-lotes».
   - Fica numa coleção própria, só para o administrador (`seguranca()` dá-lhe «none» nos outros grupos).
