@@ -23,7 +23,7 @@ from src.config import FICHEIRO_ENV, RAIZ_PROJETO
 
 POR_OMISSAO = {
     "MONGO_HOST": "localhost",
-    "MONGO_PORT": "57017",
+    "MONGO_PORT": "17017",                    # D-07: fora da gama dinâmica do Windows (ADR-0015)
     "MONGO_DB": "reviews_amazon",
     "MONGO_ROOT_USER": "reviews_admin",
     "MONGO_ROOT_PASSWORD": "reviews_admin",

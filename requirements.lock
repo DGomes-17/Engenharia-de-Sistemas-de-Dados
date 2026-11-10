@@ -1,0 +1,38 @@
+# Versões exatas do ambiente validado (decisão D-07, ADR-0015). Instalação reprodutível:
+#     python -m pip install -r requirements.lock
+#
+# Python suportado e testado: 3.14 (gerado com 3.14.7, em Windows 11).
+# Gerado a 2026-11-10 com `python -m pip freeze --exclude-editable` no .venv do projeto, com uma alteração:
+# wrapt fixado na versão estável 2.5.2 em vez da pré-versão 2.6.0.dev1. O requisito do formulaic
+# (dependência do statsmodels), wrapt>=1.17.0rc1, admite pré-versões, e o pip escolheu-a.
+# colorama e tzdata vêm de dependências condicionais do Windows; instalam-se sem problemas noutros sistemas.
+#
+# Para atualizar: mudar os intervalos em requirements.txt, instalar num venv novo, correr os testes e
+# regenerar este ficheiro.
+cloudpickle==3.1.2
+colorama==0.4.6
+dnspython==2.9.2
+formulaic==1.2.2
+iniconfig==2.3.1
+interface_meta==2.0.1
+joblib==1.6.0
+narwhals==2.28.0
+numpy==2.5.4
+packaging==26.3
+pandas==3.1.1
+patsy==1.0.3
+pluggy==1.7.0
+psycopg2-binary==2.9.13
+Pygments==2.21.0
+pymongo==4.19.0
+pytest==9.2.0
+python-dateutil==4.0.0
+python-dotenv==1.2.4
+scikit-learn==1.9.1
+scipy==1.18.1
+SQLAlchemy==2.1.8
+statsmodels==0.15.0
+threadpoolctl==3.8.0
+typing_extensions==4.16.0
+tzdata==2026.6
+wrapt==2.5.2

@@ -13,7 +13,7 @@ from dotenv import dotenv_values
 from src.config import FICHEIRO_ENV, BaseDados, Config, carregar_config
 
 POR_OMISSAO = {
-    "METABASE_PORT": "3000",
+    "METABASE_PORT": "13000",                 # D-07: fora da gama dinâmica do Windows (ADR-0015)
     "METABASE_LEITURA_USER": "metabase_leitura",
     "METABASE_LEITURA_PASSWORD": "metabase_leitura",
     "METABASE_APP_DB": "metabase_app",
