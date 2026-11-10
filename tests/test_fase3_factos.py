@@ -29,7 +29,6 @@ from __future__ import annotations
 import dataclasses
 from datetime import date, datetime, timedelta
 
-import pandas as pd
 import pytest
 from sqlalchemy import text
 

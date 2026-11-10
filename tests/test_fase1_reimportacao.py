@@ -4,7 +4,6 @@ Verifica que reimportar dá exatamente o mesmo resultado (sem duplicar) e que um
 a meio deixa a base como estava (transação única).
 Executar: python -m pytest -m lento
 """
-import pandas as pd
 import pytest
 from sqlalchemy import text
 

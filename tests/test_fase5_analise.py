@@ -22,7 +22,7 @@ import pytest
 from sqlalchemy import text
 
 from src.analise import extracao, painel
-from src.analise.deteccao_precoce import MODELOS, avaliar, previsoes_por_corte
+from src.analise.deteccao_precoce import MODELOS, previsoes_por_corte
 from src.analise.indicadores import calcular_indicadores
 from src.analise.variaveis import FIM_ANALISE, variaveis_d14
 from src.bootstrap.criar_dw import criar
@@ -265,7 +265,7 @@ def test_fact_tendencia_atributo(dw, ref_analise):
                         OR cobertura_suficiente <> (pares_ativos >= 30)""") == 0
     # numerador = painel agregado por atributo (talões dos pares ativos), por tipo
     for tipo, coluna in (("categoria", "categoria_key"), ("cor", "cor_key"), ("tecido", "tecido_key")):
-        assert um(dw, f"""SELECT sum(t.unidades_fidelizadas_ativas) FROM dw.fact_tendencia_atributo t
+        assert um(dw, """SELECT sum(t.unidades_fidelizadas_ativas) FROM dw.fact_tendencia_atributo t
                           JOIN dw.dim_atributo a USING (atributo_key) WHERE a.tipo = :t""", t=tipo) == \
             um(dw, f"""SELECT sum(p.unidades_fidelizadas) FROM ml.painel_par_semana p JOIN dw.dim_produto pr USING (produto_key)
                        WHERE pr.{coluna} > 0""")
