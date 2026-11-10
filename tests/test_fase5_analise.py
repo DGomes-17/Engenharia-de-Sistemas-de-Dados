@@ -341,6 +341,13 @@ def test_reexecucao_e_idempotente(dw, ref_analise):
                 "valor_real, classe_alerta, execucao_id FROM dw.fact_previsao) t",
         "painel": "SELECT count(*), sum(unidades_fidelizadas) FROM ml.painel_par_semana",
         "var": "SELECT count(*), sum(hashtextextended(v::text, 0)::numeric) FROM ml.variaveis_produto_d14 v",
+        # avaliação dos alertas (D-03): regenerada em cada execução, tem de dar o mesmo conteúdo
+        "antecedencia": "SELECT count(*), sum(hashtextextended((modelo_codigo, n_alertas, n_verdadeiros, prec_top10_modelo, "
+                        "prec_top10_vendas_d14, antecedencia_equivalente_dias)::text, 0)::numeric) FROM ml.antecedencia_deteccao",
+        "curva": "SELECT count(*), sum(hashtextextended((dias_espera, precisao_media)::text, 0)::numeric) "
+                 "FROM ml.curva_espera_deteccao",
+        "persistencia": "SELECT count(*), sum(hashtextextended((tipo, direcao, n_alertas, n_avaliaveis, n_persistentes, "
+                        "taxa_base)::text, 0)::numeric) FROM ml.persistencia_alertas",
     }
     antes = {k: q(dw, s) for k, s in consulta.items()}
     r = executar("tendencias", ref_analise)
