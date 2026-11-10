@@ -70,17 +70,18 @@ def main() -> int:
                 WHERE m.nivel = 'produto' AND f.produto_key > 0 AND f.medida = 'unidades_fidelizadas'"""), 9_435)
             verificar("3. ml.comparacao_atributo: linhas (3 tipos x 3 h x 7 modelos x 2 períodos)",
                       um("SELECT count(*) FROM ml.comparacao_atributo"), 126)
-            verificar("3. vista = métricas em Python (n, MAE, MASE, WAPE, viés)", um("""
+            verificar("3. vista = métricas em Python (n, MAE, MASE, WAPE, viés, sMAPE, RMSE)", um("""
                 SELECT count(*) FROM ml.comparacao_atributo c JOIN dw.vw_avaliacao_modelo v
                   ON v.nivel = c.tipo AND v.modelo_codigo = c.modelo_codigo AND v.horizonte = c.horizonte AND v.periodo = c.periodo
                 WHERE v.n = c.n AND abs(v.mae - c.mae) < 1e-9 AND abs(v.mase - c.mase) < 1e-9
-                  AND abs(v.wape - c.wape) < 1e-9 AND abs(v.vies - c.vies) < 1e-9"""), 126)
+                  AND abs(v.wape - c.wape) < 1e-9 AND abs(v.vies - c.vies) < 1e-9
+                  AND abs(v.smape - c.smape) < 1e-9 AND abs(v.rmse - c.rmse) < 1e-9"""), 126)
             verificar("3. vista, nível produto = ml.avaliacao_deteccao (oficial)", um("""
                 SELECT count(*) FROM dw.vw_avaliacao_modelo v JOIN (
-                  SELECT modelo_codigo, avg(wape) w, avg(spearman) s, avg(prec_top10) t FROM ml.avaliacao_deteccao
-                  WHERE variante = 'oficial' GROUP BY 1) a USING (modelo_codigo)
+                  SELECT modelo_codigo, avg(wape) w, avg(spearman) s, avg(prec_top10) t, avg(smape) sm, avg(rmse) r
+                  FROM ml.avaliacao_deteccao WHERE variante = 'oficial' GROUP BY 1) a USING (modelo_codigo)
                 WHERE v.nivel = 'produto' AND abs(v.wape - a.w) < 1e-9 AND abs(v.spearman - a.s) < 1e-9
-                  AND abs(v.prec_top10 - a.t) < 1e-9"""), 5)
+                  AND abs(v.prec_top10 - a.t) < 1e-9 AND abs(v.smape - a.sm) < 1e-9 AND abs(v.rmse - a.r) < 1e-6"""), 5)
             verificar("4. chaves estrangeiras por validar (dw, ml)", um("""
                 SELECT count(*) FROM pg_constraint k JOIN pg_namespace n ON n.oid = k.connamespace
                 WHERE k.contype = 'f' AND NOT k.convalidated AND n.nspname IN ('dw', 'ml')"""), 0)

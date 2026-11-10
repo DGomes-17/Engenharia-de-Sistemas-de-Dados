@@ -9,6 +9,9 @@ Métricas por tipo x horizonte x modelo x período (calculadas só sobre previs�
                     da origem (erro do sazonal ingénuo dentro da amostra; mesma definição da vista SQL)
   WAPE, viés        na escala da intensidade (exp(ŷ) - 0,05, truncada em 0): soma |erro| / soma real e
                     (soma previsto - soma real) / soma real
+  sMAPE, RMSE       (D-09, ADR-0011) também na escala da intensidade: média de 2|ŷ - y| / (|y| + |ŷ|), com 0
+                    quando y = ŷ = 0, e raiz do erro quadrático médio. Sem IC (como o MASE e o WAPE); não usam
+                    sorteios, por isso os IC do ganho não mudam
 Os períodos são reportados em separado: "2019" (as origens da análise exploratória) e
 "2019-12-23_a_2020-02" (origens posteriores, não usadas na análise exploratória; amostra pequena).
 """
@@ -17,6 +20,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from src.analise.deteccao_precoce import rmse, smape
 from src.analise.previsao import EPS
 
 REPLICAS, BLOCO_DIAS, SEMENTE = 400, 28, 7
@@ -70,5 +74,6 @@ def metricas(prev: pd.DataFrame, escalas: pd.DataFrame) -> pd.DataFrame:
             "ic95_sup": np.percentile(ganhos, 97.5) if ganhos else None,
             "mase": float((g["erro"] / g["escala"]).mean()),
             "wape": float(np.abs(previsto - real).sum() / real.sum()),
-            "vies": float((previsto.sum() - real.sum()) / real.sum())})
+            "vies": float((previsto.sum() - real.sum()) / real.sum()),
+            "smape": smape(real, previsto), "rmse": rmse(real, previsto)})
     return pd.DataFrame(linhas)

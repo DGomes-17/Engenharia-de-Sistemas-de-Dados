@@ -47,7 +47,7 @@ Os ADR-R são rascunhos retroativos da auditoria (`docs/auditoria/adr-rascunhos/
 | 10 | Indicadores e normalização | ADR-0007, ADR-0008 | `src/analise/indicadores.py` | dashboard 1 |
 | 11 | Regras anti-fuga | ADR-0009 | `src/analise/`; testes | testes de perturbação |
 | 12 | Deteção precoce | ADR-0010 | `src/analise/deteccao_precoce.py` | dashboard 2 |
-| 13 | Previsão e avaliação | ADR-R-0011 | `src/analise/previsao.py`, `avaliacao.py` | dashboards 3 e 4 |
+| 13 | Previsão e avaliação | ADR-0011 | `src/analise/previsao.py`, `avaliacao.py` | dashboards 3 e 4 |
 | 14 | Metabase | ADR-0012 | `src/metabase/` | dashboards 1 a 6 |
 | 15 | Testes e reprodutibilidade | ADR-R-0016 | `tests/`, `pytest.ini` | registo da bateria |
 | 16 | Big data e 5 V | ADR-0005 (velocidade); achado C1-01 | `docs/enquadramento_5v.md`; cap. 1 (a escrever) | tabela real / emulado com números medidos |
@@ -231,9 +231,13 @@ Os ADR-R são rascunhos retroativos da auditoria (`docs/auditoria/adr-rascunhos/
 
 ## 13. Previsão e avaliação
 
-- **O que é:** previsão por atributo × semana a 1, 4 e 8 semanas, com origem móvel. Modelos: sazonal ingénuo (referência), ETS (Holt-Winters) e regressões sobre os resíduos com sinais (momentum dos talões; Google Trends em `A_GT`). Métricas: MAE em escala log, MASE, WAPE e viés. Comparação emparelhada com intervalos de confiança de 95% por *bootstrap* em blocos de 28 dias (400 réplicas, semente fixa).
+- **O que é:** previsão por atributo × semana a 1, 4 e 8 semanas, com origem móvel. Modelos: sazonal ingénuo (referência), ETS (Holt-Winters) e regressões sobre os resíduos com sinais (momentum dos talões; Google Trends em `A_GT`). Métricas: MAE em escala log, MASE, WAPE, viés e, desde a D-09, sMAPE e RMSE (na escala da intensidade; no nível produto, em unidades). Comparação emparelhada com intervalos de confiança de 95% por *bootstrap* em blocos de 28 dias (400 réplicas, semente fixa).
 - **Resultados (origens de 2019):** a 1 semana, o momentum dos talões melhora o MAE face ao sazonal ingénuo em 12% na categoria, 6% na cor e 5% no tecido, onde o intervalo toca o zero. A 4 e 8 semanas, só a categoria mantém um ganho pequeno com o intervalo acima de zero (+0,055 [+0,023; +0,089] e +0,031 [+0,005; +0,054]); na cor não há ganho e no tecido, a 8 semanas, o momentum é pior (cap. 7, Tabela 7.9). De dezembro de 2019 a fevereiro de 2020, o momentum perde a 1 e 4 semanas (Tabela 7.10).
-- **Porque foi feito assim:** comparar sempre com uma referência simples e com a incerteza explícita (ADR-R-0011).
+- **Porque foi feito assim:** comparar sempre com uma referência simples e com a incerteza explícita (ADR-0011).
+- **sMAPE e RMSE (D-09):**
+  - o sMAPE confirma o MAE em todos os casos;
+  - o RMSE também, exceto no tecido a 1 semana: o momentum dá +5,2 % de MAE e −1,6 % de RMSE, porque acerta mais vezes mas falha por mais em algumas semanas;
+  - no nível produto, a ordem é a do WAPE: o M2 tem sMAPE 0,487 e RMSE 236,8 unidades.
 - **Alternativas rejeitadas:** Prophet, LightGBM global, SARIMA (mais modelos não mudariam a conclusão).
 - **Limitações:** 2019 não é independente; só dez/2019 a fev/2020 é novo e a amostra é pequena; sMAPE e RMSE em falta (D-09, aprovada).
 - **Como demonstrar:** dashboards 3 e 4.

@@ -15,7 +15,8 @@ lançados em [T, T + 3 meses) com origem <= data de referência. A codificação
 alerta usam só o treino. Cortes de avaliação: trimestres de 2019 (como na análise exploratória); corte
 operacional 2020-01-01 (produtos de 2020, alvo ainda desconhecido).
 
-Métricas (só produtos com alvo conhecido): WAPE, correlação de Spearman e precisão no top-10%.
+Métricas (só produtos com alvo conhecido): WAPE, sMAPE, RMSE (unidades), correlação de Spearman e precisão no
+top-10% (D-09: sMAPE e RMSE, ADR-0011).
 Alerta: classe 'aceleracao_forte' se a previsão >= percentil 90 das previsões do treino (conhecido na origem).
 """
 from __future__ import annotations
@@ -38,6 +39,20 @@ PERCENTIL_ALERTA = 0.9
 
 def wape(y, yh) -> float:
     return float(np.abs(y - yh).sum() / y.sum())
+
+
+def smape(y, yh) -> float:
+    """Média de 2|ŷ − y| / (|y| + |ŷ|), entre 0 e 2. Um termo com y = ŷ = 0 vale 0 (previsão exata)."""
+    y, yh = np.asarray(y, dtype="float64"), np.asarray(yh, dtype="float64")
+    soma = np.abs(y) + np.abs(yh)
+    termo = np.divide(2 * np.abs(yh - y), soma, out=np.zeros_like(soma), where=soma > 0)
+    return float(termo.mean())
+
+
+def rmse(y, yh) -> float:
+    """Raiz do erro quadrático médio, nas unidades da série (pesa mais os erros grandes do que o MAE)."""
+    y, yh = np.asarray(y, dtype="float64"), np.asarray(yh, dtype="float64")
+    return float(np.sqrt(np.mean((yh - y) ** 2)))
 
 
 def precisao_top(y, yh, q: float = 0.9) -> float:
@@ -105,6 +120,6 @@ def avaliar(var: pd.DataFrame, cortes=CORTES_AVALIACAO, operacional: bool = True
             y, yh = g["valor_real"].to_numpy(), g["valor_previsto"].to_numpy()
             metricas.append({"modelo_codigo": codigo, "data_corte": corte.date(), "n_treino": info["n_treino"],
                              "n_teste": len(g), "wape": wape(y, yh), "spearman": float(spearmanr(y, yh)[0]),
-                             "prec_top10": precisao_top(y, yh)})
+                             "prec_top10": precisao_top(y, yh), "smape": smape(y, yh), "rmse": rmse(y, yh)})
     prev = pd.concat(previsoes, ignore_index=True) if previsoes else pd.DataFrame()
     return prev, pd.DataFrame(metricas)

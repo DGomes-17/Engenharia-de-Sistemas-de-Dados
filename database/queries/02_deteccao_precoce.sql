@@ -86,7 +86,7 @@ GROUP BY b.corte ORDER BY b.corte;
 -- [p_metricas] Qualidade do modelo (média dos 4 cortes de 2019)
 -- descrição: WAPE (erro absoluto ÷ vendas reais), correlação de Spearman e precisão top-10% de ORDENAÇÃO (dos 10% com maior previsão em cada coorte, quantos ficaram no top-10% real), de dw.vw_avaliacao_modelo. Não é a precisão dos alertas. Não depende dos filtros de categoria e data.
 SELECT round(wape::numeric, 3) AS "WAPE", round(spearman::numeric, 3) AS "Spearman", round(prec_top10::numeric, 3) AS "Precisão top-10% (ordenação)",
-       n AS "Produtos", n_cortes AS "Cortes"
+       n AS "Produtos", n_cortes AS "Cortes", round(smape::numeric, 3) AS "sMAPE", round(rmse::numeric, 1) AS "RMSE (unid.)"
 FROM dw.vw_avaliacao_modelo WHERE nivel = 'produto' AND modelo_codigo = {{modelo_produto}};
 
 -- [p_alertas_categoria] Alertas por categoria
