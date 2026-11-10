@@ -7,6 +7,10 @@
 # O Metabase guarda os seus metadados (perguntas, dashboards, utilizadores) na base `metabase_app` do servidor
 # do DW, criada por `python -m src.bootstrap.configurar_metabase` (corra-o antes do 1.º arranque do Metabase).
 # Lê o DW com o utilizador só de leitura `metabase_leitura`. As variáveis METABASE_* têm valores por omissão.
+#
+# O MongoDB das reviews da Amazon (Fase 9) arranca à parte, quando for preciso:
+#   docker compose --env-file .env -f docker/docker-compose.yml up -d mongo_reviews
+# As variáveis MONGO_* também têm valores por omissão (só para desenvolvimento local).
 
 name: visuelle
 
@@ -83,6 +87,29 @@ services:
       retries: 20
       start_period: 120s
 
+  mongo_reviews:
+    # Reviews da Amazon (Fase 9, ADR-0019): base documental da fonte semiestruturada.
+    # Versão fixa; cache do WiredTiger limitada a 0,5 GB para a stack caber numa máquina de 8 GB.
+    # Utilizadores do carregador e do ETL: python -m src.bootstrap.configurar_mongo (depois do 1.º arranque).
+    image: mongo:8.0.34
+    restart: unless-stopped
+    command: ["--wiredTigerCacheSizeGB", "0.5"]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:-reviews_admin}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:-reviews_admin}
+      TZ: UTC
+    ports:
+      - "127.0.0.1:${MONGO_PORT:-57017}:27017"
+    volumes:
+      - reviews_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
 volumes:
   origem_data:
   dw_data:
+  reviews_data:

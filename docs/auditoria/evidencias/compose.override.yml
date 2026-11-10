@@ -1,0 +1,9 @@
+# Override da auditoria (2026-11-07): só renomeia os contentores para isolar o projeto zaza_auditoria.
+# Serviços, imagens, portas, volumes e healthchecks vêm de docker/docker-compose.yml do repositório.
+services:
+  postgres_origem:
+    container_name: zaza_auditoria_origem
+  postgres_dw:
+    container_name: zaza_auditoria_dw
+  metabase:
+    container_name: zaza_auditoria_metabase

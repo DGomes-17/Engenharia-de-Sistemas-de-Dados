@@ -1,0 +1,184 @@
+# Perguntas difíceis
+
+> Perguntas que um professor exigente faria, com resposta curta e evidência (`CLAUDE.md` §4.4). Base: as 25 perguntas da secção 11.2 do relatório da auditoria inicial, atualizadas a 09/11/2026 com as decisões aprovadas (D-01a a D-14, D-10 confirmada, ADR-0019, P-02), mais as perguntas do ADR-0019, da classificação das fontes e do plano de requisitos. Atualizar cada resposta quando a «Falta» for resolvida.
+
+**Como treinar:** responder em voz alta em menos de 1 minuto; dizer primeiro a resposta e só depois a justificação; ter a evidência pronta a mostrar. Os números de bloco remetem para `notas.md`.
+
+## Enquadramento e dados
+
+**1. Porque é que isto é um cenário de big data? (bloco 16)**
+- **Resposta:** o volume é real mas moderado: 3,2 M de linhas de talões e ≈ 2,7 GB entre origem e DW, mais 1,29 M de reviews na janela do Visuelle. A velocidade é emulada (data de referência e micro-lotes), a variedade passa a incluir dados semiestruturados (ADR-0019) e a veracidade é tratada por regras e quarentena. O crescimento a 10× e a 100× fica descrito, não demonstrado.
+- **Evidência:** secção 3 do relatório da auditoria; `docs/ideias.md` (P-01, estudo de viabilidade).
+- **Falta:** o texto dos 5 V e da escalabilidade, com medições, nos cap. 1 e 2 (achado C1-01).
+
+**2. Onde estão os dados semiestruturados e não estruturados? (bloco 8)**
+- **Resposta:** nas reviews do Amazon Reviews 2023 (Amazon_Fashion): os registos JSON de reviews e produtos são semiestruturados; o texto das reviews é não estruturado. Ficam no MongoDB, e o ETL leva um facto atributo × semana para o DW.
+- **Evidência:** `docs/decisoes/ADR-0019-reviews-amazon-mongodb.md`; `docs/fase9_reviews.md`; `python -m src.utils.verificar_fase9`.
+- **Falta:** a implementação (16 a 29/11). Até lá, responder com o desenho e os números da viabilidade.
+
+**3. O que é real e o que é simulado?**
+- **Resposta:** reais: os dados (Visuelle 2.0 e reviews da Amazon). Simulados: o sistema operacional (origem importada dos CSV), a passagem do tempo (data de referência) e a empresa (ZAZA, idealizada a partir da Nuna Lie).
+- **Evidência:** ADR-R-0001, ADR-R-0005, ADR-R-0017.
+- **Falta:** uma tabela única «real / emulado / em falta» no cap. 1 ou 5.
+
+**4. Como obtiveram os dados e em que condições os podem usar? (bloco 2)**
+- **Resposta:** pelo formulário oficial do HumaticsLab, antes de 30/10/2026. Os autores não declaram uma licença, por isso o uso é só académico, com citação de Skenderi et al. (2022) e sem redistribuição; os CSV não estão no Git e a integridade é verificada por SHA-256. As reviews da Amazon também não têm licença declarada: mesmas regras, com citação de Hou et al. (2024).
+- **Evidência:** `data/sources/README.md` (Proveniência e Integridade); cap. 2 (licença e condições de acesso); D-10 confirmada a 09/11/2026.
+
+**5. Porque é que a empresa é a ZAZA e os dados são da Nuna Lie?**
+- **Resposta:** a ZAZA é a empresa idealizada que o enunciado pede; os dados reais vêm da Nuna Lie, através do Visuelle 2.0. O nome ZAZA entra na narrativa e na interface; os identificadores técnicos (`visuelle_*`) ficam iguais, para não arriscar regressões.
+- **Evidência:** ADR-R-0017; decisão D-04.
+- **Falta:** aplicar a D-04 ao relatório, com um glossário ZAZA / Nuna Lie / Visuelle 2.0.
+
+## Arquitetura e integração
+
+**6. Qual é o grão de cada tabela de factos? (bloco 1)**
+- **Resposta:** cada facto tem a chave primária no grão; treinar a frase «uma linha é…» para os seis factos.
+- **Evidência:** `database/dw/06_factos_internos.sql`, `08_factos_analiticos.sql`; ADR-R-0006.
+
+**7. Porque dois PostgreSQL e não um? E porque mais um MongoDB? (blocos 1 e 8)**
+- **Resposta:** a origem simula o sistema transacional e o DW é o sistema analítico; separá-los torna a extração um passo explícito e testável. O MongoDB guarda os documentos das reviews na sua forma original. Cada sistema guarda a forma de dados para que foi feito.
+- **Evidência:** ADR-R-0001; ADR-0019; `docker/docker-compose.yml`.
+
+**8. Onde está o data lake? (bloco 1)**
+- **Resposta:** não há um lago com esse nome. Os ficheiros originais ficam imutáveis, fora do Git, com manifesto SHA-256 (aterragem); o esquema `raw` guarda o que cada execução extraiu; `stg` e `dw` fazem de silver e gold. As reviews seguem o mesmo padrão de aterragem.
+- **Evidência:** ADR-R-0002; `data/sources/README.md`; `src/etl/loaders/loader.py:95`.
+
+**9. Isto é CDC? Onde está a velocidade? (bloco 3)**
+- **Resposta:** não é CDC. É extração incremental por data de referência, com watermark por fonte. A velocidade vai ser demonstrada em micro-lotes com o mesmo ETL, com a data de referência a avançar semana a semana (D-02). Kafka e Debezium ficaram de fora pelo custo e pelo prazo.
+- **Evidência:** `database/dw/02_ctl.sql:31-37` (tabela `ctl.watermark`, comentada como «NÃO é CDC»); ADR-R-0005.
+- **Falta:** o script de micro-lotes (D-02).
+
+**10. Se correrem a carga duas vezes, o que muda? (bloco 5)**
+- **Resposta:** nada nos dados de negócio; só os registos técnicos de `ctl`. A auditoria verificou-o: 42 tabelas iguais depois da segunda execução.
+- **Evidência:** `src/etl/loaders/loader.py:118` e `:195` (`IS DISTINCT FROM`); `tests/test_fase3_factos.py:334`.
+
+**11. Como sabem que os modelos não usam informação do futuro? (bloco 11)**
+- **Resposta:** por regra de desenho testada. Exemplo: o Google Trends da semana em curso não entra, e o indicador da semana *s* só usa talões com dia anterior a *s* + 7. Os testes de perturbação mostram que alterar o futuro não muda o passado.
+- **Evidência:** `src/analise/indicadores.py:4`; `tests/test_fase3_factos.py:421`; `tests/test_fase5_analise.py:198`; ADR-R-0009.
+
+## Análise e modelos
+
+**12. Porque não usaram o `sales.csv`, que é a fonte do artigo? (bloco 10)**
+- **Resposta:** é um subconjunto selecionado de pares produto × loja, e medir a procura com uma seleção dependente do resultado enviesaria os indicadores. A procura mede-se com os talões de clientes fidelizados; o relatório fica fora dos modelos e nunca é somado aos talões.
+- **Evidência:** `data/sources/README.md` («subconjunto selecionado»); `database/dw/08_factos_analiticos.sql:11`; ADR-R-0007.
+
+**13. Como distinguem «a empresa comprou mais» de «os clientes querem mais»? (bloco 10)**
+- **Resposta:** pela intensidade: unidades por par produto × loja ativo. Mais produtos em loja aumentam as vendas sem aumento de procura; dividir pelos pares ativos retira esse efeito.
+- **Evidência:** `src/analise/indicadores.py:79`; ADR-R-0008. É um ponto forte: dizê-lo cedo.
+
+**14. O que é a deteção precoce no vosso sistema e com quanta antecedência? (bloco 12)**
+- **Resposta:** aos 14 dias do lançamento, o modelo prevê as unidades dos dias 14 a 83 e gera alerta acima do percentil 90 das previsões do treino. A antecedência é fixa por desenho; a D-03 acrescenta a sua medição e a avaliação dos alertas por corte.
+- **Evidência:** `src/main_analise.py:47`; `src/analise/deteccao_precoce.py:36`; ADR-R-0010.
+- **Falta:** D-03.
+
+**15. Os alertas acertam? (bloco 12)**
+- **Resposta:** em 2019, 37,5% dos alertas avaliáveis estavam no top-10% real e os alertas cobriram 65,8% desse top-10%, contra 10% ao acaso. Não confundir com a precisão da ordenação no top-10% (0,53).
+- **Evidência:** cap. 2, Tabela 2.5; dashboard 2.
+- **Falta:** resultados por corte e taxa de produtos sinalizados (D-03).
+
+**16. E os 192 alertas de anomalia por atributo, acertam? (bloco 10)**
+- **Resposta:** ainda não foram avaliados: são descritivos (192 em 3 775 semanas, 5,1%). A D-03 prevê confrontá-los com acontecimentos conhecidos, como saldos, Black Friday e março de 2020.
+- **Evidência:** cap. 2, Tabela 2.5; dashboard 1.
+- **Falta:** D-03.
+
+**17. Porque é que o Google Trends não ajuda? (bloco 7)**
+- **Resposta:** foi testado com comparação emparelhada e intervalos de confiança, na deteção e na previsão, e não houve ganho consistente. É um resultado: com estes dados, o interesse de pesquisa por atributo não melhorou a previsão da procura dos clientes fidelizados. Por isso fica só descritivo, e nunca se diz que «antecipa» a procura.
+- **Evidência:** cap. 2, Tabela 2.5; dashboards 4 e 5; ADR-R-0004.
+
+**18. Que modelo de previsão escolhem e porquê? (bloco 13)**
+- **Resposta:** a 1 semana, o momentum dos talões, que melhora o MAE face ao sazonal ingénuo em 12% na categoria, 6% na cor e 5% no tecido (intervalo a tocar o zero). A 4 e 8 semanas, só a categoria mantém um ganho pequeno com o intervalo acima de zero (+0,055 [+0,023; +0,089] e +0,031 [+0,005; +0,054]); na cor não há ganho e no tecido, a 8 semanas, o momentum é pior (−0,019 [−0,034; −0,003]). Nesses níveis fica o sazonal ingénuo. Tudo isto só nas origens de 2019, que não são independentes; de dezembro de 2019 a fevereiro de 2020, o momentum perde a 1 e 4 semanas.
+- **Evidência:** cap. 7, Tabelas 7.9 e 7.10; `docs/fase6_previsao.md` (5.2); dashboard 4.
+- **Falta:** traduzir em decisão de negócio (C2b-04).
+
+**19. Porque não sMAPE e RMSE? (bloco 13)**
+- **Resposta:** não estavam calculados; a D-09 acrescenta-os. Já existem o MAE em escala log, o MASE (comparação com o sazonal ingénuo) e o WAPE.
+- **Evidência:** `src/analise/avaliacao.py:25` e `:42`.
+- **Falta:** D-09.
+
+**20. A avaliação de 2019 é independente? (bloco 11)**
+- **Resposta:** não, e o relatório di-lo: o desenho foi afinado com esses dados. Só dezembro de 2019 a fevereiro de 2020 é novo, e a amostra é pequena.
+- **Evidência:** cap. 2, Tabela 2.5 («não são validação independente»).
+
+**21. Como se comparam com os resultados do artigo do Visuelle 2.0?**
+- **Resposta:** não se comparam: a tarefa, a fonte e o grão são diferentes. O artigo usa o protocolo SO-fore sobre o relatório de vendas por produto; aqui mede-se a procura por atributo com talões. A D-13 decidiu não replicar o protocolo e explicar no cap. 9 porque não é comparável.
+- **Evidência:** decisão D-13; Skenderi et al. (2022).
+- **Falta:** o parágrafo no cap. 9.
+
+## Ferramentas, requisitos e processo
+
+**22. Que alternativas consideraram para cada ferramenta e porque as rejeitaram?**
+- **Resposta:** cada decisão estrutural tem um ADR com opções, prós e contras e o trade-off: o ADR-0019 está aceite, e há 18 ADR retroativos por aprovar. Nas decisões antigas, as alternativas foram reconstruídas depois; não houve comparação formal na altura, e o relatório di-lo.
+- **Evidência:** `docs/decisoes/README.md`; cap. 8.
+- **Falta:** aprovar os rascunhos e integrá-los nos cap. 5 a 8 (C2b-03).
+
+**23. O que vê o responsável de reposição de uma loja? (bloco 14)**
+- **Resposta:** hoje, nada específico da loja. A D-12 acrescenta uma vista agregada loja × semana e grupos por perfil no Metabase.
+- **Evidência:** cap. 4, Tabela 4.11 (as lojas só têm código).
+- **Falta:** D-12.
+
+**24. Como fizeram o levantamento de requisitos? (bloco 9)**
+- **Resposta:** o plano tem seis etapas para o sistema (Tabela 4.1) e um plano por processo (Tabela 4.2), segundo o ciclo de vida de Kimball e Ross (2013). Sem acesso à empresa, foi executado por análise documental e dos dados (secção 4.2); as entrevistas e a validação por utilizadores ficaram por fazer, e o capítulo di-lo.
+- **Evidência:** `docs/relatorio/cap4_requisitos.md`, secções 4.1 e 4.2.
+
+**25. Quem fez o quê, e que papel teve a IA?**
+- **Resposta:** a implementação inicial entrou no repositório num único commit (2641f0f). Daí em diante, o trabalho fica registado no diário, nos ADR (com data e decisor) e em commits pequenos e datados. Desde 09/11/2026, Diogo Borges faz o trabalho restante e defende todos os componentes. O uso de IA generativa está declarado no cap. 3 (3.2).
+- **Evidência:** `docs/diario.md`; `docs/decisoes/`; cap. 3 (3.2).
+- **Falta:** dominar todos os blocos de `notas.md` (N-01).
+
+## Reviews e MongoDB (ADR-0019)
+
+**26. Porque não guardaram o JSON no PostgreSQL, com JSONB?**
+- **Resposta:** funcionaria para este volume e era mais simples. O entregável 5 pede os tipos de sistemas de dados adequados a cada fonte, e uma base documental é o tipo natural para registos de esquema variável. O custo de mais um serviço ficou limitado: cache de 0,5 GB, porta local, versão fixa, carga idempotente.
+- **Evidência:** ADR-0019, «Opções consideradas» e «Decisão e trade-off».
+
+**27. Os dados da Amazon não são da ZAZA. Que valor têm?**
+- **Resposta:** a ligação é só por atributo (categoria, cor, tecido) e é um pressuposto documentado. As reviews são um sinal relativo da opinião online sobre o atributo, nunca a procura da ZAZA. Medimos o valor preditivo com o mesmo teste emparelhado da Fase 6 e o resultado foi negativo. Sozinho, o sinal fica pior do que o sazonal ingénuo nas 9 combinações de tipo e horizonte. Junto ao momentum, piora-o nas 9, comparado na mesma amostra. Por isso, as reviews ficam como informação descritiva, sem entrar nos modelos de produção.
+- **Evidência:** `docs/fase9_reviews.md` §10; `ml.comparacao_reviews`; ADR-0019, «Pressupostos documentados».
+
+**28. Porque não carregaram as 2,5 M reviews?**
+- **Resposta:** só a janela do Visuelle (novembro de 2016 a fevereiro de 2020) é comparável com as vendas. Filtrar antes de carregar reduz o volume para 1,29 M e evita guardar dados sem uso; os ficheiros completos ficam na aterragem, com manifesto.
+- **Evidência:** `docs/ideias.md`, estudo de viabilidade.
+
+**29. Como é que a carga é idempotente, sem transações entre o MongoDB e o PostgreSQL?**
+- **Resposta:** cada documento tem um `_id` determinístico e é escrito com `$setOnInsert`. Repetir a carga não duplica nem altera nada. O ETL só aceita uma carga do MongoDB cujos SHA-256 coincidam com o manifesto. No DW, cada execução corre numa só transação, com *upserts* que só alteram linhas diferentes; se falhar, nada fica a meio. Medido nos dados reais: a 2.ª carga no MongoDB inseriu e alterou 0 documentos, e repetir o ETL alterou 0 linhas.
+- **Evidência:** `docs/fase9_reviews.md` §4 e §8; `tests/test_fase9_reviews.py` (idempotência, equivalência incremental vs. carga única, falha simulada).
+
+**30. O MongoDB está lá só para dizer que há NoSQL?**
+- **Resposta:** faz trabalho real: guarda os documentos tal como chegam, indexa por produto e data e serve a extração por agregação. A esta escala, o PostgreSQL também chegaria; a escolha é sobre o tipo de sistema adequado à forma dos dados e sobre a possibilidade de escalar na horizontal.
+- **Evidência:** ADR-0019, «Decisão e trade-off».
+
+**31. Como tratam campos que mudam de produto para produto?**
+- **Resposta:** o MongoDB não exige esquema; o ETL projeta só os campos de que precisa e trata a ausência como nulo. A correspondência de atributos faz-se pelo texto, porque as chaves estruturadas são raras no vestuário (Material em 0,7% dos produtos).
+- **Evidência:** `docs/ideias.md`, estudo de viabilidade.
+
+**32. Como evitam a fuga de informação com as reviews?**
+- **Resposta:** só entram semanas terminadas antes da data de referência, a mesma regra das outras fontes semanais; a extração filtra por `timestamp`.
+- **Evidência:** ADR-0019, «Desenho» (anti-fuga).
+
+**33. Porque é que o Metabase não lê o MongoDB?**
+- **Resposta:** por desenho, o Metabase só lê o DW, com um papel só de leitura sobre `dw`. As reviews chegam ao DW como facto agregado, depois das regras de qualidade e anti-fuga. Ligar o Metabase ao MongoDB daria acesso a documentos brutos e misturaria camadas.
+- **Evidência:** ADR-0019, «Consequências»; cap. 4, RC6.
+
+**34. Se integraram as reviews, porque é que não aparecem nos dashboards? (bloco 8)**
+- **Resposta:** porque a experiência mostrou que não melhoram a previsão. Sozinhas, ficam pior do que o sazonal ingénuo nas 9 combinações; juntas ao momentum, pioram-no nas 9, comparadas na mesma amostra. Um cartão no dashboard de decisão sugeria um uso que não têm, e são opinião na Amazon, não procura da ZAZA. Ficam no DW como informação descritiva (`dw.vw_opiniao_atributo`), e a demo mostra-as no MongoDB e no facto. Só entram num dashboard se uma nova experiência mostrar valor, com uma decisão nova.
+- **Evidência:** `docs/fase9_reviews.md` §10 e §13; ADR-0019, «Resultados medidos»; `docs/diario.md` (09/11, fecho).
+
+**35. Como sabem que a correspondência pelo texto está certa? (bloco 8)**
+- **Resposta:** medimos a precisão numa amostra sorteada de 100 correspondências: 96 % [IC 95 %: 90,2 %; 98,4 %]. Diogo Borges marcou 23 itens e um modelo de linguagem marcou os outros 77, com uma justificação por item; isso está declarado. A correspondência em si é feita por regras de texto, não pelo modelo, que só julgou o resultado. Os 4 erros vêm de termos compostos com outro sentido («T-Shirt Dress» não é um «shirt dress») e de meias de liga que passaram o filtro de vestuário. A amostra não mede as correspondências que faltam nem as variantes: um anúncio pode juntar várias cores.
+- **Evidência:** `docs/fase9_reviews.md` §9.2 e §13; `python -m src.utils.verificar_fase9 --precisao`.
+
+## Classificação das fontes e requisitos
+
+**36. Os CSV têm valores impossíveis e linhas inválidas: não são semiestruturados? (bloco 6)**
+- **Resposta:** não. Classificamos pelo modelo de dados, não pela qualidade: os CSV têm o mesmo esquema em todas as linhas e carregam diretamente em tabelas relacionais. Os valores impossíveis (por exemplo, 3 386 unidades negativas) são um problema de veracidade, tratado pelas regras Q01 a Q10. Ressalva: o CSV não impõe tipos, por isso o ETL valida-os.
+- **Evidência:** `docs/ideias.md` (P-02); `ctl.regra_qualidade`.
+
+**37. O plano de levantamento foi escrito depois de o sistema estar construído. Não é um plano feito a posteriori? (bloco 9)**
+- **Resposta:** sim, foi acrescentado a 09/11/2026, depois de a auditoria identificar a falta, e o capítulo não o esconde: o plano (4.1) descreve como seria feito numa empresa real, e o método efetivamente seguido está descrito à parte (4.2). Os RO, RC e RM são apresentados como formalização posterior, não como requisitos levantados antes da implementação.
+- **Evidência:** `docs/relatorio/cap4_requisitos.md` (nota no topo, secções 4.1 e 4.2).
+
+**38. Que requisitos Must não estão cumpridos?**
+- **Resposta:** dois estão parciais: RC8 (proteção de dados: falta a política de retenção e os pedidos de eliminação, propostas para produção) e RM1 (recriar o sistema por scripts). A auditoria recriou também o Metabase numa stack isolada, por isso o RM1 pode passar a implementado (C2c-01).
+- **Evidência:** cap. 4, Tabela 4.12; secção 3 do relatório da auditoria.
+- **Falta:** corrigir o estado do RM1 (C2c-01).

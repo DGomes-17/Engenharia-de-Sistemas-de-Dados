@@ -39,7 +39,8 @@ def main() -> int:
             um = lambda sql, **p: c.execute(text(sql), p).scalar_one()
             print(f"Base: {um('SELECT current_database()')} em {cfg.dw.host}:{cfg.dw.porta}\n")
             verificar("1. script 11 aplicado", "11_vistas_bi.sql" in {r[0] for r in c.execute(text("SELECT nome FROM ctl.script_sql"))}, True)
-            verificar("1. vistas do esquema dw (Fases 6 e 7)", um("SELECT count(*) FROM pg_views WHERE schemaname = 'dw'"), 7)
+            verificar("1. vistas do esquema dw (Fases 6 e 7; a da Fase 9 não conta)", um(
+                "SELECT count(*) FROM pg_views WHERE schemaname = 'dw' AND viewname <> 'vw_opiniao_atributo'"), 7)
             verificar("1. papel só de leitura (sem super, createdb, createrole; leitura por omissão)", um("""
                 SELECT NOT rolsuper AND NOT rolcreatedb AND NOT rolcreaterole AND rolcanlogin
                        AND 'default_transaction_read_only=on' = ANY(rolconfig) FROM pg_roles WHERE rolname = :r""",

@@ -168,9 +168,9 @@ def test_estrutura_da_fase6(dw):
                   "AND table_name = 'vw_avaliacao_modelo'") == 1
     assert um(dw, "SELECT pg_get_constraintdef(oid) FROM pg_constraint WHERE conrelid = 'ml.comparacao_atributo'::regclass "
                   "AND contype = 'p'") == "PRIMARY KEY (tipo, horizonte, modelo_codigo, periodo)"
-    # nenhuma tabela nova no esquema dw: as previsões usam o facto existente
+    # nenhuma tabela nova no esquema dw: as previsões usam o facto existente (o 7.º facto é o das reviews, Fase 9)
     assert um(dw, "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'dw' AND table_type = 'BASE TABLE' "
-                  "AND table_name LIKE 'fact%'") == 6
+                  "AND table_name LIKE 'fact%' AND table_name <> 'fact_opiniao_atributo'") == 6
 
 
 def test_fact_previsao_nivel_atributo(dw, ref_previsao):

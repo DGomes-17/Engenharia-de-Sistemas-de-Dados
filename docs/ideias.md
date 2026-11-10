@@ -1,0 +1,139 @@
+# Ideias e propostas
+
+Registo de propostas antes de implementar (`CLAUDE.md` §4.1): o quê e porquê, alternativas (incluindo «não fazer»), impacto, esforço e como se testa. Uma proposta aprovada dá origem a um ADR em `docs/decisoes/` antes da implementação.
+
+Estados: **Proposta** · **Aprovada** · **Rejeitada** · **Implementada**.
+
+---
+
+## P-01 — Fonte semiestruturada: reviews de clientes (Amazon Reviews 2023, Amazon_Fashion)
+
+**Estado:** Aprovada pelo grupo a 2026-11-08 (comunicado por Diogo Borges), com base na recomendação revista da auditoria (D-01a). Armazenamento decidido a 2026-11-09: MongoDB ([ADR-0019](decisoes/ADR-0019-reviews-amazon-mongodb.md), Aceite). **Implementada a 2026-11-09** no ramo `p01-reviews-mongodb` (PR #1, por integrar): ver [Fase 9](fase9_reviews.md). Amostra de 100 correspondências validada a 2026-11-10, com precisão de 96 %. Resultado da experiência: as reviews não melhoram a previsão e ficam como informação descritiva. **Responsável:** Diogo Borges. **Prazo:** 16–29/11/2026.
+
+### O quê e porquê
+
+Todas as fontes integradas hoje são estruturadas (achado C2b-01 da auditoria). O enunciado descreve o desafio como a «diversidade estrutural — estruturados, semiestruturados e não estruturados» e dá como exemplo de fonte adicional «opiniões de clientes sobre produtos». As reviews do Amazon Reviews 2023 (Hou et al., 2024) cobrem os dois tipos em falta:
+
+- **Semiestruturado:** cada review e cada produto são registos JSON (JSON Lines); os metadados de produto têm campos aninhados e variáveis (`details` é um dicionário cujas chaves mudam de produto para produto; `categories` e `features` são listas).
+- **Não estruturado:** o título e o texto livre de cada review.
+
+O objetivo não é prever melhor. É mostrar que a arquitetura acolhe e transforma dados de outra natureza, e medir com honestidade se essa informação acrescenta alguma coisa à deteção de tendências.
+
+### Estudo de viabilidade (2026-11-08)
+
+Ficheiros oficiais descarregados para `TP/amazon_reviews_2023/` (fora do Git), com manifesto SHA-256 nessa pasta. Leitura em streaming com a biblioteca padrão de Python; scripts no espaço de trabalho do assistente.
+
+| Medida | Valor |
+|---|---|
+| Ficheiros | `Amazon_Fashion.jsonl.gz` 292 425 439 B (SHA-256 `5fa6fa83…`); `meta_Amazon_Fashion.jsonl.gz` 224 299 124 B (`0b121c74…`) |
+| Reviews no ficheiro | 2 500 939 (de 2002-05-07 a 2023-09-11); 0 registos inválidos |
+| Reviews por ano | 2016: 288 585 · 2017: 371 900 · 2018: 369 714 · 2019: 412 058 |
+| Janela do Visuelle (2016-11-01 a 2020-02-23, 173 semanas) | 1 288 505 reviews de 447 864 produtos; 100% com metadados |
+| Qualidade na janela | nota média 3,99 (57% de 5 estrelas); 95,6% compras verificadas; texto com mediana de ≈ 79 caracteres |
+| `main_category` | um só valor («AMAZON FASHION»): não separa vestuário de calçado ou acessórios |
+| Vestuário (filtro pelo título: dress, top, shirt, skirt, coat, cardigan, jumpsuit…; exclui sapatos, meias, joias, carteiras, roupa interior, fatos de banho, trajes) | 185 371 produtos (41,4%) e 464 348 reviews (36,0%) |
+| Vestuário com pelo menos um atributo do Visuelle (88 termos; 8 ambíguos excluídos) | 144 794 produtos e 371 199 reviews |
+| Atributos com correspondência no vestuário | categorias 24/27 · cores 10/10 · tecidos 33/51 |
+| Atributos com ≥ 30 reviews por semana em mais de metade das 173 semanas | **7 categorias** (long sleeve, sleeveless, maxi, shorts, shirt dress, jumpsuit, long dress) · **7 cores** · **2 tecidos** (cotton, lace) |
+| Sem filtro de vestuário | 278 878 produtos e 794 448 reviews, mas inflacionados por acessórios (na amostra: botas, carteiras, meias, luvas, brincos, relógios) |
+| Chaves estruturadas de `details` no vestuário | Department 7,1% · Material 0,7% · Color 0,3%: a correspondência tem de ser feita pelo texto |
+| Termos sem nenhuma correspondência (18) | sobretudo tecidos e cortes com nomes italianos (dainetto, chambree, marocain, plumetis, devore, milano stitch, polyviscous, gitana skirt, medium coat, medium cardigan…) |
+| Recursos | ≈ 2,5 min por passagem completa; memória máxima do processo ≈ 0,37 GB |
+
+**Leitura:** a fonte é viável para **categorias e cores** ao nível atributo × semana (14 séries robustas) e fraca para **tecidos** (só cotton e lace). O filtro de vestuário é obrigatório para não contar acessórios. O volume, 1,3 M de reviews na janela e 2,5 M no ficheiro, também dá conteúdo real à componente «volume» dos 5 V.
+
+### Desenho proposto
+
+```
+Amazon_Fashion*.jsonl.gz (aterragem imutável, manifesto SHA-256, fora do Git)
+   └─ filtro da janela 2016-11-01..2020-02-23 antes de carregar (leitura em streaming)
+      └─ MongoDB: coleções reviews e produtos (documentos tal como chegam; índices parent_asin e timestamp)
+         └─ ETL Python (agregação e projeção) → raw (cópia por execução) → stg (filtro de vestuário, correspondência de atributos)
+            └─ dw.fact_opiniao_atributo (atributo × semana): n_reviews, n_produtos, nota_media, pct_positivas (4–5 ★), pct_verificadas
+               └─ extensão descritiva do dashboard 5 e teste emparelhado de valor preditivo
+```
+
+- **Armazenamento:** MongoDB (documental, esquema na leitura), decidido a 2026-11-09 depois da comparação com JSONB no PostgreSQL (ADR-0019, com as opções, o trade-off e o desenho da carga). Reforça o entregável 5 (tipos de sistemas de dados) e responde à hipótese H8.
+- **Correspondência por atributo:** `dw.dim_atributo` como tabela de correspondência (`termo_pesquisa`, `termo_ambiguo`), como no Google Trends; procura com limites de palavra no título, `categories`, `features` e `details`.
+- **Regras anti-fuga:** só semanas terminadas antes da data de referência (mesma regra das fontes semanais, decisão I42).
+- **Qualidade (novas regras):** review sem metadados do produto; JSON inválido; timestamp fora da janela; nota fora de [1, 5]. Correspondências com termos ambíguos ficam excluídas por construção.
+- **Análise:** série «volume de reviews por atributo» e variação homóloga, testada com o mesmo esquema emparelhado do Google Trends (`src/analise/previsao.py`, modelo `A_GT`). É provável que o ganho seja nulo; será reportado como resultado.
+
+### Pressupostos a documentar
+
+- A ligação ao catálogo da ZAZA é **só por atributo** (categoria, cor, tecido), através de texto em inglês de um marketplace dos EUA.
+- As reviews medem a **opinião online sobre o atributo**, não a procura dos clientes da ZAZA; usam-se como sinal relativo (variação no tempo), nunca em totais.
+- Licença não declarada (só aviso de copyright): uso académico, citação de Hou et al. (2024), sem redistribuição.
+
+### Alternativas consideradas
+
+| Opção | Prós | Contras |
+|---|---|---|
+| **MongoDB + reviews (escolhida, ADR-0019)** | semiestruturado + texto real; exemplo do próprio enunciado; acrescenta um tipo de sistema de dados | mais um serviço; ligação só por atributo |
+| JSONB no PostgreSQL + reviews | sem serviço novo; operadores JSON e índices GIN | mantém uma só tecnologia (C2b-01 fica parcial) |
+| Wikipedia Pageviews (API JSON) | aberto, reprodutível, pequeno | é outro «interesse online», como o Google Trends; semiestruturado só no transporte |
+| Posts de redes sociais simulados | permitidos pelo enunciado; baratos | sinal fabricado: a antecedência encontrada seria a que se lá pusesse |
+| Não fazer (só imagens, D-01b) | menos trabalho | os semiestruturados continuam em falta |
+
+### Impacto, esforço e testes
+
+- **Impacto:** entregáveis 1 e 5 (variedade e tipos de sistemas de dados), 6 (nova integração) e 7 (nova série). Fecha a pergunta mais previsível da defesa.
+- **Esforço:** L, cerca de 4–6 dias de uma pessoa, mais meio dia para o ADR e o texto dos capítulos.
+- **Testes:** unitários com JSONL sintético (limites de palavra, termos ambíguos, filtro de vestuário, timestamps em milissegundos, atribuição de semana); integração com uma amostra de 10 000 linhas (MongoDB → DW, contagens reconciliadas por semana); idempotência (2.ª carga = 0 alterações); anti-fuga (só semanas terminadas).
+- **Reutilização:** padrão de `etapa_google_trends` em `src/main_etl.py`; `src/utils/controlo.py` (watermark); `src/utils/quarentena.py`; `src/etl/loaders/loader.py` (`copiar`); `src/utils/integridade.py` (manifesto).
+
+---
+
+## P-02 — Critérios de classificação das fontes (para o capítulo 5)
+
+**Estado:** Aprovada pelo grupo a 2026-11-08. Integrar no capítulo 5 e usar na apresentação.
+
+Classifica-se pelo **modelo de dados**, não pelo formato do ficheiro nem pela qualidade dos valores.
+
+| Tipo | Critério | Fontes do projeto |
+|---|---|---|
+| Estruturado | esquema fixo, definido à parte dos dados; todos os registos com os mesmos campos, pela mesma ordem, com valores simples; cabe diretamente em linhas e colunas | CSV do Visuelle (talões, relatório de vendas, descontos, reposições); Google Trends |
+| Semiestruturado | o esquema viaja com os dados; registos com campos diferentes ou opcionais, listas e objetos aninhados; esquema definido na leitura | reviews e metadados de produto da Amazon (JSON Lines) |
+| Não estruturado | sem campos; o significado tem de ser extraído | texto livre das reviews; imagens dos produtos (se a D-01b avançar) |
+
+- **Variedade não é veracidade.** Valores impossíveis (3 386 unidades negativas, duplicados, clientes anómalos) são um problema de qualidade, tratado pelas regras Q01–Q10; não mudam a forma dos dados.
+- **Ressalva:** o formato CSV não impõe esquema nem tipos (tudo é texto até ser lido). Por isso o ETL valida os tipos e põe em quarentena as linhas inválidas.
+- **Frase para a defesa:** «Classificamos as fontes pelo modelo de dados e não pela qualidade. Os CSV do Visuelle têm o mesmo esquema em todas as linhas e carregam diretamente em tabelas relacionais, por isso são estruturados; os valores impossíveis são um problema de veracidade, que tratamos com as regras de qualidade. As reviews da Amazon são semiestruturadas: cada registo JSON pode ter campos diferentes e aninhados.»
+
+---
+
+## Decisões da auditoria aprovadas pelo grupo (2026-11-08)
+
+Detalhe das opções na secção 9 de `docs/auditoria/2026-11-08-auditoria-inicial.md`. Cada decisão estrutural aprovada dá origem a um ADR antes de ser implementada (os rascunhos estão em `docs/auditoria/adr-rascunhos/`).
+
+**Atualização de 2026-11-09 (Diogo Borges):** D-10 confirmada; P-01 com MongoDB (ADR-0019); Diogo Borges faz todo o trabalho restante, por isso as tarefas deixam de ter responsáveis por membro; as duas tarefas de severidade Alta (C2a-01 e N-01) foram autorizadas e iniciadas.
+
+| Decisão | Opção aprovada | Próxima ação |
+|---|---|---|
+| D-01a | Fonte semiestruturada: reviews Amazon_Fashion com MongoDB (P-01) | ADR-0019 aceite e implementado a 2026-11-09 (`docs/fase9_reviews.md`); amostra de correspondências validada a 2026-11-10 (precisão de 96 %) |
+| D-01b | Imagens do Visuelle como fonte não estruturada (prioridade 2) | só se houver capacidade depois de 29/11 |
+| D-02 | Velocidade demonstrada em micro-lotes com o ETL existente (data de referência a avançar), sem Kafka | script de demonstração + enquadramento dos 5 V |
+| D-03 | Manter a deteção por produto e medir a antecedência; avaliar os alertas por z-score | métricas novas + texto do cap. 7 |
+| D-04 | Renomear para ZAZA só na narrativa e na interface; manter os identificadores técnicos | glossário ZAZA / Nuna Lie / Visuelle 2.0 |
+| D-05 | Manter o Metabase; documentar o pgAdmin desktop para inspeção | ADR-R-0012 + README |
+| D-06 | PDF e DOCX do relatório fora do Git (releases) | PR de higiene |
+| D-07 | `requirements.lock`, portas fora das dos laboratórios, sem `container_name` | PR de ambiente |
+| D-08 | Testes unitários com dados sintéticos + CI | marcador `unitario` + workflow |
+| D-09 | Acrescentar sMAPE e RMSE | avaliação e vistas |
+| D-10 | **Confirmada a 2026-11-09:** os CSV do Visuelle vieram do formulário oficial do HumaticsLab | feito: secção «Proveniência» de `data/sources/README.md` e cap. 2 (licença e condições de acesso) |
+| D-11 | **Revista a 2026-11-09 (um só responsável):** ramos por tarefa; PR aberto e integrado pelo próprio, sem revisão obrigatória, com lista de verificação (testes corridos com resultado, ADR ou diário, verificação de escrita) e a CI da D-08 quando existir; etiquetas `v0.9` (13/12) e `v1.0` (entrega); proteção do `main` contra *force-push* e eliminação só se o administrador a configurar (Diogo Borges tem permissão de escrita, não de administração; `main` sem proteção, verificado a 09/11); sem novos colaboradores | aplicar a partir da P-01 (ramo `p01-reviews-mongodb`) |
+| D-12 | Vista agregada loja × semana e grupos por perfil no Metabase | especificação |
+| D-13 | Não replicar o protocolo SO-fore; explicar no cap. 9 porque não é comparável | texto |
+| D-14 | Adaptada a 2026-11-09 a uma só pessoa: notas por componente, perguntas difíceis e roteiro da demonstração em `docs/apresentacao/`; dois ensaios cronometrados | estudo semanal até 6/12; ensaios de 7 a 18/12 |
+
+## Tarefas que não dependem de decisão (podem começar já)
+
+Responsável de todas: Diogo Borges (decisão de 2026-11-09).
+
+| Tarefa | Porquê | Estado |
+|---|---|---|
+| Plano de levantamento de requisitos, geral e por processo (C2a-01) | único achado Alto de conteúdo do relatório | feito a 2026-11-09 (cap. 4, secção 4.1; capítulo renumerado) |
+| Materiais da defesa por componente: notas, perguntas difíceis, roteiro da demonstração (N-01) | o outro achado Alto: a defesa oral | materiais feitos a 2026-11-09 (`docs/apresentacao/`); falta o estudo e os ensaios |
+| Pedir ao docente o modelo do relatório e se espera fontes semi/não estruturadas | pode confirmar o âmbito da P-01 | por fazer |
+| Aprovar os ADR sem dependências (0001, 0002, 0004, 0006–0009, 0013) | base da explicação nos capítulos | por fazer |
+| PR de higiene e corrigir o estado «RM1 parcial» (C2c-01) | baratos e sem risco | por fazer |

@@ -2,6 +2,8 @@
 
 O manifesto `data/sources/manifesto_sha256.csv` guarda o tamanho e o SHA-256 de cada CSV,
 calculados antes de qualquer processamento. A verificação é repetida pelos testes de cada fase.
+As reviews da Amazon (Fase 9) usam as mesmas funções com outro manifesto e outra lista de ficheiros
+(`data/sources/manifesto_reviews_sha256.csv`, verificado por `src.bootstrap.importar_reviews`).
 
 Uso:
     python -m src.utils.integridade verificar   # compara os CSV com o manifesto
@@ -32,21 +34,21 @@ def ler_manifesto(manifesto: Path = MANIFESTO) -> dict[str, tuple[int, str]]:
         return {linha["ficheiro"]: (int(linha["bytes"]), linha["sha256"]) for linha in csv.DictReader(f)}
 
 
-def gerar_manifesto(pasta: Path, manifesto: Path = MANIFESTO) -> None:
+def gerar_manifesto(pasta: Path, manifesto: Path = MANIFESTO, ficheiros: tuple[str, ...] = FICHEIROS_FONTE) -> None:
     manifesto.parent.mkdir(parents=True, exist_ok=True)
     with manifesto.open("w", encoding="utf-8", newline="") as f:
         w = csv.writer(f)
         w.writerow(["ficheiro", "bytes", "sha256"])
-        for nome in FICHEIROS_FONTE:
+        for nome in ficheiros:
             caminho = pasta / nome
             w.writerow([nome, caminho.stat().st_size, sha256(caminho)])
 
 
-def verificar(pasta: Path, manifesto: Path = MANIFESTO) -> list[str]:
-    """Devolve a lista de diferenças (vazia se todos os CSV estiverem intactos)."""
+def verificar(pasta: Path, manifesto: Path = MANIFESTO, ficheiros: tuple[str, ...] = FICHEIROS_FONTE) -> list[str]:
+    """Devolve a lista de diferenças (vazia se todos os ficheiros estiverem intactos)."""
     esperado = ler_manifesto(manifesto)
     problemas = []
-    for nome in FICHEIROS_FONTE:
+    for nome in ficheiros:
         caminho = pasta / nome
         if nome not in esperado:
             problemas.append(f"{nome}: não consta do manifesto")

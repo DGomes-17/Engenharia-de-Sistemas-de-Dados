@@ -109,6 +109,9 @@ DW_FASE6, ML_FASE6 = {"vw_avaliacao_modelo"}, {"comparacao_atributo"}
 # Acrescentadas pela Fase 7 (11_vistas_bi.sql): vistas para o Metabase (nenhuma tabela nova)
 DW_FASE7 = {"vw_taloes_semanais_atributo", "vw_relatorio_semanal_atributo", "vw_comparacao_modelos",
             "vw_qualidade_quarentena", "vw_qualidade_cargas", "vw_qualidade_watermark"}
+# Acrescentadas pela Fase 9 (12_reviews.sql, ADR-0019): reviews da Amazon e o facto atributo × semana
+RAW_FASE9, STG_FASE9 = {"reviews_amazon", "produtos_amazon"}, {"produtos_amazon", "opiniao_atributo"}
+DW_FASE9, ML_FASE9 = {"fact_opiniao_atributo", "vw_opiniao_atributo"}, {"comparacao_reviews"}
 
 
 def test_tabelas_de_controlo(dw):
@@ -116,19 +119,20 @@ def test_tabelas_de_controlo(dw):
 
 
 def test_tabelas_raw_e_stg_das_dimensoes(dw):
-    assert _tabelas(dw, "raw") == {"produto", "loja", "produto_marco"} | RAW_FASE3 | RAW_FASE4
-    assert _tabelas(dw, "stg") == {"produto", "loja"} | STG_FASE3 | STG_FASE4
+    assert _tabelas(dw, "raw") == {"produto", "loja", "produto_marco"} | RAW_FASE3 | RAW_FASE4 | RAW_FASE9
+    assert _tabelas(dw, "stg") == {"produto", "loja"} | STG_FASE3 | STG_FASE4 | STG_FASE9
     nao_registadas = {r[0] for r in q(dw, "SELECT relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace "
                                           "WHERE n.nspname = 'stg' AND c.relkind = 'r' AND c.relpersistence = 'u'")}
-    assert nao_registadas == {"produto", "loja"} | STG_FASE3 | STG_FASE4   # stg continua toda UNLOGGED
+    assert nao_registadas == {"produto", "loja"} | STG_FASE3 | STG_FASE4 | STG_FASE9   # stg continua toda UNLOGGED
 
 
 def test_as_cinco_dimensoes_e_so_os_factos_implementados(dw):
     """Fase 2: 5 dimensões. Fase 3: + 3 factos internos. Fase 4: + fact_interesse_pesquisa. Fase 5: + 2 factos
-    analíticos e as tabelas ml (o plano prevê 6 factos no total). Mais nenhum."""
+    analíticos e as tabelas ml (o plano prevê 6 factos no total). Fase 9: + fact_opiniao_atributo (ADR-0019).
+    Mais nenhum."""
     assert _tabelas(dw, "dw") == {"dim_data", "dim_produto", "dim_loja", "dim_atributo", "dim_modelo"} \
-        | FACTOS_FASE3 | FACTOS_FASE4 | FACTOS_FASE5 | DW_FASE6 | DW_FASE7
-    assert _tabelas(dw, "ml") == ML_FASE5 | ML_FASE6
+        | FACTOS_FASE3 | FACTOS_FASE4 | FACTOS_FASE5 | DW_FASE6 | DW_FASE7 | DW_FASE9
+    assert _tabelas(dw, "ml") == ML_FASE5 | ML_FASE6 | ML_FASE9
 
 
 def test_todas_as_tabelas_do_dw_tem_chave_primaria(dw):
@@ -342,15 +346,18 @@ def test_quarentena_dos_produtos_sem_atributos(dw):
 
 
 def test_regras_de_qualidade_catalogadas(dw):
-    assert {r[0] for r in q(dw, "SELECT codigo FROM ctl.regra_qualidade")} == {f"Q{i:02d}" for i in range(1, 11)}
+    # Q01–Q10 até à Fase 7; Q11–Q13 das reviews da Amazon (Fase 9, 12_reviews.sql)
+    assert {r[0] for r in q(dw, "SELECT codigo FROM ctl.regra_qualidade")} == {f"Q{i:02d}" for i in range(1, 14)}
 
 
 def test_dimensoes_nao_criam_watermarks(dw):
-    """Fase 2: a etapa das dimensões não usa watermarks. Só existem os das 3 fontes internas (Fase 3) e do Google Trends (Fase 4)."""
+    """Fase 2: a etapa das dimensões não usa watermarks. Só existem os das 3 fontes internas (Fase 3), do Google Trends
+    (Fase 4), da análise (Fases 5 e 6) e das reviews da Amazon (Fase 9)."""
     assert {r[0] for r in q(dw, "SELECT fonte FROM ctl.watermark")} <= {
         "origem.compra_cliente", "origem.reposicao", "origem.venda_semanal_relatorio", "gtrends.vis2_gtrends_data",
         "analise.tendencias", "analise.deteccao", "analise.sensibilidade",   # Fase 5
-        "analise.previsao"}                                                   # Fase 6
+        "analise.previsao",                                                   # Fase 6
+        "mongo.reviews_amazon"}                                               # Fase 9
     antes = q(dw, "SELECT fonte, ultima_data_negocio, data_referencia, execucao_id FROM ctl.watermark ORDER BY 1")
     etapa_dimensoes(DATA_REFERENCIA_PADRAO)
     assert q(dw, "SELECT fonte, ultima_data_negocio, data_referencia, execucao_id FROM ctl.watermark ORDER BY 1") == antes

@@ -1,0 +1,69 @@
+2026-11-07 20:56:58	clone-limpo	5s	rc=0	git clone --no-hardlinks <clone principal> <scratchpad>/zaza_clean
+2026-11-07 20:57:16	venv	0.0s	rc=0	/c/Users/al80884/AppData/Local/Programs/Python/Python314/python.exe -m venv .venv
+2026-11-07 20:57:53	pip-install	0.0s	rc=0	.venv/Scripts/python.exe -m pip install -r requirements.txt
+2026-11-07 21:06:27	config	2.6s	rc=0	.venv/Scripts/python.exe -m src.config
+2026-11-07 21:06:30	pytest-fase0-config	4.2s	rc=1	.venv/Scripts/python.exe -m pytest tests/test_fase0_config.py -ra -q
+2026-11-07 21:07:25	up-bases	0.2s	rc=127	./dcz.sh up -d --wait --wait-timeout 180 postgres_origem postgres_dw
+2026-11-07 21:07:30	integridade	2.3s	rc=0	.venv/Scripts/python.exe -m src.utils.integridade verificar
+2026-11-07 21:07:33	bd	6.7s	rc=1	.venv/Scripts/python.exe -m src.utils.bd
+2026-11-07 21:07:40	pytest-fase0	28.3s	rc=1	.venv/Scripts/python.exe -m pytest tests/test_fase0_bases.py tests/test_fase0_docker.py tests/test_fase0_integridade.py -ra -q
+2026-11-07 21:08:30	NOTA	-	-	As linhas up-bases (rc=127), bd (rc=1) e pytest-fase0 (6 failed) acima resultaram de um erro do auditor (caminho relativo ./dcz.sh dentro do run.sh); as bases nao tinham arrancado. Repetidas a seguir com caminho absoluto.
+2026-11-07 21:08:31	up-bases	19.2s	rc=0	/c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-43841b3f0ab6/scratchpad/dcz.sh up -d --wait --wait-timeout 180 postgres_origem postgres_dw
+2026-11-07 21:09:08	bd	10.4s	rc=0	.venv/Scripts/python.exe -m src.utils.bd
+2026-11-07 21:09:19	pytest-fase0	25.3s	rc=0	.venv/Scripts/python.exe -m pytest tests/test_fase0_bases.py tests/test_fase0_docker.py tests/test_fase0_integridade.py -ra -q
+2026-11-07 21:11:16	criar-ro	-	rc=0	docker exec psql < criar_ro.sql (papel auditoria_ro, so leitura, nas bases isoladas origem e dw)
+2026-11-07 21:10:26	p1-importar-origem	214.0s	rc=0	.venv/Scripts/python.exe -m src.bootstrap.importar_origem
+2026-11-07 21:14:02	p2-criar-dw	15.9s	rc=0	.venv/Scripts/python.exe -m src.bootstrap.criar_dw
+2026-11-07 21:14:21	p3-etl-dimensoes	30.0s	rc=0	.venv/Scripts/python.exe -m src.main_etl --etapa dimensoes --data-referencia 2020-02-24
+2026-11-07 21:14:53	p4-criar-dw-atualizar	9.0s	rc=0	.venv/Scripts/python.exe -m src.bootstrap.criar_dw --atualizar
+2026-11-07 21:15:05	p5-etl-factos-inicial	411.0s	rc=0	.venv/Scripts/python.exe -m src.main_etl --etapa factos_internos --modo inicial --data-referencia 2020-02-24
+2026-11-07 21:21:56	p6-etl-gtrends-inicial	12.6s	rc=0	.venv/Scripts/python.exe -m src.main_etl --etapa google_trends --modo inicial --data-referencia 2020-02-24
+2026-11-07 21:22:10	p7-analise-todas	742.0s	rc=0	.venv/Scripts/python.exe -m src.main_analise --etapa todas --data-referencia 2020-02-24
+2026-11-07 21:34:32	p8-verificar-fase5	7.7s	rc=0	.venv/Scripts/python.exe -m src.utils.verificar_fase5
+2026-11-07 21:34:40	p9-verificar-fase6	29.5s	rc=0	.venv/Scripts/python.exe -m src.utils.verificar_fase6
+2026-11-08 00:51:09	impressao-antes	34.3s	rc=0	.venv/Scripts/python.exe -X utf8 /c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-43841b3f0ab6/scratchpad/impressao_dw.py /c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-43841b3f0ab6/scratchpad/evidencias/impressao-antes.json
+2026-11-08 00:51:44	reconciliar-fase8	0.2s	rc=0	.venv/Scripts/python.exe -X utf8 /c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-43841b3f0ab6/scratchpad/reconciliar_fase8.py /c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-43841b3f0ab6/scratchpad/evidencias/impressao-antes.json /c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-43841b3f0ab6/scratchpad/zaza_clean /c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-43841b3f0ab6/scratchpad/evidencias/reconciliacao-fase8.md
+2026-11-08 00:52:00	i1-etl-dimensoes-2	14.3s	rc=0	.venv/Scripts/python.exe -m src.main_etl --etapa dimensoes --data-referencia 2020-02-24
+2026-11-08 00:52:15	i2-etl-factos-incremental-2	27.9s	rc=0	.venv/Scripts/python.exe -m src.main_etl --etapa factos_internos --modo incremental --data-referencia 2020-02-24
+2026-11-08 00:52:43	i3-etl-gtrends-incremental-2	5.4s	rc=0	.venv/Scripts/python.exe -m src.main_etl --etapa google_trends --modo incremental --data-referencia 2020-02-24
+2026-11-08 00:52:49	i4-analise-todas-2	834.5s	rc=0	.venv/Scripts/python.exe -m src.main_analise --etapa todas --data-referencia 2020-02-24
+2026-11-08 01:06:44	i5-impressao-depois	35.6s	rc=0	.venv/Scripts/python.exe /c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-43841b3f0ab6/scratchpad/impressao_dw.py /c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-43841b3f0ab6/scratchpad/evidencias/impressao-depois.json
+2026-11-08 01:07:21	i6-comparar-impressoes	0.3s	rc=0	.venv/Scripts/python.exe /c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-43841b3f0ab6/scratchpad/comparar_impressoes.py /c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-43841b3f0ab6/scratchpad/evidencias/impressao-antes.json /c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-43841b3f0ab6/scratchpad/evidencias/impressao-depois.json
+2026-11-08 01:07:21	i7-git-status-clone-limpo	2.0s	rc=0	git status --short --ignored
+2026-11-08 01:07:24	i8-pytest-idempotente	450.9s	rc=0	.venv/Scripts/python.exe -m pytest -k idempotente -m not lento and not completo -ra -q --durations=10
+2026-11-08 13:14:26	NOTA	-	-	i8-pytest-idempotente foi interrompido pelo Claude Code (pouca memoria no sistema) apos 2 testes; repetido por ficheiro em primeiro plano a seguir.
+2026-11-08 13:14:27	t1-idempotente-f3	83.1s	rc=0	.venv/Scripts/python.exe -m pytest -q -ra tests/test_fase3_factos.py::test_reexecucao_a_mesma_data_e_idempotente
+2026-11-08 13:15:55	t2-idempotente-f4	70.7s	rc=0	.venv/Scripts/python.exe -m pytest -q -ra tests/test_fase4_google_trends.py::test_reexecucao_a_mesma_data_e_idempotente
+2026-11-08 13:17:08	t3-rapida-f0-f1-f2	215.9s	rc=0	.venv/Scripts/python.exe -m pytest -q -ra --durations=10 -m not lento and not completo tests/test_fase0_bases.py tests/test_fase0_config.py tests/test_fase0_docker.py tests/test_fase0_integridade.py tests/test_fase1_origem.py tests/test_fase2_dw.py
+2026-11-08 13:21:02	t4-idempotente-f5	1448.2s	rc=0	.venv/Scripts/python.exe -m pytest -q -ra tests/test_fase5_analise.py::test_reexecucao_e_idempotente
+2026-11-08 13:45:11	t5-rapida-f3	1034.7s	rc=0	.venv/Scripts/python.exe -m pytest -q -ra --durations=5 -m not lento and not completo -k not idempotente tests/test_fase3_factos.py
+2026-11-08 14:03:17	t6-idempotente-f6	909.2s	rc=0	.venv/Scripts/python.exe -m pytest -q -ra tests/test_fase6_previsao.py::test_reexecucao_da_previsao_e_idempotente
+2026-11-08 14:18:26	t7-rapida-f4	189.2s	rc=0	.venv/Scripts/python.exe -m pytest -q -ra --durations=5 -m not lento and not completo -k not idempotente tests/test_fase4_google_trends.py
+2026-11-08 14:22:00	t8-rapida-f5	162.4s	rc=0	.venv/Scripts/python.exe -m pytest -q -ra --durations=5 -m not lento and not completo -k not idempotente tests/test_fase5_analise.py
+2026-11-08 14:24:43	t9-rapida-f6	76.9s	rc=0	.venv/Scripts/python.exe -m pytest -q -ra --durations=5 -m not lento and not completo -k not idempotente tests/test_fase6_previsao.py
+2026-11-08 14:26:17	m1-configurar-metabase	3.8s	rc=0	.venv/Scripts/python.exe -m src.bootstrap.configurar_metabase
+2026-11-08 14:26:21	m2-up-metabase	3.4s	rc=0	/c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-43841b3f0ab6/scratchpad/dcz.sh up -d metabase
+2026-11-08 14:28:28	m3-espera-health	123s	rc=0	curl /api/health ate 200 (maximo 600 s)
+2026-11-08 14:28:32	m4-provisionar	307.2s	rc=0	.venv/Scripts/python.exe -m src.metabase.provisionar
+2026-11-08 14:33:39	m5-verificar-fase7	155.5s	rc=0	.venv/Scripts/python.exe -m src.utils.verificar_fase7
+2026-11-08 14:36:15	m6-provisionar-verificar	123.7s	rc=0	.venv/Scripts/python.exe -m src.metabase.provisionar --verificar
+2026-11-08 14:38:54	m7-metabase-api	0.6s	rc=1	.venv/Scripts/python.exe -X utf8 /c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-43841b3f0ab6/scratchpad/metabase_api.py /c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-43841b3f0ab6/scratchpad/evidencias/metabase-api.md
+2026-11-08 14:38:54	m8-query-execution	2.5s	rc=1	.venv/Scripts/python.exe -X utf8 /c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-43841b3f0ab6/scratchpad/consulta_ro.py metabase_app -q select c.name as cartao, count(*) as n, round(percentile_cont(0.5) within group (order by q.running_time)) as p50_ms, round(percentile_cont(0.95) within group (order by q.running_time)) as p95_ms, max(q.running_time) as max_ms, max(q.result_rows) as linhas from query_execution q left join report_card c on c.id = q.card_id group by c.name order by p95_ms desc nulls last --max 60
+2026-11-08 14:38:57	t10-rapida-f7	223.2s	rc=0	.venv/Scripts/python.exe -m pytest -q -ra --durations=5 -m not lento and not completo tests/test_fase7_metabase.py
+2026-11-08 14:43:05	NOTA	-	-	m7 falhou por PYTHONPATH (script fora da raiz) e m8 por falta de CONNECT em metabase_app (o configurar_metabase do repositorio revoga CONNECT de PUBLIC: ponto forte); corrigidos a seguir.
+2026-11-08 14:43:05	m7-metabase-api	82.1s	rc=0	env PYTHONPATH=. .venv/Scripts/python.exe -X utf8 /c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-43841b3f0ab6/scratchpad/metabase_api.py /c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-43841b3f0ab6/scratchpad/evidencias/metabase-api.md
+2026-11-08 14:44:28	m8a-grant-connect	-	rc=0	docker exec psql: GRANT CONNECT ON DATABASE metabase_app TO auditoria_ro (base isolada)
+2026-11-08 14:44:28	m8-query-execution	2.7s	rc=0	.venv/Scripts/python.exe -X utf8 /c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-43841b3f0ab6/scratchpad/consulta_ro.py metabase_app -q select coalesce(c.name,'(ad hoc)') as cartao, count(*) as n, round(percentile_cont(0.5) within group (order by q.running_time)) as p50_ms, round(percentile_cont(0.95) within group (order by q.running_time)) as p95_ms, max(q.running_time) as max_ms, max(q.result_rows) as linhas from query_execution q left join report_card c on c.id = q.card_id group by c.name order by p95_ms desc nulls last --max 60
+2026-11-08 14:50:10	c1-completo	258.0s	rc=0	.venv/Scripts/python.exe -m pytest -q -ra --durations=5 tests/test_fase3_factos.py::test_carga_completa_reconcilia_com_a_origem
+2026-11-08 14:54:41	c2-completo	287.1s	rc=0	.venv/Scripts/python.exe -m pytest -q -ra --durations=3 tests/test_fase3_factos.py::test_carga_completa_quarentena_e_indicadores
+2026-11-08 14:59:29	c3-completo	769.3s	rc=0	.venv/Scripts/python.exe -m pytest -q -ra --durations=3 tests/test_fase3_factos.py::test_nenhum_passo_incremental_carrega_informacao_futura
+2026-11-08 15:12:32	c4-completo	1032.7s	rc=0	.venv/Scripts/python.exe -m pytest -q -ra --durations=3 tests/test_fase3_factos.py::test_equivalencia_incremental_vs_carga_unica
+2026-11-08 18:12:14	c5-completo	504.4s	rc=1	.venv/Scripts/python.exe -m pytest -q -ra --durations=3 tests/test_fase5_analise.py::test_anomalia_sinaliza_marco_de_2020
+2026-11-08 18:20:16	c5-completo	23.3s	rc=1	.venv/Scripts/python.exe -m pytest -q -ra --durations=3 tests/test_fase5_analise.py::test_anomalia_sinaliza_marco_de_2020
+2026-11-08 18:24:20	NOTA	-	-	As duas linhas c5-completo com rc=1 (18:12 e 18:20) sao um artefacto do auditor: a copia da sessao anterior ainda corria quando foi lancada outra; a segunda fez DROP DATABASE WITH (FORCE) da base temporaria da primeira (erros: database visuelle_dw_teste_f5_covid does not exist / server closed the connection). Nao e defeito do repositorio. Repetido sozinho a seguir.
+2026-11-08 18:24:21	c5-completo	396.2s	rc=0	.venv/Scripts/python.exe -m pytest -q -ra --durations=3 tests/test_fase5_analise.py::test_anomalia_sinaliza_marco_de_2020
+2026-11-08 18:31:42	l1-lento	136.7s	rc=0	.venv/Scripts/python.exe -m pytest -q -ra --durations=3 tests/test_fase1_reimportacao.py::test_recriar_produz_exatamente_o_mesmo_resultado
+2026-11-08 18:33:59	l2-lento	71.9s	rc=0	.venv/Scripts/python.exe -m pytest -q -ra --durations=3 tests/test_fase1_reimportacao.py::test_falha_a_meio_deixa_a_base_como_estava
+2026-11-08 18:57:30	NOTA	-	-	Correcao da nota anterior sobre i8: o shell foi terminado pelo Claude Code, mas o processo pytest continuou e concluiu com 4 passed, 204 deselected em 448 s (evidencias/i8-pytest-idempotente.out). Os 4 testes foram ainda repetidos por ficheiro (t1, t2, t4, t6), todos aprovados.
+2026-11-08 18:58:49	git-status-final	-	rc=0	git status --short --ignored (clone principal): so ficheiros novos em docs/auditoria/
+2026-11-08 18:58:53	dcz-stop	-	rc=0	docker compose -p zaza_auditoria stop (contentores parados; volumes mantidos)

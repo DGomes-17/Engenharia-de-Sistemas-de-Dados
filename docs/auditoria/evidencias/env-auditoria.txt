@@ -1,0 +1,37 @@
+# [AUDITORIA 2026-11-07] copiado de .env.example; alterados: ORIGEM_PORT, DW_PORT, METABASE_PORT, DADOS_ORIGEM_DIR; acrescentado COMPOSE_PROJECT_NAME
+# Configuração do projeto Visuelle (Nuna Lie) — copiar para .env e ajustar.
+# O mesmo ficheiro é usado pelo Docker Compose e pelo código Python (src/config.py).
+# Não versionar o .env (contém credenciais).
+
+# --- Base de dados de origem (sistema operacional simulado) ---
+ORIGEM_DB=visuelle_origem
+ORIGEM_USER=origem
+ORIGEM_PASSWORD=[redigido]
+ORIGEM_HOST=localhost
+ORIGEM_PORT=15434
+
+# --- Data Warehouse ---
+DW_DB=visuelle_dw
+DW_USER=dw
+DW_PASSWORD=[redigido]
+DW_HOST=localhost
+DW_PORT=15433
+
+# --- Metabase (Fase 7) — opcionais; estes são os valores por omissão (só para desenvolvimento local) ---
+METABASE_PORT=13000
+# utilizador PostgreSQL só de leitura usado pelo Metabase para consultar o DW
+METABASE_LEITURA_USER=metabase_leitura
+METABASE_LEITURA_PASSWORD=[redigido]
+# base e utilizador onde o Metabase guarda os seus metadados (no servidor do DW)
+METABASE_APP_DB=metabase_app
+METABASE_APP_USER=metabase_app
+METABASE_APP_PASSWORD=[redigido]
+# administrador do Metabase criado na 1.ª configuração
+METABASE_ADMIN_EMAIL=admin@nunalie.local
+METABASE_ADMIN_PASSWORD=[redigido]
+
+# --- Fontes de dados ---
+# Pasta com os CSV originais do Visuelle 2.0 (lida, nunca alterada).
+# Caminho relativo à raiz do projeto ou absoluto.
+DADOS_ORIGEM_DIR=C:\Users\al80884\OneDrive - UTAD\Documentos\MESTRADO\minho\1ºANO\1ºSemestre\ESD\TP\visuelle2
+COMPOSE_PROJECT_NAME=zaza_auditoria

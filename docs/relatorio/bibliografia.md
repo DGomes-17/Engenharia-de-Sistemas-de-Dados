@@ -67,7 +67,7 @@ Universidade do Minho. (2026b). *Materiais das aulas práticas PL01 a PL04* [Uni
 | Grupo de trabalho NextByte (s.d.) | Caps. 3 (3.2) e 9 (9.5) |
 | Humatics Lab (s.d.) | Cap. 2 (2.4) |
 | Hyndman e Koehler (2006) | Cap. 7 (Tabela 7.12, MASE) |
-| Kimball e Ross (2013) | Cap. 5 (5.5) |
+| Kimball e Ross (2013) | Caps. 4 (4.1) e 5 (5.5) |
 | McKinney (2010) | Cap. 8 (Tabela 8.2) |
 | Metabase (s.d.-a) — documentação | Cap. 8 (Tabela 8.2) |
 | Metabase (s.d.-b) — licença | Cap. 2 (2.1) |
@@ -79,6 +79,6 @@ Universidade do Minho. (2026b). *Materiais das aulas práticas PL01 a PL04* [Uni
 | Skenderi et al. (2022) | Caps. 1 e 2 |
 | Universidade do Minho (s.d.) | Cap. 3 (3.2) |
 | Universidade do Minho (2026a) | Caps. 1 (1.6) e 3 (3.2) |
-| Universidade do Minho (2026b) | Caps. 3 (3.2), 4 (4.1) e 6 (6.7) |
+| Universidade do Minho (2026b) | Caps. 3 (3.2), 4 (4.2) e 6 (6.7) |
 
 A documentação interna do projeto não entra na bibliografia. É citada pelo caminho no repositório e listada nos anexos.
