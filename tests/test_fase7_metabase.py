@@ -33,7 +33,8 @@ CONSULTAS = ler_consultas()
 MODELOS_ATRIBUTO = FILTROS["modelo"]["valores"]
 MODELOS_PRODUTO = FILTROS["modelo_produto"]["valores"]
 OMISSAO = {"tipo": "categoria", "atributo": None, "desde": None, "ate": None, "categoria": None,
-           "modelo_produto": "P_M2_TALOES", "horizonte": 1, "modelo": "A_MOMENTUM", "periodo": "2019"}
+           "modelo_produto": "P_M2_TALOES", "horizonte": 1, "modelo": "A_MOMENTUM", "periodo": "2019",
+           "loja": None, "semana": date(2019, 10, 28)}                            # D-12 (dashboard 7)
 
 
 def _cartoes():
@@ -43,9 +44,20 @@ def _cartoes():
 # ====================================================================== 1. especificação
 def test_todas_as_consultas_estao_num_dashboard_e_vice_versa():
     usadas = [c["chave"] for _, c in _cartoes()]
-    assert len(usadas) == len(set(usadas)) == len(CONSULTAS) == 43                 # 40 + 3 da auditoria (M1)
+    assert len(usadas) == len(set(usadas)) == len(CONSULTAS) == 47                 # 40 + 3 da auditoria (M1) + 4 da D-12
     assert set(usadas) == set(CONSULTAS)
-    assert [d["requisito"] for d in DASHBOARDS] == [f"RSD{i}" for i in range(1, 7)]
+    assert [d["requisito"] for d in DASHBOARDS] == [f"RSD{i}" for i in range(1, 8)]
+
+
+def test_perfis_cobrem_os_dashboards_sem_repetir_contas():
+    """D-12: cada perfil tem uma conta própria e só requisitos que existem; cada dashboard tem pelo menos um perfil."""
+    from src.metabase.dashboards import PERFIS
+    requisitos = {d["requisito"] for d in DASHBOARDS}
+    assert len({p["email"] for p in PERFIS}) == len({p["nome"] for p in PERFIS}) == len(PERFIS) == 7
+    assert all(set(p["requisitos"]) <= requisitos and p["email"].endswith("@zaza.local") for p in PERFIS)
+    assert set().union(*(set(p["requisitos"]) for p in PERFIS)) == requisitos
+    planeamento = next(p for p in PERFIS if p["nome"] == "Planeamento e reposição")
+    assert "RSD7" in planeamento["requisitos"]
 
 
 def test_filtros_ligados_as_variaveis_e_com_valor_por_omissao():
@@ -100,6 +112,7 @@ def test_textos_explicam_fontes_validade_e_google_trends():
     assert "não é validação independente" in textos["RSD4"] and "Exploratório vs DW" in textos["RSD4"]
     assert "Não é comparável" in textos["RSD3"] and "1, 4 ou 8 semanas" in textos["RSD3"]
     assert "Limitações dos dados" in textos["RSD6"] and "não há alertas atuais" in textos["RSD2"]
+    assert "sem identificadores de clientes" in textos["RSD7"] and "nunca se somam" in textos["RSD7"]
 
 
 # ====================================================================== 2. DW com o utilizador só de leitura
@@ -295,6 +308,26 @@ def test_taloes_e_relatorio_separados_e_iguais_aos_factos(leitura, dw):
 
 
 @pytest.mark.integracao
+def test_vista_loja_semana_reconcilia_com_os_factos(leitura, dw):
+    """D-12: uma linha por loja e semana, as mesmas somas dos factos, nenhuma coluna de cliente; os produtos em
+    alerta são produtos com atividade na loja (vendidos ou repostos)."""
+    colunas = {r[0] for r in dw.connect().execute(text(
+        "SELECT column_name FROM information_schema.columns WHERE table_schema = 'dw' AND table_name = 'vw_loja_semana'"))}
+    assert "loja_id" in colunas and not [c for c in colunas if "cliente" in c or c.endswith("_key")]
+    with leitura.connect() as c:
+        linhas, chaves, vendidas, repostas, incoerentes = c.execute(text("""
+            SELECT count(*), count(DISTINCT (loja_id, semana)), sum(unidades_vendidas), sum(unidades_repostas),
+                   count(*) FILTER (WHERE produtos_em_alerta > produtos_vendidos + produtos_repostos)
+            FROM dw.vw_loja_semana""")).one()
+    assert linhas == chaves and incoerentes == 0
+    assert vendidas == um(dw, """SELECT sum(unidades_fidelizadas) FROM dw.fact_compra
+                                 WHERE NOT cliente_anomalo AND NOT fora_periodo AND loja_key > 0""")
+    assert repostas == um(dw, "SELECT sum(unidades_repostas) FROM dw.fact_reposicao WHERE NOT fora_periodo AND loja_key > 0")
+    _, alertas = correr(leitura, "l_alertas")
+    assert alertas and alertas[0][1] > 0                      # na semana por omissão há lojas com produtos em alerta
+
+
+@pytest.mark.integracao
 def test_qualidade_igual_ao_controlo(leitura, dw):
     assert correr(leitura, "q_por_resolver")[1][0][0] == um(dw, "SELECT count(*) FROM ctl.quarentena")
     assert correr(leitura, "q_referencia")[1][0][0] == date(2020, 2, 24)
@@ -344,11 +377,37 @@ def test_metabase_ligado_ao_dw_so_de_leitura(api):
 
 
 @pytest.mark.metabase
-def test_seis_dashboards_criados_e_todos_os_cartoes_com_dados(api):
+def test_sete_dashboards_criados_e_todos_os_cartoes_com_dados(api):
     from src.metabase.provisionar import verificar
     resultados = verificar(api)
     dashboards = {r[0] for r in resultados}
     assert dashboards == {d["nome"] for d in DASHBOARDS}
-    assert len(resultados) == len(_cartoes()) == 43
+    assert len(resultados) == len(_cartoes()) == 47
     falhas = [r for r in resultados if r[3] != "completed" or not r[2]]
     assert falhas == []
+
+
+@pytest.mark.metabase
+def test_cada_perfil_ve_so_os_seus_dashboards(api):
+    """D-12: cada utilizador de demonstração entra, vê só os dashboards do seu perfil (Tabela 4.10) e corre os
+    cartões deles; um dashboard de fora do perfil é recusado."""
+    from src.metabase.dashboards import PERFIS
+    from src.metabase.provisionar import Api, ErroMetabase
+    ids = {i["name"]: i["id"] for i in _lista(api.get("/api/search?models=dashboard"))}
+    nomes = {d["requisito"]: d["nome"] for d in DASHBOARDS}
+    for p in PERFIS:
+        u = Api(MB.url)
+        u.sessao = u.post("/api/session", {"username": p["email"], "password": MB.demo_password})["id"]
+        vistos = {i["name"] for i in _lista(u.get("/api/search?models=dashboard"))}
+        assert vistos == {nomes[k] for k in p["requisitos"]}, p["nome"]
+        d = u.get(f"/api/dashboard/{ids[nomes[p['requisitos'][0]]]}")
+        dc = next(x for x in d.get("dashcards", []) if x.get("card_id"))           # filtros: os valores por omissão
+        r = u.post(f"/api/dashboard/{d['id']}/dashcard/{dc['id']}/card/{dc['card_id']}/query", {"parameters": []})
+        assert r.get("status") == "completed", (p["nome"], r.get("error"))
+        for k in sorted(set(nomes) - set(p["requisitos"]))[:1]:
+            with pytest.raises(ErroMetabase, match="403"):
+                u.get(f"/api/dashboard/{ids[nomes[k]]}")
+
+
+def _lista(r):
+    return r.get("data", r) if isinstance(r, dict) else r

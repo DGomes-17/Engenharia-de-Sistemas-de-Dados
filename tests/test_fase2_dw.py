@@ -114,6 +114,9 @@ RAW_FASE9, STG_FASE9 = {"reviews_amazon", "produtos_amazon"}, {"produtos_amazon"
 DW_FASE9, ML_FASE9 = {"fact_opiniao_atributo", "vw_opiniao_atributo"}, {"comparacao_reviews"}
 # Acrescentadas pela decisão D-03 (13_avaliacao_alertas.sql): avaliação dos alertas, regenerada pela análise
 ML_D03 = {"antecedencia_deteccao", "curva_espera_deteccao", "persistencia_alertas"}
+# Acrescentada pela decisão D-12 (15_vista_loja_semana.sql): vista loja x semana para o dashboard 7 (a D-09, com o
+# 14, só acrescentou colunas)
+DW_D12 = {"vw_loja_semana"}
 
 
 def test_tabelas_de_controlo(dw):
@@ -131,9 +134,9 @@ def test_tabelas_raw_e_stg_das_dimensoes(dw):
 def test_as_cinco_dimensoes_e_so_os_factos_implementados(dw):
     """Fase 2: 5 dimensões. Fase 3: + 3 factos internos. Fase 4: + fact_interesse_pesquisa. Fase 5: + 2 factos
     analíticos e as tabelas ml (o plano prevê 6 factos no total). Fase 9: + fact_opiniao_atributo (ADR-0019).
-    Mais nenhum."""
+    D-12: + a vista vw_loja_semana. Mais nenhum."""
     assert _tabelas(dw, "dw") == {"dim_data", "dim_produto", "dim_loja", "dim_atributo", "dim_modelo"} \
-        | FACTOS_FASE3 | FACTOS_FASE4 | FACTOS_FASE5 | DW_FASE6 | DW_FASE7 | DW_FASE9
+        | FACTOS_FASE3 | FACTOS_FASE4 | FACTOS_FASE5 | DW_FASE6 | DW_FASE7 | DW_FASE9 | DW_D12
     assert _tabelas(dw, "ml") == ML_FASE5 | ML_FASE6 | ML_FASE9 | ML_D03
 
 

@@ -39,8 +39,8 @@ def main() -> int:
             um = lambda sql, **p: c.execute(text(sql), p).scalar_one()
             print(f"Base: {um('SELECT current_database()')} em {cfg.dw.host}:{cfg.dw.porta}\n")
             verificar("1. script 11 aplicado", "11_vistas_bi.sql" in {r[0] for r in c.execute(text("SELECT nome FROM ctl.script_sql"))}, True)
-            verificar("1. vistas do esquema dw (Fases 6 e 7; a da Fase 9 não conta)", um(
-                "SELECT count(*) FROM pg_views WHERE schemaname = 'dw' AND viewname <> 'vw_opiniao_atributo'"), 7)
+            verificar("1. vistas do esquema dw (Fases 6 e 7 e D-12; a da Fase 9 não conta)", um(
+                "SELECT count(*) FROM pg_views WHERE schemaname = 'dw' AND viewname <> 'vw_opiniao_atributo'"), 8)
             verificar("1. papel só de leitura (sem super, createdb, createrole; leitura por omissão)", um("""
                 SELECT NOT rolsuper AND NOT rolcreatedb AND NOT rolcreaterole AND rolcanlogin
                        AND 'default_transaction_read_only=on' = ANY(rolconfig) FROM pg_roles WHERE rolname = :r""",
@@ -49,7 +49,8 @@ def main() -> int:
                 SELECT n.nspname || '.' || k.relname FROM pg_class k JOIN pg_namespace n ON n.oid = k.relnamespace
                 WHERE n.nspname IN ('dw', 'raw', 'stg', 'ml', 'ctl', 'public') AND k.relkind IN ('r', 'v', 'm', 'p')
                   AND has_table_privilege(:r, k.oid, 'SELECT')"""), {"r": mb.leitura.utilizador})}
-            verificar("1. SELECT só nos 14 objetos analíticos do esquema dw", permitidos == {f"dw.{o}" for o in OBJETOS_LEITURA}, True)
+            verificar(f"1. SELECT só nos {len(OBJETOS_LEITURA)} objetos analíticos do esquema dw",
+                      permitidos == {f"dw.{o}" for o in OBJETOS_LEITURA}, True)
             verificar("1. privilégios de escrita do papel só de leitura", um("""
                 SELECT count(*) FROM pg_class k JOIN pg_namespace n ON n.oid = k.relnamespace
                 WHERE n.nspname IN ('dw', 'raw', 'stg', 'ml', 'ctl') AND k.relkind IN ('r', 'p')
@@ -66,7 +67,7 @@ def main() -> int:
                     q = consultas[cartao["chave"]]
                     if not executar(c, q, {**{v: None for v in q.variaveis}, **valores})[1]:
                         vazias.append(q.chave)
-        verificar(f"2. consultas dos dashboards com dados (utilizador {mb.leitura.utilizador})", (len(consultas), vazias), (43, []))
+        verificar(f"2. consultas dos dashboards com dados (utilizador {mb.leitura.utilizador})", (len(consultas), vazias), (47, []))
     finally:
         dw.dispose()
         leitura.dispose()
@@ -87,7 +88,21 @@ def main() -> int:
     cartoes = verificar_cartoes(api)
     verificar("3. dashboards no Metabase", sorted({r[0] for r in cartoes}), sorted(d["nome"] for d in DASHBOARDS))
     verificar("3. cartões executados no Metabase com dados", (len(cartoes), [r[1] for r in cartoes if r[3] != "completed" or not r[2]]),
-              (43, []))
+              (47, []))
+    from src.metabase.dashboards import PERFIS
+    nomes = {d["requisito"]: d["nome"] for d in DASHBOARDS}
+    erradas = []
+    for p in PERFIS:                              # D-12: cada utilizador de demonstração vê só os seus dashboards
+        sessao = Api(mb.url)
+        try:
+            sessao.sessao = sessao.post("/api/session", {"username": p["email"], "password": mb.demo_password})["id"]
+            r = sessao.get("/api/search?models=dashboard")
+            vistos = {i["name"] for i in (r.get("data", r) if isinstance(r, dict) else r)}
+        except ErroMetabase:
+            vistos = None
+        if vistos != {nomes[k] for k in p["requisitos"]}:
+            erradas.append(p["nome"])
+    verificar(f"3. perfis: cada um dos {len(PERFIS)} utilizadores de demonstração vê só os seus dashboards", erradas, [])
     props = api.get("/api/session/properties")
     verificar("3. partilha pública desativada", props.get("enable-public-sharing"), False)
     admin = next(g["id"] for g in api.get("/api/permissions/group") if g.get("magic_group_type") == "admin")
