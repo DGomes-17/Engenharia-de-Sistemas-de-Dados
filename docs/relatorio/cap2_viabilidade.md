@@ -60,13 +60,12 @@ Estes números indicam que o volume do Visuelle 2.0 não exige infraestrutura di
 
 ### O que falta para produção
 
-O protótipo demonstra a viabilidade técnica da cadeia completa: fontes, integração, *data warehouse*, modelos e dashboards. Não demonstra a operação contínua. Para produção faltariam, pelo menos (Capítulo 4):
+O protótipo demonstra a viabilidade técnica da cadeia completa: fontes, integração, *data warehouse*, modelos e dashboards. Também foi recriado do zero, a partir dos scripts e incluindo o Metabase, num ambiente isolado (Capítulo 8). Não demonstra a operação contínua. Para produção faltariam, pelo menos (Capítulo 4):
 - **ligação a sistemas reais:** a carga incremental é simulada sobre ficheiros históricos e não usa captura de alterações (CDC);
 - **agendamento e notificação de falhas** (RO7);
 - **monitorização do desempenho dos modelos e decisão de retreinos** (RM7);
 - **cópias de segurança e servidor próprio para os metadados do Metabase** (RM8);
-- **versionamento dos modelos treinados** (RM9);
-- **recriação do sistema completo num ambiente isolado, incluindo o Metabase** (RM1, parcial). A cadeia de dados e análise já foi reproduzida de ponta a ponta a partir de bases vazias, no ambiente de desenvolvimento (Capítulo 8).
+- **versionamento dos modelos treinados** (RM9).
 
 **Conclusão:** tecnicamente viável como protótipo. Em produção, é plausível com a mesma pilha tecnológica, mas depende dos pontos acima e de fontes reais da empresa.
 

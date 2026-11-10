@@ -179,6 +179,5 @@
 - **Evidência:** `docs/relatorio/cap4_requisitos.md` (nota no topo, secções 4.1 e 4.2).
 
 **38. Que requisitos Must não estão cumpridos?**
-- **Resposta:** dois estão parciais: RC8 (proteção de dados: falta a política de retenção e os pedidos de eliminação, propostas para produção) e RM1 (recriar o sistema por scripts). A auditoria recriou também o Metabase numa stack isolada, por isso o RM1 pode passar a implementado (C2c-01).
-- **Evidência:** cap. 4, Tabela 4.12; secção 3 do relatório da auditoria.
-- **Falta:** corrigir o estado do RM1 (C2c-01).
+- **Resposta:** um está parcial: RC8 (proteção de dados), porque a política de retenção e os pedidos de eliminação ficam como propostas para produção. O RM1 (recriar o sistema por scripts) passou a implementado: a auditoria recriou o sistema completo, incluindo o Metabase, num clone limpo em Windows, numa stack Docker Compose isolada.
+- **Evidência:** cap. 4, Tabela 4.12; cap. 8, Tabela 8.9; secção 3 do relatório da auditoria.

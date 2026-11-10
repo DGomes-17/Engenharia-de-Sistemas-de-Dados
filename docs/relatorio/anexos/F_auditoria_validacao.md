@@ -81,7 +81,7 @@ A comparação foi feita com o DW de referência desse ambiente, **não** com o 
 | Quarentena | mesmo conteúdo; só o identificador interno difere |
 | 14 tabelas com diferenças | todas técnicas ou de histórico: registo de execuções, deteções e erros de desenvolvimento; modo de aplicação dos ficheiros SQL; cópias da Fase 2 anteriores a I31; tabelas `stg` transitórias |
 
-**Conclusão:** a cadeia de dados e análise foi reproduzida de raiz, com resultados de negócio iguais. O Metabase não foi recriado num ambiente isolado, por isso o requisito RM1 mantém-se **parcial**.
+**Conclusão:** a cadeia de dados e análise foi reproduzida de raiz, com resultados de negócio iguais. O Metabase não foi recriado nesta validação, mas foi-o depois, na auditoria de 07–08/11/2026: num clone limpo em Windows, numa stack Docker Compose isolada (Capítulo 8). O requisito RM1 passou a implementado.
 
 ## F.3 Material no repositório
 

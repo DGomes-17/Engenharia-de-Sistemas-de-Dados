@@ -163,7 +163,7 @@ As colunas "Estado" e "Evidência" ligam cada requisito ao que existe no reposit
 
 | ID | Requisito | Prioridade | Estado | Evidência |
 |---|---|---|---|---|
-| RM1 | Recriar o sistema a partir dos scripts | Must | **parcial** | criação por scripts (`criar_dw`, `importar_origem`, `provisionar`); cadeia de dados e análise reproduzida de ponta a ponta a partir de bases vazias, igual ao DW principal nos dados de negócio (ambiente de desenvolvimento, 31/10/2026; Capítulo 8). Falta recriar o Metabase num ambiente isolado |
+| RM1 | Recriar o sistema a partir dos scripts | Must | implementado | criação por scripts (`criar_dw`, `importar_origem`, `configurar_metabase`, `provisionar`); cadeia de dados e análise reproduzida a partir de bases vazias (ambiente de desenvolvimento, 31/10/2026); sistema completo, incluindo o Metabase, recriado num clone limpo em Windows, numa stack Docker Compose isolada (auditoria de 07–08/11/2026; Capítulo 8) |
 | RM2 | Evoluir o esquema do DW sem o recriar | Should | implementado | `criar_dw --atualizar`; registo em `ctl.script_sql`; teste de atualização |
 | RM3 | Manter os dashboards como código | Should | implementado | `database/queries/`, `src/metabase/`; provisionamento idempotente |
 | RM4 | Ter testes de aceitação automáticos para cada fase | Must | implementado | 201 testes aprovados no computador do grupo; `verificar_faseN` |
@@ -252,12 +252,11 @@ A Tabela 4.12 resume o estado dos 32 requisitos. O detalhe de cada um, com a evi
 | RSD | 6 | 6 | 0 | 0 |
 | RO | 8 | 6 | 1 (RO8) | 1 (RO7) |
 | RC | 9 | 8 | 1 (RC8) | 0 |
-| RM | 9 | 5 | 1 (RM1) | 3 (RM7, RM8, RM9) |
-| **Total** | **32** | **25** | **3** | **4** |
+| RM | 9 | 6 | 0 | 3 (RM7, RM8, RM9) |
+| **Total** | **32** | **26** | **2** | **4** |
 
-Todos os requisitos **Must** estão implementados, exceto dois, que estão parciais:
+Todos os requisitos **Must** estão implementados, exceto um, que está parcial:
 - **RC8:** a política de retenção e os pedidos de eliminação ficam como proposta para produção.
-- **RM1:** a cadeia de dados e análise foi reproduzida de ponta a ponta a partir de bases vazias (Capítulo 8). Falta recriar o Metabase e os dashboards num ambiente isolado.
 
 Os requisitos não implementados têm todos prioridade Could e fazem sentido apenas num sistema em produção.
 

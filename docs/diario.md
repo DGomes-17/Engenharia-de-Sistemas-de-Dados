@@ -147,3 +147,40 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
   - rever e integrar o PR #1 (D-11);
   - escrever os cap. 5–7 e 9 e acrescentar Hou et al. (2024) à bibliografia (semana de 30/11);
   - criar `docs/rastreabilidade.md`.
+
+## 2026-11-10 (continuação) — Análise do enunciado e PR de higiene
+
+- **Feito:**
+  - **Análise do enunciado:**
+    - Diogo Borges juntou o PDF à pasta da UC. É o mesmo que a auditoria usou: o SHA-256 é igual ao da cópia em `TP/Propostas_Tema_TP/`.
+    - Cada exigência foi confrontada com o repositório. O sistema cumpre todas as exigências técnicas; o que falta está no relatório.
+    - Lacunas novas:
+      - o enunciado pede a identificação dos «cenários aplicacionais», que o relatório não faz;
+      - duas frases ficaram falsas com a P-01: o cap. 5 (l. 59) diz que não há fontes semiestruturadas e o cap. 3 (l. 159) que o MongoDB ficou de fora.
+  - **PR de higiene** (ramo `higiene-repositorio`):
+    - `.gitattributes`: LF no repositório e `*.sh` sempre em LF;
+    - `.gitignore` alargado (A4-02): nada em `data/` entra no Git, exceto o README, os manifestos e os `.gitkeep`; arquivos, cópias de `visuelle2/` e imagens fora de `docs/` ficam de fora;
+    - `data/landing/gtrends/.gitkeep` (B-01);
+    - o enunciado em `docs/enunciado/` (C1-06);
+    - o PDF e o DOCX do relatório provisório saíram do índice e foram publicados na release `v0.1-relatorio-provisorio` (D-06);
+    - o RM1 passou a implementado (C2c-01).
+      - Sítios atualizados: os cap. 2, 3, 4, 8 e 9, o anexo F, as notas, a pergunta 38 e uma nota datada em `validacao_e2e.md`.
+      - Evidência: a reprodução da auditoria de 07–08/11, num clone limpo em Windows e numa stack Compose isolada, com o Metabase e 208/208 testes.
+- **Decisões:**
+  - O modelo do relatório chega mais tarde, porque o docente ainda não o disponibilizou; avança-se com o que não depende dele.
+  - As tarefas opcionais (D-07, D-08, D-09, D-12 e o *hook* de pré-commit) mantêm-se no plano. O projeto está adiantado e, ao ritmo atual, devem ser feitas (Diogo Borges).
+- **Decisões menores:**
+  - o ramo de higiene parte do ramo do PR #1, que ainda não está integrado, e o PR novo di-lo;
+  - a Tabela 8.9 passa a ter uma coluna por reprodução (31/10 e 07–08/11);
+  - em `validacao_e2e.md`, documento datado, o texto original fica e entra uma nota datada.
+- **Testes e resultado:**
+  - `git check-ignore` em 16 casos, todos como esperado;
+  - o índice só tem LF, por isso o `.gitattributes` não altera nenhum ficheiro;
+  - num clone novo do ramo, configurado como diz o README, `tests/test_fase0_config.py` deu 15 passed. Num clone do `main`, o teste de estrutura falhava.
+  - O código Python não mudou.
+- **Próximos passos:**
+  - integrar o PR #1 e depois o PR de higiene;
+  - aprovar os ADR retroativos, a partir da tabela de resumo;
+  - criar `docs/rastreabilidade.md` a partir do enunciado;
+  - D-03, D-02 e as tarefas opcionais;
+  - relatório (S2–S4): cenários aplicacionais, ZAZA, big data e a nova fonte nos cap. 3 e 5.
