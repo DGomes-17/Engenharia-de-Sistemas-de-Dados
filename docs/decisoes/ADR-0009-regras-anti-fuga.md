@@ -1,6 +1,6 @@
-# ADR-R-0009 — Regras anti-fuga de informação como regra de desenho testada
+# ADR-0009 — Regras anti-fuga de informação como regra de desenho testada
 
-**Estado:** Proposta (rascunho retroativo da auditoria de 2026-11-08) · **Data:** 2026-11-08 · **Decisores:** grupo ZAZA (a confirmar; registada em `docs/decisoes.md` como C1, D7, I21, I23, I54, I61, I62)
+**Estado:** Aceite a 2026-11-10 por Diogo Borges (rascunho retroativo da auditoria de 2026-11-08) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como C1, D7, I21, I23, I54, I61, I62)
 
 ## Contexto
 

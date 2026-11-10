@@ -10,19 +10,19 @@ Como usar:
 
 | ADR | Decisão | Origem | Estado | Depende de |
 |---|---|---|---|---|
-| [ADR-R-0001](ADR-R-0001-dois-servidores-postgresql.md) | Dois servidores PostgreSQL (origem simulada e DW) sem ligação direta | D1, D3, I15 | Proposta | — |
-| [ADR-R-0002](ADR-R-0002-modelo-dimensional-e-camadas.md) | Modelo dimensional e camadas raw/stg/dw/ml/ctl num só PostgreSQL | I5, I16, I19, I20, I28 | Proposta | — |
+| [ADR-0001](../../decisoes/ADR-0001-dois-servidores-postgresql.md) | Dois servidores PostgreSQL (origem simulada e DW) sem ligação direta | D1, D3, I15 | **Aceite** (2026-11-10) | — |
+| [ADR-0002](../../decisoes/ADR-0002-modelo-dimensional-e-camadas.md) | Modelo dimensional e camadas raw/stg/dw/ml/ctl num só PostgreSQL | I5, I16, I19, I20, I28 | **Aceite** (2026-11-10) | — |
 | [ADR-R-0003](ADR-R-0003-ambito-das-fontes.md) | Só fontes estruturadas; exclusão de imagens, meteorologia, reviews e stfore | D2, D8, D9, D10 | Proposta, a rever | D-01 |
-| [ADR-R-0004](ADR-R-0004-google-trends-fonte-externa.md) | Google Trends como fonte externa estruturada e descritiva | D2, I40–I48, I54, I61 | Proposta | — |
+| [ADR-0004](../../decisoes/ADR-0004-google-trends-fonte-externa.md) | Google Trends como fonte externa estruturada e descritiva | D2, I40–I48, I54, I61 | **Aceite** (2026-11-10) | — |
 | [ADR-R-0005](ADR-R-0005-carga-incremental-simulada.md) | Carga incremental simulada por data de referência em vez de CDC/streaming | D6, I17, I30, I32, I75 | Proposta, a rever | D-02 |
-| [ADR-R-0006](ADR-R-0006-grao-dos-factos.md) | Grão dos factos, membros especiais e um só facto de previsões com dois níveis | C3, I19–I21, I35, I36, I59 | Proposta | — |
-| [ADR-R-0007](ADR-R-0007-taloes-como-medida-de-procura.md) | Talões de clientes fidelizados como medida da procura; relatório fora dos modelos | C1, D8, I35, I53, I66 | Proposta | — |
-| [ADR-R-0008](ADR-R-0008-par-ativo-e-lancamento.md) | Par ativo e data de lançamento: 1.ª reposição + 7 dias, 12 semanas | C2, I22, I51, I52 | Proposta | — |
-| [ADR-R-0009](ADR-R-0009-regras-anti-fuga.md) | Regras anti-fuga de informação como regra de desenho testada | C1, D7, I54, I61, I62 | Proposta | — |
+| [ADR-0006](../../decisoes/ADR-0006-grao-dos-factos.md) | Grão dos factos, membros especiais e um só facto de previsões com dois níveis | C3, I19–I21, I35, I36, I59 | **Aceite** (2026-11-10) | — |
+| [ADR-0007](../../decisoes/ADR-0007-taloes-como-medida-de-procura.md) | Talões de clientes fidelizados como medida da procura; relatório fora dos modelos | C1, D8, I35, I53, I66 | **Aceite** (2026-11-10) | — |
+| [ADR-0008](../../decisoes/ADR-0008-par-ativo-e-lancamento.md) | Par ativo e data de lançamento: 1.ª reposição + 7 dias, 12 semanas | C2, I22, I51, I52 | **Aceite** (2026-11-10) | — |
+| [ADR-0009](../../decisoes/ADR-0009-regras-anti-fuga.md) | Regras anti-fuga de informação como regra de desenho testada | C1, D7, I54, I61, I62 | **Aceite** (2026-11-10) | — |
 | [ADR-R-0010](ADR-R-0010-detecao-precoce-por-produto.md) | Deteção precoce por produto aos 14 dias e alerta pelo percentil 90 do treino | I53, I55, I56, I73 | Proposta, a completar | D-03 |
 | [ADR-R-0011](ADR-R-0011-previsao-e-protocolo-de-avaliacao.md) | Previsão por atributo e protocolo de avaliação | I59–I65 | Proposta | D-09 |
-| [ADR-R-0012](ADR-R-0012-metabase-como-visualizacao.md) | Metabase como camada de visualização | D3, I67–I71, I74 | Proposta | D-05 |
-| [ADR-R-0013](ADR-R-0013-qualidade-e-quarentena.md) | Catálogo Q01–Q10, quarentena e clientes anómalos por lista fechada | I13, I18, I29, I37, I43, I44 | Proposta | — |
+| [ADR-0012](../../decisoes/ADR-0012-metabase-como-visualizacao.md) | Metabase como camada de visualização | D3, I67–I71, I74 | **Aceite** (2026-11-10) | D-05 |
+| [ADR-0013](../../decisoes/ADR-0013-qualidade-e-quarentena.md) | Catálogo Q01–Q10, quarentena e clientes anómalos por lista fechada | I13, I18, I29, I37, I43, I44 | **Aceite** (2026-11-10) | — |
 | [ADR-R-0014](ADR-R-0014-dados-e-binarios-no-git.md) | Dados fora do Git com manifesto SHA-256; binários do relatório no Git | D5, I11, I41 | Proposta, a rever | D-06 |
 | [ADR-R-0015](ADR-R-0015-ambiente-de-execucao.md) | Python 3.14, dependências em intervalos, um só .env, portas e nomes fixos | I1–I4, I67 | Proposta, a rever | D-07 |
 | [ADR-R-0016](ADR-R-0016-estrategia-de-testes.md) | Testes de aceitação por fase contra as bases reais | D4, I38 | Proposta, a completar | D-08 |

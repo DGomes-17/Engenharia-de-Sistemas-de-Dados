@@ -115,7 +115,7 @@ Detalhe das opções na secção 9 de `docs/auditoria/2026-11-08-auditoria-inici
 | D-02 | Velocidade demonstrada em micro-lotes com o ETL existente (data de referência a avançar), sem Kafka | script de demonstração + enquadramento dos 5 V |
 | D-03 | Manter a deteção por produto e medir a antecedência; avaliar os alertas por z-score | métricas novas + texto do cap. 7 |
 | D-04 | Renomear para ZAZA só na narrativa e na interface; manter os identificadores técnicos | glossário ZAZA / Nuna Lie / Visuelle 2.0 |
-| D-05 | Manter o Metabase; documentar o pgAdmin desktop para inspeção | ADR-R-0012 + README |
+| D-05 | Manter o Metabase; documentar o pgAdmin desktop para inspeção | feito a 2026-11-10: ADR-0012 aceite e ligação do pgAdmin no README |
 | D-06 | PDF e DOCX do relatório fora do Git (releases) | feito a 2026-11-10: os dois ficheiros saíram do índice e estão na release `v0.1-relatorio-provisorio` (PR de higiene) |
 | D-07 | `requirements.lock`, portas fora das dos laboratórios, sem `container_name` | PR de ambiente |
 | D-08 | Testes unitários com dados sintéticos + CI | marcador `unitario` + workflow |
@@ -135,5 +135,5 @@ Responsável de todas: Diogo Borges (decisão de 2026-11-09).
 | Plano de levantamento de requisitos, geral e por processo (C2a-01) | único achado Alto de conteúdo do relatório | feito a 2026-11-09 (cap. 4, secção 4.1; capítulo renumerado) |
 | Materiais da defesa por componente: notas, perguntas difíceis, roteiro da demonstração (N-01) | o outro achado Alto: a defesa oral | materiais feitos a 2026-11-09 (`docs/apresentacao/`); falta o estudo e os ensaios |
 | Pedir ao docente o modelo do relatório e se espera fontes semi/não estruturadas | pode confirmar o âmbito da P-01 | o modelo ainda não está pronto: o docente vai disponibilizá-lo mais tarde (informação de 2026-11-10); a P-01 já cumpre o mínimo do enunciado, que pede uma fonte de natureza distinta |
-| Aprovar os ADR sem dependências (0001, 0002, 0004, 0006–0009, 0013) | base da explicação nos capítulos | por fazer |
+| Aprovar os ADR sem dependências (0001, 0002, 0004, 0006–0009, 0013) | base da explicação nos capítulos | feito a 2026-11-10: aceites estes 8 e o 0012, em `docs/decisoes/`, com notas da Fase 9 no 0002, 0006, 0012 e 0013 |
 | PR de higiene e corrigir o estado «RM1 parcial» (C2c-01) | baratos e sem risco | feito a 2026-11-10: `.gitattributes`, `.gitignore` alargado (A4-02), `.gitkeep` do Google Trends (B-01), enunciado em `docs/enunciado/` (C1-06), relatório provisório numa release (D-06); RM1 implementado nos cap. 2, 3, 4, 8 e 9 |

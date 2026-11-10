@@ -167,6 +167,12 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
       - Sítios atualizados: os cap. 2, 3, 4, 8 e 9, o anexo F, as notas, a pergunta 38 e uma nota datada em `validacao_e2e.md`.
       - Evidência: a reprodução da auditoria de 07–08/11, num clone limpo em Windows e numa stack Compose isolada, com o Metabase e 208/208 testes.
     - `docs/rastreabilidade.md` (C1-03), criado a partir do texto do enunciado: 11 exigências gerais, os 9 entregáveis e 4 exigências de entrega, cada uma com componente, evidência, secção do relatório e estado. Os 32 requisitos do sistema continuam rastreados no cap. 4.
+  - **ADR retroativos:** Diogo Borges aprovou 9 (0001, 0002, 0004, 0006–0009, 0012 e 0013).
+    - Os ficheiros passaram para `docs/decisoes/` com `git mv`, no estado Aceite e com linha no índice.
+    - O texto só mudou no estado e numa nota datada da Fase 9 no 0002, 0006, 0012 e 0013.
+    - As referências nas notas, nas perguntas, nas ideias e na rastreabilidade passaram a ADR-NNNN.
+    - Ficam por aprovar o 0003, 0005, 0010, 0011 e 0014–0018, porque dependem de decisões em curso. O 0014 tem de ser revisto, porque a D-06 já mudou o que ele descreve.
+  - **D-05:** o README tem agora a ligação do pgAdmin desktop, com o utilizador só de leitura para o esquema `dw` e o `gssencmode=disable` em Windows.
 - **Decisões:**
   - O modelo do relatório chega mais tarde, porque o docente ainda não o disponibilizou; avança-se com o que não depende dele.
   - As tarefas opcionais (D-07, D-08, D-09, D-12 e o *hook* de pré-commit) mantêm-se no plano. O projeto está adiantado e, ao ritmo atual, devem ser feitas (Diogo Borges).
@@ -181,6 +187,5 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
   - O código Python não mudou.
 - **Próximos passos:**
   - integrar o PR #1 e depois o PR de higiene;
-  - aprovar os ADR retroativos, a partir da tabela de resumo;
   - D-03, D-02 e as tarefas opcionais;
   - relatório (S2–S4): cenários aplicacionais, ZAZA, big data e a nova fonte nos cap. 3 e 5.

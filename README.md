@@ -127,6 +127,12 @@ linhas em `ctl.execucao`).
 
 Parar sem remover contentores nem volumes: `docker compose --env-file .env -f docker/docker-compose.yml stop`
 
+**Inspeção com o pgAdmin 4 desktop** (opcional; D-05, [ADR-0012](docs/decisoes/ADR-0012-metabase-como-visualizacao.md)). Os dashboards são o Metabase; o pgAdmin serve para inspecionar as bases.
+- Registar dois servidores com host `localhost` e as portas do `.env` (`ORIGEM_PORT` e `DW_PORT`).
+- Para ler só o esquema `dw`, usar o utilizador só de leitura `metabase_leitura`.
+- As outras camadas (`raw`, `stg`, `ml` e `ctl`) pedem o utilizador `dw`, que pode escrever: usar com cuidado.
+- Em Windows, se a ligação falhar por GSSAPI, pôr *GSS encryption mode* = `disable` (separador *Parameters*).
+
 **Comandos longos ou destrutivos** (não usar sobre bases que se queiram manter):
 
 | Comando | Efeito |

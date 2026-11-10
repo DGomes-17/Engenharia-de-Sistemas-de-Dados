@@ -35,20 +35,20 @@ Os ADR-R são rascunhos retroativos da auditoria (`docs/auditoria/adr-rascunhos/
 
 | # | Componente | ADR | Onde está | Como se mostra |
 |---|---|---|---|---|
-| 1 | Arquitetura e camadas | ADR-R-0001, ADR-R-0002 | `docker/docker-compose.yml`; `database/dw/` | diagrama do cap. 5; `docker compose ps` |
-| 2 | Origem simulada | ADR-R-0001 | `src/bootstrap/importar_origem.py` | pgAdmin: base `visuelle_origem` |
+| 1 | Arquitetura e camadas | ADR-0001, ADR-0002 | `docker/docker-compose.yml`; `database/dw/` | diagrama do cap. 5; `docker compose ps` |
+| 2 | Origem simulada | ADR-0001 | `src/bootstrap/importar_origem.py` | pgAdmin: base `visuelle_origem` |
 | 3 | ETL incremental e watermark | ADR-R-0005 | `src/main_etl.py`; `src/utils/controlo.py` | `ctl.watermark` |
-| 4 | Qualidade e quarentena | ADR-R-0013 | `src/etl/transforms/`; `src/utils/quarentena.py` | dashboard 6 |
-| 5 | Idempotência | ADR-R-0002, ADR-R-0006 | `src/etl/loaders/loader.py` | repetir a carga |
+| 4 | Qualidade e quarentena | ADR-0013 | `src/etl/transforms/`; `src/utils/quarentena.py` | dashboard 6 |
+| 5 | Idempotência | ADR-0002, ADR-0006 | `src/etl/loaders/loader.py` | repetir a carga |
 | 6 | Classificação das fontes | P-02 (`docs/ideias.md`) | — | um CSV e um JSON lado a lado |
-| 7 | Google Trends | ADR-R-0004 | `src/main_etl.py` (etapa `google_trends`) | dashboard 5 |
+| 7 | Google Trends | ADR-0004 | `src/main_etl.py` (etapa `google_trends`) | dashboard 5 |
 | 8 | Reviews e MongoDB | ADR-0019 | implementado a 09/11 (`docs/fase9_reviews.md`) | `verificar_fase9` 14/14; `tests/test_fase9_reviews.py` 23 passed |
 | 9 | Requisitos e perfis | — (cap. 4) | `docs/relatorio/cap4_requisitos.md` | Tabelas 4.1, 4.2 e 4.13 |
-| 10 | Indicadores e normalização | ADR-R-0007, ADR-R-0008 | `src/analise/indicadores.py` | dashboard 1 |
-| 11 | Regras anti-fuga | ADR-R-0009 | `src/analise/`; testes | testes de perturbação |
+| 10 | Indicadores e normalização | ADR-0007, ADR-0008 | `src/analise/indicadores.py` | dashboard 1 |
+| 11 | Regras anti-fuga | ADR-0009 | `src/analise/`; testes | testes de perturbação |
 | 12 | Deteção precoce | ADR-R-0010 | `src/analise/deteccao_precoce.py` | dashboard 2 |
 | 13 | Previsão e avaliação | ADR-R-0011 | `src/analise/previsao.py`, `avaliacao.py` | dashboards 3 e 4 |
-| 14 | Metabase | ADR-R-0012 | `src/metabase/` | dashboards 1 a 6 |
+| 14 | Metabase | ADR-0012 | `src/metabase/` | dashboards 1 a 6 |
 | 15 | Testes e reprodutibilidade | ADR-R-0016 | `tests/`, `pytest.ini` | registo da bateria |
 | 16 | Big data e 5 V | — (achado C1-01) | cap. 1 e 2 (a escrever) | números verificados |
 
@@ -57,19 +57,19 @@ Os ADR-R são rascunhos retroativos da auditoria (`docs/auditoria/adr-rascunhos/
 ## 1. Arquitetura e camadas
 
 - **O que é:** dois PostgreSQL 16 em Docker Compose: `visuelle_origem`, que simula o sistema transacional da empresa, e o DW; mais o Metabase. O DW tem cinco esquemas: `raw` (cópia do que foi extraído em cada execução), `stg` (dados limpos e conformados), `dw` (modelo em estrela, com seis tabelas de factos), `ml` (tabelas de trabalho dos modelos) e `ctl` (execuções, watermarks, erros, regras de qualidade e quarentena).
-- **Porque foi feito assim:** separar o sistema operacional do analítico e tornar a extração um passo explícito e testável (ADR-R-0001); separar o bruto, o limpo e o publicado (ADR-R-0002). Correspondência com a arquitetura de referência: os CSV imutáveis com manifesto e o `raw` fazem de bronze, o `stg` de silver e o `dw` de gold.
+- **Porque foi feito assim:** separar o sistema operacional do analítico e tornar a extração um passo explícito e testável (ADR-0001); separar o bruto, o limpo e o publicado (ADR-0002). Correspondência com a arquitetura de referência: os CSV imutáveis com manifesto e o `raw` fazem de bronze, o `stg` de silver e o `dw` de gold.
 - **Alternativas rejeitadas:** um só PostgreSQL com transformações em SQL (mais simples, mas mistura operacional e analítico); um lago de ficheiros (sem ganho a esta escala). O MongoDB entra só para as reviews (ADR-0019).
 - **Limitações:** um só computador, sem alta disponibilidade; as portas por omissão colidem com as dos laboratórios (decisão D-07).
 - **Como demonstrar:** diagrama do cap. 5; `docker compose ps`; esquemas no pgAdmin.
 - **Para dominar:**
-  - ler: `docker/docker-compose.yml:16-78` (serviços e portas); `database/dw/01_esquemas.sql`; ADR-R-0001 e ADR-R-0002;
+  - ler: `docker/docker-compose.yml:16-78` (serviços e portas); `database/dw/01_esquemas.sql`; ADR-0001 e ADR-0002;
   - correr: `docker compose --env-file .env -f docker/docker-compose.yml ps`;
   - autoavaliação: (1) Porque dois servidores e não um? (2) O que guarda cada esquema? (3) Onde está o «lago de dados»?
 
 ## 2. Origem simulada
 
 - **O que é:** o projeto cria `visuelle_origem` a partir dos CSV do Visuelle 2.0, uma única vez, com verificação SHA-256 e validação de pressupostos. Daí em diante, o ETL trata-a como o sistema transacional da empresa e só a lê, numa transação só de leitura (RO3).
-- **Porque foi feito assim:** para demonstrar a extração a partir de um sistema de origem, como numa empresa real (ADR-R-0001).
+- **Porque foi feito assim:** para demonstrar a extração a partir de um sistema de origem, como numa empresa real (ADR-0001).
 - **Alternativas rejeitadas:** ler os CSV diretamente no ETL (sem passo de extração); ligar os servidores por *foreign data wrapper* (acoplamento entre origem e DW).
 - **Limitações:** a importação inicial escreve na origem uma vez (*bootstrap*); os dados são históricos e não mudam.
 - **Proveniência (D-10, confirmada a 09/11/2026):** CSV obtidos pelo formulário oficial do HumaticsLab antes de 30/10/2026; sem licença declarada; uso académico, citação de Skenderi et al. (2022), sem redistribuição (`data/sources/README.md`).
@@ -94,7 +94,7 @@ Os ADR-R são rascunhos retroativos da auditoria (`docs/auditoria/adr-rascunhos/
 ## 4. Qualidade e quarentena
 
 - **O que é:** dez regras (Q01 a Q10), catalogadas em `ctl.regra_qualidade`. Cada linha que falha vai para `ctl.quarentena` com a regra, a fonte, a chave de origem e o registo original em JSON. Nada é apagado. Os clientes anómalos são tratados por uma lista fechada.
-- **Porque foi feito assim:** rastreabilidade e revisão dos problemas, sem os esconder (RC1; ADR-R-0013).
+- **Porque foi feito assim:** rastreabilidade e revisão dos problemas, sem os esconder (RC1; ADR-0013).
 - **Alternativas rejeitadas:** apagar ou corrigir em silêncio; parar a carga ao primeiro erro.
 - **Limitações:** a resolução é manual (colunas `resolvido` e `resolucao`); as regras estão fixas no código.
 - **Variedade não é veracidade:** valores impossíveis (por exemplo, 3 386 unidades negativas) são um problema de qualidade e não mudam a forma dos dados (bloco 6).
@@ -135,7 +135,7 @@ Os ADR-R são rascunhos retroativos da auditoria (`docs/auditoria/adr-rascunhos/
 ## 7. Google Trends
 
 - **O que é:** séries semanais de interesse de pesquisa (índice de 0 a 100) por termo, incluídas no próprio Visuelle 2.0 e ligadas aos atributos (categoria, cor, tecido) através de `dw.dim_atributo`. A carga guarda uma cópia de aterragem datada e controla o ficheiro externo. Uso descritivo no dashboard 5; testado como variável nos modelos (`A_GT`, `P_M1_GT`).
-- **Porque foi feito assim:** é a fonte externa de natureza distinta que cumpre o mínimo do enunciado (ADR-R-0004).
+- **Porque foi feito assim:** é a fonte externa de natureza distinta que cumpre o mínimo do enunciado (ADR-0004).
 - **Resultado:** a comparação emparelhada, com intervalos de confiança, mostra ganho nulo. Por isso fica como informação descritiva (RSD5, prioridade Should), com aviso de utilidade preditiva não demonstrada.
 - **Alternativas rejeitadas:** recolher pela API do Google (termos de utilização e instabilidade); não usar.
 - **Limitações:** índices relativos, não volumes; valores calculados sobre uma amostra das pesquisas (Google, s.d.).
@@ -177,7 +177,7 @@ Os ADR-R são rascunhos retroativos da auditoria (`docs/auditoria/adr-rascunhos/
 
 ## 10. Indicadores de tendência e normalização pelo sortido
 
-- **O que é:** indicadores por atributo × semana (`dw.fact_tendencia_atributo`): intensidade (unidades de talões de clientes fidelizados por par produto × loja ativo), crescimento e aceleração, e subidas ou quedas anómalas por z-score robusto (janela de 52 semanas, mínimo de 26, limiar 3,0): 77 subidas e 115 quedas. Um par está ativo a partir da segunda-feira da 1.ª reposição + 7 dias, durante 12 semanas (ADR-R-0008). Só se usam talões: o relatório de vendas é um subconjunto selecionado e nunca é somado aos talões (ADR-R-0007).
+- **O que é:** indicadores por atributo × semana (`dw.fact_tendencia_atributo`): intensidade (unidades de talões de clientes fidelizados por par produto × loja ativo), crescimento e aceleração, e subidas ou quedas anómalas por z-score robusto (janela de 52 semanas, mínimo de 26, limiar 3,0): 77 subidas e 115 quedas. Um par está ativo a partir da segunda-feira da 1.ª reposição + 7 dias, durante 12 semanas (ADR-0008). Só se usam talões: o relatório de vendas é um subconjunto selecionado e nunca é somado aos talões (ADR-0007).
 - **Porque foi feito assim:** separar «a empresa comprou mais» de «os clientes querem mais». Mais produtos em loja aumentam as vendas sem aumento de procura.
 - **Alternativas rejeitadas:** vendas totais por semana (confundem sortido com procura); *sell-through* (falta o stock completo).
 - **Limitações:** só clientes fidelizados, não o total das vendas; janela de 12 semanas por par.
@@ -190,7 +190,7 @@ Os ADR-R são rascunhos retroativos da auditoria (`docs/auditoria/adr-rascunhos/
 ## 11. Regras anti-fuga de informação
 
 - **O que é:** nenhum indicador, variável ou modelo usa informação posterior ao instante em que seria calculado. Exemplos: o indicador da semana *s* só usa talões com dia anterior a *s* + 7; as variáveis aos 14 dias só usam talões anteriores à origem e semanas de reposição terminadas; o Google Trends da semana em curso não entra (I54); a escala do MASE usa só semanas terminadas antes da origem.
-- **Porque foi feito assim:** sem estas regras, os resultados seriam otimistas e inválidos (ADR-R-0009).
+- **Porque foi feito assim:** sem estas regras, os resultados seriam otimistas e inválidos (ADR-0009).
 - **Como é testado:** testes de perturbação com dados reais (alterar o futuro não muda o passado) e testes de que nenhum passo incremental carrega informação futura.
 - **Limitações:** as regras são testadas, não provadas; a avaliação de 2019 não é independente, porque o desenho foi afinado com esses dados.
 - **Como demonstrar:** correr os testes e explicar um deles.
@@ -229,7 +229,7 @@ Os ADR-R são rascunhos retroativos da auditoria (`docs/auditoria/adr-rascunhos/
 ## 14. Metabase e dashboards
 
 - **O que é:** 6 dashboards, um por RSD, com 43 cartões, provisionados por código e de forma idempotente (`src/metabase/provisionar.py`); consultas SQL versionadas em `database/queries/`. O Metabase lê só o esquema `dw`, com o papel `metabase_leitura`; as vistas sobre `ml` e `ctl` devolvem só agregados; portas só em `127.0.0.1`; partilha pública desligada.
-- **Porque foi feito assim:** ferramenta aberta, baseada em SQL e fácil de correr em Docker (ADR-R-0012); a D-05 mantém o Metabase e documenta o pgAdmin para inspeção.
+- **Porque foi feito assim:** ferramenta aberta, baseada em SQL e fácil de correr em Docker (ADR-0012); a D-05 mantém o Metabase e documenta o pgAdmin para inspeção.
 - **Alternativas rejeitadas:** Superset (mais pesado), Power BI (licença e Windows), Streamlit (código à medida).
 - **Limitações:** só a conta de administrador; grupos sem contas de utilizador (RO8 parcial); sem vista por loja (D-12, aprovada); arranque de ≈ 2 min e provisionamento de ≈ 5 min.
 - **Como demonstrar:** dashboards 1 a 6.
