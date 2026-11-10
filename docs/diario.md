@@ -406,3 +406,13 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
   - num clone de teste, o *hook* recusou um ficheiro de 6 MB e um CSV forçado em `data/`, e aceitou um commit normal.
   - O resultado da CI no GitHub fica no PR da D-08.
 - **Próximos passos:** a verificação final, com a bateria rápida completa e os verificadores.
+
+## 2026-11-10 (fim da noite) — verificação final do plano (ADR-0010, D-02, D-07, D-09, D-12, D-08)
+
+- **CI no GitHub:** verde no PR #8 (execução 42847381498, ≈ 1 min em Ubuntu com Python 3.14).
+  - O `requirements.lock`, gerado em Windows, instalou-se em Linux.
+  - O `ruff` não apontou nada, e os 101 unitários passaram.
+- **Bateria rápida completa** (`pytest -m "not lento and not completo"`, no ramo `d08-testes-ci`, que tem as 5 tarefas): 297 passed e 11 desmarcados (`lento` e `completo`), em 2 015 s.
+- **Verificadores só de leitura:** `verificar_fase5` 18/18, `verificar_fase6` 13/13, `verificar_fase7` 13/13 e `verificar_fase9` 14/14.
+- **PR abertos, para integrar por esta ordem:** #1 → #2 → #3 → #4 (D-02) → #5 (D-07) → #6 (D-09) → #7 (D-12) → #8 (D-08).
+- **Rascunhos de ADR que ficam por aceitar:** R-0003 (âmbito das fontes, a rever à luz do ADR-0019), R-0014 (dados e binários no Git, a reescrever depois da D-06), R-0017 (ZAZA, D-04) e R-0018 (tecnologias excluídas).
