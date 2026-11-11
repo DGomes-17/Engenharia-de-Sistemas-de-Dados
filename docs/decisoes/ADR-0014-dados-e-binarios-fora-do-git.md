@@ -1,0 +1,74 @@
+# ADR-0014 — Dados e binários do relatório fora do Git: manifestos SHA-256, *release* e *hook* de pré-commit
+
+**Estado:** Aceite a 2026-11-11 por Diogo Borges (rascunho retroativo da auditoria de 2026-11-08, revisto com as decisões D-06 e D-08) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como D5, I11, I41); a D-06 e a D-08 foram aprovadas pelo grupo a 2026-11-08
+
+> **Nota de 2026-11-11:** O rascunho mantinha os binários do relatório no Git (opção C), sem decisão explícita. A D-06 escolheu a opção D, feita a 2026-11-10: o PDF e o DOCX saíram do índice e estão na *release* `v0.1-relatorio-provisorio`. A D-08 juntou o *hook* de pré-commit, que impede a entrada de dados e de ficheiros grandes.
+
+## Contexto
+
+O Visuelle 2.0 é distribuído para investigação, através de um formulário, sem licença explícita de redistribuição. O Amazon Reviews 2023 é público, mas também não é nosso. O `CLAUDE.md` proíbe versionar dados brutos, mesmo no histórico. Os CSV do Visuelle ocupam ≈ 155 MB e os dois ficheiros da Amazon ≈ 517 MB comprimidos. O relatório provisório (PDF e DOCX, ≈ 21 MB) estava versionado, e cada regeneração acrescentaria dezenas de MB incompressíveis ao histórico.
+
+## Opções consideradas
+
+| Opção | Prós | Contras |
+|---|---|---|
+| **A. Dados numa pasta externa (`DADOS_ORIGEM_DIR`, `DADOS_REVIEWS_DIR`), nunca copiados; manifesto SHA-256 versionado e verificado** — *escolhida para os dados* | cumpre os termos e o `CLAUDE.md`; integridade verificável | cada pessoa tem de obter os dados e configurar o caminho |
+| B. Dados no Git LFS | clone completo num passo | redistribui os dados, o que os termos não permitem |
+| C. Binários do relatório no Git (estado inicial) | tudo num sítio | o histórico cresce a cada versão do relatório |
+| **D. Binários do relatório numa *release* do GitHub; no Git ficam as fontes em Markdown e as figuras** — *escolhida para os binários* (D-06) | repositório leve; cada versão entregue fica identificada | um passo extra para obter o PDF |
+| E. D + reescrever o histórico para retirar os binários antigos | pacote do repositório mais pequeno | obriga a um *push* forçado e a refazer os clones; ganho pequeno (o pacote tem 31,7 MiB) |
+| Não fazer | — | perde-se a verificação de integridade e o histórico continua a crescer |
+
+## Decisão e trade-off
+
+A para os dados e D para os binários, com o histórico intacto (E rejeitada). A conformidade e a integridade pesaram mais do que a conveniência, e o repositório fica leve sem reescrever o que já foi partilhado.
+
+Duas barreiras evitam que o problema volte:
+- o `.gitignore` ignora:
+  - tudo em `data/`, exceto os README, os manifestos e os `.gitkeep`;
+  - os arquivos comprimidos e o Parquet;
+  - os PDF e os DOCX da montagem do relatório;
+- o *hook* de pré-commit (`.githooks/pre-commit`, que chama `src/utils/antes_do_commit.py`; D-08) recusa ficheiros com mais de 5 MB e caminhos de dados (`data/`, `visuelle2/`, `amazon_reviews_2023/`), mesmo forçados com `git add -f`.
+
+## Consequências
+
+- **Mais fácil:**
+  - provar que os dados não foram alterados: `python -m src.utils.integridade verificar` para o Visuelle; para as reviews, o manifesto é verificado por `importar_reviews` e por `verificar_fase9`;
+  - manter o repositório leve.
+- **Mais difícil:** reproduzir exige dois passos (o clone e os dados); o PDF obtém-se na *release*.
+- **Dívida aceite:**
+  - o histórico guarda os binários antigos (pacote de 31,7 MiB);
+  - as figuras PNG do relatório (24 ficheiros, ≈ 12 MB) continuam no Git, porque são fontes do relatório;
+  - o *hook* só atua nos clones onde foi ativado (`git config core.hooksPath .githooks`), e a CI não repete esta verificação.
+
+## Validação
+
+- `python -m src.utils.integridade verificar`: os 5 CSV iguais ao manifesto (na auditoria e antes de cada fase).
+- `git ls-files data` mostra só os README, os manifestos e os `.gitkeep`. O inventário da auditoria não encontrou dados brutos no histórico.
+- `tests/unitarios/test_antes_do_commit.py` verifica as regras do *hook* com casos sintéticos.
+- `gh release view v0.1-relatorio-provisorio` mostra o PDF e o DOCX do relatório provisório.
+
+## Como explicar ao professor
+
+Os dados do Visuelle são distribuídos só para investigação e os da Amazon também não são nossos, por isso nenhum entra no repositório. Cada pessoa descarrega-os e o sistema verifica, com uma impressão digital SHA-256 de cada ficheiro, que são exatamente os mesmos; isto também prova que nunca alterámos os originais. O PDF e o DOCX do relatório ficam numa *release* do GitHub. Um *hook* de pré-commit recusa ficheiros grandes e caminhos de dados antes de chegarem ao Git.
+
+## Perguntas prováveis do júri
+
+- **P:** Como sabem que todos usam os mesmos dados?
+  - **R:** O manifesto SHA-256 é verificado antes de cada fase, e os testes falham se um ficheiro mudar.
+- **P:** O PDF do relatório está no Git?
+  - **R:** Não: está numa *release* do GitHub. No Git ficam as fontes em Markdown e as figuras.
+- **P:** Porque não apagaram os binários antigos do histórico?
+  - **R:** Reescrever o histórico obriga a um *push* forçado e a refazer todos os clones, para ganhar pouco: o pacote tem 31,7 MiB.
+- **P:** Há dados pessoais no repositório?
+  - **R:** Não há dados brutos: só resultados agregados e os manifestos. A única exceção é a lista fechada de 3 identificadores anonimizados de clientes anómalos, no código do ETL (ADR-0013).
+
+## Gatilhos de revisão
+
+- Uma nova versão de um dos datasets.
+- Uma mudança nos termos de utilização.
+- A versão final do relatório, que vai para a *release* `v1.0`.
+
+## Referências
+
+`data/sources/README.md`; `data/sources/manifesto_sha256.csv`; `data/sources/manifesto_reviews_sha256.csv`; `src/utils/integridade.py`; `.gitignore`; `.githooks/pre-commit`; `src/utils/antes_do_commit.py`; ADR-0013; ADR-0016; `docs/decisoes.md` (D5, I11, I41).

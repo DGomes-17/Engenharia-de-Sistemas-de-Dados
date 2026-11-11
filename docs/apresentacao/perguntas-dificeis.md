@@ -204,11 +204,18 @@
 - **Evidência:** `docs/relatorio/cap4_requisitos.md` (nota no topo, secções 4.1 e 4.2).
 
 **38. Que requisitos Must não estão cumpridos?**
-- **Resposta:** um está parcial: RC8 (proteção de dados), porque a política de retenção e os pedidos de eliminação ficam como propostas para produção. O RM1 (recriar o sistema por scripts) passou a implementado: a auditoria recriou o sistema completo, incluindo o Metabase, num clone limpo em Windows, numa stack Docker Compose isolada.
-- **Evidência:** cap. 4, Tabela 4.12; cap. 8, Tabela 8.9; secção 3 do relatório da auditoria.
+- **Resposta:** um está parcial: RC8 (proteção de dados), porque a política de retenção e os pedidos de eliminação ficam como proposta para produção. A proposta concreta está em `docs/ideias.md` (P-03): uma janela de 13 semanas nos incrementos da `raw` e um procedimento para apagar um cliente. O RM1 (recriar o sistema por scripts) passou a implementado: a auditoria recriou o sistema completo, incluindo o Metabase, num clone limpo em Windows, numa stack Docker Compose isolada.
+- **Evidência:** cap. 4, Tabela 4.12; cap. 8, Tabela 8.9; secção 3 do relatório da auditoria; P-03 em `docs/ideias.md`.
 
 **39. Se eu instalar o sistema hoje noutra máquina, obtenho o mesmo ambiente? E corre ao lado dos contentores das aulas? (bloco 15)**
 - **Resposta:**
   - **Ambiente:** sim, pelo `requirements.lock`, que tem as versões exatas do ambiente testado. Validámo-lo num venv novo: ficou igual ao lock e os testes passaram.
   - **Ao lado das aulas:** sim. As portas por omissão (15434, 15433, 13000 e 17017) não colidem com as dos laboratórios e ficam fora da gama que o Windows reserva. Os contentores não têm nome fixo, por isso uma 2.ª instância arranca com `docker compose -p`.
 - **Evidência:** ADR-0015; `requirements.lock`; `docker/docker-compose.yml`; `netsh int ipv4 show excludedportrange protocol=tcp`.
+
+**40. Porque não usaram as imagens dos produtos, que estão no próprio Visuelle? (bloco 8)**
+- **Resposta:**
+  - O enunciado pede vendas e pelo menos uma fonte de natureza distinta, e já temos fontes de três naturezas: os CSV e o Google Trends (estruturados), as reviews em JSON (semiestruturadas) e o texto livre dos produtos (não estruturado).
+  - As imagens exigiam extrair variáveis com uma rede pré-treinada, só com CPU, e testar o seu valor. A experiência das reviews mostrou que uma fonte nova pode não melhorar a previsão, por isso preferimos dar esse tempo ao relatório e à defesa.
+  - O caminho de cada imagem fica no DW, para uma extensão futura.
+- **Evidência:** ADR-0003; D-01b em `docs/ideias.md`; `docs/fase9_reviews.md` §10.

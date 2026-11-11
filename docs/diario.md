@@ -416,3 +416,24 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
 - **Verificadores só de leitura:** `verificar_fase5` 18/18, `verificar_fase6` 13/13, `verificar_fase7` 13/13 e `verificar_fase9` 14/14.
 - **PR abertos, para integrar por esta ordem:** #1 → #2 → #3 → #4 (D-02) → #5 (D-07) → #6 (D-09) → #7 (D-12) → #8 (D-08).
 - **Rascunhos de ADR que ficam por aceitar:** R-0003 (âmbito das fontes, a rever à luz do ADR-0019), R-0014 (dados e binários no Git, a reescrever depois da D-06), R-0017 (ZAZA, D-04) e R-0018 (tecnologias excluídas).
+
+## 2026-11-11 — ADR-0003, ADR-0014 e ADR-0018 aceites; D-01b fechada; proposta de retenção da `raw` (P-03)
+
+- **Pedido:** fazer tudo o que falta, exceto o relatório, e parar no *push* para o GitHub.
+- **ADR aceites, revistos com as decisões já feitas.** Os rascunhos passaram para `docs/decisoes/`:
+  - ADR-0003 (âmbito das fontes): opções A + C, com as reviews da Amazon (D-01a) e sem imagens (D-01b);
+  - ADR-0014 (dados e binários fora do Git): os dados com manifestos, os binários na *release* (D-06) e o *hook* (D-08); reescrever o histórico ficou rejeitado;
+  - ADR-0018 (tecnologias): o MongoDB e os micro-lotes; sem lake de objetos, Spark, Kafka nem orquestrador.
+- **D-01b fechada como «não fazer»:** o enunciado já está cumprido com fontes de três naturezas, e o `caminho_imagem` fica como metadado.
+- **P-03 (RC8):** proposta para produção, não implementada. Prevê uma janela de retenção de 13 semanas nos incrementos da `raw` e um procedimento para os pedidos de eliminação.
+  - Medido hoje: a `raw` ocupa 1 179 MB dos 2 311 MB do DW.
+  - `raw.compra_cliente` (325 MB) e `raw.reviews_amazon` (269 MB) têm identificadores pseudónimos.
+- **Decisões menores:**
+  - os ficheiros do ADR-0014 e do ADR-0018 mudaram de nome, porque a decisão mudou: os binários saíram do Git, e o ADR-0018 descreve também as tecnologias usadas;
+  - o ADR-0003 regista que o texto das reviews fica guardado no MongoDB, mas não é analisado.
+- **Testes e resultado** (só documentação):
+  - `pytest -m unitario`: 101 passed, com 207 desmarcados (308 testes no total);
+  - `ruff check src tests`: sem erros;
+  - verificação de escrita nos ficheiros mudados: sem «garantir» nem «assegurar».
+- **Próximos passos:** a D-04 na interface (ADR-0017), noutro PR.
+

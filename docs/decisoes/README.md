@@ -10,6 +10,7 @@ Estados: **Proposta** · **Aceite** · **Substituída**.
 |---|---|---|---|---|
 | [ADR-0001](ADR-0001-dois-servidores-postgresql.md) | Dois servidores PostgreSQL (origem simulada e DW) sem ligação direta | 2026-11-10 | grupo; aceite por Diogo Borges | retroativo (D1, D3, I15) |
 | [ADR-0002](ADR-0002-modelo-dimensional-e-camadas.md) | Modelo dimensional e camadas raw/stg/dw/ml/ctl num só PostgreSQL | 2026-11-10 | grupo; aceite por Diogo Borges | retroativo (I5, I16, I19, I20, I26, I28); nota da Fase 9 |
+| [ADR-0003](ADR-0003-ambito-das-fontes.md) | Âmbito das fontes: dados internos e Google Trends (estruturados) e reviews da Amazon (semiestruturadas); sem imagens nem meteorologia | 2026-11-11 | grupo; aceite por Diogo Borges | retroativo (D2, D8, D9, D10); revisto com a D-01a (ADR-0019) e a D-01b (fechada: «não fazer») |
 | [ADR-0004](ADR-0004-google-trends-fonte-externa.md) | Google Trends como fonte externa estruturada e descritiva | 2026-11-10 | grupo; aceite por Diogo Borges | retroativo (D2, I40–I48, I54, I61) |
 | [ADR-0005](ADR-0005-carga-incremental-simulada.md) | Carga incremental simulada por data de referência e watermark, com micro-lotes semanais para a velocidade | 2026-11-10 | grupo; aceite por Diogo Borges | retroativo (D6, I17, I30, I32, I75); completado com a D-02 (Fase 10) |
 | [ADR-0006](ADR-0006-grao-dos-factos.md) | Grão dos factos, membros especiais e um só facto de previsões com dois níveis | 2026-11-10 | grupo; aceite por Diogo Borges | retroativo (C3, I19–I21, I35, I36, I59); nota da Fase 9 |
@@ -20,9 +21,11 @@ Estados: **Proposta** · **Aceite** · **Substituída**.
 | [ADR-0011](ADR-0011-previsao-e-protocolo-de-avaliacao.md) | Previsão por atributo e protocolo de avaliação (origem móvel, comparação emparelhada, bootstrap; MAE, MASE, WAPE, sMAPE e RMSE) | 2026-11-10 | grupo; aceite por Diogo Borges | retroativo (I59–I65); completado com a D-09 |
 | [ADR-0012](ADR-0012-metabase-como-visualizacao.md) | Metabase como camada de visualização | 2026-11-10 | grupo; aceite por Diogo Borges | retroativo (D3, I67–I71, I74); D-05; nota da Fase 9 |
 | [ADR-0013](ADR-0013-qualidade-e-quarentena.md) | Catálogo de regras de qualidade, quarentena e clientes anómalos por lista fechada | 2026-11-10 | grupo; aceite por Diogo Borges | retroativo (I13, I18, I29, I37, I43, I44); nota da Fase 9 (Q11–Q13) |
+| [ADR-0014](ADR-0014-dados-e-binarios-fora-do-git.md) | Dados e binários do relatório fora do Git: manifestos SHA-256, *release* e *hook* de pré-commit | 2026-11-11 | grupo; aceite por Diogo Borges | retroativo (D5, I11, I41); revisto com a D-06 (opção D) e a D-08 |
 | [ADR-0015](ADR-0015-ambiente-de-execucao.md) | Ambiente: Python 3.14 com lock de versões, um só .env, portas fora das dos laboratórios, sem nomes de contentor fixos | 2026-11-10 | grupo; aceite por Diogo Borges | retroativo (I1–I4, I67); revisto com a D-07 (opção B) |
 | [ADR-0016](ADR-0016-estrategia-de-testes.md) | Estratégia de testes: pirâmide com testes unitários, CI e hook de pré-commit, sobre os testes de aceitação por fase | 2026-11-10 | grupo; aceite por Diogo Borges | retroativo (D4, I38); completado com a D-08 (opção B) |
-| [ADR-0019](ADR-0019-reviews-amazon-mongodb.md) | Reviews da Amazon (fonte semiestruturada) guardadas em MongoDB | 2026-11-09 | Diogo Borges | P-01 e D-01a (`docs/ideias.md`); revê, nesta parte, ADR-R-0003 e ADR-R-0018 |
+| [ADR-0018](ADR-0018-tecnologias-do-sistema.md) | Tecnologias: dois PostgreSQL, MongoDB para os documentos e micro-lotes com o ETL existente; sem lake de objetos, Spark, Kafka nem orquestrador | 2026-11-11 | grupo; aceite por Diogo Borges | retroativo (D3); revisto com o ADR-0019 e a D-02 |
+| [ADR-0019](ADR-0019-reviews-amazon-mongodb.md) | Reviews da Amazon (fonte semiestruturada) guardadas em MongoDB | 2026-11-09 | Diogo Borges | P-01 e D-01a (`docs/ideias.md`); revê, nesta parte, o ADR-0003 e o ADR-0018 |
 | [ADR-0020](ADR-0020-vista-loja-e-perfis-metabase.md) | Vista agregada loja × semana e acesso por perfil no Metabase (coleções por dashboard) | 2026-11-10 | Diogo Borges | D-12 (`docs/ideias.md`); completa o RO8 e acrescenta o RSD7 |
 
 ## Rascunhos retroativos por aprovar
@@ -35,13 +38,14 @@ Os ADR-0001 a ADR-0018 estão reservados para as decisões já tomadas durante a
   - o ADR-0015, revisto com a D-07;
   - o ADR-0011, completado com a D-09;
   - o ADR-0016, completado com a D-08.
-- Os restantes continuam no estado **Proposta**. Quando um for aprovado, passa para esta pasta como `ADR-NNNN-titulo.md` (sem o prefixo `R-`), com o estado «Aceite» e uma linha na tabela acima.
+- A 2026-11-11 foram aceites, revistos:
+  - o ADR-0003, com as reviews da Amazon (D-01a) e as imagens fechadas como «não fazer» (D-01b);
+  - o ADR-0014, com os binários na *release* (D-06) e o *hook* de pré-commit (D-08);
+  - o ADR-0018, com o MongoDB (ADR-0019) e os micro-lotes (D-02).
+- O que resta continua no estado **Proposta**. Quando for aprovado, passa para esta pasta como `ADR-NNNN-titulo.md` (sem o prefixo `R-`), com o estado «Aceite» e uma linha na tabela acima.
 
 | Rascunho | Decisão | Depende de |
 |---|---|---|
-| ADR-R-0003 | Só fontes estruturadas; exclusão de imagens, meteorologia, reviews e stfore | rever à luz do ADR-0019 |
-| ADR-R-0014 | Dados fora do Git com manifesto SHA-256; binários do relatório no Git | D-06, feita a 2026-11-10: rever o texto antes de aceitar |
 | ADR-R-0017 | Empresa idealizada: da Nuna Lie para a ZAZA | D-04 |
-| ADR-R-0018 | Tecnologias excluídas: NoSQL, lake, Spark, Kafka, orquestrador | rever à luz do ADR-0019; D-02 |
 
 O registo histórico `docs/decisoes.md` (decisões D, C e I da implementação) mantém-se como fonte dos rascunhos.
