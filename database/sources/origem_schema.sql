@@ -1,6 +1,6 @@
 -- =====================================================================================
 -- visuelle_origem — esquema da base de dados de ORIGEM (sistema operacional simulado)
--- Nuna Lie / Visuelle 2.0 — ESD 2026/27 — Fase 1
+-- ZAZA (dados da Nuna Lie, Visuelle 2.0) — ESD 2026/27 — Fase 1
 --
 -- Princípio: a origem reflete FIELMENTE as fontes. Os problemas de qualidade (valores
 -- negativos, valores em falta, duplicados, clientes anómalos, datas fora do período) são
@@ -13,7 +13,7 @@
 -- =====================================================================================
 
 CREATE SCHEMA IF NOT EXISTS origem;
-COMMENT ON SCHEMA origem IS 'Sistema operacional simulado da Nuna Lie (fontes: 4 CSV internos do Visuelle 2.0)';
+COMMENT ON SCHEMA origem IS 'Sistema operacional simulado da ZAZA (dados da Nuna Lie: 4 CSV internos do Visuelle 2.0)';
 
 -- ------------------------------------------------------------------ dimensões operacionais
 CREATE TABLE origem.loja (

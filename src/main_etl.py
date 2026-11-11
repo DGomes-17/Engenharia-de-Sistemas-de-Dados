@@ -577,7 +577,7 @@ COM_MODO = ("factos_internos", "google_trends", "reviews")
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="ETL do projeto Visuelle (Nuna Lie).")
+    parser = argparse.ArgumentParser(description="ETL do projeto ZAZA (dados do Visuelle 2.0).")
     parser.add_argument("--etapa", choices=sorted(ETAPAS), required=True)
     parser.add_argument("--data-referencia", type=date.fromisoformat, default=DATA_REFERENCIA_PADRAO,
                         help="data de referência simulada (AAAA-MM-DD), por omissão 2020-02-24")

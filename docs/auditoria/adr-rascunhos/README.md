@@ -1,5 +1,7 @@
 # Rascunhos de ADR retroativos (auditoria de 2026-11-08)
 
+**Estado a 2026-11-11:** os 18 rascunhos foram aceites e estão em `docs/decisoes/`. Esta pasta fica só com este índice.
+
 Estes 18 ficheiros transformam em ADR, no formato do `CLAUDE.md` §4.3, as decisões estruturais que a auditoria encontrou já tomadas no código e em `docs/decisoes.md` (que regista 88 decisões, mas sem opções alternativas, trade-offs, consequências, «como explicar ao professor» nem perguntas do júri). Todos estão em estado **Proposta**: são rascunhos para o grupo aprovar, corrigir ou rejeitar.
 
 Como usar:
@@ -26,7 +28,7 @@ Como usar:
 | [ADR-0014](../../decisoes/ADR-0014-dados-e-binarios-fora-do-git.md) | Dados e binários do relatório fora do Git: manifestos SHA-256, *release* e *hook* | D5, I11, I41 | **Aceite** (2026-11-11, revisto) | D-06 e D-08 (feitas) |
 | [ADR-0015](../../decisoes/ADR-0015-ambiente-de-execucao.md) | Python 3.14 com lock de versões, um só .env, portas fora das dos laboratórios, sem nomes de contentor fixos | I1–I4, I67 | **Aceite** (2026-11-10, revisto) | D-07 (feita) |
 | [ADR-0016](../../decisoes/ADR-0016-estrategia-de-testes.md) | Pirâmide de testes: unitários, CI e hook, sobre os testes de aceitação por fase | D4, I38 | **Aceite** (2026-11-10) | D-08 (feita) |
-| [ADR-R-0017](ADR-R-0017-empresa-idealizada-zaza.md) | Empresa idealizada: da Nuna Lie para a ZAZA | decisão do grupo | Proposta | D-04 |
+| [ADR-0017](../../decisoes/ADR-0017-empresa-idealizada-zaza.md) | Empresa idealizada: a ZAZA, com os dados da Nuna Lie; identificadores técnicos mantidos | decisão do grupo | **Aceite** (2026-11-11) | D-04 (feita) |
 | [ADR-0018](../../decisoes/ADR-0018-tecnologias-do-sistema.md) | Tecnologias: dois PostgreSQL, MongoDB e micro-lotes; sem lake, Spark, Kafka nem orquestrador | D3 | **Aceite** (2026-11-11, revisto) | D-01a e D-02 (feitas) |
 
 Decisões menores de implementação (por exemplo I6–I14, I24–I27, I33, I34, I39) não precisam de ADR: devem ficar como linhas em `docs/diario.md`, conforme o `CLAUDE.md` §4.3.

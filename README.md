@@ -1,13 +1,25 @@
-# 👗 Deteção Precoce de Tendências e Previsão da Procura — Nuna Lie
+# 👗 Deteção Precoce de Tendências e Previsão da Procura — ZAZA
 
 > **Engenharia de Sistemas de Dados** | Mestrado em Inteligência Artificial | Universidade do Minho | 2026/27
 
-Sistema de análise de dados para a **Nuna Lie**, retalhista italiana de moda, construído sobre o dataset
-real **Visuelle 2.0**. Integra o histórico de compras e reposições da empresa com uma fonte externa de
-pesquisas online (Google Trends) num Data Warehouse em camadas, calcula indicadores de tendência,
-deteta precocemente produtos em aceleração e prevê a procura por produto e por categoria, cor e tecido.
+Sistema de análise de dados para a **ZAZA**, uma cadeia de moda *fast fashion* idealizada para este trabalho, com
+lojas físicas e loja online. Os dados são reais: as vendas, as reposições e os descontos da Nuna Lie, retalhista
+italiana de moda, publicados no dataset **Visuelle 2.0** (Skenderi et al., 2022). O sistema integra esse histórico
+com duas fontes externas, as pesquisas online (Google Trends) e as reviews de moda da Amazon (em MongoDB), num
+Data Warehouse em camadas. Calcula indicadores de tendência, deteta precocemente produtos em aceleração e prevê a
+procura por produto e por categoria, cor e tecido. O [glossário](docs/glossario.md) separa a empresa (ZAZA), a
+marca dos dados (Nuna Lie) e o dataset (Visuelle 2.0).
 
-**Estado:** Fases 0 a 7 concluídas (origem, Data Warehouse, factos internos com carga incremental simulada, Google Trends, indicadores e deteção precoce, previsão por atributo, Metabase com 6 dashboards) · Fase 8 em curso: [auditoria técnica global](docs/auditoria_fase8.md) feita, a aguardar aprovação antes do relatório · Fase 9 (reviews da Amazon em MongoDB, fonte semiestruturada, ADR-0019) implementada a 09/11/2026: ver [documentação](docs/fase9_reviews.md) · Fase 10 (velocidade emulada em micro-lotes semanais, numa base de demonstração; D-02) implementada a 10/11/2026: ver [documentação](docs/fase10_microlotes.md). Ver [registo de progresso](docs/registo_progresso.md).
+**Estado (11/11/2026):** o sistema está implementado.
+- **Fases 0 a 7:** origem, Data Warehouse, factos internos com carga incremental simulada, Google Trends, indicadores e deteção precoce, previsão por atributo e Metabase (7 dashboards, com acesso por perfil).
+- **Fase 9:** reviews da Amazon em MongoDB, a fonte semiestruturada ([documentação](docs/fase9_reviews.md)).
+- **Fase 10:** velocidade emulada em micro-lotes semanais, numa base de demonstração ([documentação](docs/fase10_microlotes.md)).
+- **Fase 8 (documentação e relatório), em curso:**
+  - as auditorias estão feitas: a [técnica global](docs/auditoria_fase8.md) e a [inicial](docs/auditoria/2026-11-08-auditoria-inicial.md);
+  - as decisões que delas saíram estão aplicadas e registadas nos [ADR](docs/decisoes/README.md);
+  - o relatório final espera o modelo do docente.
+
+Ver o [diário](docs/diario.md) e o [registo de progresso](docs/registo_progresso.md).
 
 ---
 
@@ -34,7 +46,7 @@ visuelle-tendencias/
 │   └── landing/gtrends/      # cópias datadas do CSV do Google Trends (uma por conteúdo; Fase 4)
 ├── database/
 │   ├── sources/              # origem_schema.sql, origem_indices.sql (Fase 1)
-│   ├── dw/                   # 01–05 (Fase 2), 06 factos internos (3), 07 Google Trends (4), 08 analíticos e 09 ml (5), 10 vistas (6), 11 vistas BI (7), 12 reviews (9), 13 avaliação dos alertas (D-03)
+│   ├── dw/                   # 01–05 (Fase 2), 06 factos internos (3), 07 Google Trends (4), 08 analíticos e 09 ml (5), 10 vistas (6), 11 vistas BI (7), 12 reviews (9), 13 avaliação dos alertas (D-03), 14 sMAPE e RMSE (D-09), 15 vista loja × semana (D-12)
 │   └── queries/              # consultas dos 7 dashboards do Metabase (Fase 7; o 7.º da D-12)
 ├── docker/docker-compose.yml # postgres_origem, postgres_dw, metabase (Fase 7), mongo_reviews (Fase 9)
 ├── docs/                     # proposta, plano, decisões, documentação por fase, diagramas, relatório
@@ -109,6 +121,7 @@ python -m src.utils.verificar_fase6          # verificação só de leitura + co
 python -m src.bootstrap.configurar_metabase  # utilizador só de leitura + base de metadados (ANTES do 1.º arranque)
 docker compose --env-file .env -f docker/docker-compose.yml up -d metabase
 python -m src.metabase.provisionar           # cria/atualiza a ligação, os 7 dashboards e as contas por perfil (idempotente)
+                                             # administrador: METABASE_ADMIN_EMAIL do .env (admin@zaza.local no .env.example)
                                              # contas de demonstração <perfil>@zaza.local (palavra-passe METABASE_DEMO_PASSWORD)
 python -m src.utils.verificar_fase7          # verificação só de leitura
 
@@ -189,7 +202,8 @@ Parar sem remover contentores nem volumes: `docker compose --env-file .env -f do
 
 - [Proposta técnica](docs/proposta_tecnica.md)
 - [Plano de implementação](docs/plano_implementacao.md)
-- [Registo de decisões](docs/decisoes.md)
+- [Decisões de arquitetura (ADR)](docs/decisoes/README.md)
+- [Registo histórico de decisões (D, C e I)](docs/decisoes.md)
 - [Fase 0 — ambiente](docs/fase0_ambiente.md)
 - [Fase 1 — base de origem](docs/fase1_origem.md)
 - [Fase 2 — Data Warehouse: camadas, controlo e dimensões](docs/fase2_dw.md)
@@ -201,6 +215,8 @@ Parar sem remover contentores nem volumes: `docker compose --env-file .env -f do
 - [Fase 9 — Reviews da Amazon em MongoDB](docs/fase9_reviews.md)
 - [Fase 10 — Velocidade em micro-lotes (D-02)](docs/fase10_microlotes.md)
 - [Enquadramento de big data: os 5 V, o que é real e o que é emulado](docs/enquadramento_5v.md)
+- [Rastreabilidade: enunciado → sistema → evidência → relatório](docs/rastreabilidade.md)
+- [Glossário: ZAZA, Nuna Lie, Visuelle 2.0 e termos do sistema](docs/glossario.md)
 - [Registo de progresso](docs/registo_progresso.md)
 - [Passagem de contexto para um novo chat](docs/contexto_novo_chat.md)
 - [Fontes de dados](data/sources/README.md)
