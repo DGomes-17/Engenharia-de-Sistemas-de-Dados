@@ -138,7 +138,7 @@ Os ADR-R são rascunhos retroativos da auditoria (`docs/auditoria/adr-rascunhos/
 - **O que é:** as fontes classificam-se pelo **modelo de dados**, não pelo formato do ficheiro nem pela qualidade dos valores:
   - estruturado: esquema fixo, todos os registos com os mesmos campos simples (CSV do Visuelle, Google Trends);
   - semiestruturado: o esquema viaja com os dados, com campos opcionais, listas e objetos aninhados (JSON das reviews e dos produtos da Amazon);
-  - não estruturado: sem campos, o significado tem de ser extraído (texto livre das reviews; imagens, se a D-01b avançar).
+  - não estruturado: sem campos, o significado tem de ser extraído (texto livre das reviews e dos produtos; as imagens ficaram de fora, com a D-01b fechada como «não fazer», ADR-0003).
 - **Porque foi feito assim:** é o critério que separa variedade (forma) de veracidade (qualidade).
 - **Ressalva:** o CSV não impõe tipos (tudo é texto até ser lido); por isso o ETL valida os tipos e põe em quarentena as linhas inválidas.
 - **Frase para a defesa:** «Classificamos as fontes pelo modelo de dados e não pela qualidade. Os CSV do Visuelle têm o mesmo esquema em todas as linhas e carregam diretamente em tabelas relacionais, por isso são estruturados; os valores impossíveis são um problema de veracidade, que tratamos com as regras de qualidade.»

@@ -94,11 +94,71 @@ Classifica-se pelo **modelo de dados**, não pelo formato do ficheiro nem pela q
 |---|---|---|
 | Estruturado | esquema fixo, definido à parte dos dados; todos os registos com os mesmos campos, pela mesma ordem, com valores simples; cabe diretamente em linhas e colunas | CSV do Visuelle (talões, relatório de vendas, descontos, reposições); Google Trends |
 | Semiestruturado | o esquema viaja com os dados; registos com campos diferentes ou opcionais, listas e objetos aninhados; esquema definido na leitura | reviews e metadados de produto da Amazon (JSON Lines) |
-| Não estruturado | sem campos; o significado tem de ser extraído | texto livre das reviews; imagens dos produtos (se a D-01b avançar) |
+| Não estruturado | sem campos; o significado tem de ser extraído | texto livre das reviews e dos produtos da Amazon (o dos produtos é processado por termos); as imagens dos produtos não foram integradas (D-01b fechada como «não fazer») |
 
 - **Variedade não é veracidade.** Valores impossíveis (3 386 unidades negativas, duplicados, clientes anómalos) são um problema de qualidade, tratado pelas regras Q01–Q10; não mudam a forma dos dados.
 - **Ressalva:** o formato CSV não impõe esquema nem tipos (tudo é texto até ser lido). Por isso o ETL valida os tipos e põe em quarentena as linhas inválidas.
 - **Frase para a defesa:** «Classificamos as fontes pelo modelo de dados e não pela qualidade. Os CSV do Visuelle têm o mesmo esquema em todas as linhas e carregam diretamente em tabelas relacionais, por isso são estruturados; os valores impossíveis são um problema de veracidade, que tratamos com as regras de qualidade. As reviews da Amazon são semiestruturadas: cada registo JSON pode ter campos diferentes e aninhados.»
+
+---
+
+## P-03 — Prazo de conservação da camada `raw` e pedidos de eliminação (RC8): proposta para produção
+
+**Estado:** proposta documentada a 2026-11-11, **não implementada**. É uma medida para uma passagem a produção, a decidir com a avaliação jurídica que o RC8 pede (cap. 4 e cap. 9). Não muda o sistema académico.
+
+**O quê e porquê.**
+- A `raw` guarda, por execução, uma cópia fiel do que cada ETL extraiu: a chave começa por `execucao_id`. O ETL não a relê para construir o DW, porque transforma o incremento em memória. Só a leem os verificadores e os testes de reconciliação das Fases 3, 4 e 9.
+- Medido a 2026-11-11, a `raw` ocupa 1 179 MB dos 2 311 MB do DW (51 %), mais do que o `dw` (719 MB) e o `ml` (393 MB) juntos.
+- Duas das tabelas maiores têm identificadores pseudónimos de pessoas, sem prazo de conservação:
+  - `raw.compra_cliente`: o `cliente_id`, em 3,15 M de linhas (325 MB);
+  - `raw.reviews_amazon`: o `user_id` da Amazon dentro do `review_id`, em 1,28 M de linhas (269 MB).
+- O `cliente_id` também está na origem, em `dw.fact_compra` (dimensão degenerada, 435 MB) e na lista fechada dos 3 clientes anómalos, no código (`validacoes.CLIENTES_ANOMALOS`).
+- Sem prazo, a `raw` cresce a cada execução e guarda dados pseudonimizados para sempre. É a parte do RC8 (Must, parcial) que ainda não tinha proposta: a retenção e os pedidos de eliminação.
+
+| Tabela da `raw` | Tamanho | Natureza | Identificador de pessoa | Proposta |
+|---|---|---|---|---|
+| `compra_cliente` | 325 MB | incremento por execução | `cliente_id` | janela de retenção |
+| `reviews_amazon` | 269 MB | incremento por execução | `user_id` no `review_id` | janela de retenção |
+| `produtos_amazon` | 231 MB | catálogo versionado pelo conteúdo, que o ETL consulta (`ON CONFLICT`) | não | manter |
+| `venda_semanal_relatorio` e `desconto_semanal` | 123 MB cada | incremento por execução | não | janela de retenção |
+| `reposicao` | 90 MB | incremento por execução | não | janela de retenção |
+| `gtrends_interesse` | 3,7 MB | incremento por execução | não | manter: é pequena, e as cópias datadas do CSV estão em `data/landing/gtrends/` |
+| `lancamento_produto_loja`, `produto`, `loja` e `produto_marco` | pequenas | versões: uma linha só quando muda; `produto_marco` é a base de `data_lancamento_ref` | não | manter |
+
+**Alternativas.**
+
+| Opção | Prós | Contras |
+|---|---|---|
+| A. Manter tudo (estado atual) | reprocessamento e auditoria completos sem voltar à origem | cresce sem limite; dados pseudonimizados sem prazo; o RC8 continua sem medida |
+| **B. Janela de retenção: manter nos incrementos só os eventos das últimas N semanas antes da data de referência da última execução reconciliada em `ctl`, e apagar os anteriores** — *proposta, com N = 13 por omissão e configurável* | tamanho estável: deixa de crescer com o histórico; prazo de conservação explícito; simples | reprocessar uma semana antiga obriga a reextrair da origem; como o ETL é idempotente, o resultado é o mesmo |
+| C. B + um arquivo comprimido fora do DW (Parquet, com manifesto SHA-256), com um prazo maior | auditoria de longo prazo barata | mais uma peça a gerir; o arquivo também tem dados pseudonimizados e precisa do seu próprio prazo |
+| D. Pseudonimizar de novo o `cliente_id` na `raw` (hash com sal guardado fora do DW) | reduz o risco de reidentificação | não resolve o tamanho; quebra a reconciliação com a origem |
+| Não fazer | — | o RC8 continua parcial sem medida concreta |
+
+**Porquê 13 semanas.** Um trimestre cobre as 12 semanas de vida de cada série produto × loja (ADR-0008), mais uma semana de margem: é o período em que um problema de carga ainda afeta séries em análise. É também o tamanho dos blocos do ETL das reviews.
+
+**Pedidos de eliminação (procedimento proposto).**
+1. A origem apaga o cliente; a execução seguinte do ETL já não o extrai.
+2. No DW, apagar pelo `cliente_id` em `raw.compra_cliente`, em `dw.fact_compra` e nos registos de quarentena que o tenham; a `stg` é transitória.
+3. Os factos analíticos (atributo × semana e o painel) não guardam o `cliente_id` e são recalculados na execução seguinte. Os modelos são retreinados em cada execução e não há artefactos guardados (RM9), por isso, depois dessa execução, nada guarda os dados do cliente.
+4. Se o cliente estiver na lista dos clientes anómalos, retirá-lo de `CLIENTES_ANOMALOS`. O histórico do Git continua a ter o identificador, que é anonimizado.
+5. Para as reviews, um pedido chegaria através do publicador do dataset: apagar pelo `user_id` no MongoDB e em `raw.reviews_amazon`.
+
+**Impacto, esforço e como se testaria (opção B).**
+- Um comando de retenção com *advisory lock*, como o ETL, e registo em `ctl.execucao`: cerca de um dia, com testes.
+- Os testes de reconciliação da Fase 3 e os verificadores passariam a comparar só a janela retida.
+- Teste com dados sintéticos:
+  - com eventos em 30 semanas e N = 13, ficam só as últimas 13;
+  - os factos do `dw` não mudam;
+  - aplicar duas vezes dá o mesmo resultado;
+  - depois de um pedido de eliminação, nenhuma tabela tem o cliente, e os factos agregados são iguais aos de uma carga feita sem ele.
+
+**Porque não se implementa agora.**
+- Mudaria o que os testes e os verificadores reconciliam, que hoje é o histórico completo.
+- Os prazos de conservação são uma decisão da organização e da sua base jurídica, que o projeto não avalia (o RC8 não afirma conformidade com o RGPD).
+- No projeto académico, os dados são um dataset público de investigação, e a avaliação dos modelos precisa do histórico completo.
+
+O RC8 continua **parcial**, agora com uma proposta concreta para produção.
 
 ---
 
@@ -108,15 +168,17 @@ Detalhe das opções na secção 9 de `docs/auditoria/2026-11-08-auditoria-inici
 
 **Atualização de 2026-11-09 (Diogo Borges):** D-10 confirmada; P-01 com MongoDB (ADR-0019); Diogo Borges faz todo o trabalho restante, por isso as tarefas deixam de ter responsáveis por membro; as duas tarefas de severidade Alta (C2a-01 e N-01) foram autorizadas e iniciadas.
 
+**Atualização de 2026-11-11 (Diogo Borges):** a D-01b fica fechada como «não fazer». Os ADR-0003, ADR-0014 e ADR-0018 foram aceites, revistos com as decisões já feitas. A retenção da `raw` e os pedidos de eliminação ficam como proposta para produção (P-03, RC8).
+
 | Decisão | Opção aprovada | Próxima ação |
 |---|---|---|
 | D-01a | Fonte semiestruturada: reviews Amazon_Fashion com MongoDB (P-01) | ADR-0019 aceite e implementado a 2026-11-09 (`docs/fase9_reviews.md`); amostra de correspondências validada a 2026-11-10 (precisão de 96 %) |
-| D-01b | Imagens do Visuelle como fonte não estruturada (prioridade 2) | só se houver capacidade depois de 29/11 |
+| D-01b | Imagens do Visuelle como fonte não estruturada (prioridade 2) | **fechada a 2026-11-11: não fazer** (ADR-0003). O enunciado já está cumprido com fontes de três naturezas, e o tempo que resta vai para o relatório e para a defesa. O `caminho_imagem` fica como metadado |
 | D-02 | Velocidade demonstrada em micro-lotes com o ETL existente (data de referência a avançar), sem Kafka | feito a 2026-11-10 (Fase 10, `docs/fase10_microlotes.md`): `src/main_microlotes.py` numa base de demonstração separada; um lote de uma semana demora cerca de 93 s com as tendências (17–28 s de ETL) e 182 s com a deteção; dashboard «Micro-lotes» no Metabase; tabela dos 5 V em `docs/enquadramento_5v.md`; ADR-0005 aceite. Falta o texto do cap. 1 |
 | D-03 | Manter a deteção por produto e medir a antecedência; avaliar os alertas por z-score | feito a 2026-11-10 (`docs/fase5_analise.md` §7.5): o M2 vale 17 dias de vendas face à regra sem modelo; os alertas por atributo persistem 3,7 a 4 vezes mais do que a taxa de base. ADR-0010 aceite a 2026-11-10. Falta o texto do cap. 7 |
 | D-04 | Renomear para ZAZA só na narrativa e na interface; manter os identificadores técnicos | glossário ZAZA / Nuna Lie / Visuelle 2.0 |
 | D-05 | Manter o Metabase; documentar o pgAdmin desktop para inspeção | feito a 2026-11-10: ADR-0012 aceite e ligação do pgAdmin no README |
-| D-06 | PDF e DOCX do relatório fora do Git (releases) | feito a 2026-11-10: os dois ficheiros saíram do índice e estão na release `v0.1-relatorio-provisorio` (PR de higiene) |
+| D-06 | PDF e DOCX do relatório fora do Git (releases) | feito a 2026-11-10: os dois ficheiros saíram do índice e estão na release `v0.1-relatorio-provisorio` (PR de higiene); ADR-0014 aceite a 2026-11-11 |
 | D-07 | `requirements.lock`, portas fora das dos laboratórios, sem `container_name` | feito a 2026-11-10: `requirements.lock`, validado num venv novo (o `wrapt` passa da pré-versão 2.6.0.dev1 à estável 2.5.2); portas por omissão 15434/15433/13000/17017; contentores `visuelle-<serviço>-1`; ADR-0015 aceite |
 | D-08 | Testes unitários com dados sintéticos + CI | feito a 2026-11-10: `tests/unitarios/` (49 testes) e os testes puros que já existiam marcados (101 no total, ≈ 8 s); CI no GitHub (`ruff` E4/E7/E9/F + unitários); *hook* de pré-commit do Git (ficheiros > 5 MB, dados brutos, unitários); ADR-0016 aceite |
 | D-09 | Acrescentar sMAPE e RMSE | feito a 2026-11-10: nos dois níveis, em Python e na vista (`14_metricas_smape_rmse.sql`), nos cartões do dashboard 4 e na lista do 2; as métricas antigas não mudaram (274 linhas iguais); o sMAPE confirma o MAE e o RMSE só discorda no tecido a 1 semana; ADR-0011 aceite |

@@ -1,0 +1,82 @@
+# ADR-0018 — Tecnologias do sistema: dois PostgreSQL, MongoDB para os documentos e micro-lotes com o ETL existente; sem lake de objetos, Spark, Kafka nem orquestrador
+
+**Estado:** Aceite a 2026-11-11 por Diogo Borges (rascunho retroativo da auditoria de 2026-11-08, revisto com o ADR-0019 e com a decisão D-02) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como D3); a D-01a e a D-02 foram aprovadas pelo grupo a 2026-11-08
+
+> **Nota de 2026-11-11:** O rascunho excluía o NoSQL. O ADR-0019 introduziu o MongoDB para os documentos das reviews da Amazon (D-01a, Fase 9), e a D-02 mostrou a velocidade com micro-lotes semanais do ETL existente (ADR-0005, Fase 10). O lake de objetos, o Spark, o Kafka e o orquestrador continuam excluídos.
+
+## Contexto
+
+As propostas iniciais previam MinIO, MongoDB, Redpanda/Kafka, Debezium, Spark e Airflow ou Prefect. O volume real é moderado:
+- ≈ 155 MB de CSV do Visuelle, com 3,15 M de linhas de talões;
+- ≈ 517 MB comprimidos de reviews e de metadados da Amazon, com 1,28 M de reviews na janela do Visuelle;
+- o DW ocupa 2,3 GB.
+
+As máquinas do grupo têm 8 a 16 GB de RAM, só CPU, e não há orçamento de cloud.
+
+## Opções consideradas
+
+| Opção | Prós | Contras |
+|---|---|---|
+| A. Componentes mínimos: dois PostgreSQL, Python e Metabase (estado inicial) | cabe num portátil; tudo testado; poucas peças para explicar | um só tipo de sistema de dados (relacional) além do BI; velocidade não demonstrada |
+| **B. A + MongoDB para os documentos semiestruturados** — *escolhida* (ADR-0019) | um sistema adequado a documentos com campos variáveis; variedade de sistemas de dados (entregável 5) | mais um serviço, com utilizadores e índices a gerir |
+| C. A + streaming/CDC (Redpanda e Debezium) | velocidade real; técnicas das aulas | memória e tempo de configuração; risco perto da entrega; com dados históricos, o fluxo seria sempre uma repetição |
+| **D. Velocidade em micro-lotes semanais com o ETL existente** — *escolhida* (D-02, ADR-0005) | reutiliza o ETL testado; tem tempos medidos; sem peças novas | não é tempo real: o lote mínimo é uma semana |
+| E. Lake de objetos (MinIO) para a aterragem | camada bronze explícita, ao estilo dos sistemas de *big data* | duplicaria a pasta externa com manifesto e a camada `raw`, que já cumprem esse papel |
+| F. Spark e um orquestrador (Airflow, Prefect) | escala e agendamento | desproporcionados para o volume; pesados em 8 GB |
+| Não fazer (manter A) | — | a variedade de sistemas e a velocidade ficam só no texto |
+
+## Decisão e trade-off
+
+B + D:
+- dois PostgreSQL, a origem simulada e o DW (ADR-0001);
+- MongoDB para as reviews (ADR-0019);
+- ETL em Python e Metabase, tudo em Docker Compose;
+- a velocidade mostrada com micro-lotes semanais, numa base de demonstração (ADR-0005).
+
+Cada tecnologia entra só onde os dados a exigem: o MongoDB porque as reviews são documentos, e os micro-lotes porque mostram a velocidade com o ETL que já está testado. O trade-off foi aceitar uma velocidade emulada, sem tempo real, e uma aterragem sem lake de objetos. Em troca, o sistema cabe num portátil, explica-se peça a peça e reproduz-se num clone limpo.
+
+## Consequências
+
+- **Mais fácil:**
+  - reproduzir num portátil (verificado num clone limpo);
+  - explicar cada peça;
+  - mostrar três tipos de sistemas de dados (relacional operacional, relacional dimensional e documental) e uma camada de BI.
+- **Mais difícil:** mostrar tempo real, porque a passagem do tempo é simulada pela data de referência.
+- **Dívida aceite:**
+  - sem lake de objetos: a aterragem é a pasta externa com manifesto, as cópias datadas do Google Trends e a camada `raw`;
+  - sem agendamento automático: as etapas correm pela linha de comandos e ficam registadas em `ctl.execucao`;
+  - sem processamento distribuído.
+
+## Validação
+
+- Execução completa da auditoria: pico de 1,4 GB no Python e ≈ 4,6 GB nos contentores, com o Metabase.
+- Fase 9: o ETL das reviews em blocos de 13 semanas baixou o pico do processo de 2,7 GB para 0,6 GB; `verificar_fase9` passa 14/14.
+- Fase 10: um micro-lote de uma semana demora ≈ 93 s com as tendências e 182 s com a deteção; testes em `tests/test_fase10_microlotes.py`.
+
+## Como explicar ao professor
+
+Escolhemos o mínimo de tecnologias que resolve o problema com o volume que temos, porque cada peça a mais é uma peça a configurar, testar e explicar. O MongoDB entrou quando apareceram dados que são documentos, as reviews da Amazon, e o DW continua relacional. A velocidade mostra-se com micro-lotes semanais, com o mesmo ETL da carga histórica, em vez de uma plataforma de streaming que só repetiria dados antigos. O Spark e um orquestrador fazem sentido com volumes e agendamentos que este caso não tem; dizemos onde entrariam numa versão de produção.
+
+## Perguntas prováveis do júri
+
+- **P:** Isto é *big data*?
+  - **R:** O volume real é moderado. `docs/enquadramento_5v.md` diz, para cada V, o que é real, o que é emulado e como o sistema escalaria.
+- **P:** Porque não Spark?
+  - **R:** 3 M de linhas cabem na memória de um portátil, e o ETL em blocos limita o pico de memória. O Spark acrescentaria custo sem benefício.
+- **P:** Porque não Kafka ou CDC, que demos nas aulas?
+  - **R:** Os dados são históricos, por isso um fluxo seria sempre uma repetição. Os micro-lotes mostram a mesma ideia, dados novos a entrar e indicadores a mudar, com o ETL testado e com tempos medidos.
+- **P:** Porque MongoDB, se o PostgreSQL tem JSONB?
+  - **R:** O JSONB também servia e era mais simples. O entregável 5 pede os tipos de sistemas de dados adequados a cada fonte, e uma base documental é o tipo natural para registos com esquema variável. O custo do serviço a mais ficou limitado (ADR-0019).
+- **P:** E um orquestrador?
+  - **R:** As etapas são encadeadas pela linha de comandos e registadas em `ctl.execucao`. Um agendador é a proposta para produção.
+
+## Gatilhos de revisão
+
+- Um volume 10× maior.
+- Um requisito de latência abaixo da semana.
+- Uma fonte em fluxo real.
+- A passagem a produção, que pede agendamento e monitorização.
+
+## Referências
+
+`docs/decisoes.md` (D3); ADR-0001; ADR-0005; ADR-0019; `docs/enquadramento_5v.md`; `docs/fase10_microlotes.md`; `docker/docker-compose.yml`.
