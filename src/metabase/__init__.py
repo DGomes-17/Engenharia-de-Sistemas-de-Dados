@@ -19,8 +19,8 @@ POR_OMISSAO = {
     "METABASE_APP_DB": "metabase_app",
     "METABASE_APP_USER": "metabase_app",
     "METABASE_APP_PASSWORD": "metabase_app",
-    "METABASE_ADMIN_EMAIL": "admin@nunalie.local",
-    "METABASE_ADMIN_PASSWORD": "NunaLie-ESD-2026",
+    "METABASE_ADMIN_EMAIL": "admin@zaza.local",      # D-04 (ADR-0017); antes admin@nunalie.local
+    "METABASE_ADMIN_PASSWORD": "ZAZA-ESD-2026",
     "METABASE_DEMO_PASSWORD": "ZAZA-Demo-2026",   # D-12: utilizadores de demonstração por perfil
 }
 

@@ -1,6 +1,6 @@
 """Criação e povoamento da base de ORIGEM `visuelle_origem` a partir dos 4 CSV internos.
 
-Não faz parte do ETL: representa a existência do sistema operacional da Nuna Lie (Fase 1).
+Não faz parte do ETL: representa a existência do sistema operacional da ZAZA, com os dados da Nuna Lie (Fase 1).
 
 Garantias:
   * os CSV originais só são lidos; a integridade (SHA-256) é verificada antes e depois;

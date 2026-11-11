@@ -7,7 +7,10 @@ coleção própria, para o acesso por perfil (PERFIS, no fim).
 """
 from __future__ import annotations
 
-COLECAO = "Nuna Lie — Tendências e Previsão (ESD 2026/27)"
+COLECAO = "ZAZA — Tendências e Previsão (ESD 2026/27)"
+# D-04 (ADR-0017): nome da coleção até 2026-11-11. O provisionamento muda-lhe o nome, em vez de criar outra.
+COLECAO_ANTIGA = "Nuna Lie — Tendências e Previsão (ESD 2026/27)"
+NOME_SITE = "ZAZA — Tendências e Previsão"
 BASE_METABASE = "Visuelle DW (só leitura)"
 # Fase 10 (D-02): a dashboard dos micro-lotes lê a base de demonstração, numa coleção só do administrador.
 COLECAO_DEMO = "Micro-lotes — demonstração da velocidade (ESD 2026/27)"

@@ -145,6 +145,11 @@ python -m src.utils.verificar_fase7                           # só leitura: esp
   - Fica numa coleção própria, só para o administrador (`seguranca()` dá-lhe «none» nos outros grupos).
   - Os 8 cartões reutilizam consultas dos dashboards 1, 2 e 6, sem SQL novo.
   - Os 6 dashboards, os 43 cartões e os testes desta fase não mudam (`docs/fase10_microlotes.md`).
+- **Nomes da ZAZA (D-04, ADR-0017), a 2026-11-11:**
+  - A coleção do projeto chama-se «ZAZA — Tendências e Previsão (ESD 2026/27)», e o site «ZAZA — Tendências e Previsão». O provisionamento muda o nome da coleção antiga («Nuna Lie — …») sem a duplicar; se encontrar uma coleção nova vazia, arquiva-a primeiro.
+  - O administrador por omissão passou a `admin@zaza.local` (`.env.example`), com o nome «Administrador ZAZA». Um Metabase criado antes continua a funcionar com o `.env` antigo; para mudar, altera-se o e-mail e a palavra-passe na conta do administrador e no `.env`. Um `.env` sem `METABASE_ADMIN_EMAIL` passa a usar os valores novos: nesse caso, acrescentar ao `.env` os antigos (`admin@nunalie.local` e `NunaLie-ESD-2026`) ou mudar a conta.
+  - A verificação (`provisionar --verificar` e `verificar_fase7`) deixou de criar a coleção quando não a encontra.
+  - Os nomes técnicos ficam: a ligação «Visuelle DW (só leitura)» e as bases `visuelle_*` descrevem a origem dos dados.
 - **Alterar um dashboard:**
   1. muda-se o SQL em `database/queries/` ou a disposição em `src/metabase/dashboards.py`;
   2. corre-se de novo `provisionar`.

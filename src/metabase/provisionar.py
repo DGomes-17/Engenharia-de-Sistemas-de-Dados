@@ -28,11 +28,12 @@ from sqlalchemy import text
 
 from src.metabase import ConfigMetabase, config_metabase
 from src.metabase.consultas import Consulta, ler_consultas
-from src.metabase.dashboards import (BASE_DEMO_METABASE, BASE_METABASE, COLECAO, COLECAO_DEMO, DASHBOARD_DEMO,
-                                     DASHBOARDS, FILTROS, PERFIS, PREFIXO_GRUPO, TIPOS)
+from src.metabase.dashboards import (BASE_DEMO_METABASE, BASE_METABASE, COLECAO, COLECAO_ANTIGA, COLECAO_DEMO,
+                                     DASHBOARD_DEMO, DASHBOARDS, FILTROS, NOME_SITE, PERFIS, PREFIXO_GRUPO, TIPOS)
 from src.utils.bd import criar_engine
 
 SUBCOLECAO = "Perguntas dos dashboards (SQL)"
+DESCRICAO_COLECAO = "Projeto ESD 2026/27 — ZAZA, com os dados do Visuelle 2.0 (Nuna Lie)"
 HOST_DW_NO_DOCKER = "postgres_dw"     # nome do serviço na rede do Docker Compose
 
 
@@ -85,9 +86,9 @@ def autenticar(api: Api, mb: ConfigMetabase) -> str:
     if not propriedades.get("has-user-setup"):
         r = api.post("/api/setup", {
             "token": propriedades["setup-token"],
-            "user": {"first_name": "Administrador", "last_name": "Nuna Lie", "email": mb.admin_email,
-                     "password": mb.admin_password, "site_name": "Nuna Lie — Tendências e Previsão"},
-            "prefs": {"site_name": "Nuna Lie — Tendências e Previsão", "site_locale": "pt_BR", "allow_tracking": False},
+            "user": {"first_name": "Administrador", "last_name": "ZAZA", "email": mb.admin_email,
+                     "password": mb.admin_password, "site_name": NOME_SITE},
+            "prefs": {"site_name": NOME_SITE, "site_locale": "pt_BR", "allow_tracking": False},
         })
         api.sessao = r["id"]
         return "configuração inicial feita (administrador criado)"
@@ -114,7 +115,7 @@ def colecao(api: Api, nome: str, pai: int | None = None) -> int:
     for c in api.get("/api/collection"):
         if c.get("name") == nome and not c.get("archived") and (pai is None or c.get("location", "").rstrip("/").endswith(f"/{pai}")):
             return c["id"]
-    corpo = {"name": nome, "description": "Projeto ESD 2026/27 — Nuna Lie / Visuelle 2.0 (Fase 7)"}
+    corpo = {"name": nome, "description": DESCRICAO_COLECAO}
     if pai is not None:
         corpo["parent_id"] = pai
     return api.post("/api/collection", corpo)["id"]
@@ -125,6 +126,29 @@ def _colecao_existente(api: Api, nome: str, pai: int | None = None) -> int | Non
         if c.get("name") == nome and not c.get("archived") and (pai is None or c.get("location", "").rstrip("/").endswith(f"/{pai}")):
             return c["id"]
     return None
+
+
+def renomear_colecao_antiga(api: Api, antigo: str = COLECAO_ANTIGA, novo: str = COLECAO) -> str | None:
+    """D-04 (ADR-0017): a coleção do projeto passou de «Nuna Lie» a «ZAZA». Muda o nome à coleção que já existe,
+    para não duplicar os dashboards. Uma coleção nova ainda vazia (por exemplo, de um provisionamento interrompido)
+    é arquivada primeiro; se as duas tiverem conteúdo, para, porque não se sabe qual é a certa."""
+    velha = _colecao_existente(api, antigo)
+    if velha is None:
+        return None
+    nova = _colecao_existente(api, novo)
+    if nova is not None:
+        if _descendentes(api, nova) or any(_itens(api, nova, m) for m in ("card", "dashboard")):
+            raise ErroMetabase(f"Existem as coleções «{antigo}» e «{novo}», as duas com conteúdo: resolver à mão.")
+        api.put(f"/api/collection/{nova}", {"archived": True})
+    api.put(f"/api/collection/{velha}", {"name": novo, "description": DESCRICAO_COLECAO})
+    return f"coleção «{antigo}» passou a «{novo}»"
+
+
+def administrador_zaza(api: Api) -> None:
+    """D-04: o apelido do administrador (as instâncias criadas antes da D-04 tinham «Nuna Lie»)."""
+    eu = api.get("/api/user/current")
+    if eu.get("last_name") != "ZAZA":
+        api.put(f"/api/user/{eu['id']}", {"last_name": "ZAZA"})
 
 
 def _descendentes(api: Api, raiz: int) -> list[int]:
@@ -213,6 +237,9 @@ def provisionar(api: Api, mb: ConfigMetabase, base_id: int) -> list[dict]:
     """Os 7 dashboards, cada um numa coleção própria com os seus cartões, dentro da coleção do projeto (D-12):
     é o que permite dar a cada perfil só os seus dashboards. Os cartões e dashboards criados antes, na coleção do
     projeto ou na subcoleção única de perguntas, são encontrados pelo nome e mudados de coleção (não duplicados)."""
+    mudanca = renomear_colecao_antiga(api)
+    if mudanca:
+        print(f"  {mudanca}")
     raiz = colecao(api, COLECAO)
     antiga = _colecao_existente(api, SUBCOLECAO, raiz)          # até à D-12, todos os cartões estavam aqui
     destino = {d["requisito"]: colecao(api, d["nome"], raiz) for d in DASHBOARDS}
@@ -222,6 +249,7 @@ def provisionar(api: Api, mb: ConfigMetabase, base_id: int) -> list[dict]:
     if antiga and not _itens_em(api, [antiga], "card"):
         api.put(f"/api/collection/{antiga}", {"archived": True})      # ficou vazia; arquivar é reversível
     preferencias(api, resumo[0]["id"])
+    administrador_zaza(api)
     utilizadores_demo(api, mb)
     seguranca(api)
     return resumo
@@ -360,10 +388,12 @@ def seguranca(api: Api) -> None:
 
 
 def preferencias(api: Api, dashboard_inicial: int) -> None:
-    """Números e datas à portuguesa (1.887; 0,41; 15 abril 2019) e o dashboard 1 como página inicial."""
+    """Números e datas à portuguesa (1.887; 0,41; 15 abril 2019), o dashboard 1 como página inicial e o nome do
+    site (D-04)."""
     for chave, valor in (("custom-formatting", {"type/Number": {"number_separators": ",."},
                                                 "type/Temporal": {"date_style": "D MMMM, YYYY"}}),
-                         ("custom-homepage", True), ("custom-homepage-dashboard", dashboard_inicial)):
+                         ("custom-homepage", True), ("custom-homepage-dashboard", dashboard_inicial),
+                         ("site-name", NOME_SITE)):
         try:
             api.put(f"/api/setting/{chave}", {"value": valor})
         except ErroMetabase as erro:          # preferência de apresentação: não impede os dashboards
@@ -373,7 +403,9 @@ def preferencias(api: Api, dashboard_inicial: int) -> None:
 # ============================================================================================ verificação
 def verificar(api: Api, nome_colecao: str = COLECAO) -> list[tuple[str, str, int | None, str]]:
     """Executa, no Metabase, cada cartão de cada dashboard da coleção (e das subcoleções) com os filtros por omissão."""
-    raiz = colecao(api, nome_colecao)
+    raiz = _colecao_existente(api, nome_colecao)          # só leitura: não cria a coleção
+    if raiz is None:
+        raise ErroMetabase(f"A coleção «{nome_colecao}» não existe: correr python -m src.metabase.provisionar")
     resultados = []
     for nome, dash_id in sorted(_itens_em(api, [raiz, *_descendentes(api, raiz)], "dashboard").items()):
         d = api.get(f"/api/dashboard/{dash_id}")

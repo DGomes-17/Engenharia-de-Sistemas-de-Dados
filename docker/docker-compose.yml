@@ -21,7 +21,7 @@ name: visuelle
 
 services:
   postgres_origem:
-    # Sistema operacional simulado da Nuna Lie (talões, relatório de vendas, descontos, reposições).
+    # Sistema operacional simulado da ZAZA, com os dados da Nuna Lie (talões, relatório de vendas, descontos, reposições).
     image: postgres:16
     restart: unless-stopped
     environment:

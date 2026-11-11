@@ -253,6 +253,7 @@ Os ADR-R são rascunhos retroativos da auditoria (`docs/auditoria/adr-rascunhos/
   - cada dashboard fica numa coleção própria;
   - cada perfil da Tabela 4.3 tem um grupo e uma conta de demonstração (`<perfil>@zaza.local`), que só leem as coleções dos seus dashboards (Tabela 4.10);
   - o grupo «All Users» não lê nenhuma, porque as permissões do Metabase se somam.
+- **Nomes (D-04, ADR-0017):** o site, a coleção e o administrador (`admin@zaza.local`) têm o nome da ZAZA. A ligação «Visuelle DW (só leitura)» guarda o nome do dataset, como as bases.
 - **Dashboard 7:** planeamento e reposição por loja, sobre `dw.vw_loja_semana` (talões, reposições e produtos em alerta ativos na loja, sem identificadores de clientes).
 - **Porque foi feito assim:** ferramenta aberta, baseada em SQL e fácil de correr em Docker (ADR-0012); a D-05 mantém o Metabase e documenta o pgAdmin para inspeção.
 - **Alternativas rejeitadas:**

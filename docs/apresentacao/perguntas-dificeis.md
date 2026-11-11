@@ -33,8 +33,8 @@
 
 **5. Porque é que a empresa é a ZAZA e os dados são da Nuna Lie?**
 - **Resposta:** a ZAZA é a empresa idealizada que o enunciado pede; os dados reais vêm da Nuna Lie, através do Visuelle 2.0. O nome ZAZA entra na narrativa e na interface; os identificadores técnicos (`visuelle_*`) ficam iguais, para não arriscar regressões.
-- **Evidência:** ADR-R-0017; decisão D-04.
-- **Falta:** aplicar a D-04 ao relatório, com um glossário ZAZA / Nuna Lie / Visuelle 2.0.
+- **Evidência:** ADR-0017; decisão D-04; `docs/glossario.md`; no Metabase, o site, a coleção e o administrador (`admin@zaza.local`).
+- **Falta:** aplicar a D-04 ao relatório.
 
 ## Arquitetura e integração
 

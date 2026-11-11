@@ -437,3 +437,29 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
   - verificação de escrita nos ficheiros mudados: sem «garantir» nem «assegurar».
 - **Próximos passos:** a D-04 na interface (ADR-0017), noutro PR.
 
+## 2026-11-11 (continuação) — D-04: a ZAZA na interface (ADR-0017)
+
+- **Feito (opção A da D-04):**
+  - **Metabase:**
+    - a coleção passou a «ZAZA — Tendências e Previsão (ESD 2026/27)» e o site a «ZAZA — Tendências e Previsão»;
+    - o administrador passou a `admin@zaza.local`, com o nome «Administrador ZAZA»;
+    - o provisionamento muda o nome da coleção antiga em vez de criar outra (`renomear_colecao_antiga`). Se encontrar uma coleção nova vazia, arquiva-a primeiro; se as duas tiverem conteúdo, para;
+    - `verificar()` deixou de criar a coleção quando não a encontra: agora falha com uma mensagem.
+  - **Configuração e textos visíveis:** o `.env.example` e os valores por omissão do administrador; os comentários do esquema `origem` e do Compose; a ajuda do ETL.
+  - **README:** o título, a descrição, o estado (sistema implementado; a Fase 8 com o relatório por fazer), os SQL 14 e 15, o administrador e as ligações ao glossário, aos ADR e à rastreabilidade.
+  - **`docs/glossario.md`:** a ZAZA, a Nuna Lie, o Visuelle 2.0, o Amazon Reviews 2023 e 14 termos do sistema.
+  - **ADR-0017 aceite:** com ele, os 20 ADR estão aceites e já não há rascunhos por aprovar.
+- **Operação (computador de Diogo Borges):** o administrador do Metabase local passou para o e-mail e a palavra-passe novos, e o `.env` foi alinhado (só essas duas linhas).
+- **Decisões menores:**
+  - os documentos históricos e a documentação das fases ficam como estavam; o glossário explica a mudança;
+  - a ligação «Visuelle DW (só leitura)» e as bases `visuelle_*` mantêm o nome, porque descrevem a origem dos dados.
+- **Testes e resultado:**
+  - `pytest tests/unitarios/test_metabase_nomes.py`: 6 passed;
+  - `pytest -m unitario`: 107 passed, com 207 desmarcados (314 testes no total);
+  - `ruff check src tests`: sem erros;
+  - `python -m src.metabase.provisionar`: a coleção mudou de nome, sem duplicar, e os 47 cartões devolveram dados;
+  - `python -m src.metabase.provisionar --demo --verificar`: os cartões dos micro-lotes também devolveram dados;
+  - `verificar_fase7`: 13/13;
+  - `pytest tests/test_fase7_metabase.py -m "not lento and not completo"`: 35 passed, em 455 s;
+  - verificação de escrita: sem «garantir» nem «assegurar».
+- **Próximos passos:** o relatório, quando chegar o modelo do docente. Inclui a ZAZA nos capítulos, a figura do dashboard 7, as contagens de testes no Anexo E e nas Tabelas 8.4 e 8.5, e as duas frases desatualizadas dos cap. 3 e 5.

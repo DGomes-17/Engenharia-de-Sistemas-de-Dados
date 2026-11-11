@@ -168,7 +168,7 @@ Detalhe das opções na secção 9 de `docs/auditoria/2026-11-08-auditoria-inici
 
 **Atualização de 2026-11-09 (Diogo Borges):** D-10 confirmada; P-01 com MongoDB (ADR-0019); Diogo Borges faz todo o trabalho restante, por isso as tarefas deixam de ter responsáveis por membro; as duas tarefas de severidade Alta (C2a-01 e N-01) foram autorizadas e iniciadas.
 
-**Atualização de 2026-11-11 (Diogo Borges):** a D-01b fica fechada como «não fazer». Os ADR-0003, ADR-0014 e ADR-0018 foram aceites, revistos com as decisões já feitas. A retenção da `raw` e os pedidos de eliminação ficam como proposta para produção (P-03, RC8).
+**Atualização de 2026-11-11 (Diogo Borges):** a D-01b fica fechada como «não fazer». Os ADR-0003, ADR-0014 e ADR-0018 foram aceites, revistos com as decisões já feitas. A retenção da `raw` e os pedidos de eliminação ficam como proposta para produção (P-03, RC8). A D-04 está aplicada à interface (ADR-0017).
 
 | Decisão | Opção aprovada | Próxima ação |
 |---|---|---|
@@ -176,7 +176,7 @@ Detalhe das opções na secção 9 de `docs/auditoria/2026-11-08-auditoria-inici
 | D-01b | Imagens do Visuelle como fonte não estruturada (prioridade 2) | **fechada a 2026-11-11: não fazer** (ADR-0003). O enunciado já está cumprido com fontes de três naturezas, e o tempo que resta vai para o relatório e para a defesa. O `caminho_imagem` fica como metadado |
 | D-02 | Velocidade demonstrada em micro-lotes com o ETL existente (data de referência a avançar), sem Kafka | feito a 2026-11-10 (Fase 10, `docs/fase10_microlotes.md`): `src/main_microlotes.py` numa base de demonstração separada; um lote de uma semana demora cerca de 93 s com as tendências (17–28 s de ETL) e 182 s com a deteção; dashboard «Micro-lotes» no Metabase; tabela dos 5 V em `docs/enquadramento_5v.md`; ADR-0005 aceite. Falta o texto do cap. 1 |
 | D-03 | Manter a deteção por produto e medir a antecedência; avaliar os alertas por z-score | feito a 2026-11-10 (`docs/fase5_analise.md` §7.5): o M2 vale 17 dias de vendas face à regra sem modelo; os alertas por atributo persistem 3,7 a 4 vezes mais do que a taxa de base. ADR-0010 aceite a 2026-11-10. Falta o texto do cap. 7 |
-| D-04 | Renomear para ZAZA só na narrativa e na interface; manter os identificadores técnicos | glossário ZAZA / Nuna Lie / Visuelle 2.0 |
+| D-04 | Renomear para ZAZA só na narrativa e na interface; manter os identificadores técnicos | feito na interface a 2026-11-11: README, Metabase (site, coleção e administrador `admin@zaza.local`), `.env.example` e glossário (`docs/glossario.md`); ADR-0017 aceite. Falta o relatório, com o modelo do docente |
 | D-05 | Manter o Metabase; documentar o pgAdmin desktop para inspeção | feito a 2026-11-10: ADR-0012 aceite e ligação do pgAdmin no README |
 | D-06 | PDF e DOCX do relatório fora do Git (releases) | feito a 2026-11-10: os dois ficheiros saíram do índice e estão na release `v0.1-relatorio-provisorio` (PR de higiene); ADR-0014 aceite a 2026-11-11 |
 | D-07 | `requirements.lock`, portas fora das dos laboratórios, sem `container_name` | feito a 2026-11-10: `requirements.lock`, validado num venv novo (o `wrapt` passa da pré-versão 2.6.0.dev1 à estável 2.5.2); portas por omissão 15434/15433/13000/17017; contentores `visuelle-<serviço>-1`; ADR-0015 aceite |
