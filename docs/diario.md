@@ -568,3 +568,42 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
   - `python -m pytest -m ""` é a forma documentada de correr todos os testes, porque o `-m` da linha de comandos substitui o do `pytest.ini`.
 - **Testes e resultado:** `pytest -m unitario`: 205 passed, com 194 desmarcados; `ruff check src tests notebooks`: sem erros; `docker compose … config -q`: válido. Só mudou texto, por isso não há testes novos; os comandos, os nomes de funções e de testes citados foram conferidos no código.
 - **Fica para depois do Bloco 2:** contagens de testes (TST-05, DOC-06), métricas, `docs/rastreabilidade.md` (incluindo os 33 requisitos, DOC-09), DOC-14, os números marcados nas perguntas 41 a 45 e no roteiro, e as correções em `docs/relatorio/` (Anexo H, `indice_proposto.md`, bibliografia).
+
+## 2026-12-10 — Bloco 2: reexecução com as correções (DW principal e base de demonstração)
+
+- **Feito:**
+  - Docker Desktop reiniciado (estava em pausa) e instantâneo `visuelle_dw_antes` do DW, antes de qualquer mudança.
+  - `criar_dw --atualizar` aplicou o script 16; a etapa `dimensoes` atualizou o alvo em `dim_modelo` (D+14 a D+83).
+  - **Execução «só GT»** (commit `3aa22b5`, num *worktree*):
+    - o M0, o M2 e o ingénuo deram previsões, percentis e classes iguais bit a bit;
+    - a previsão por atributo ficou igual nas 126 comparações (a invariância do ADR-0021);
+    - o M1 passou de 0,466 para 0,460 de WAPE e o M3 de 0,417 para 0,430.
+  - **Reviews recarregadas** (facto e *watermark* limpos, carga inicial de novo): +9 379 reviews com correspondência (+1,6 %); o facto passou de 6 402 para 6 433 linhas.
+  - **Execução final** de todas as etapas da análise, experiência de robustez, base de demonstração recriada até 2019-10-28, instantâneo `visuelle_dw_demo_inst` e os 8 dashboards provisionados.
+- **Resultados** (leituras pré-registadas, calculadas pelo código):
+  - P-04: sem ganho consistente do Google Trends (M1 contra M0 e M3 contra M2).
+  - P-05: a afirmação mantém-se. O M2 tem WAPE de 0,426 contra 0,490 do M0, melhor nos 4 cortes, com IC que exclui 0.
+  - P-06:
+    - H1 confirmada;
+    - H2 refutada: em 2018, a regra sem modelo tem mais precisão no top-10 % do que o M2 (0,506 contra 0,456);
+    - o M2 bate a referência log-linear em 2018 e em 2019.
+  - P-07: a conclusão da Fase 9 mantém-se (as reviews melhoram 0 de 9 combinações).
+  - Com o H-02, a antecedência equivalente do M2 passa de 17 para 14 dias e a precisão dos alertas de 37,5 % para 33,1 %.
+- **Defeitos encontrados na reexecução e corrigidos** (commits no ramo `correcoes-v09`, PR #12, trazidos para este ramo com `cherry-pick`):
+  - **RM9:** o modelo operacional não era guardado, porque o corte 2020-01-01 não tem lançamentos (os do Visuelle acabam em 2019-12-23). O teste escondia o caso.
+  - **Verificador:** `verificar_fase5` falhava ao listar as variantes da robustez.
+  - **Teste do Metabase:** tinha fixa a precisão antiga dos alertas (37,5).
+- **MB-16, 2.ª parte:** a chave de cifra do Metabase é opcional e vazia por omissão. Testada com chave (cifra ativa num Metabase descartável) e sem chave (o Metabase do projeto sem mudanças, `verificar_fase7` 13/13).
+- **Decisões menores:**
+  - Na recarga das reviews, o `raw` fica com uma 2.ª extração (novo `execucao_id`, +269 MB), para não apagar histórico.
+  - Os instantâneos `visuelle_dw_antes` e `visuelle_dw_demo_inst` ficam no servidor do DW. O primeiro só se apaga a pedido, depois da `v1.0`.
+- **Testes e resultado:**
+  - verificadores das fases 4, 5, 6, 7 e 9: 30/30, 18/18, 13/13, 13/13 e 14/14;
+  - `pytest` sem opções: 389 passed e 1 failed em 48 min. A falha era o teste da precisão fixa: foi corrigido e repetido, e passa;
+  - `-m completo`: 5 passed (22 min); `-m lento`: 6 passed (8 min);
+  - no total, os 401 testes passam (207 unitários).
+- **Próximos passos:**
+  - Bloco 3B: os números novos nos documentos, na defesa e na rastreabilidade;
+  - capturas dos dashboards (o browser ligado ao Claude está noutro computador);
+  - logótipo e fontes do modelo Typst;
+  - Bloco 4.
