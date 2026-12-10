@@ -117,7 +117,7 @@ TEXTO_GT = """## Vendas e interesse de pesquisa (Google Trends) — comparação
 * Talões (clientes fidelizados) e relatório de vendas são **fontes diferentes**, mostradas em gráficos separados e **nunca somadas**."""
 
 TEXTO_QUALIDADE = """## Qualidade dos dados e quarentena
-Problemas detetados pelo ETL (regras Q01–Q10). Nenhum registo é perdido em silêncio: cada problema fica em quarentena com a ação aplicada (rejeitar, corrigir ou sinalizar). Os registos originais ficam no esquema de controlo, **sem acesso** a partir do Metabase."""
+Problemas detetados pelo ETL (regras Q01–Q13; Q11–Q13: reviews da Amazon). Nenhum registo é perdido em silêncio: cada problema fica em quarentena com a ação aplicada (rejeitar, corrigir ou sinalizar). Os registos originais ficam no esquema de controlo, **sem acesso** a partir do Metabase."""
 
 TEXTO_LIMITACOES = """### Limitações dos dados
 * **Só clientes fidelizados** nos talões; o relatório de vendas é um subconjunto selecionado (não representa o total).

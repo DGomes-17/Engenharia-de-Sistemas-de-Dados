@@ -13,6 +13,7 @@ Verificação rápida:  python -m src.config
 from __future__ import annotations
 
 import os
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Mapping
@@ -120,6 +121,23 @@ def carregar_config(env: Mapping[str, str] | None = None,
     if not pasta.is_absolute():
         pasta = (RAIZ_PROJETO / pasta).resolve()
     return Config(origem=origem_db, dw=dw_db, dados_origem_dir=pasta)
+
+
+def palavras_passe_de_exemplo(valores: Mapping[str, str], por_omissao: Mapping[str, str]) -> list[str]:
+    """Variáveis *_PASSWORD cujo valor efetivo é o de exemplo (o de omissão, igual ao do .env.example) (achado MB-16)."""
+    return [k for k in por_omissao if k.endswith("_PASSWORD") and valores.get(k) == por_omissao[k]]
+
+
+_AVISADAS: set[str] = set()
+
+
+def avisar_palavras_passe_de_exemplo(servico: str, chaves: list[str]) -> None:
+    """Avisa uma vez por processo: servem para o ambiente local e académico, não para produção."""
+    novas = [k for k in chaves if k not in _AVISADAS]
+    if novas:
+        _AVISADAS.update(novas)
+        print(f"AVISO ({servico}): {', '.join(novas)} com o valor de exemplo do .env.example. Serve para o ambiente "
+              "local; noutro ambiente, mude-os no .env.", file=sys.stderr)
 
 
 def verificar_ficheiros_fonte(cfg: Config) -> list[Path]:

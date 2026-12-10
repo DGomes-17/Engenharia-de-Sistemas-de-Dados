@@ -69,9 +69,10 @@ def test_etapas_de_analise_na_ordem_da_analise():
 @pytest.mark.unitario
 def test_so_corre_numa_base_de_demonstracao():
     cfg = carregar_config(ENV)
-    for principal in (cfg.dw.nome, cfg.origem.nome):
+    for principal in (cfg.dw.nome, cfg.origem.nome, "metabase_app", "postgres", "template1", "outra_base"):
         with pytest.raises(MicroloteRecusado):
             config_demo(cfg, principal)
+    assert config_demo(cfg, "visuelle_dw_teste_microlotes").dw.nome == "visuelle_dw_teste_microlotes"
     demo = config_demo(cfg)
     assert demo.dw.nome == BASE_DEMO and demo.dw.porta == cfg.dw.porta and demo.origem == cfg.origem
 
