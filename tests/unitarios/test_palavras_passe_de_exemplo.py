@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import pytest
+from dotenv import dotenv_values
 
 from src import config
 from src.metabase import POR_OMISSAO as OMISSAO_METABASE
@@ -20,3 +21,10 @@ def test_palavras_passe_de_exemplo_detetadas_uma_vez(monkeypatch, capsys):
     config.avisar_palavras_passe_de_exemplo("Metabase", chaves)
     assert capsys.readouterr().err.count("AVISO (Metabase)") == 1
     assert config.palavras_passe_de_exemplo({k: "x" for k in OMISSAO_MONGO}, OMISSAO_MONGO) == []
+
+
+def test_chave_de_cifra_do_metabase_vem_do_env_e_e_opcional():
+    """O Compose passa METABASE_ENCRYPTION_KEY ao Metabase, vazia por omissão; o .env.example declara-a vazia."""
+    compose = (config.RAIZ_PROJETO / "docker" / "docker-compose.yml").read_text(encoding="utf-8")
+    assert "MB_ENCRYPTION_SECRET_KEY: ${METABASE_ENCRYPTION_KEY:-}" in compose
+    assert dotenv_values(config.RAIZ_PROJETO / ".env.example")["METABASE_ENCRYPTION_KEY"] == ""
