@@ -195,6 +195,22 @@ def test_variaveis_reais_nao_usam_dados_da_origem_em_diante(dados_reais):
     pd.testing.assert_frame_equal(base.loc[antes], alterado.loc[antes])
 
 
+def test_escala_do_gt_igual_a_de_uma_descarga_na_origem(dados_reais):
+    """ADR-0021: com o GT real, as variáveis dos produtos com origem até t são as mesmas que se obteriam com uma
+    descarga feita em t (só as semanas terminadas, normalizadas ao seu próprio máximo)."""
+    d, t = dados_reais, pd.Timestamp("2019-01-07")
+    base = variaveis_d14(d["produtos"], d["reposicoes"], d["compras"], d["gt"], REF)
+    gt_t = d["gt"][d["gt"]["semana"] + W <= t].copy()
+    maximo = gt_t.groupby("atributo_key")["indice_interesse"].transform("max")
+    gt_t["indice_interesse"] = gt_t["indice_interesse"] * 100 / maximo.where(maximo > 0, 100)
+    na_origem = variaveis_d14(d["produtos"], d["reposicoes"], d["compras"], gt_t, REF)
+    ate_t = base["data_origem"] <= t
+    cols = [c for c in base.columns if c.startswith("gt_")]
+    assert ate_t.sum() > 500 and base.loc[ate_t, cols].notna().any().all()
+    np.testing.assert_allclose(base.loc[ate_t, cols].to_numpy(dtype=float),
+                               na_origem.loc[ate_t, cols].to_numpy(dtype=float), rtol=1e-9, atol=1e-9)
+
+
 def test_origem_movel_nao_usa_alvos_futuros(dados_reais):
     d = dados_reais
     var = variaveis_d14(d["produtos"], d["reposicoes"], d["compras"], d["gt"], REF)

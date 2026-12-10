@@ -28,6 +28,7 @@ Estados: **Proposta** · **Aceite** · **Substituída**.
 | [ADR-0018](ADR-0018-tecnologias-do-sistema.md) | Tecnologias: dois PostgreSQL, MongoDB para os documentos e micro-lotes com o ETL existente; sem lake de objetos, Spark, Kafka nem orquestrador | 2026-11-11 | grupo; aceite por Diogo Borges | retroativo (D3); revisto com o ADR-0019 e a D-02 |
 | [ADR-0019](ADR-0019-reviews-amazon-mongodb.md) | Reviews da Amazon (fonte semiestruturada) guardadas em MongoDB | 2026-11-09 | Diogo Borges | P-01 e D-01a (`docs/ideias.md`); revê, nesta parte, o ADR-0003 e o ADR-0018 |
 | [ADR-0020](ADR-0020-vista-loja-e-perfis-metabase.md) | Vista agregada loja × semana e acesso por perfil no Metabase (coleções por dashboard) | 2026-11-10 | Diogo Borges | D-12 (`docs/ideias.md`); completa o RO8 e acrescenta o RSD7 |
+| [ADR-0021](ADR-0021-escala-do-google-trends.md) | Escala do Google Trends sem informação futura: variáveis do produto reescaladas ao máximo das semanas já terminadas | 2026-12-10 | Diogo Borges | auditoria final (ML-02) e P-04 (`docs/ideias.md`); completa o ADR-0004 e o ADR-0009 |
 
 ## Rascunhos retroativos (todos aceites)
 
