@@ -41,10 +41,10 @@
 ## 3. Como correr
 
 ```powershell
-python -m src.main_microlotes --preparar --inicio 2019-10-07   # ≈ 28 min nesta máquina (análise completa incluída)
-python -m src.metabase.provisionar --demo                      # ligação e dashboard da demonstração
-python -m src.main_microlotes --semanas 1                      # um lote: ETL + tendências (≈ 1,5 min)
-python -m src.main_microlotes --semanas 1 --analise tendencias,deteccao   # + deteção precoce (≈ 3 min)
+python -m src.main_microlotes --preparar --inicio 2019-10-07   # ≈ 9 min a 2026-12-10 (análise completa incluída)
+python -m src.metabase.provisionar --demo                      # ligação e dashboard da demonstração (≈ 2 min)
+python -m src.main_microlotes --semanas 1                      # um lote: ETL + tendências (≈ 1 min)
+python -m src.main_microlotes --semanas 1 --analise tendencias,deteccao   # + deteção precoce (≈ 4 min)
 python -m src.main_microlotes --estado                         # watermarks e últimas execuções
 python -m src.main_microlotes --preparar --inicio 2019-10-07 --recriar    # apaga SÓ a base de demonstração
 ```
@@ -52,6 +52,14 @@ python -m src.main_microlotes --preparar --inicio 2019-10-07 --recriar    # apag
 - **Datas aceites:** segundas-feiras de 2019-02-04 a 2020-02-24. Antes de meados de janeiro de 2019, a deteção e a previsão ainda não têm os cortes de 2019 e falham.
 - **Porquê começar a 2019-10-07:** outubro tem lançamentos e alertas. Na semana de 2019-10-28, 71 produtos chegam ao dia 14 e 14 ficam em alerta.
 - **Na apresentação:** os lotes anteriores correm antes. Ao vivo corre 1 lote, e a dashboard é atualizada a seguir.
+- **Instantâneo para repetir a demonstração** (testado a 2026-12-10). Depois do lote de 2019-10-28 e antes do `provisionar --demo` (o PostgreSQL só copia uma base sem ligações abertas), guarda-se uma cópia da base (3 s, 1 570 MB):
+  ```
+  docker exec visuelle-postgres_dw-1 psql -U dw -d postgres -c "CREATE DATABASE visuelle_dw_demo_inst TEMPLATE visuelle_dw_demo STRATEGY FILE_COPY;"
+  ```
+  Para voltar a esse estado (9 s; fecha as ligações abertas à base de demonstração):
+  ```
+  docker exec visuelle-postgres_dw-1 psql -U dw -d postgres -c "DROP DATABASE visuelle_dw_demo WITH (FORCE);" -c "CREATE DATABASE visuelle_dw_demo TEMPLATE visuelle_dw_demo_inst STRATEGY FILE_COPY;"
+  ```
 
 ## 4. Resultados medidos (2026-11-10)
 
@@ -83,6 +91,29 @@ Leitura:
   - A base de demonstração só tinha dados até 2019-10-28, mas deu exatamente as mesmas previsões do M2 que o DW principal, que tem dados até 2020-02-24: a diferença máxima é 0,0 e os alertas são os mesmos 14.
   - É uma verificação independente das regras anti-fuga (ADR-0009).
 - **Tempos variáveis:** na preparação, a deteção demorou 504 s, contra 117 s no lote de 2019-10-28. A causa provável é a cache fria da base logo após a carga inicial, mas não foi medida.
+
+### 4.1 Repetição com o código final (2026-12-10)
+
+A mesma sequência, com as correções da auditoria final (`--preparar --inicio 2019-10-07 --recriar`, `--semanas 2` e `--semanas 1 --analise tendencias,deteccao`), numa máquina com a mesma configuração (Windows 11, 31,6 GB de RAM, Docker Desktop).
+
+| Passo | Preparação (2019-10-07) | Lote 2019-10-14 | Lote 2019-10-21 | Lote 2019-10-28 (com deteção) |
+|---|---|---|---|---|
+| `etl.dimensoes` | 4,7 s | 3,3 s | 3,1 s | 3,1 s |
+| `etl.fact_compra` (linhas lidas) | 2 617 730 em 77,9 s | 24 324 em 3,8 s | 23 447 em 3,6 s | 22 177 em 3,7 s |
+| `etl.fact_reposicao` | 819 612 em 20,7 s | 15 639 em 3,1 s | 12 686 em 3,2 s | 8 079 em 2,7 s |
+| `etl.fact_relatorio_vendas` (lidas / carregadas) | 2 245 847 / 1 075 805 em 50,0 s | 26 976 / 8 992 em 3,3 s | 29 901 / 9 967 em 3,5 s | 31 557 / 10 519 em 3,3 s |
+| `etl.fact_interesse_pesquisa` | 20 064 em 2,0 s | 96 em 0,3 s | 96 em 0,3 s | 96 em 0,4 s |
+| `analise.tendencias` | 34,0 s | 24,1 s | 23,9 s | 24,3 s |
+| `analise.deteccao` | 160,2 s | — | — | 177,8 s |
+| `analise.sensibilidade` | 88,4 s | — | — | — |
+| `analise.previsao` | 69,4 s | — | — | — |
+| **Total** | **528 s** | **52,6 s** | **52,2 s** | **231,9 s** |
+
+Leitura:
+- **O ETL de uma semana demorou 13 a 14 s**, e um lote com as tendências cerca de 52 s: menos de metade de 2026-11-10, com as mesmas linhas.
+- **A deteção ficou mais lenta** (178 s, contra 117 s): a H-02 ajusta cada modelo mais 5 vezes por corte, para a codificação e o limiar fora da dobra.
+- **A prova anti-fuga repete-se com o código final:** na semana de 2019-10-28, 71 produtos chegam ao dia 14 e 14 ficam em alerta do M2, e as 71 previsões são iguais às do DW principal. Os alertas por atributo dessa semana são *miniskirt* (queda), *frise* (queda) e *satin cotton* (subida).
+- **Variabilidade:** as duas medições são de uma só máquina, com cargas diferentes; a diferença na preparação (1 661 s contra 528 s) mostra quanto o estado da máquina pesa.
 
 ## 5. Testes
 
@@ -128,4 +159,6 @@ Resultados em «Verificação», no fim deste documento.
 | `python -m pytest tests/test_fase7_metabase.py` | 32 passed (depois da 2.ª ligação e da coleção da demonstração) |
 | `python -m src.metabase.provisionar --demo` | 8 cartões, todos com dados |
 | `python -m src.metabase.provisionar` | 6 dashboards, todos os cartões com dados |
-| previsões do M2 na semana de 2019-10-28, demonstração vs DW principal | 71 produtos, diferença máxima 0,0, 14 alertas em ambas |
+| previsões do M2 na semana de 2019-10-28, demonstração vs DW principal | 71 produtos, diferença máxima 0,0, 14 alertas em ambas (repetido a 2026-12-10 com o código final: igual) |
+| `python -m src.metabase.provisionar --demo` (2026-12-10) | 111 s; 8 cartões com dados (353 produtos em alerta na lista) |
+| reposição a partir do instantâneo (2026-12-10) | 9 s; a base volta ao estado de 2019-10-28 |

@@ -113,6 +113,7 @@ Os `CHECK` garantem que o índice está em [0, 100] e que a chave do atributo é
 
 - **Tipo de facto:** snapshot periódico; grão atributo × semana.
 - **O índice é relativo a cada série:** não se compara entre termos (o 100 de `blue` não é o 100 de `red`) e **não é uma medida de procura**.
+- **A escala usa o futuro, e o facto guarda-a tal como vem** (achado ML-02 da auditoria final, [ADR-0021](decisoes/ADR-0021-escala-do-google-trends.md)). Cada termo vem normalizado a 100 no máximo de toda a janela de recolha, e em 24 dos 96 termos esse máximo cai em 2019. O facto fica como cópia fiel da fonte; a correção está no consumo: as variáveis do produto reescalam cada termo por 100 / máximo das semanas já terminadas. Na execução de 2026-12-10, só o M1 e o M3 mudaram, a previsão por atributo ficou igual (126 comparações, diferença máxima 0) e o Google Trends continua sem ganho consistente ([fase5_analise.md](fase5_analise.md) §7.6).
 - **Ausência de dados vs zero:** um −1 do fornecedor nunca vira 0, e um 0 nunca vira `NULL`. Ambos são testados valor a valor.
 
 ### `dim_atributo` (preenchida nesta fase)
@@ -210,4 +211,4 @@ Nenhum destes comandos altera `visuelle_origem` nem o CSV original. É criado um
   - o índice é relativo a cada série e foi recolhido pelo fornecedor do dataset (não sabemos a região nem a data exata da recolha);
   - acaba a 2019-12-16;
   - os termos ambíguos ficam sinalizados em `dim_atributo.termo_ambiguo`;
-  - a utilidade preditiva não foi demonstrada na análise exploratória e será reavaliada nas Fases 5 e 6.
+  - a utilidade preditiva não foi demonstrada na análise exploratória e foi reavaliada nas Fases 5 e 6: sem ganho consistente, também depois de corrigida a escala (2026-12-10, P-04).
