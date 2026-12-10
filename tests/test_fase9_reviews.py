@@ -4,7 +4,7 @@ Três grupos:
 
 1. Funções puras (marcador `unitario`, sem bases): leitura dos ficheiros (janela, repetidas, pressupostos),
    filtro de vestuário, correspondência de termos com limites de palavra, semana em UTC, agregação ao grão,
-   regras Q11–Q13, janela de extração, amostra de validação manual (formato, leitura das marcas e precisão).
+   regras Q11–Q13, janela de extração, amostra para validação manual ou assistida (formato, leitura das marcas e precisão).
 2. MongoDB e DW TEMPORÁRIOS (marcadores `integracao` e `mongo`; criados e apagados pelos testes) com ficheiros
    sintéticos: carga idempotente, manifesto, equivalência incremental vs carga única, modos recusados, falha
    simulada, ausência de informação futura.
