@@ -1,7 +1,7 @@
 # Fontes de dados (CSV originais)
 
 Os CSV do Visuelle 2.0 **não são copiados nem alterados**. O projeto lê-os diretamente da pasta indicada
-em `DADOS_ORIGEM_DIR` no `.env` (por omissão `../visuelle2/visuelle2`, ao lado do repositório).
+em `DADOS_ORIGEM_DIR` no `.env` (por omissão `../visuelle2`, ao lado do repositório; se o zip oficial criar uma subpasta, aponte para ela).
 Assim evita-se duplicar ~155 MB e existe uma única cópia dos originais.
 
 | Ficheiro | Papel no projeto | Destino |

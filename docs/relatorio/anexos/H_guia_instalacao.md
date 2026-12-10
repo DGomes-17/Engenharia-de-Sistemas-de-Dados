@@ -7,8 +7,8 @@ Todos os comandos usam scripts, opções e serviços que existem no repositório
 ## H.1 Pré-requisitos
 
 - Docker Desktop.
-- Python 3.14: é a versão suportada e testada. As versões exatas das bibliotecas estão em `requirements.lock` (decisão D-07, ADR-0015). O mínimo técnico é o 3.11, que o pymongo 4.19 exige, mas não foi testado.
-- A pasta do Visuelle 2.0 ao lado do repositório (`../visuelle2/visuelle2`), ou indicada em `DADOS_ORIGEM_DIR`. Os CSV originais nunca são alterados (D5) e não fazem parte do repositório.
+- Python 3.14: é a versão suportada e testada. As versões exatas das bibliotecas estão em `requirements.lock` (decisão D-07, ADR-0015). O `requirements.lock` exige Python ≥ 3.12 (numpy 2.5 e scipy 1.18); só o 3.14 foi testado.
+- A pasta com os CSV do Visuelle 2.0 ao lado do repositório (`../visuelle2`), ou indicada em `DADOS_ORIGEM_DIR`. Os CSV originais nunca são alterados (D5) e não fazem parte do repositório.
 
 ## H.2 Configuração
 

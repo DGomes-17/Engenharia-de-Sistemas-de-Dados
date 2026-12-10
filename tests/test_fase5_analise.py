@@ -30,7 +30,7 @@ from src.config import carregar_config
 from src.main_analise import AnaliseRecusada, executar
 from src.utils.bd import criar_engine
 
-pytestmark = pytest.mark.integracao
+unitario, integracao = pytest.mark.unitario, pytest.mark.integracao
 CFG = carregar_config()
 REF = date(2020, 2, 24)
 W, D = pd.Timedelta(weeks=1), pd.Timedelta(days=1)
@@ -66,6 +66,7 @@ def _sintetico(n_semanas=140, pares=40, base=2.0, queda_em=None):
     return semanal, diario, gt
 
 
+@unitario
 def test_intensidade_e_crescimento_homologo():
     semanal, diario, gt = _sintetico()
     ind = calcular_indicadores(semanal, diario, gt, date(2020, 1, 1)).set_index("semana")
@@ -77,6 +78,7 @@ def test_intensidade_e_crescimento_homologo():
     assert ind["interesse_homologo_gt"].dropna().eq(0).all()                  # GT constante -> 0
 
 
+@unitario
 def test_sem_cobertura_nao_ha_intensidade():
     semanal, diario, gt = _sintetico(pares=20)                                  # < 30 pares ativos
     ind = calcular_indicadores(semanal, diario, gt, date(2020, 1, 1))
@@ -84,6 +86,7 @@ def test_sem_cobertura_nao_ha_intensidade():
     assert ind["momentum_14d"].isna().all() and ind["alerta"].isna().all()
 
 
+@unitario
 def test_zscore_robusto_sinaliza_queda_e_exige_historico():
     semanal, diario, gt = _sintetico(queda_em="2019-06-03")
     ind = calcular_indicadores(semanal, diario, gt, date(2020, 1, 1)).set_index("semana")
@@ -94,6 +97,7 @@ def test_zscore_robusto_sinaliza_queda_e_exige_historico():
     assert ind.loc[:pd.Timestamp("2017-12-25"), "zscore_anomalia"].isna().all()
 
 
+@unitario
 def test_indicadores_nao_usam_informacao_posterior_sintetico():
     semanal, diario, gt = _sintetico()
     t = pd.Timestamp("2018-09-03")                                            # instante t
@@ -113,6 +117,7 @@ def _produto(primeira_reposicao="2019-03-04", primeira_compra=None):
                          "primeira_compra": [pd.Timestamp(primeira_compra) if primeira_compra else pd.NaT]})
 
 
+@unitario
 def test_variaveis_d14_janelas_e_disponibilidade():
     # lançamento = 2019-03-11 (1.ª reposição + 7); origem = 2019-03-25; alvo = [2019-03-25, 2019-06-03)
     rep = pd.DataFrame({"produto_key": 1, "loja_key": [1, 2, 3], "unidades": [10, 5, 99],
@@ -136,6 +141,7 @@ def test_variaveis_d14_janelas_e_disponibilidade():
     assert v2["origem_lancamento"] == "primeira_compra" and v2["data_lancamento"] == pd.Timestamp("2019-03-10")
 
 
+@unitario
 def test_alvo_nunca_passa_do_fim_do_periodo_de_analise():
     rep = pd.DataFrame({"produto_key": [1], "loja_key": [1], "unidades": [5], "semana": [pd.Timestamp("2019-12-30")]})
     comp = pd.DataFrame({"produto_key": [1], "loja_key": [1], "dia": [pd.Timestamp("2020-01-20")], "unidades": [3]})
@@ -161,6 +167,7 @@ def dados_reais(dw):
                 "reposicoes": extracao.reposicoes(c, REF), "compras": extracao.compras_diarias(c, REF)}
 
 
+@integracao
 def test_indicadores_reais_nao_mudam_com_dados_posteriores(dados_reais):
     d, t = dados_reais, pd.Timestamp("2019-01-07")
     base = calcular_indicadores(d["semanal"], d["diario"], d["gt"], REF)
@@ -175,6 +182,7 @@ def test_indicadores_reais_nao_mudam_com_dados_posteriores(dados_reais):
     assert not antes(base).equals(base)                                       # o resto mudou de facto
 
 
+@integracao
 def test_variaveis_reais_nao_usam_dados_da_origem_em_diante(dados_reais):
     d = dados_reais
     base = variaveis_d14(d["produtos"], d["reposicoes"], d["compras"], d["gt"], REF)
@@ -195,6 +203,7 @@ def test_variaveis_reais_nao_usam_dados_da_origem_em_diante(dados_reais):
     pd.testing.assert_frame_equal(base.loc[antes], alterado.loc[antes])
 
 
+@integracao
 def test_escala_do_gt_igual_a_de_uma_descarga_na_origem(dados_reais):
     """ADR-0021: com o GT real, as variáveis dos produtos com origem até t são as mesmas que se obteriam com uma
     descarga feita em t (só as semanas terminadas, normalizadas ao seu próprio máximo)."""
@@ -211,6 +220,7 @@ def test_escala_do_gt_igual_a_de_uma_descarga_na_origem(dados_reais):
                                na_origem.loc[ate_t, cols].to_numpy(dtype=float), rtol=1e-9, atol=1e-9)
 
 
+@integracao
 def test_origem_movel_nao_usa_alvos_futuros(dados_reais):
     d = dados_reais
     var = variaveis_d14(d["produtos"], d["reposicoes"], d["compras"], d["gt"], REF)
@@ -233,6 +243,7 @@ def ref_analise(dw):
     return refs["analise.tendencias"]
 
 
+@integracao
 def test_estrutura_da_fase5(dw):
     assert {"08_factos_analiticos.sql", "09_ml.sql"} <= {r[0] for r in q(dw, "SELECT nome FROM ctl.script_sql")}
     pk = dict(q(dw, """SELECT n.nspname || '.' || c.relname, pg_get_constraintdef(k.oid) FROM pg_constraint k
@@ -249,6 +260,7 @@ def test_estrutura_da_fase5(dw):
     assert not {c for c in colunas if any(x in c for x in ("preco", "desconto", "release", "reportad"))}   # C1
 
 
+@integracao
 def test_painel_par_semana(dw, ref_analise):
     n, pares, ciclo_max, futuro = q(dw, """SELECT count(*), count(DISTINCT (produto_key, loja_key)), max(semana_ciclo),
                                               count(*) FILTER (WHERE d.data + 7 > :r)
@@ -271,6 +283,7 @@ def test_painel_par_semana(dw, ref_analise):
     assert total == talões
 
 
+@integracao
 def test_fact_tendencia_atributo(dw, ref_analise):
     n, atributos, semanas = q(dw, "SELECT count(*), count(DISTINCT atributo_key), count(DISTINCT data_key) FROM dw.fact_tendencia_atributo")[0]
     assert atributos == 96 and n > 10_000
@@ -292,6 +305,7 @@ def test_fact_tendencia_atributo(dw, ref_analise):
                      WHERE d.data > '2019-12-16' AND t.interesse_homologo_gt IS NOT NULL""") == 0
 
 
+@integracao
 def test_fact_previsao_nivel_produto(dw):
     linhas = q(dw, """SELECT m.codigo, m.nivel, count(*), count(DISTINCT f.produto_key), bool_and(f.atributo_key = -2),
                              bool_and(f.produto_key > 0), bool_and(f.horizonte_semanas = 10),
@@ -314,6 +328,7 @@ def test_fact_previsao_nivel_produto(dw):
     assert um(dw, "SELECT count(*) FROM dw.fact_previsao WHERE produto_key > 0 AND (valor_previsto < 0 OR classe_alerta IS NULL)") == 0
 
 
+@integracao
 def test_revalidacao_dos_resultados_exploratorios(dw):
     """A conclusão exploratória mantém-se com o lançamento pelas reposições; os números ficam registados."""
     med = {r[0]: r[1:] for r in q(dw, """SELECT modelo_codigo, avg(wape), avg(spearman), avg(prec_top10), count(*)
@@ -327,6 +342,7 @@ def test_revalidacao_dos_resultados_exploratorios(dw):
         assert abs(float(med[codigo][0]) - wape_e) < 0.06 and abs(float(med[codigo][1]) - sp_e) < 0.15
 
 
+@integracao
 def test_sensibilidade_lancamento_e_par_ativo(dw):
     var = dict(q(dw, "SELECT variante, count(*) FROM ml.avaliacao_deteccao GROUP BY 1"))
     # retroativo_2018 e referencia_2019 são da experiência de robustez (src/analise/experiencia_robustez.py)
@@ -339,6 +355,7 @@ def test_sensibilidade_lancamento_e_par_ativo(dw):
     assert all(s[(d, 12)][2] > 0.95 for d in (0, 14))                         # robusto ao desfasamento com 12 semanas
 
 
+@integracao
 def test_experiencia_de_robustez_guardada(dw):
     """P-04 a P-06: intervalos e leituras da última execução de src.analise.experiencia_robustez, coerentes com as
     métricas da variante oficial (2019) e da retroativo_2018."""
@@ -361,6 +378,7 @@ def test_experiencia_de_robustez_guardada(dw):
     assert len(leituras) == 7 and all(leituras.values())
 
 
+@integracao
 def test_analise_recusa_referencias_invalidas(dw, ref_analise):
     antes = q(dw, "SELECT fonte, data_referencia, execucao_id FROM ctl.watermark ORDER BY 1")
     n_exec = um(dw, "SELECT count(*) FROM ctl.execucao")
@@ -372,6 +390,7 @@ def test_analise_recusa_referencias_invalidas(dw, ref_analise):
     assert um(dw, "SELECT count(*) FROM ctl.execucao") == n_exec
 
 
+@integracao
 def test_reexecucao_e_idempotente(dw, ref_analise):
     consulta = {
         "tend": "SELECT count(*), sum(hashtextextended(t::text, 0)::numeric) FROM (SELECT atributo_key, data_key, intensidade, "
@@ -396,6 +415,7 @@ def test_reexecucao_e_idempotente(dw, ref_analise):
 
 
 # ====================================================================== 4. completo: março de 2020
+@integracao
 @pytest.mark.completo
 def test_anomalia_sinaliza_marco_de_2020():
     """Base temporária carregada até 2020-04-27 (o DW principal fica a 2020-02-24)."""

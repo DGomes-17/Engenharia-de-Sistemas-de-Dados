@@ -1,5 +1,7 @@
-# Credenciais e configuração local
+# Credenciais e configuração local (o .env e as variantes, ex.: .env.local; só o exemplo entra)
 .env
+.env.*
+!.env.example
 
 # Dados: nada em data/ entra no Git, exceto o README, os manifestos SHA-256 e os .gitkeep
 # (os ficheiros originais ficam fora do repositório; ver data/sources/README.md)
@@ -10,6 +12,8 @@ data/**
 !data/**/.gitkeep
 # Cópias de conjuntos de dados e arquivos, em qualquer pasta
 visuelle2/
+amazon_reviews_2023/
+*.jsonl
 *.zip
 *.gz
 *.7z
@@ -26,6 +30,10 @@ docs/fase9_amostra_correspondencias.md
 # Relatório consolidado provisório: publicado como release, não no Git (D-06)
 docs/relatorio/montagem/*.pdf
 docs/relatorio/montagem/*.docx
+docs/relatorio/montagem/corpo*.html
+docs/relatorio/montagem/verif/
+docs/relatorio/*.pdf
+docs/relatorio/*.docx
 
 # Modelos treinados
 modelos/*
@@ -39,7 +47,9 @@ venv/
 .pytest_cache/
 *.egg-info/
 
-# IDE / sistema
+# IDE / sistema (~$*: ficheiros de bloqueio do Office)
+~$*
+node_modules/
 .vscode/
 .idea/
 .DS_Store

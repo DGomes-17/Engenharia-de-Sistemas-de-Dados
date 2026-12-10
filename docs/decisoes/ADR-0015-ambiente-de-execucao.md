@@ -37,7 +37,7 @@ Opção B: reprodutibilidade e convivência com os laboratórios, por cerca de 2
 - **Mais difícil:** atualizar as bibliotecas, porque é preciso regenerar o lock e voltar a testar.
 - **Dívida aceite:**
   - o lock vem de Windows (inclui `colorama` e `tzdata`, que se instalam sem problemas noutros sistemas) e não tem *hashes*;
-  - o mínimo técnico, Python 3.11, não foi testado;
+  - o `requirements.lock` exige Python ≥ 3.12 (numpy 2.5 e scipy 1.18), mas só o 3.14 foi testado;
   - os documentos históricos mantêm as portas antigas, com notas datadas.
 
 ## Validação
@@ -60,7 +60,7 @@ O sistema corre com Docker para as bases e o Metabase, e com um ambiente Python 
 - **P:** Se eu instalar hoje, obtenho o mesmo ambiente? — **R:** Sim, pelo `requirements.lock`. Validámo-lo num venv novo, que ficou igual ao lock, e os testes passaram.
 - **P:** Corre ao lado dos contentores das aulas? — **R:** Sim. As portas por omissão (15434, 15433, 13000, 17017) não colidem com 5432 e 5433, e um 2.º projeto Compose arranca com `-p`.
 - **P:** Porque não as portas 55xxx? — **R:** Estão na gama dinâmica do Windows, onde o Hyper-V reserva blocos de portas que mudam com os reinícios. Nesta máquina havia uma reserva a 56859–56958.
-- **P:** Porque Python 3.14? — **R:** É a versão testada. O mínimo técnico é o 3.11, que o pymongo exige, mas não o testámos e dizemo-lo.
+- **P:** Porque Python 3.14? — **R:** É a versão testada. As versões fixadas no lock exigem pelo menos o 3.12 (numpy 2.5 e scipy 1.18); não testámos o 3.12 nem o 3.13 e dizemo-lo.
 
 ## Gatilhos de revisão
 

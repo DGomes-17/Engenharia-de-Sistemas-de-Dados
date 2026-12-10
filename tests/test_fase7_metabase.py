@@ -42,6 +42,7 @@ def _cartoes():
 
 
 # ====================================================================== 1. especificação
+@pytest.mark.unitario
 def test_todas_as_consultas_estao_num_dashboard_e_vice_versa():
     usadas = [c["chave"] for _, c in _cartoes()]
     assert len(usadas) == len(set(usadas)) == len(CONSULTAS) == 47                 # 40 + 3 da auditoria (M1) + 4 da D-12
@@ -49,6 +50,7 @@ def test_todas_as_consultas_estao_num_dashboard_e_vice_versa():
     assert [d["requisito"] for d in DASHBOARDS] == [f"RSD{i}" for i in range(1, 8)]
 
 
+@pytest.mark.unitario
 def test_perfis_cobrem_os_dashboards_sem_repetir_contas():
     """D-12: cada perfil tem uma conta própria e só requisitos que existem; cada dashboard tem pelo menos um perfil."""
     from src.metabase.dashboards import PERFIS
@@ -60,6 +62,7 @@ def test_perfis_cobrem_os_dashboards_sem_repetir_contas():
     assert "RSD7" in planeamento["requisitos"]
 
 
+@pytest.mark.unitario
 def test_filtros_ligados_as_variaveis_e_com_valor_por_omissao():
     for d, c in _cartoes():
         q = CONSULTAS[c["chave"]]
@@ -72,6 +75,7 @@ def test_filtros_ligados_as_variaveis_e_com_valor_por_omissao():
     assert FILTROS["horizonte"]["valores"] == [1, 4, 8]
 
 
+@pytest.mark.unitario
 def test_grelha_sem_sobreposicoes():
     for d in DASHBOARDS:
         ocupadas = set()
@@ -82,6 +86,7 @@ def test_grelha_sem_sobreposicoes():
             ocupadas |= celulas
 
 
+@pytest.mark.unitario
 def test_consultas_so_leem_objetos_permitidos_e_fora_do_ambito():
     proibidos = ("preco", "price", "desconto", "euro", "dim_loja", "loja_key", "image", "latitude", "longitude",
                  "fact_compra", "fact_relatorio_vendas", "fact_reposicao", "ctl.", "raw.", "stg.", "ml.")
@@ -92,11 +97,13 @@ def test_consultas_so_leem_objetos_permitidos_e_fora_do_ambito():
         assert objetos <= set(OBJETOS_LEITURA), (q.chave, objetos - set(OBJETOS_LEITURA))
 
 
+@pytest.mark.unitario
 def test_taloes_e_relatorio_nunca_na_mesma_consulta():
     for q in CONSULTAS.values():
         assert not ("vw_taloes" in q.sql and "vw_relatorio" in q.sql), q.chave
 
 
+@pytest.mark.unitario
 def test_niveis_de_previsao_nunca_misturados():
     """Toda a consulta a fact_previsao filtra o nível (produto ou atributo)."""
     for q in CONSULTAS.values():
@@ -105,6 +112,7 @@ def test_niveis_de_previsao_nunca_misturados():
             assert not ("m.nivel = 'produto'" in q.sql and "m.nivel <> 'produto'" in q.sql), q.chave
 
 
+@pytest.mark.unitario
 def test_textos_explicam_fontes_validade_e_google_trends():
     textos = {d["requisito"]: " ".join(c["texto"] for c in d["cartoes"] if "texto" in c) for d in DASHBOARDS}
     assert "nunca se somam" in textos["RSD1"]

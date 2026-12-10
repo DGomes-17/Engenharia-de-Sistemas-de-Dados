@@ -30,3 +30,15 @@ def test_testes_so_quando_ha_codigo_sql_ou_configuracao():
     assert precisa_de_testes(["docs/diario.md", "src/analise/avaliacao.py"])
     assert precisa_de_testes(["database/dw/15_vista_loja_semana.sql"]) and precisa_de_testes(["pytest.ini"])
     assert not precisa_de_testes(["docs/diario.md", "README.md"]) and not precisa_de_testes([])
+    assert all(precisa_de_testes([c]) for c in ("requirements.lock", "requirements.txt", ".github/workflows/ci.yml",
+                                                 "docker/docker-compose.yml", ".githooks/pre-commit"))
+
+
+@pytest.mark.parametrize("caminho", [".env", ".env.local", ".env.aulas", "docker/.env", "config/.env.prod"])
+def test_recusa_o_env_e_as_variantes(caminho):
+    assert problemas([(caminho, 300)]) == [
+        f"{caminho}: ficheiro de configuração com segredos (só o .env.example entra no Git)"]
+
+
+def test_aceita_o_env_example_e_nomes_parecidos():
+    assert problemas([(".env.example", 3_000), ("docs/env.md", 100), ("src/ambiente.env.py", 100)]) == []

@@ -11,7 +11,7 @@ BASE = {
     "ORIGEM_HOST": "localhost", "ORIGEM_PORT": "5434",
     "DW_DB": "visuelle_dw", "DW_USER": "dw", "DW_PASSWORD": "dw",
     "DW_HOST": "localhost", "DW_PORT": "5433",
-    "DADOS_ORIGEM_DIR": "../visuelle2/visuelle2",
+    "DADOS_ORIGEM_DIR": "../visuelle2",
 }
 
 
@@ -27,7 +27,7 @@ def test_config_completa_constroi_urls():
 @pytest.mark.unitario
 def test_pasta_relativa_resolvida_a_partir_da_raiz():
     cfg = carregar_config(BASE)
-    assert cfg.dados_origem_dir == (RAIZ_PROJETO / "../visuelle2/visuelle2").resolve()
+    assert cfg.dados_origem_dir == (RAIZ_PROJETO / "../visuelle2").resolve()
 
 
 @pytest.mark.unitario
@@ -68,11 +68,13 @@ def test_palavra_passe_com_caracteres_especiais_e_escapada():
     assert "p%40ss%3Aw%2Frd" in url.render_as_string(hide_password=False)
 
 
+@pytest.mark.dados
 def test_ficheiro_env_existe_e_e_valido():
     assert FICHEIRO_ENV.exists(), "Falta o .env na raiz: copie .env.example para .env"
     carregar_config()
 
 
+@pytest.mark.dados
 def test_pasta_de_dados_contem_os_cinco_csv():
     caminhos = verificar_ficheiros_fonte(carregar_config())
     assert [p.name for p in caminhos] == list(FICHEIROS_FONTE)

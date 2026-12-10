@@ -74,9 +74,9 @@ visuelle-tendencias/
 
 ## 🚀 Utilização
 
-Pré-requisitos: Docker Desktop, Python 3.14 (suportado e testado; o mínimo técnico, 3.11, exigido pelo pymongo 4.19,
-não foi testado) e a pasta do Visuelle 2.0 ao lado do repositório (`../visuelle2/visuelle2`) ou indicada em
-`DADOS_ORIGEM_DIR`. Para a Fase 9, os dois ficheiros do Amazon Reviews 2023 em `../amazon_reviews_2023` ou em
+Pré-requisitos: Docker Desktop, Python 3.14 (suportado e testado; o `requirements.lock` exige Python ≥ 3.12, por
+causa do numpy 2.5 e do scipy 1.18) e a pasta com os CSV do Visuelle 2.0 ao lado do repositório (`../visuelle2`;
+se o zip oficial criar uma subpasta, aponte para ela) ou indicada em `DADOS_ORIGEM_DIR`. Para a Fase 9, os dois ficheiros do Amazon Reviews 2023 em `../amazon_reviews_2023` ou em
 `DADOS_REVIEWS_DIR` (ver [fontes de dados](data/sources/README.md)).
 
 ```powershell

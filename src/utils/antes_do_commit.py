@@ -4,7 +4,12 @@
    relatório saíram do Git (D-06).
 2. Recusa caminhos de dados, mesmo forçados com `git add -f`: `data/` (exceto os README, os manifestos e os
    `.gitkeep`), `visuelle2/` e `amazon_reviews_2023/`. Os dados brutos nunca entram no Git (CLAUDE.md §6).
-3. Corre os testes unitários (`pytest -m unitario`) quando o commit tem código, SQL ou configuração dos testes.
+3. Recusa o `.env` e as suas variantes (`.env.*`, exceto `.env.example`), em qualquer pasta: têm palavras-passe
+   (CLAUDE.md §5; achado TST-02).
+4. Corre os testes unitários (`pytest -m unitario`) quando o commit tem código, SQL, dependências ou configuração
+   (dos testes, da CI ou do Docker).
+
+O hook só corre nos clones onde foi ativado e pode ser contornado com --no-verify: a barreira comum é a CI.
 
 Ativar uma vez por clone:  git config core.hooksPath .githooks
 Uso direto (sem commit):    python -m src.utils.antes_do_commit
@@ -19,7 +24,7 @@ from pathlib import PurePosixPath
 LIMITE_BYTES = 5 * 1024 * 1024
 DADOS_PERMITIDOS = ("data/*README.md", "data/*/README.md", "data/sources/manifesto_*", "*/.gitkeep")
 PASTAS_DE_DADOS = ("data/", "visuelle2/", "amazon_reviews_2023/")
-EXTENSOES_COM_TESTES = (".py", ".sql", ".ini", ".toml")
+EXTENSOES_COM_TESTES = (".py", ".sql", ".ini", ".toml", ".lock", ".txt", ".yml", ".yaml")
 
 
 def problemas(ficheiros: list[tuple[str, int]]) -> list[str]:
@@ -32,11 +37,18 @@ def problemas(ficheiros: list[tuple[str, int]]) -> list[str]:
         dados = caminho.startswith(PASTAS_DE_DADOS)
         if dados and not any(fnmatch(caminho, m) for m in DADOS_PERMITIDOS):
             erros.append(f"{caminho}: caminho de dados (os dados brutos não entram no Git)")
+        if e_ficheiro_de_segredos(caminho):
+            erros.append(f"{caminho}: ficheiro de configuração com segredos (só o .env.example entra no Git)")
     return erros
 
 
+def e_ficheiro_de_segredos(caminho: str) -> bool:
+    nome = PurePosixPath(caminho).name
+    return (nome == ".env" or nome.startswith(".env.")) and nome != ".env.example"
+
+
 def precisa_de_testes(caminhos: list[str]) -> bool:
-    return any(c.endswith(EXTENSOES_COM_TESTES) for c in caminhos)
+    return any(c.endswith(EXTENSOES_COM_TESTES) or PurePosixPath(c).name == "pre-commit" for c in caminhos)
 
 
 def _git(*args: str) -> str:
