@@ -91,14 +91,14 @@ def _executar(etapa: str, ref: date, cfg: Config, corpo) -> dict:
                 _verificar(c, etapa, ref)
                 resumo, ultima = corpo(c, execucao_id, t0)
                 controlo.atualizar_watermark(c, f"analise.{etapa}", ultima, execucao_id, ref)
+        except BaseException as erro:          # também as interrupções (ETL-05)
+            controlo.registar_falha(dw, execucao_id, etapa, erro)
+            raise
+        else:                                  # depois do COMMIT: um erro aqui não marca 'falha' o que foi confirmado
             controlo.terminar_execucao(dw, execucao_id, "sucesso", linhas_carregadas=resumo.get("facto"),
                                        mensagem=str(resumo))
             _log(f"{etapa}: concluída (COMMIT)", t0)
             return resumo
-        except Exception as erro:
-            controlo.registar_erro(dw, execucao_id, etapa, erro)
-            controlo.terminar_execucao(dw, execucao_id, "falha", mensagem=str(erro)[:500])
-            raise
     finally:
         dw.dispose()
 

@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import json
+import sys
 import traceback
 from dataclasses import dataclass
 from datetime import date, datetime
@@ -43,6 +44,19 @@ def registar_erro(engine: Engine, execucao_id: int, etapa: str, erro: BaseExcept
             "VALUES (:id, :e, :t, :m, CAST(:d AS jsonb))"),
             {"id": execucao_id, "e": etapa, "t": type(erro).__name__, "m": str(erro)[:2000],
              "d": json.dumps({"traceback": traceback.format_exception(erro)[-5:]})})
+
+
+def registar_falha(engine: Engine, execucao_id: int, etapa: str, erro: BaseException) -> None:
+    """Regista o erro e marca a execução como 'falha', incluindo as interrupções (KeyboardInterrupt, SystemExit), que
+    `except Exception` não apanha (achado ETL-05). Se o próprio registo falhar (por exemplo, o DW está indisponível),
+    avisa e não esconde o erro original, que o chamador volta a lançar."""
+    mensagem = str(erro) if isinstance(erro, Exception) else f"interrompida ({type(erro).__name__})"
+    try:
+        registar_erro(engine, execucao_id, etapa, erro)
+        terminar_execucao(engine, execucao_id, "falha", mensagem=mensagem[:500])
+    except Exception as outro:
+        print(f"AVISO: não foi possível marcar a execução {execucao_id} como 'falha' em ctl.execucao ({outro}). "
+              "Fica 'em_curso': ver «Execuções presas» no README.", file=sys.stderr)
 
 
 def ler_watermark(conn: Connection, fonte: str) -> datetime | None:

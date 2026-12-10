@@ -72,11 +72,43 @@ def _log(msg: str, t0: float) -> None:
 
 
 # ====================================================================== dimensões (Fase 2)
-def etapa_dimensoes(data_referencia: date, cfg: Config | None = None) -> dict[str, int]:
+def referencia_aceite(ultima: date | None, ref: date, permitir_avanco: bool) -> bool:
+    """Regra da ETL-07: sem factos carregados, qualquer data; com factos, a mesma data (ou posterior, se a seguir se
+    carregarem os factos)."""
+    return ultima is None or ref == ultima or (permitir_avanco and ref > ultima)
+
+
+def verificar_referencia_dimensoes(dw: Engine, ref: date, permitir_avanco: bool = False) -> None:
+    """Os marcos dos produtos (data de lançamento) dependem da data de referência, por isso as dimensões têm de ser
+    carregadas à mesma data dos factos internos (achado ETL-07). Sozinha, a etapa só aceita essa data; dentro de
+    `factos_internos` (que carrega os factos a seguir) aceita também uma posterior. Sem factos carregados, aceita
+    qualquer data."""
+    with dw.connect() as c:
+        # um DW só com a estrutura da Fase 2 ainda não tem factos (a coluna data_referencia chega com o 06)
+        if not c.execute(text("SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'ctl' "
+                              "AND table_name = 'watermark' AND column_name = 'data_referencia')")).scalar_one():
+            return
+        ultima = c.execute(text("SELECT max(data_referencia) FROM ctl.watermark WHERE fonte = ANY(:f)"),
+                           {"f": [f.nome for f in FONTES_INTERNAS]}).scalar_one()
+    if referencia_aceite(ultima, ref, permitir_avanco):
+        return
+    raise CargaRecusada(
+        f"dimensoes: os factos internos estão carregados até {ultima}; com a referência {ref} as datas de lançamento "
+        f"deixariam de corresponder aos factos. Use --data-referencia {ultima}, ou avance com a etapa "
+        "factos_internos (que carrega as dimensões à mesma data). Nada foi alterado.")
+
+
+def etapa_dimensoes(data_referencia: date, cfg: Config | None = None, _dentro_dos_factos: bool = False) -> dict[str, int]:
     """Extrai dados mestre da origem e carrega as 5 dimensões numa única transação no DW."""
     t0 = time.perf_counter()
     cfg = cfg or carregar_config()
     origem, dw = criar_engine(cfg.origem), criar_engine(cfg.dw)
+    try:
+        verificar_referencia_dimensoes(dw, data_referencia, permitir_avanco=_dentro_dos_factos)
+    except CargaRecusada:
+        origem.dispose()
+        dw.dispose()
+        raise
     execucao_id = controlo.iniciar_execucao(dw, "etl", "dimensoes", "completo", data_referencia,
                                             {"data_referencia": data_referencia.isoformat()})
     try:
@@ -113,15 +145,15 @@ def etapa_dimensoes(data_referencia: date, cfg: Config | None = None) -> dict[st
         resumo = {"dim_atributo": n_atr, "dim_produto": n_prod, "dim_loja": n_loja,
                   "dim_data": n_data, "dim_modelo": len(modelos), "raw_versoes_novas": n_raw,
                   "quarentena_Q07": n_q}
+    except BaseException as erro:
+        controlo.registar_falha(dw, execucao_id, "dimensoes", erro)
+        raise
+    else:                                   # depois do COMMIT: um erro aqui não marca 'falha' uma carga confirmada
         controlo.terminar_execucao(dw, execucao_id, "sucesso",
                                    linhas_lidas=len(produtos) + len(lojas),
                                    linhas_carregadas=n_atr + n_prod + n_loja + n_data + len(modelos),
                                    linhas_quarentena=n_q, mensagem=str(resumo))
         return resumo
-    except Exception as erro:
-        controlo.registar_erro(dw, execucao_id, "dimensoes", erro)
-        controlo.terminar_execucao(dw, execucao_id, "falha", mensagem=str(erro)[:500])
-        raise
     finally:
         origem.dispose()
         dw.dispose()
@@ -296,13 +328,13 @@ def carregar_fonte(fonte: FonteInterna, modo: str, ref: date, cfg: Config,
         _log(f"{fonte.facto}: {n_facto:,d} linhas inseridas/alteradas, {n_q} deteções na quarentena (COMMIT)", t0)
         resumo = {"lidas": lidas, "raw": n_raw, "stg": len(resultado.stg), "facto": n_facto, "quarentena": n_q,
                   **{f"q_{k}": v for k, v in resultado.contagens().items()}, "q_Q08": len(sem_dim)}
+    except BaseException as erro:
+        controlo.registar_falha(dw, execucao_id, fonte.etapa, erro)
+        raise
+    else:                                   # depois do COMMIT: um erro aqui não marca 'falha' uma carga confirmada
         controlo.terminar_execucao(dw, execucao_id, "sucesso", linhas_lidas=lidas, linhas_carregadas=n_facto,
                                    linhas_quarentena=n_q, mensagem=str(resumo))
         return resumo
-    except Exception as erro:
-        controlo.registar_erro(dw, execucao_id, fonte.etapa, erro)
-        controlo.terminar_execucao(dw, execucao_id, "falha", mensagem=str(erro)[:500])
-        raise
     finally:
         origem.dispose()
         dw.dispose()
@@ -318,7 +350,7 @@ def etapa_factos_internos(data_referencia: date, modo: str = "incremental",
     finally:
         dw.dispose()
     resumo: dict[str, int] = {}
-    for nome, n in etapa_dimensoes(data_referencia, cfg).items():
+    for nome, n in etapa_dimensoes(data_referencia, cfg, _dentro_dos_factos=True).items():
         resumo[f"dimensoes.{nome}"] = n
     for fonte in FONTES_INTERNAS:
         if fonte not in a_carregar:            # retoma da carga inicial: fonte já concluída, não é reprocessada
@@ -438,13 +470,13 @@ def etapa_google_trends(data_referencia: date, modo: str = "incremental", cfg: C
                   "lidas": len(incremento), "raw": n_raw, "stg": len(resultado.stg), "facto": n_facto,
                   "quarentena": n_q, **{f"q_{k}": v for k, v in resultado.contagens().items()},
                   "q_Q10": n_q10, "q_Q08": len(sem_dim)}
+    except BaseException as erro:
+        controlo.registar_falha(dw, execucao_id, fonte.etapa, erro)
+        raise
+    else:                                   # depois do COMMIT: um erro aqui não marca 'falha' uma carga confirmada
         controlo.terminar_execucao(dw, execucao_id, "sucesso", linhas_lidas=len(incremento),
                                    linhas_carregadas=n_facto, linhas_quarentena=n_q, mensagem=str(resumo))
         return resumo
-    except Exception as erro:
-        controlo.registar_erro(dw, execucao_id, fonte.etapa, erro)
-        controlo.terminar_execucao(dw, execucao_id, "falha", mensagem=str(erro)[:500])
-        raise
     finally:
         dw.dispose()
 
@@ -558,13 +590,13 @@ def etapa_reviews(data_referencia: date, modo: str = "incremental", cfg: Config 
         resumo = {"reviews": n_reviews, "produtos": len(asins), "raw": n_raw, "raw_produtos_novos": n_raw_produtos,
                   "stg": n_stg, "facto": n_facto, "quarentena": n_q,
                   **{f"q_{k}": v for k, v in sorted(regras.items())}, "q_Q08": len(sem_dim)}
+    except BaseException as erro:
+        controlo.registar_falha(dw, execucao_id, fonte.etapa, erro)
+        raise
+    else:                                   # depois do COMMIT: um erro aqui não marca 'falha' uma carga confirmada
         controlo.terminar_execucao(dw, execucao_id, "sucesso", linhas_lidas=n_reviews,
                                    linhas_carregadas=n_facto, linhas_quarentena=n_q, mensagem=str(resumo))
         return resumo
-    except Exception as erro:
-        controlo.registar_erro(dw, execucao_id, fonte.etapa, erro)
-        controlo.terminar_execucao(dw, execucao_id, "falha", mensagem=str(erro)[:500])
-        raise
     finally:
         dw.dispose()
         if ligacao is not None:
@@ -595,7 +627,11 @@ def main(argv: list[str] | None = None) -> int:
     else:
         if args.modo is not None:
             parser.error("--modo só se aplica às etapas factos_internos, google_trends e reviews")
-        resumo = etapa_dimensoes(args.data_referencia)
+        try:
+            resumo = etapa_dimensoes(args.data_referencia)
+        except CargaRecusada as erro:
+            print(f"CARGA RECUSADA: {erro}")
+            return 2
     print("\nResumo:")
     for nome, n in resumo.items():
         print(f"  {nome:40s} {n:>10,d}")

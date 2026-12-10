@@ -6,8 +6,11 @@ data), para que uma fase nova se possa acrescentar a um DW existente sem o recri
 
 Uso (a partir da raiz do projeto):
     python -m src.bootstrap.criar_dw              # primeira criação (recusa se já existir; código 2)
-    python -m src.bootstrap.criar_dw --atualizar  # aplica só os ficheiros ainda não aplicados (06 na Fase 3, 07 na Fase 4, 08–09 na Fase 5, 10 na Fase 6, 11 na Fase 7)
+    python -m src.bootstrap.criar_dw --atualizar  # aplica só os ficheiros ainda não aplicados (06 na Fase 3, 07 na Fase 4, 08–09 na Fase 5, 10 na Fase 6, 11 na Fase 7, 12–15 depois)
     python -m src.bootstrap.criar_dw --recriar    # apaga e recria os esquemas do DW (perde os dados do DW)
+
+Um ficheiro já aplicado não volta a ser executado: se mudar, --atualizar recusa (ETL-09) e a mudança vai para um
+script novo.
 """
 from __future__ import annotations
 
@@ -49,8 +52,25 @@ class EstruturaInexistente(RuntimeError):
     """Pedida uma atualização, mas o DW ainda não foi criado."""
 
 
+class ScriptAlterado(RuntimeError):
+    """Um ficheiro SQL já aplicado mudou depois de aplicado (o SHA-256 não corresponde ao registado)."""
+
+
 def sha256_sql(nome: str) -> str:
     return hashlib.sha256((PASTA_SQL / nome).read_bytes()).hexdigest()
+
+
+def _variantes_sha256(conteudo: bytes) -> set[str]:
+    """SHA-256 do ficheiro tal como está, com fins de linha LF e com CRLF: o Git converte-os no checkout
+    (.gitattributes), por isso o mesmo script pode ter sido registado noutra plataforma."""
+    lf = conteudo.replace(b"\r\n", b"\n")
+    return {hashlib.sha256(x).hexdigest() for x in (conteudo, lf, lf.replace(b"\n", b"\r\n"))}
+
+
+def scripts_alterados(registados: dict[str, str], pasta=PASTA_SQL, ficheiros: tuple[str, ...] = FICHEIROS_SQL) -> list[str]:
+    """Ficheiros já aplicados (`registados`: nome -> SHA-256 em ctl.script_sql) cujo conteúdo mudou (achado ETL-09)."""
+    return [nome for nome in ficheiros
+            if nome in registados and registados[nome].strip() not in _variantes_sha256((pasta / nome).read_bytes())]
 
 
 def esquemas_existentes(cursor) -> list[str]:
@@ -112,11 +132,13 @@ def criar(cfg: Config | None = None, recriar: bool = False,
     return list(ESQUEMAS_DW)
 
 
-def atualizar(cfg: Config | None = None) -> list[str]:
+def atualizar(cfg: Config | None = None, aceitar_alterados: bool = False) -> list[str]:
     """Aplica, numa única transação, os ficheiros SQL ainda não aplicados a um DW existente.
 
     Um DW criado na Fase 2 não tem `ctl.script_sql`: nesse caso confirma que as tabelas de 01–05
     existem e regista-os como 'pre_existente' (sem os voltar a executar). Nunca apaga dados.
+    Recusa (ScriptAlterado) se um ficheiro já aplicado mudou, porque não volta a ser executado: as mudanças a um
+    script aplicado vão para um script novo. `aceitar_alterados` regista o SHA-256 atual sem o reexecutar.
     Devolve a lista dos ficheiros aplicados (vazia se já estava atualizado).
     """
     cfg = cfg or carregar_config()
@@ -135,8 +157,17 @@ def atualizar(cfg: Config | None = None) -> list[str]:
                 for nome in FICHEIROS_FASE2:
                     _registar(cur, nome, "pre_existente")
                 print("  registados 01–05 como já existentes (DW da Fase 2)")
-            cur.execute("SELECT nome FROM ctl.script_sql")
-            ja = {r[0] for r in cur.fetchall()}
+            cur.execute("SELECT nome, sha256 FROM ctl.script_sql")
+            ja = dict(cur.fetchall())
+            alterados = scripts_alterados(ja)
+            if alterados and not aceitar_alterados:
+                raise ScriptAlterado(
+                    f"Os ficheiros {alterados} mudaram depois de aplicados e não voltam a ser executados. Nada foi "
+                    "alterado. Ponha a mudança num script novo; se a mudança não altera a estrutura (comentários, "
+                    "formatação), use --aceitar-alterados para registar o SHA-256 atual.")
+            for nome in alterados:
+                cur.execute("UPDATE ctl.script_sql SET sha256 = %s WHERE nome = %s", (sha256_sql(nome), nome))
+                print(f"  {nome}: SHA-256 atualizado sem reaplicar (--aceitar-alterados)")
             for nome in FICHEIROS_SQL:
                 if nome not in ja:
                     _aplicar(cur, nome, "atualizacao")
@@ -157,11 +188,16 @@ def main(argv: list[str] | None = None) -> int:
     grupo.add_argument("--recriar", action="store_true", help="apaga e recria os esquemas do DW (não toca na origem)")
     grupo.add_argument("--atualizar", action="store_true",
                        help="aplica só os ficheiros SQL ainda não aplicados (não apaga dados)")
+    parser.add_argument("--aceitar-alterados", action="store_true",
+                        help="com --atualizar: regista o SHA-256 atual dos ficheiros já aplicados que mudaram, sem os "
+                             "reexecutar (só para mudanças que não alteram a estrutura)")
     args = parser.parse_args(argv)
+    if args.aceitar_alterados and not args.atualizar:
+        parser.error("--aceitar-alterados só se usa com --atualizar")
     if args.atualizar:
         try:
-            aplicados = atualizar()
-        except EstruturaInexistente as erro:
+            aplicados = atualizar(aceitar_alterados=args.aceitar_alterados)
+        except (EstruturaInexistente, ScriptAlterado) as erro:
             print(f"ATUALIZAÇÃO RECUSADA: {erro}")
             return 2
         print("DW atualizado: " + (", ".join(aplicados) if aplicados else "nada a aplicar (já estava atualizado)"))

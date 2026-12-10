@@ -98,13 +98,13 @@ def executar(ref: date, cfg: Config | None = None) -> pd.DataFrame:
             met = comparar(tend)
             c.execute(text("DELETE FROM ml.comparacao_reviews"))
             loader.copiar(c, "ml.comparacao_reviews", met.assign(execucao_id=execucao_id))
+    except BaseException as erro:              # também as interrupções (ETL-05)
+        controlo.registar_falha(dw, execucao_id, "experiencia_reviews", erro)
+        raise
+    else:
         controlo.terminar_execucao(dw, execucao_id, "sucesso", linhas_carregadas=len(met),
                                    mensagem=f"{len(met)} comparações em {time.perf_counter() - t0:.0f} s")
         return met
-    except Exception as erro:
-        controlo.registar_erro(dw, execucao_id, "experiencia_reviews", erro)
-        controlo.terminar_execucao(dw, execucao_id, "falha", mensagem=str(erro)[:500])
-        raise
     finally:
         dw.dispose()
 
