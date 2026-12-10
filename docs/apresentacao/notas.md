@@ -88,9 +88,9 @@ Os ADR-0001 a ADR-0018 começaram como rascunhos retroativos da auditoria inicia
 - **O que é:** o ETL corre por etapas (`dimensoes`, `factos_internos`, `google_trends`) com uma **data de referência** que simula o dia da execução. No modo `inicial` carrega o histórico até essa data; no modo `incremental` carrega só o que fica entre o watermark da fonte e a data de referência. O watermark (`ctl.watermark`) guarda, por fonte, a última data de negócio carregada.
 - **Porque foi feito assim:** emular a operação semanal de uma empresa com dados históricos (ADR-0005). Cada fonte carrega numa só transação (I32): ou entra tudo, ou nada, e o watermark só avança com os dados.
 - **Micro-lotes (D-02, Fase 10, `docs/fase10_microlotes.md`):** o mesmo ETL corre uma semana de negócio de cada vez, numa base de demonstração (`visuelle_dw_demo`).
-  - O ETL de uma semana demora 17 a 28 s, para 62 a 67 mil linhas lidas nas fontes de factos.
-  - Com as tendências, o lote demora cerca de 93 s; com a deteção, 182 s.
-  - **Prova anti-fuga:** com dados só até 2019-10-28, a base de demonstração deu as mesmas previsões e os mesmos 14 alertas que o DW principal, para os 71 produtos dessa semana.
+  - Na execução final (2026-12-10), o ETL de uma semana demorou 13 a 14 s, para 62 a 67 mil linhas lidas nas fontes de factos.
+  - Com as tendências, o lote demorou cerca de 52 s; com a deteção, 232 s (a H-02 ajusta cada modelo mais 5 vezes por corte).
+  - **Prova anti-fuga:** com dados só até 2019-10-28, a base de demonstração deu as mesmas previsões e os mesmos 14 alertas que o DW principal, para os 71 produtos dessa semana (repetido a 2026-12-10 com o código final).
 - **Alternativas rejeitadas:**
   - CDC com Debezium e Kafka: pesado para o prazo e para a memória; fica descrito como evolução;
   - *replay* para a origem com ETL a cada N segundos: altera a origem e depende do relógio;
@@ -172,6 +172,7 @@ Os ADR-0001 a ADR-0018 começaram como rascunhos retroativos da auditoria inicia
   - **Validação:** a recontagem a partir dos ficheiros originais coincide com o facto em 3 semanas sorteadas. A precisão da correspondência é de 96 % [90,2 %; 98,4 %] numa amostra de 100 (pergunta 35).
   - **Memória:** a extração por blocos de 13 semanas baixou o pico do ETL de 2,7 GB para 0,6 GB.
   - **Valor preditivo:** as reviews não melhoram a previsão. Sozinhas, ficam pior do que o sazonal ingénuo nas 9 combinações. Juntas ao momentum, pioram-no nas 9, comparadas na mesma amostra.
+- **Execução final (2026-12-10), com os falsos negativos do filtro corrigidos (P-07):** 605 837 reviews com correspondência (+9 379, +1,6 %) e 6 433 linhas no facto (+31). A conclusão não muda: juntas ao momentum, as reviews melhoram o MAE em 0 das 9 combinações (pergunta 44).
 - **Alternativas rejeitadas:** JSONB no PostgreSQL (mais simples; mantém uma só tecnologia); ler os JSONL diretamente no ETL; não fazer.
 - **Limitações:** ligação à ZAZA só por atributo (pressuposto documentado); reviews como sinal relativo de opinião online, nunca como procura; só 2 tecidos com volume suficiente; correspondência pelo texto, com 96 % de precisão numa amostra de 100 (23 marcadas à mão e 77 por um modelo de linguagem), sem resolver as variantes de cor de um anúncio; MongoDB num só nó; o Metabase não lê o MongoDB, e as reviews ficam fora dos dashboards porque não têm valor preditivo (decisão de 09/11; pergunta 34).
 - **Como demonstrar:** um documento de produto no `mongosh`, com `details` variável; a agregação de extração; o facto no DW; a 2.ª carga com 0 alterações.
@@ -218,16 +219,17 @@ Os ADR-0001 a ADR-0018 começaram como rascunhos retroativos da auditoria inicia
 ## 12. Deteção precoce
 
 - **O que é:** para cada produto, aos 14 dias do lançamento, um modelo HistGradientBoosting prevê as unidades de talões dos dias 14 a 83 (10 semanas). Compara quatro conjuntos de variáveis (`P_M0` base; `P_M1_GT` com Google Trends; `P_M2_TALOES` com os talões das duas primeiras semanas; `P_M3_TALOES_GT` com ambos) e um ingénuo por categoria. Gera alerta quando a previsão fica acima do percentil 90 das previsões fora da dobra do treino (H-02, emenda de 2026-12-10 ao ADR-0010).
-- **Resultados (origens de 2019, 1 887 produtos; números de antes da auditoria final, a substituir pelos da execução final (Bloco 2)):** o modelo com os talões dos primeiros 14 dias (`P_M2_TALOES`) melhora o modelo base (`P_M0`): WAPE 0,482 → 0,412 e precisão no top-10% 0,39 → 0,53. Alertas: 333 avaliáveis, com precisão de 37,5% e cobertura de 65,8% do top-10% real, contra 10% ao acaso (cap. 2, Tabela 2.5).
-- **Armadilha:** 0,53 (precisão da ordenação no top-10%) e 37,5% (precisão dos alertas) são métricas diferentes.
+- **Resultados (origens de 2019, 1 887 produtos; execução final de 2026-12-10, com a H-02):** o modelo com os talões dos primeiros 14 dias (`P_M2_TALOES`) melhora o modelo base (`P_M0`): WAPE 0,490 → 0,426 e precisão no top-10% 0,386 → 0,506. A diferença na WAPE é −0,064 [IC 95%: −0,097; −0,041], com o M2 melhor nos 4 cortes. Alertas: 387 avaliáveis, com precisão de 33,1% e cobertura de 67,4% do top-10% real, contra 10% ao acaso.
+- **Antes da H-02** (perguntas 42 e 47): WAPE 0,482 → 0,412, top-10% 0,530, 333 alertas, precisão 37,5%, 17 dias. Os números desceram porque os de antes eram otimistas.
+- **Armadilha:** 0,506 (precisão da ordenação no top-10%) e 33,1% (precisão dos alertas) são métricas diferentes.
 - **Porque foi feito assim:** o sinal útil para detetar cedo é o dos talões das primeiras semanas (ADR-0010).
-- **Alternativas rejeitadas:** classificador binário top-10% sim/não (perde a ordenação); ordenar pelos talões D1–14 mais *k* dias de espera, sem modelo (fica como referência: D-03). Desde a auditoria final há também a referência log-linear R_LOGLINEAR_D14 e os cortes de 2018 com IC (P-06, `src/analise/experiencia_robustez.py`; resultados da execução final, Bloco 2).
-- **Limitações:** antecedência fixa por desenho (14 dias), mas medida contra a alternativa sem modelo: o M2 vale 17 dias de vendas, e os modelos sem talões não batem a regra simples (D-03; `docs/fase5_analise.md` §7.5); os alertas por atributo persistem 3,7 a 4 vezes mais do que a taxa de base, exceto as subidas das cores; sem lançamentos depois de 12/2019, por isso não há alertas atuais.
+- **Alternativas rejeitadas:** classificador binário top-10% sim/não (perde a ordenação); ordenar pelos talões D1–14 mais *k* dias de espera, sem modelo (fica como referência: D-03). Desde a auditoria final há também a referência log-linear R_LOGLINEAR_D14 e os cortes de 2018 com IC (P-06, `src/analise/experiencia_robustez.py`). Em 2018, a H1 foi confirmada (o M2 bate o M0 nas três métricas, com IC) e a H2 refutada: no top-10%, a regra sem modelo fica à frente do M2 (0,506 contra 0,456; pergunta 46). O M2 bate a log-linear na WAPE em 3 de 4 cortes, em 2018 e em 2019.
+- **Limitações:** antecedência fixa por desenho (14 dias), mas medida contra a alternativa sem modelo: nos cortes de 2019, o M2 vale 14 dias de vendas, e os modelos sem talões não batem a regra simples (D-03; `docs/fase5_analise.md` §7.5); nos de 2018, a regra já fica à frente no top-10% (H2 refutada); os alertas por atributo persistem 3,7 a 4 vezes mais do que a taxa de base, exceto as subidas das cores; sem lançamentos depois de 12/2019, por isso não há alertas atuais.
 - **Como demonstrar:** dashboard 2.
 - **Para dominar:**
   - ler: `src/analise/deteccao_precoce.py` (`CORTES_AVALIACAO`, `MODELOS`, `PERCENTIL_ALERTA`; `precisao_top`, `_codificar`, `previsoes_fora_da_dobra`, `previsoes_por_corte`, `avaliar`); `src/analise/variaveis.py` (`variaveis_d14`); `src/main_analise.py` (`HORIZONTE_PRODUTO` e `_deteccao`); `src/analise/artefactos.py` (RM9); `src/analise/experiencia_robustez.py` (P-06);
   - correr: `python -m pytest tests/test_fase5_analise.py -q`;
-  - autoavaliação: (1) O que prevê o modelo, quando, e porquê aos 14 dias? (2) O que significam 37,5% de precisão e 65,8% de cobertura, e qual é a referência? (3) Porque o percentil 90 das previsões fora da dobra do treino como limiar?
+  - autoavaliação: (1) O que prevê o modelo, quando, e porquê aos 14 dias? (2) O que significam 33,1% de precisão e 67,4% de cobertura, e qual é a referência? (3) Porque o percentil 90 das previsões fora da dobra do treino como limiar? (4) Porque é que a H2 foi refutada, e o que isso muda na mensagem?
 
 ## 13. Previsão e avaliação
 
@@ -237,7 +239,7 @@ Os ADR-0001 a ADR-0018 começaram como rascunhos retroativos da auditoria inicia
 - **sMAPE e RMSE (D-09):**
   - o sMAPE confirma o MAE em todos os casos;
   - o RMSE também, exceto no tecido a 1 semana: o momentum dá +5,2 % de MAE e −1,6 % de RMSE, porque acerta mais vezes mas falha por mais em algumas semanas;
-  - no nível produto, a ordem é a do WAPE: o M2 tem sMAPE 0,487 e RMSE 236,8 unidades.
+  - no nível produto, a ordem é a do WAPE: o M2 tem sMAPE 0,493 e RMSE 242,8 unidades (execução final de 2026-12-10).
 - **Alternativas rejeitadas:** Prophet, LightGBM global, SARIMA (mais modelos não mudariam a conclusão).
 - **Limitações:** 2019 não é independente; só dez/2019 a fev/2020 é novo e a amostra é pequena; o sMAPE e o RMSE não têm IC (o IC é só o do ganho em MAE).
 - **Como demonstrar:** dashboards 3 e 4.
@@ -273,9 +275,10 @@ Os ADR-0001 a ADR-0018 começaram como rascunhos retroativos da auditoria inicia
 
 - **O que é:** testes `pytest` por fase (15 ficheiros `tests/test_fase*.py`) contra bases reais em contentor, com os marcadores `lento` e `completo` (fora da bateria por omissão do `pytest.ini`) e `dados` (precisam dos CSV); verificadores só de leitura (`verificar_fase4` a `verificar_fase7` e `verificar_fase9`); manifesto SHA-256 dos CSV.
 - **Verificado na auditoria de 08/11/2026** (clone limpo, Windows): 208/208 testes (201 rápidos, 5 `completo`, 2 `lento`); pipeline completo em ≈ 24,5 min; Metabase recriado numa stack isolada (12/12), por isso o estado «RM1 parcial» pode ser corrigido (C2c-01).
+- **Execução final de 2026-12-10:** 401 testes, todos a passar: 390 rápidos (48 min; o único que falhou comparava com os 37,5% fixos, foi corrigido e repetido), 5 `completo` (22 min) e 6 `lento` (8 min); verificadores 30/30, 18/18, 13/13, 13/13 e 14/14 (fases 4, 5, 6, 7 e 9).
 - **Porque foi feito assim:** testes de aceitação por fase, que reconciliam com os dados reais (RM4; ADR-0016).
 - **Pirâmide de testes (D-08, ADR-0016):**
-  - na base, 101 testes unitários (`pytest -m unitario`, ≈ 8 s), com dados sintéticos e valores calculados à mão;
+  - na base, 207 testes unitários (`pytest -m unitario`), com dados sintéticos e valores calculados à mão;
   - a CI no GitHub corre o `ruff` e esses testes em cada PR, sem bases;
   - o *hook* de pré-commit do Git recusa ficheiros com mais de 5 MB, dados brutos e ficheiros `.env`, e corre os unitários; só atua nos clones onde foi ativado e contorna-se com `--no-verify`, por isso a barreira comum é a CI.
 - **Ambiente fixado (D-07, ADR-0015):** `requirements.lock`, validado num venv novo.
@@ -286,7 +289,7 @@ Os ADR-0001 a ADR-0018 começaram como rascunhos retroativos da auditoria inicia
   - a bateria de aceitação demora mais de 1 hora com as longas, e corre à mão porque precisa dos dados;
   - a cobertura de código não é medida.
 - **Como demonstrar:**
-  - `python -m pytest -m unitario` ao vivo (≈ 8 s);
+  - `python -m pytest -m unitario` ao vivo;
   - a CI verde num PR;
   - o registo de uma execução da bateria de aceitação.
 - **Para dominar:**
@@ -296,20 +299,20 @@ Os ADR-0001 a ADR-0018 começaram como rascunhos retroativos da auditoria inicia
 
 ## 16. Big data e os 5 V (achado C1-01; base em `docs/enquadramento_5v.md`)
 
-- **Números verificados a 10/11/2026:**
+- **Números verificados a 10/11/2026 (o DW, a 2026-12-10):**
   - origem com 863 MB, 3,18 M de linhas de talões, 129 lojas e 665 285 clientes;
-  - DW principal com 2,3 GB, dos quais 1,2 GB na `raw`;
+  - DW principal com 2,6 GB, dos quais 1,4 GB na `raw` (2,3 GB e 1,2 GB a 10/11; a diferença é a 2.ª extração das reviews, com a P-07, e as tabelas da robustez);
   - 1,28 M de reviews no MongoDB;
   - 14 631 registos em quarentena.
 - **Os 5 V** (tabela completa em `docs/enquadramento_5v.md`):
   - **volume:** real, mas moderado (gigabytes);
-  - **velocidade:** emulada e medida. Um micro-lote de uma semana demora cerca de 93 s, dos quais 17 a 28 s de ETL (D-02);
+  - **velocidade:** emulada e medida. Um micro-lote de uma semana demora cerca de 52 s, dos quais 13 a 14 s de ETL (D-02; medido a 2026-12-10);
   - **variedade:**
     - estruturados: CSV e Google Trends;
     - semiestruturados: JSON das reviews, em MongoDB (ADR-0019);
     - o texto das reviews fica guardado, mas não é analisado;
   - **veracidade:** regras Q01 a Q13, quarentena, manifesto SHA-256 e regras anti-fuga testadas;
-  - **valor:** a deteção poupa 17 dias de vendas, e os alertas acertam 37,5 %.
+  - **valor:** nos cortes de 2019, a deteção poupa 14 dias de vendas, e os alertas acertam 33,1 % (em 2018, a regra sem modelo fica à frente no top-10 %).
 - **Escalabilidade:** o que mudaria a 10× e a 100× o volume está descrito, não medido: partições por mês, retenção da `raw`, processamento distribuído e CDC.
 - **Para dominar:**
   - ler: cap. 1 e 2 do relatório; secção 3 do relatório da auditoria;

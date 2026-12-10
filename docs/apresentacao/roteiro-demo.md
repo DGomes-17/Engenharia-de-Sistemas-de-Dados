@@ -1,6 +1,6 @@
 # Roteiro da demonstração (10 minutos)
 
-> Base: secção 11.3 do relatório da auditoria inicial, atualizada a 09/11/2026 e revista a 10/12/2026 (auditoria final: MB-06, DOC-03 e DOC-04). A P-01 (reviews) e a D-02 (micro-lotes) estão feitas. Os números das frases-chave (37,5%, 0,53, 14 alertas em 71 produtos) são de antes da auditoria final e mudam com a H-02: substituí-los pelos da execução final (Bloco 2). Treinar com cronómetro (ensaios em `notas.md`).
+> Base: secção 11.3 do relatório da auditoria inicial, atualizada a 09/11/2026 e revista a 10/12/2026 (auditoria final: MB-06, DOC-03 e DOC-04). A P-01 (reviews) e a D-02 (micro-lotes) estão feitas. Os números das frases-chave são os da execução final de 2026-12-10, já com a H-02 (codificação e limiar fora da dobra): 33,1% dos alertas acertam, precisão da ordenação 0,506, 14 alertas em 71 produtos a 2019-10-28. Os tempos abaixo foram medidos nessa execução. Treinar com cronómetro (ensaios em `notas.md`).
 
 ## Na véspera
 
@@ -17,7 +17,7 @@
    python -m src.metabase.provisionar
    ```
    O `provisionar --demo` só corre no passo 4, depois de criada a base de demonstração; antes disso termina com «ERRO: a base … não existe».
-3. **Verificadores só de leitura** (esperado: 18/18, 13/13, 13/13 e 14/14; confirmar depois da execução final):
+3. **Verificadores só de leitura** (esperado: 18/18, 13/13, 13/13 e 14/14, os resultados da execução final de 2026-12-10):
    ```
    python -m src.utils.verificar_fase5
    python -m src.utils.verificar_fase6
@@ -26,16 +26,23 @@
    ```
 4. **Base de demonstração dos micro-lotes** (D-02, `docs/fase10_microlotes.md`), preparada com antecedência:
    ```
-   python -m src.main_microlotes --preparar --inicio 2019-10-07     # ≈ 28 min (carga inicial + análise completa)
-   python -m src.main_microlotes --semanas 2                        # 2019-10-14 e 2019-10-21 (≈ 3 min)
-   python -m src.main_microlotes --semanas 1 --analise tendencias,deteccao   # 2019-10-28: 14 alertas em 71 produtos (≈ 3 min)
-   python -m src.metabase.provisionar --demo                        # dashboard «Micro-lotes»
+   python -m src.main_microlotes --preparar --inicio 2019-10-07     # ≈ 9 min (carga inicial + análise completa)
+   python -m src.main_microlotes --semanas 2                        # 2019-10-14 e 2019-10-21 (≈ 2 min)
+   python -m src.main_microlotes --semanas 1 --analise tendencias,deteccao   # 2019-10-28: 14 alertas em 71 produtos (≈ 4 min)
+   python -m src.metabase.provisionar --demo                        # dashboard «Micro-lotes» (≈ 2 min)
    ```
-   - O lote ao vivo é o seguinte, a 2019-11-04, só com as tendências (≈ 1,5 min).
+   - O lote ao vivo é o seguinte, a 2019-11-04, só com as tendências (≈ 1 min; os dois lotes de tendências da preparação levaram 52 s cada).
    - Se a base já estiver mais à frente, mostrar `--estado` e correr o lote seguinte.
    - Para recomeçar: `--preparar --inicio 2019-10-07 --recriar`, que apaga só a base de demonstração.
-   - Depois do lote de 2019-10-28, guardar um instantâneo da base de demonstração, para voltar a esse estado sem repetir a preparação: (instantâneo da base de demonstração: comando no Bloco 2).
-5. **Plano B pronto:** capturas `docs/relatorio/figuras/fig7_3_dashboard1_tendencias.png` a `fig7_8_dashboard6_qualidade.png`; capturas do dashboard 7 e da vista da conta de perfil (a fazer no Bloco 2); captura do watermark antes e depois; captura de um documento de produto no `mongosh` e da consulta a `dw.vw_opiniao_atributo`; consultas SQL do plano B guardadas no pgAdmin.
+   - Depois do lote de 2019-10-28, guardar um instantâneo da base de demonstração (3 s; 1 570 MB), para voltar a esse estado sem repetir a preparação. Fazê-lo antes do `provisionar --demo`, ou com o Metabase parado, porque o PostgreSQL só copia uma base sem ligações abertas:
+     ```
+     docker exec visuelle-postgres_dw-1 psql -U dw -d postgres -c "CREATE DATABASE visuelle_dw_demo_inst TEMPLATE visuelle_dw_demo STRATEGY FILE_COPY;"
+     ```
+   - Reposição a partir do instantâneo (testada a 2026-12-10: 9 s). Fecha as ligações abertas à base de demonstração; o Metabase volta a ligar sozinho:
+     ```
+     docker exec visuelle-postgres_dw-1 psql -U dw -d postgres -c "DROP DATABASE visuelle_dw_demo WITH (FORCE);" -c "CREATE DATABASE visuelle_dw_demo TEMPLATE visuelle_dw_demo_inst STRATEGY FILE_COPY;"
+     ```
+5. **Plano B pronto:** capturas `docs/relatorio/figuras/fig7_3_dashboard1_tendencias.png` a `fig7_8_dashboard6_qualidade.png`; capturas do dashboard 7 e da vista da conta de perfil (por fazer: não foram tiradas na execução final); captura do watermark antes e depois; captura de um documento de produto no `mongosh` e da consulta a `dw.vw_opiniao_atributo`; consultas SQL do plano B guardadas no pgAdmin.
 6. **Ecrã:** separadores abertos (diagrama da Figura 5.2, pgAdmin no DW com a consulta a `dw.vw_opiniao_atributo` guardada, Metabase nos dashboards 1, 2, 3, 4, 6 e 7 e na dashboard «Micro-lotes»); uma janela privada do browser com a sessão da conta `planeamento@zaza.local` (palavra-passe `METABASE_DEMO_PASSWORD` do `.env`); terminal na raiz do repositório com o `.venv` ativo; letra grande; notificações desligadas.
 
 ## Verificação 5 minutos antes
@@ -52,11 +59,11 @@ Abrir um dashboard no Metabase e confirmar que os cartões têm dados.
 | Min. | O quê | Comando ou ecrã | Frase-chave |
 |---|---|---|---|
 | 0–1 | arquitetura | Figura 5.2 (camadas) | «A origem simula o sistema da empresa e o DW serve a análise; cada camada tem um papel: bruto, limpo, publicado. As reviews ficam num sistema documental.» |
-| 1–3 | carga incremental e velocidade (micro-lote) | `python -m src.main_microlotes --estado` → `python -m src.main_microlotes --semanas 1` (≈ 1,5 min; enquanto corre, explicar a janela ]watermark, referência[) → dashboard «Micro-lotes» atualizada | «Não é CDC: é a carga incremental por data de referência, em micro-lotes de uma semana de negócio. Este lote trouxe cerca de 23 mil linhas de talões, e o ETL demorou menos de 30 s. Cada fonte carrega numa só transação; repetir dá o mesmo resultado.» |
+| 1–3 | carga incremental e velocidade (micro-lote) | `python -m src.main_microlotes --estado` → `python -m src.main_microlotes --semanas 1` (≈ 1 min; enquanto corre, explicar a janela ]watermark, referência[) → dashboard «Micro-lotes» atualizada | «Não é CDC: é a carga incremental por data de referência, em micro-lotes de uma semana de negócio. Este lote trouxe cerca de 23 mil linhas de talões, e o ETL demorou menos de 30 s. Cada fonte carrega numa só transação; repetir dá o mesmo resultado.» |
 | 3–4 | qualidade | dashboard 6 (quarentena por regra) | «Nada é apagado: cada problema fica em quarentena, com o registo original, a regra e a fonte.» |
 | 4–5 | reviews (P-01) | um documento de produto no `mongosh` (comandos abaixo), com `details` variável; o agregado `dw.vw_opiniao_atributo` no pgAdmin | «Dados semiestruturados num sistema documental; para o DW vai só o agregado por atributo e semana, com as mesmas regras.» |
 | 5–6 | tendências | dashboard 1 | «A intensidade é por par ativo: separa o que a empresa comprou do que os clientes querem.» |
-| 6–8 | deteção precoce | dashboard 2 | «Aos 14 dias, 37,5% dos alertas acertam no top-10% real, contra 10% ao acaso. A precisão da ordenação, 0,53, é outra métrica.» |
+| 6–8 | deteção precoce | dashboard 2 | «Aos 14 dias, 33,1% dos alertas acertam no top-10% real, contra 10% ao acaso, e cobrem 67,4% desse top-10%. A precisão da ordenação, 0,506, é outra métrica.» |
 | 8–9 | previsão e avaliação | dashboards 3 e 4 | «Comparamos sempre com o sazonal ingénuo e com intervalos de confiança. A 1 semana, os talões ajudam; a 4 e 8 semanas, só na categoria.» |
 | 9–10 | limitações | uma lâmina «real / emulado / em falta» | «Os resultados negativos, como o do Google Trends, também são resultados.» |
 
@@ -94,7 +101,7 @@ Durante as perguntas, não parar contentores: o júri pode pedir para ver outra 
 1. chamar «big data» ao volume sem o enquadramento dos 5 V;
 2. chamar CDC à carga incremental;
 3. somar talões e relatório de vendas;
-4. apresentar o 0,53 e os 37,5% como a mesma métrica;
+4. apresentar o 0,506 e os 33,1% como a mesma métrica;
 5. dizer que o Google Trends «antecipa» a procura;
 6. dizer que as reviews medem a procura da ZAZA (são opinião online sobre atributos);
 7. chamar semiestruturado a um CSV com erros (é um problema de veracidade).
