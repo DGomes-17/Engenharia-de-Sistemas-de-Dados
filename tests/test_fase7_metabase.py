@@ -262,10 +262,22 @@ def test_precisao_dos_alertas_distinta_da_precisao_de_ordenacao(leitura, dw):
     i = colunas.index("Precisão top-10% de ordenação (%)")
     fase5 = [float(r[0]) for r in dw.connect().execute(text(
         "SELECT prec_top10 FROM ml.avaliacao_deteccao WHERE variante = 'oficial' AND modelo_codigo = 'P_M2_TALOES' ORDER BY data_corte"))]
-    assert [float(r[i]) for r in cortes] == pytest.approx([100 * x for x in fase5], abs=0.051)   # média 53,0
-    assert float(correr(leitura, "p_acerto_alertas")[1][0][0]) == pytest.approx(37.5, abs=0.05)
-    assert float(correr(leitura, "p_sinalizados")[1][0][0]) == pytest.approx(100 * 334 / 1887, abs=0.05)
-    assert float(correr(leitura, "p_cobertura")[1][0][0]) == pytest.approx(100 * 125 / 190, abs=0.05)
+    assert [float(r[i]) for r in cortes] == pytest.approx([100 * x for x in fase5], abs=0.051)   # média 50,6
+    # os valores de referência saem do cálculo em Python da D-03 (ml.antecedencia_deteccao) e do facto, não de
+    # números fixos: mudam com a reexecução (H-02: 33,1 %, 388 de 1 887 e 128 de 190 a 2026-12-10)
+    with dw.connect() as c:
+        ant = c.execute(text("SELECT precisao_alertas, n_verdadeiros, n_top10 FROM ml.antecedencia_deteccao "
+                             "WHERE modelo_codigo = 'P_M2_TALOES'")).one()
+        alertas, total = c.execute(text("""
+            SELECT count(*) FILTER (WHERE f.classe_alerta = 'aceleracao_forte'), count(*)
+            FROM dw.fact_previsao f JOIN dw.dim_modelo m USING (modelo_key)
+            WHERE m.codigo = 'P_M2_TALOES' AND m.nivel = 'produto'""")).one()
+    acerto = float(correr(leitura, "p_acerto_alertas")[1][0][0])
+    assert acerto == pytest.approx(100 * ant.precisao_alertas, abs=0.05)
+    assert abs(acerto - 100 * sum(fase5) / len(fase5)) > 1                     # as duas precisões não se confundem
+    assert float(correr(leitura, "p_sinalizados")[1][0][0]) == pytest.approx(100 * alertas / total, abs=0.05)
+    assert float(correr(leitura, "p_cobertura")[1][0][0]) == pytest.approx(100 * ant.n_verdadeiros / ant.n_top10,
+                                                                           abs=0.05)
     j = colunas.index("% sinalizados")
     assert all(float(r[j]) > 10 for r in cortes)                                  # o limiar do treino marca > 10%
 
