@@ -15,9 +15,15 @@ lançados em [T, T + 3 meses) com origem <= data de referência. A codificação
 alerta usam só o treino. Cortes de avaliação: trimestres de 2019 (como na análise exploratória); corte
 operacional 2020-01-01 (produtos de 2020, alvo ainda desconhecido).
 
+Fora da dobra (H-02, emenda ao ADR-0010): o treino é partido em 5 dobras com semente fixa. Cada produto do treino
+recebe a codificação calculada nas outras dobras, para não aprender com o próprio alvo; o teste recebe a de todo o
+treino. O limiar e o percentil do alerta saem de previsões fora da dobra do treino: modelos treinados (com a
+codificação refeita) sem a dobra de cada produto, como se esse produto fosse novo.
+
 Métricas (só produtos com alvo conhecido): WAPE, sMAPE, RMSE (unidades), correlação de Spearman e precisão no
 top-10% (D-09: sMAPE e RMSE, ADR-0011).
-Alerta: classe 'aceleracao_forte' se a previsão >= percentil 90 das previsões do treino (conhecido na origem).
+Alerta: classe 'aceleracao_forte' se a previsão >= percentil 90 das previsões fora da dobra do treino (conhecido
+na origem).
 """
 from __future__ import annotations
 
@@ -35,6 +41,10 @@ TAL = ["tal_d1_7", "tal_d8_14", "lojas_com_venda", "aceleracao", "tal_por_loja",
 MODELOS = {"P_M0": BASE, "P_M1_GT": BASE + GT, "P_M2_TALOES": BASE + TAL, "P_M3_TALOES_GT": BASE + TAL + GT}
 INGENUO = "P_INGENUO_CAT"
 PERCENTIL_ALERTA = 0.9
+K_DOBRAS, SEMENTE_DOBRAS = 5, 0                 # H-02: codificação e limiar fora da dobra
+PARAMETROS_HGB = {"max_iter": 300, "learning_rate": 0.05, "random_state": 0}
+COLUNAS_PREVISAO = ["modelo_codigo", "produto_key", "data_corte", "data_origem", "data_fim_alvo", "valor_previsto",
+                    "valor_real", "percentil_previsto", "classe_alerta"]
 
 
 def wape(y, yh) -> float:
@@ -60,13 +70,67 @@ def precisao_top(y, yh, q: float = 0.9) -> float:
     return float((real & prev).sum() / prev.sum())
 
 
-def _codificar(treino: pd.DataFrame, outros: list[pd.DataFrame]) -> None:
-    """Codificação dos atributos pela média de log1p(alvo) do TREINO (in place)."""
-    y = np.log1p(treino["alvo_d14_d84"].astype("float64"))
+def _dobras(n: int) -> np.ndarray:
+    """Dobra de cada linha do treino (0 a K − 1): partição aleatória com semente fixa (H-02). Uma só dobra se n < 2."""
+    k = min(K_DOBRAS, n)
+    if k < 2:
+        return np.zeros(n, dtype=int)
+    return np.random.default_rng(SEMENTE_DOBRAS).permutation(np.arange(n) % k)
+
+
+def _codificar(treino: pd.DataFrame, outros: list[pd.DataFrame]) -> dict:
+    """Codificação dos atributos pela média de log1p(alvo) do treino (in place). Devolve as médias aplicadas a `outros`.
+
+    `outros` recebe a média de todo o treino. No treino, cada linha recebe a média das outras dobras (H-02): com a
+    média de todo o treino, a variável de cada produto conteria o seu próprio alvo."""
+    y = np.log1p(treino["alvo_d14_d84"].astype("float64")).to_numpy()
+    dobras = _dobras(len(treino))
+    codificacao = {"media_global": float(y.mean())}
     for papel in ("categoria", "cor", "tecido"):
-        media = y.groupby(treino[f"{papel}_key"]).mean()
-        for df in [treino] + outros:
+        chave = treino[f"{papel}_key"].to_numpy()
+        media = pd.Series(y).groupby(chave).mean()
+        codificacao[papel] = media
+        for df in outros:
             df[f"te_{papel}"] = df[f"{papel}_key"].map(media).fillna(y.mean())
+        te = media.reindex(chave).to_numpy(copy=True)              # uma só dobra: média de todo o treino
+        if len(np.unique(dobras)) > 1:
+            for d in np.unique(dobras):
+                fora = dobras != d
+                m = pd.Series(y[fora]).groupby(chave[fora]).mean()
+                te[~fora] = pd.Series(chave[~fora]).map(m).fillna(y[fora].mean()).to_numpy()
+        treino[f"te_{papel}"] = te
+    return codificacao
+
+
+def _ajustar(treino: pd.DataFrame, alvos: list[pd.DataFrame]) -> tuple[dict[str, list[np.ndarray]], dict]:
+    """Codifica os atributos, treina os modelos em `treino` e prevê cada tabela de `alvos` (unidades).
+
+    Devolve (previsões por modelo, uma por tabela de `alvos`; modelos treinados e codificação)."""
+    codificacao = _codificar(treino, alvos)
+    ytr = np.log1p(treino["alvo_d14_d84"].astype("float64"))
+    previsoes, modelos = {}, {}
+    for codigo, cols in MODELOS.items():
+        mdl = HistGradientBoostingRegressor(**PARAMETROS_HGB).fit(treino[cols], ytr)
+        previsoes[codigo] = [np.expm1(mdl.predict(a[cols])).clip(min=0) for a in alvos]
+        modelos[codigo] = mdl
+    previsoes[INGENUO] = [np.expm1(a["te_categoria"].to_numpy()) for a in alvos]
+    return previsoes, {"modelos": modelos, "codificacao": codificacao}
+
+
+def previsoes_fora_da_dobra(treino: pd.DataFrame) -> dict[str, np.ndarray]:
+    """Previsão de cada produto do treino por modelos treinados sem a sua dobra, com a codificação refeita nessas
+    dobras: a referência do limiar P90 e do percentil (H-02). Com menos de 2 produtos, previsões dentro da amostra."""
+    dobras = _dobras(len(treino))
+    if len(np.unique(dobras)) < 2:
+        prev, _ = _ajustar(treino.copy(), [treino.copy()])
+        return {codigo: p[0] for codigo, p in prev.items()}
+    referencia: dict[str, np.ndarray] = {}
+    for d in np.unique(dobras):
+        dentro = dobras == d
+        prev, _ = _ajustar(treino[~dentro].copy(), [treino[dentro].copy()])
+        for codigo, (p,) in prev.items():
+            referencia.setdefault(codigo, np.empty(len(treino)))[dentro] = p
+    return referencia
 
 
 def _percentil(referencia: np.ndarray, valores: np.ndarray) -> np.ndarray:
@@ -74,42 +138,48 @@ def _percentil(referencia: np.ndarray, valores: np.ndarray) -> np.ndarray:
     return np.searchsorted(ordenada, valores, side="right") / len(ordenada)
 
 
-def previsoes_por_corte(var: pd.DataFrame, corte: pd.Timestamp) -> tuple[pd.DataFrame, dict]:
-    """Treina os modelos no corte e prevê a coorte [corte, corte + 3 meses). Devolve (previsões, info)."""
+def previsoes_por_corte(var: pd.DataFrame, corte: pd.Timestamp, com_alertas: bool = True) -> tuple[pd.DataFrame, dict]:
+    """Treina os modelos no corte e prevê a coorte [corte, corte + 3 meses). Devolve (previsões, info).
+
+    Sem alertas (`com_alertas=False`), não calcula as previsões fora da dobra: o percentil e a classe ficam nulos e as
+    previsões e as métricas não mudam."""
     treino = var[var["alvo_d14_d84"].notna() & (var["data_fim_alvo"] < corte)].copy()
     teste = var[(var["data_lancamento"] >= corte) & (var["data_lancamento"] < corte + pd.DateOffset(months=3))].copy()
     if treino.empty or teste.empty:
-        return pd.DataFrame(), {"n_treino": len(treino), "n_teste": len(teste)}
-    _codificar(treino, [teste])
-    ytr = np.log1p(treino["alvo_d14_d84"].astype("float64"))
-    saida = []
-    for codigo, cols in MODELOS.items():
-        mdl = HistGradientBoostingRegressor(max_iter=300, learning_rate=0.05, random_state=0)
-        mdl.fit(treino[cols], ytr)
-        prev_treino = np.expm1(mdl.predict(treino[cols])).clip(min=0)
-        prev = np.expm1(mdl.predict(teste[cols])).clip(min=0)
-        saida.append((codigo, prev_treino, prev))
-    saida.append((INGENUO, np.expm1(treino["te_categoria"].to_numpy()), np.expm1(teste["te_categoria"].to_numpy())))
-    linhas = []
-    for codigo, prev_treino, prev in saida:
-        limiar = np.quantile(prev_treino, PERCENTIL_ALERTA)
+        return pd.DataFrame(columns=COLUNAS_PREVISAO), {"n_treino": len(treino), "n_teste": len(teste)}
+    previsoes, ajuste = _ajustar(treino, [teste])
+    referencia = previsoes_fora_da_dobra(treino) if com_alertas else {}
+    linhas, limiares = [], {}
+    for codigo, (prev,) in previsoes.items():
+        if com_alertas:
+            limiares[codigo] = float(np.quantile(referencia[codigo], PERCENTIL_ALERTA))
+            percentil = _percentil(referencia[codigo], prev)
+            classe = np.where(prev >= limiares[codigo], "aceleracao_forte", "sem_alerta")
+        else:
+            percentil, classe = np.full(len(prev), np.nan), None
         linhas.append(pd.DataFrame({
             "modelo_codigo": codigo, "produto_key": teste["produto_key"].to_numpy(), "data_corte": corte,
             "data_origem": teste["data_origem"].to_numpy(), "data_fim_alvo": teste["data_fim_alvo"].to_numpy(),
             "valor_previsto": prev, "valor_real": teste["alvo_d14_d84"].astype("float64").to_numpy(),
-            "percentil_previsto": _percentil(prev_treino, prev),
-            "classe_alerta": np.where(prev >= limiar, "aceleracao_forte", "sem_alerta")}))
-    return pd.concat(linhas, ignore_index=True), {"n_treino": len(treino), "n_teste": len(teste)}
+            "percentil_previsto": percentil, "classe_alerta": classe}))
+    info = {"n_treino": len(treino), "n_teste": len(teste), "limiares": limiares, **ajuste}
+    return pd.concat(linhas, ignore_index=True), info
 
 
-def avaliar(var: pd.DataFrame, cortes=CORTES_AVALIACAO, operacional: bool = True) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Previsões de todos os cortes e métricas por modelo x corte (só cortes de avaliação, alvo conhecido)."""
+def avaliar(var: pd.DataFrame, cortes=CORTES_AVALIACAO, operacional: bool = True, com_alertas: bool = True,
+            ajustes: dict | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Previsões de todos os cortes e métricas por modelo x corte (só cortes de avaliação, alvo conhecido).
+
+    Se `ajustes` for um dicionário, guarda nele a informação de cada corte (modelos treinados, codificação e limiares),
+    para o artefacto do RM9."""
     previsoes, metricas = [], []
     todos = list(cortes) + ([CORTE_OPERACIONAL] if operacional else [])
     for corte in todos:
-        prev, info = previsoes_por_corte(var, corte)
+        prev, info = previsoes_por_corte(var, corte, com_alertas)
         if prev.empty:
             continue
+        if ajustes is not None:
+            ajustes[corte] = info
         previsoes.append(prev)
         if corte == CORTE_OPERACIONAL and operacional:
             continue
@@ -121,5 +191,5 @@ def avaliar(var: pd.DataFrame, cortes=CORTES_AVALIACAO, operacional: bool = True
             metricas.append({"modelo_codigo": codigo, "data_corte": corte.date(), "n_treino": info["n_treino"],
                              "n_teste": len(g), "wape": wape(y, yh), "spearman": float(spearmanr(y, yh)[0]),
                              "prec_top10": precisao_top(y, yh), "smape": smape(y, yh), "rmse": rmse(y, yh)})
-    prev = pd.concat(previsoes, ignore_index=True) if previsoes else pd.DataFrame()
+    prev = pd.concat(previsoes, ignore_index=True) if previsoes else pd.DataFrame(columns=COLUNAS_PREVISAO)
     return prev, pd.DataFrame(metricas)

@@ -101,6 +101,16 @@ def resumo_antecedencia(prev: pd.DataFrame, curva: pd.DataFrame, q: float = PERC
     return pd.DataFrame(linhas, columns=COLUNAS_ANTECEDENCIA)
 
 
+def avaliar_antecedencia(var: pd.DataFrame, prev: pd.DataFrame,
+                         compras: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Curva de espera e resumo da antecedência. Sem previsões com alvo conhecido (data de referência anterior ao
+    primeiro corte com teste), devolve as duas tabelas vazias, com as colunas."""
+    if prev.empty or "valor_real" not in prev.columns or not prev["valor_real"].notna().any():
+        return pd.DataFrame(columns=COLUNAS_CURVA), pd.DataFrame(columns=COLUNAS_ANTECEDENCIA)
+    curva = curva_espera(curva_espera_por_corte(var, prev, compras))
+    return curva, resumo_antecedencia(prev, curva)
+
+
 # ====================================================================== 2. persistência (atributo)
 def linha_de_base(r: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """Mediana e MAD escalado (1,4826) das 52 semanas anteriores, com a regra do z-score de indicadores.py."""
