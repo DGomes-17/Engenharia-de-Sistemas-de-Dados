@@ -38,7 +38,7 @@
      ```
      docker exec visuelle-postgres_dw-1 psql -U dw -d postgres -c "CREATE DATABASE visuelle_dw_demo_inst TEMPLATE visuelle_dw_demo STRATEGY FILE_COPY;"
      ```
-   - Reposição a partir do instantâneo (testada a 2026-12-10: 9 s). Fecha as ligações abertas à base de demonstração; o Metabase volta a ligar sozinho:
+   - Reposição a partir do instantâneo (testada a 2026-12-10: 9 s). Fecha as ligações abertas à base de demonstração; depois, abrir de novo a dashboard «Micro-lotes» e confirmar que os cartões têm dados:
      ```
      docker exec visuelle-postgres_dw-1 psql -U dw -d postgres -c "DROP DATABASE visuelle_dw_demo WITH (FORCE);" -c "CREATE DATABASE visuelle_dw_demo TEMPLATE visuelle_dw_demo_inst STRATEGY FILE_COPY;"
      ```

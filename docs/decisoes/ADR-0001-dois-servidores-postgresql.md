@@ -10,7 +10,7 @@ Os dados chegam como CSV do Visuelle 2.0. O enunciado pede uma arquitetura em ca
 
 | Opção | Prós | Contras |
 |---|---|---|
-| **A. Dois servidores PostgreSQL** (origem que simula o sistema transacional + DW), ETL em Python entre eles — *escolhida* | separação OLTP/OLAP realista; extração incremental demonstrável; falhas isoladas; segue o padrão dos laboratórios | dois contentores, duas portas; dados duplicados (origem 863 MB + DW 1,8 GB) |
+| **A. Dois servidores PostgreSQL** (origem que simula o sistema transacional + DW), ETL em Python entre eles — *escolhida* | separação OLTP/OLAP realista; extração incremental demonstrável; falhas isoladas; segue o padrão dos laboratórios | dois contentores, duas portas; dados duplicados (origem 863 MB + DW 2,6 GB a 2026-12-10; o DW tinha 1,8 GB na auditoria de 2026-11-08, antes das reviews) |
 | B. Um só PostgreSQL com esquemas `origem` e `dw`, transformações em SQL (ELT) | mais simples e rápido; menos memória | mistura sistema operacional e analítico; a extração deixa de ser um passo real |
 | C. Carregar os CSV diretamente no DW | mínimo esforço | não há extração incremental nem watermark para mostrar; perde a narrativa do sistema operacional |
 | Não fazer (análise direta sobre CSV com pandas/DuckDB) | zero infraestrutura | não cumpre a arquitetura em camadas pedida |
@@ -37,7 +37,7 @@ Numa empresa real, as lojas escrevem num sistema transacional e a análise corre
 
 - **P:** Porque não uma única base com dois esquemas? — **R:** Porque queríamos separação de responsabilidades e de falhas e uma extração verdadeira; com um só servidor, o ETL podia ser substituído por `INSERT … SELECT` e deixava de haver nada para demonstrar.
 - **P:** A base de origem é um sistema real? — **R:** Não. É uma simulação: os CSV são importados uma vez (bootstrap) e tratados como se fossem o sistema das lojas. Está declarado no relatório.
-- **P:** Quanto custa esta separação? — **R:** Cerca de 2,7 GB em disco e uns 4 minutos de importação; medido na auditoria.
+- **P:** Quanto custa esta separação? — **R:** Cerca de 3,5 GB em disco a 2026-12-10 (origem 863 MB e DW 2,6 GB; 2,7 GB na auditoria de 2026-11-08, antes das reviews e da robustez) e uns 4 minutos de importação (214 s, medidos na auditoria).
 
 ## Gatilhos de revisão
 

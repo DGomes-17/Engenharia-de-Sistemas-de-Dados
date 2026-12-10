@@ -78,7 +78,9 @@ Engenharia-de-Sistemas-de-Dados/
 Pré-requisitos: Docker Desktop, Python 3.14 (suportado e testado; o `requirements.lock` exige Python ≥ 3.12, por
 causa do numpy 2.5 e do scipy 1.18) e a pasta com os CSV do Visuelle 2.0 ao lado do repositório (`../visuelle2`;
 se o zip oficial criar uma subpasta, aponte para ela) ou indicada em `DADOS_ORIGEM_DIR`. Para a Fase 9, os dois ficheiros do Amazon Reviews 2023 em `../amazon_reviews_2023` ou em
-`DADOS_REVIEWS_DIR` (ver [fontes de dados](data/sources/README.md)).
+`DADOS_REVIEWS_DIR` (ver [fontes de dados](data/sources/README.md)). Espaço em disco medido a 2026-12-10: origem
+863 MB, DW 2,6 GB e MongoDB ≈ 1,1 GB (pasta de dados); para a demonstração dos micro-lotes, mais 1,6 GB da base e 1,6 GB
+do instantâneo.
 
 ```powershell
 # 1. Configuração
@@ -97,7 +99,7 @@ python -m src.utils.integridade verificar    # CSV originais intactos
 python -m src.utils.bd                       # ligação às duas bases
 
 # 4. Base de origem (Fase 1)
-python -m src.bootstrap.importar_origem      # cria e povoa visuelle_origem (~1 min)
+python -m src.bootstrap.importar_origem      # cria e povoa visuelle_origem (≈ 4 min; 214 s na auditoria)
                                              # (--recriar apaga e reimporta a origem: ver "Comandos destrutivos")
 
 # 5. Data Warehouse (Fase 2)
@@ -142,15 +144,19 @@ python -m src.utils.verificar_fase9 --amostra 100   # + amostra local (fora do G
 python -m src.analise.experiencia_reviews --data-referencia 2020-02-24   # valor preditivo (experiência isolada)
 
 # 11. Velocidade em micro-lotes (Fase 10, D-02) — numa base de demonstração; o DW principal não é tocado
-python -m src.main_microlotes --preparar --inicio 2019-10-07   # cria visuelle_dw_demo, carga inicial e análise (≈ 28 min)
-python -m src.metabase.provisionar --demo    # ligação à base de demonstração e a dashboard dos micro-lotes
-python -m src.main_microlotes --semanas 1    # um micro-lote: ETL incremental + tendências (≈ 1,5 min)
-python -m src.main_microlotes --semanas 1 --analise tendencias,deteccao   # + deteção precoce (≈ 3 min)
+python -m src.main_microlotes --preparar --inicio 2019-10-07   # cria visuelle_dw_demo, carga inicial e análise (≈ 9 min)
+python -m src.metabase.provisionar --demo    # ligação à base de demonstração e a dashboard dos micro-lotes (≈ 2 min)
+python -m src.main_microlotes --semanas 1    # um micro-lote: ETL incremental + tendências (≈ 1 min)
+python -m src.main_microlotes --semanas 1 --analise tendencias,deteccao   # + deteção precoce (≈ 4 min)
 python -m src.main_microlotes --estado       # watermarks e últimas execuções da base de demonstração
+# Instantâneo da base de demonstração, para repetir a demo sem a preparar de novo (antes do provisionar --demo:
+# o PostgreSQL só copia uma base sem ligações abertas) e reposição a partir dele (9 s; fecha as ligações à base):
+docker exec visuelle-postgres_dw-1 psql -U dw -d postgres -c "CREATE DATABASE visuelle_dw_demo_inst TEMPLATE visuelle_dw_demo STRATEGY FILE_COPY;"
+docker exec visuelle-postgres_dw-1 psql -U dw -d postgres -c "DROP DATABASE visuelle_dw_demo WITH (FORCE);" -c "CREATE DATABASE visuelle_dw_demo TEMPLATE visuelle_dw_demo_inst STRATEGY FILE_COPY;"
 
 # 12. Testes (por omissão, o pytest.ini deixa de fora os `lento` e os `completo`; um -m na linha de comandos substitui o filtro)
-python -m pytest -m unitario                       # bateria unitária: funções puras, dados sintéticos, sem bases (≈ 8 s; a da CI)
-python -m pytest                                   # bateria rápida de aceitação (precisa das bases; não escreve na origem)
+python -m pytest -m unitario                       # bateria unitária: funções puras, dados sintéticos, sem bases (207 testes, ≈ 42 s; a da CI)
+python -m pytest                                   # bateria de aceitação (precisa das bases; não escreve na origem; 390 testes, ≈ 48 min)
 git config core.hooksPath .githooks                # uma vez por clone: ativa o hook de pré-commit (D-08)
 ```
 
@@ -192,6 +198,7 @@ Parar sem remover contentores nem volumes: `docker compose --env-file .env -f do
 | `python -m pytest -m lento` / `python -m pytest -m ""` (todos) | os 2 testes `lento` da Fase 1 apagam e recriam a base de origem; os da Fase 10 criam e apagam uma base temporária (≈ 9 min) |
 | `python -m src.bootstrap.importar_origem --recriar` | apaga e reimporta a origem |
 | `python -m src.main_microlotes --preparar --inicio AAAA-MM-DD --recriar` | apaga só a base de demonstração `visuelle_dw_demo` e prepara-a de novo |
+| reposição a partir do instantâneo (`DROP DATABASE visuelle_dw_demo WITH (FORCE)` e `CREATE DATABASE … TEMPLATE visuelle_dw_demo_inst`, passo 11) | apaga a base de demonstração, fecha as ligações abertas a ela e recria-a a partir do instantâneo |
 | `docker compose --env-file .env -f docker/docker-compose.yml down -v` | remove os contentores e os volumes de dados |
 
 **Execuções presas.** Cada etapa regista-se em `ctl.execucao` e, se terminar com erro ou for interrompida (Ctrl+C),

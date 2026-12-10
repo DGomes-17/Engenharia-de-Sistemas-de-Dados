@@ -9,7 +9,7 @@
 As propostas iniciais previam MinIO, MongoDB, Redpanda/Kafka, Debezium, Spark e Airflow ou Prefect. O volume real é moderado:
 - ≈ 155 MB de CSV do Visuelle, com 3,15 M de linhas de talões;
 - ≈ 517 MB comprimidos de reviews e de metadados da Amazon, com 1,28 M de reviews na janela do Visuelle;
-- o DW ocupa 2,3 GB.
+- o DW ocupa 2,6 GB (2026-12-10; 2,3 GB a 2026-11-10).
 
 As máquinas do grupo têm 8 a 16 GB de RAM, só CPU, e não há orçamento de cloud.
 

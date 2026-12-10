@@ -12,7 +12,7 @@ O enunciado pede camadas e processos de ingestão, transformação, limpeza e pr
 
 | Opção | Prós | Contras |
 |---|---|---|
-| **A. Esquemas `raw` (cópia dos incrementos), `stg` (UNLOGGED, transitório), `dw` (estrela Kimball), `ml` (tabelas analíticas), `ctl` (controlo)** — *escolhida* | uma só tecnologia; integridade referencial; SQL direto no Metabase; testes simples | os nomes não coincidem com bronze/silver/gold; `raw` duplica a origem (≈ 679 MB) |
+| **A. Esquemas `raw` (cópia dos incrementos), `stg` (UNLOGGED, transitório), `dw` (estrela Kimball), `ml` (tabelas analíticas), `ctl` (controlo)** — *escolhida* | uma só tecnologia; integridade referencial; SQL direto no Metabase; testes simples | os nomes não coincidem com bronze/silver/gold; `raw` duplica a origem e guarda cada incremento (≈ 679 MB na auditoria de 2026-11-08; ≈ 1,4 GB a 2026-12-10, com as reviews; prazo de conservação proposto na P-03 de `docs/ideias.md`) |
 | B. Medalhão em ficheiros (Parquet) com DuckDB e só a camada gold no PostgreSQL | perto da arquitetura de referência; barato em disco; escala melhor | duas tecnologias; menos restrições; mais código de integração |
 | C. Data Vault | histórico e auditabilidade fortes | complexidade desproporcionada para 6 semanas e um dataset estático |
 | Não fazer (análise sobre a origem) | nada a construir | não há camadas nem modelo analítico |
@@ -29,7 +29,7 @@ Opção A: integridade, simplicidade operacional e familiaridade com SQL pesaram
 
 ## Validação
 
-DDL versionado (`database/dw/01–11`), registo de scripts aplicados (`ctl.script_sql`, I33), testes da Fase 2 (34 passaram na auditoria) e reconciliação da Fase 8 reproduzida.
+DDL versionado (`database/dw/01–11` na auditoria; `01–16` a 2026-12-10), registo de scripts aplicados (`ctl.script_sql`, I33), testes da Fase 2 (34 passaram na auditoria) e reconciliação da Fase 8 reproduzida.
 
 ## Como explicar ao professor
 
