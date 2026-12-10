@@ -1,11 +1,13 @@
-# Serviços da plataforma de dados: as duas bases PostgreSQL (Fase 0) e o Metabase (Fase 7).
+# Serviços da plataforma de dados: as duas bases PostgreSQL (Fase 0), o Metabase (Fase 7) e o MongoDB das reviews
+# (Fase 9).
 #
-# Executar a partir da RAIZ do projeto:
-#   docker compose --env-file .env -f docker/docker-compose.yml up -d
+# Executar a partir da RAIZ do projeto. Primeiro só as duas bases (os outros serviços arrancam à parte, abaixo):
+#   docker compose --env-file .env -f docker/docker-compose.yml up -d postgres_origem postgres_dw
 #   docker compose --env-file .env -f docker/docker-compose.yml ps
 #
 # O Metabase guarda os seus metadados (perguntas, dashboards, utilizadores) na base `metabase_app` do servidor
-# do DW, criada por `python -m src.bootstrap.configurar_metabase` (corra-o antes do 1.º arranque do Metabase).
+# do DW, criada por `python -m src.bootstrap.configurar_metabase` (corra-o antes do 1.º arranque do Metabase, que é
+# feito à parte: docker compose --env-file .env -f docker/docker-compose.yml up -d metabase).
 # Lê o DW com o utilizador só de leitura `metabase_leitura`. As variáveis METABASE_* têm valores por omissão.
 #
 # O MongoDB das reviews da Amazon (Fase 9) arranca à parte, quando for preciso:

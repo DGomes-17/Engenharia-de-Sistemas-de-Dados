@@ -10,14 +10,14 @@ Data Warehouse em camadas. Calcula indicadores de tendência, deteta precocement
 procura por produto e por categoria, cor e tecido. O [glossário](docs/glossario.md) separa a empresa (ZAZA), a
 marca dos dados (Nuna Lie) e o dataset (Visuelle 2.0).
 
-**Estado (11/11/2026):** o sistema está implementado.
+**Estado (10/12/2026):** o sistema está implementado.
 - **Fases 0 a 7:** origem, Data Warehouse, factos internos com carga incremental simulada, Google Trends, indicadores e deteção precoce, previsão por atributo e Metabase (7 dashboards, com acesso por perfil).
 - **Fase 9:** reviews da Amazon em MongoDB, a fonte semiestruturada ([documentação](docs/fase9_reviews.md)).
 - **Fase 10:** velocidade emulada em micro-lotes semanais, numa base de demonstração ([documentação](docs/fase10_microlotes.md)).
 - **Fase 8 (documentação e relatório), em curso:**
-  - as auditorias estão feitas: a [técnica global](docs/auditoria_fase8.md) e a [inicial](docs/auditoria/2026-11-08-auditoria-inicial.md);
-  - as decisões que delas saíram estão aplicadas e registadas nos [ADR](docs/decisoes/README.md);
-  - o relatório final espera o modelo do docente.
+  - as auditorias estão feitas: a [técnica global](docs/auditoria_fase8.md), a [inicial](docs/auditoria/2026-11-08-auditoria-inicial.md) e a [final](docs/auditoria/2026-12-10-auditoria-final.md);
+  - as decisões das duas primeiras estão aplicadas e registadas nos [ADR](docs/decisoes/README.md); as correções da auditoria final estão a ser aplicadas por blocos;
+  - o modelo do relatório (Typst) já chegou, e o relatório está a ser passado para ele.
 
 Ver o [diário](docs/diario.md) e o [registo de progresso](docs/registo_progresso.md).
 
@@ -29,7 +29,7 @@ Ver o [diário](docs/diario.md) e o [registo de progresso](docs/registo_progress
 visuelle_origem (PostgreSQL)          visuelle_dw (PostgreSQL)                         Metabase
  ├ produto, loja, cliente              raw  ─ incrementos extraídos                     (Fase 7)
  ├ compra_cliente          ─ETL──▶     stg  ─ limpo, tipado, validado (transitório)
- ├ lancamento_produto_loja  Python      dw   ─ 5 dimensões + 6 factos           ──────▶
+ ├ lancamento_produto_loja  Python      dw   ─ 5 dimensões + 7 factos           ──────▶
  ├ venda_semanal_relatorio              ml   ─ painel, variáveis, modelos
  ├ desconto_semanal                     ctl  ─ execuções, watermarks, quarentena
  └ reposicao
@@ -40,13 +40,13 @@ JSONL Amazon Reviews ─▶ MongoDB reviews_amazon ─ETL─▶ raw   (Fase 9, f
 ## 📁 Estrutura do repositório
 
 ```
-visuelle-tendencias/
+Engenharia-de-Sistemas-de-Dados/
 ├── data/
 │   ├── sources/              # manifesto SHA-256 dos CSV originais (os CSV ficam em DADOS_ORIGEM_DIR)
 │   └── landing/gtrends/      # cópias datadas do CSV do Google Trends (uma por conteúdo; Fase 4)
 ├── database/
 │   ├── sources/              # origem_schema.sql, origem_indices.sql (Fase 1)
-│   ├── dw/                   # 01–05 (Fase 2), 06 factos internos (3), 07 Google Trends (4), 08 analíticos e 09 ml (5), 10 vistas (6), 11 vistas BI (7), 12 reviews (9), 13 avaliação dos alertas (D-03), 14 sMAPE e RMSE (D-09), 15 vista loja × semana (D-12)
+│   ├── dw/                   # 01–05 (Fase 2), 06 factos internos (3), 07 Google Trends (4), 08 analíticos e 09 ml (5), 10 vistas (6), 11 vistas BI (7), 12 reviews (9), 13 avaliação dos alertas (D-03), 14 sMAPE e RMSE (D-09), 15 vista loja × semana (D-12), 16 robustez e correções (auditoria final)
 │   └── queries/              # consultas dos 7 dashboards do Metabase (Fase 7; o 7.º da D-12)
 ├── docker/docker-compose.yml # postgres_origem, postgres_dw, metabase (Fase 7), mongo_reviews (Fase 9)
 ├── docs/                     # proposta, plano, decisões, documentação por fase, diagramas, relatório
@@ -57,12 +57,13 @@ visuelle-tendencias/
 │   ├── main_etl.py           # orquestrador do ETL (etapas dimensoes, factos_internos, google_trends e reviews)
 │   ├── main_microlotes.py    # micro-lotes semanais numa base de demonstração (Fase 10, D-02)
 │   ├── etl/{extratores,transforms,loaders}/
-│   ├── analise/              # painel, indicadores, variáveis D+14, deteção precoce (Fase 5); previsão e avaliação (Fase 6); experiência das reviews (Fase 9)
+│   ├── analise/              # painel, indicadores, variáveis D+14, deteção precoce (Fase 5); previsão e avaliação (Fase 6); experiência das reviews (Fase 9); experiência de robustez e artefacto do modelo (auditoria final)
 │   ├── metabase/             # dashboards como código: especificação e provisionamento pela API (Fase 7)
 │   ├── reviews/              # configuração do MongoDB das reviews: ligação, utilizadores, janela (Fase 9)
 │   └── utils/                # bd.py, integridade.py, controlo.py, quarentena.py, verificar_faseN.py
-├── modelos/                  # reservada; os modelos são treinados pelo pipeline em cada execução (determinísticos)
-│                             # e os resultados ficam no DW (fact_previsao); a pasta pode estar vazia
+├── modelos/                  # fora do Git: artefacto do P_M2_TALOES (joblib + metadados com SHA-256), gravado pela etapa
+│                             # deteccao (RM9); os outros modelos são treinados em cada execução (determinísticos) e os
+│                             # resultados ficam no DW (fact_previsao)
 ├── tests/                    # testes de aceitação por fase; tests/unitarios/ com a bateria unitária (D-08)
 ├── .github/workflows/ci.yml  # CI: ruff + testes unitários (D-08)
 ├── .githooks/pre-commit      # hook de pré-commit (ativar com git config core.hooksPath .githooks)
@@ -100,11 +101,14 @@ python -m src.bootstrap.importar_origem      # cria e povoa visuelle_origem (~1 
                                              # (--recriar apaga e reimporta a origem: ver "Comandos destrutivos")
 
 # 5. Data Warehouse (Fase 2)
-python -m src.bootstrap.criar_dw             # esquemas raw/stg/dw/ml/ctl, controlo e dimensões
+python -m src.bootstrap.criar_dw             # estrutura completa: aplica database/dw/01–16 (recusa se o DW já existir)
 python -m src.main_etl --etapa dimensoes --data-referencia 2020-02-24
+# Num DW criado numa versão anterior, `criar_dw --atualizar` aplica só os ficheiros SQL em falta, sem apagar dados.
+# Recusa (código 2) se um ficheiro já aplicado mudou, porque não o volta a executar (ETL-09): a mudança vai para um
+# script novo. Se só mudaram comentários ou formatação, `--atualizar --aceitar-alterados` regista o SHA-256 atual.
 
 # 6. Factos internos (Fase 3) — carga incremental simulada
-python -m src.bootstrap.criar_dw --atualizar # aplica os ficheiros SQL novos a um DW existente (não apaga dados)
+python -m src.bootstrap.criar_dw --atualizar # só num DW anterior à Fase 3; numa instalação nova não há nada a aplicar
 python -m src.main_etl --etapa factos_internos --modo inicial --data-referencia 2020-02-24
 python -m src.main_etl --etapa factos_internos --modo incremental --data-referencia AAAA-MM-DD   # cargas seguintes
 
@@ -116,6 +120,8 @@ python -m src.main_analise --etapa todas --data-referencia 2020-02-24   # já in
 python -m src.utils.verificar_fase5          # verificação só de leitura
 python -m src.utils.verificar_fase6          # verificação só de leitura + comparação com o sazonal ingénuo
 # (só para repetir apenas a previsão: python -m src.main_analise --etapa previsao --data-referencia 2020-02-24)
+python -m src.analise.experiencia_robustez --data-referencia 2020-02-24   # robustez da deteção: cortes de 2018, IC por
+                                             # bootstrap e leituras pré-registadas (experiência isolada; auditoria final)
 
 # 9. Metabase e dashboards (Fase 7) — http://localhost:13000 (porta METABASE_PORT do .env)
 python -m src.bootstrap.configurar_metabase  # utilizador só de leitura + base de metadados (ANTES do 1.º arranque)
@@ -129,10 +135,10 @@ python -m src.utils.verificar_fase7          # verificação só de leitura
 docker compose --env-file .env -f docker/docker-compose.yml up -d mongo_reviews
 python -m src.bootstrap.configurar_mongo     # utilizadores (carga e só leitura), coleções e índices (idempotente)
 python -m src.bootstrap.importar_reviews     # verifica o manifesto e carrega a janela do Visuelle (idempotente)
-python -m src.bootstrap.criar_dw --atualizar # aplica 12_reviews.sql
+python -m src.bootstrap.criar_dw --atualizar # só num DW anterior à Fase 9 (aplica 12_reviews.sql e seguintes)
 python -m src.main_etl --etapa reviews --modo inicial --data-referencia 2020-02-24
 python -m src.utils.verificar_fase9          # verificação só de leitura (relê os ficheiros originais, ≈ 2 min)
-python -m src.utils.verificar_fase9 --amostra 100   # + amostra local (fora do Git) para validação manual; depois: --precisao
+python -m src.utils.verificar_fase9 --amostra 100   # + amostra local (fora do Git) para validação (manual ou assistida); depois: --precisao
 python -m src.analise.experiencia_reviews --data-referencia 2020-02-24   # valor preditivo (experiência isolada)
 
 # 11. Velocidade em micro-lotes (Fase 10, D-02) — numa base de demonstração; o DW principal não é tocado
@@ -142,9 +148,9 @@ python -m src.main_microlotes --semanas 1    # um micro-lote: ETL incremental + 
 python -m src.main_microlotes --semanas 1 --analise tendencias,deteccao   # + deteção precoce (≈ 3 min)
 python -m src.main_microlotes --estado       # watermarks e últimas execuções da base de demonstração
 
-# 12. Testes
+# 12. Testes (por omissão, o pytest.ini deixa de fora os `lento` e os `completo`; um -m na linha de comandos substitui o filtro)
 python -m pytest -m unitario                       # bateria unitária: funções puras, dados sintéticos, sem bases (≈ 8 s; a da CI)
-python -m pytest -m "not lento and not completo"   # bateria rápida de aceitação (precisa das bases; não escreve na origem)
+python -m pytest                                   # bateria rápida de aceitação (precisa das bases; não escreve na origem)
 git config core.hooksPath .githooks                # uma vez por clone: ativa o hook de pré-commit (D-08)
 ```
 
@@ -152,10 +158,12 @@ git config core.hooksPath .githooks                # uma vez por clone: ativa o 
 - **Pirâmide de testes:**
   - na base, os testes unitários (`tests/unitarios/` e os marcados `unitario` nas fases), com dados sintéticos;
   - acima, os testes de integração e de aceitação por fase, sobre as bases e os dados reais.
-- **CI** (`.github/workflows/ci.yml`): em cada PR e em cada *push* para o `main`, corre o `ruff` (`ruff.toml`) e a bateria unitária, sem bases.
+- **Marcadores** (`pytest.ini`, com `--strict-markers`): `unitario`, `integracao`, `dados` (precisam do `.env` local e dos CSV do Visuelle 2.0, fora do Git), `mongo`, `metabase`, `docker`, `lento` (destrutivos ou demorados) e `completo` (histórico completo em bases temporárias).
+- **CI** (`.github/workflows/ci.yml`): em cada PR e em cada *push* para o `main`, corre o `ruff` (`ruff.toml`), valida o `docker-compose.yml` e corre a bateria unitária, sem bases nem `.env`.
 - ***Hook* de pré-commit** (`.githooks/pre-commit`):
-  - recusa ficheiros com mais de 5 MB e caminhos de dados;
-  - corre a bateria unitária quando o commit tem código, SQL ou configuração dos testes.
+  - recusa ficheiros com mais de 5 MB, caminhos de dados e ficheiros `.env` (exceto o `.env.example`);
+  - corre a bateria unitária quando o commit tem código, SQL, dependências ou configuração dos testes;
+  - só atua nos clones onde foi ativado e contorna-se com `--no-verify`: a barreira comum a todos é a CI.
 
 Os testes rápidos não escrevem na base de origem. Os 5 testes de idempotência (Fases 3 a 6 e 9) repetem as cargas
 no DW principal só para confirmar que os dados de negócio não mudam; deixam registos técnicos (por exemplo, novas
@@ -168,7 +176,7 @@ Parar sem remover contentores nem volumes: `docker compose --env-file .env -f do
   - Mudam-se no `.env`.
   - Para confirmar que estão livres: `Get-NetTCPConnection -State Listen -LocalPort 15434,15433,13000,17017` e `netsh int ipv4 show excludedportrange protocol=tcp`.
 - **Nomes dos contentores:** são os do Compose, `visuelle-<serviço>-1` (ver `docker compose ps`), sem nomes fixos.
-- **Uma 2.ª instância,** por exemplo ao lado dos contentores das aulas: outro nome de projeto e outras portas num 2.º ficheiro `.env`, com `docker compose -p <nome> --env-file <ficheiro> -f docker/docker-compose.yml up -d`.
+- **Uma 2.ª instância,** por exemplo ao lado dos contentores das aulas: outro nome de projeto e outras portas num 2.º ficheiro `.env`, com `docker compose -p <nome> --env-file <ficheiro> -f docker/docker-compose.yml up -d postgres_origem postgres_dw` (o Metabase e o MongoDB arrancam à parte, como nos passos 9 e 10).
 
 **Inspeção com o pgAdmin 4 desktop** (opcional; D-05, [ADR-0012](docs/decisoes/ADR-0012-metabase-como-visualizacao.md)). Os dashboards são o Metabase; o pgAdmin serve para inspecionar as bases.
 - Registar dois servidores com host `localhost` e as portas do `.env` (`ORIGEM_PORT` e `DW_PORT`).
@@ -181,10 +189,29 @@ Parar sem remover contentores nem volumes: `docker compose --env-file .env -f do
 | Comando | Efeito |
 |---|---|
 | `python -m pytest -m completo` | carrega todo o histórico em bases temporárias (vários minutos) |
-| `python -m pytest -m lento` / `python -m pytest` (todos) | os 2 testes `lento` da Fase 1 apagam e recriam a base de origem; os da Fase 10 criam e apagam uma base temporária (≈ 9 min) |
+| `python -m pytest -m lento` / `python -m pytest -m ""` (todos) | os 2 testes `lento` da Fase 1 apagam e recriam a base de origem; os da Fase 10 criam e apagam uma base temporária (≈ 9 min) |
 | `python -m src.bootstrap.importar_origem --recriar` | apaga e reimporta a origem |
 | `python -m src.main_microlotes --preparar --inicio AAAA-MM-DD --recriar` | apaga só a base de demonstração `visuelle_dw_demo` e prepara-a de novo |
 | `docker compose --env-file .env -f docker/docker-compose.yml down -v` | remove os contentores e os volumes de dados |
+
+**Execuções presas.** Cada etapa regista-se em `ctl.execucao` e, se terminar com erro ou for interrompida (Ctrl+C),
+marca-se como `falha` antes de sair (ETL-05). Só fica `em_curso` se não conseguir escrever no DW nesse momento (por
+exemplo, o contentor parou a meio); o terminal mostra então um aviso, e o `verificar_fase4` e o `verificar_fase5`
+contam essas linhas. Para as fechar, confirme que nenhuma etapa está a correr e use o pgAdmin ou o `psql` com o
+utilizador `dw` (na base onde ficou presa: `visuelle_dw` ou `visuelle_dw_demo`):
+
+```sql
+-- 1. Ver quais são
+SELECT execucao_id, processo, etapa, data_referencia, inicio
+FROM ctl.execucao
+WHERE estado = 'em_curso' AND inicio < now() - interval '2 hours'
+ORDER BY inicio;
+
+-- 2. Fechá-las como falha
+UPDATE ctl.execucao
+SET estado = 'falha', fim = now(), mensagem = 'fechada à mão: ficou em_curso'
+WHERE estado = 'em_curso' AND inicio < now() - interval '2 hours';
+```
 
 ## 🛠️ Stack tecnológica
 
