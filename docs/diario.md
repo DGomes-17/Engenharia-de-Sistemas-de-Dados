@@ -551,3 +551,20 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
   - `criar_dw --atualizar`;
   - execução «só GT» no commit `3aa22b5`;
   - reviews, a execução final, a experiência de robustez e a bateria completa.
+
+## 2026-12-10 — Bloco 3, parte A: texto da documentação (ramo `documentacao-defesa`)
+
+- **Feito:** correções de texto que não dependem dos números novos, fora do relatório:
+  - README e cabeçalho do Compose: 7 factos, árvore com o nome do repositório, `criar_dw` cria a estrutura completa (01–16), `--aceitar-alterados` (ETL-09), filtro por omissão do `pytest.ini` e marcador `dados`, limites do *hook*, secção «Execuções presas» (a que `controlo.registar_falha` remete), arranque só das duas bases (ETL-10);
+  - glossário (par ativo, D+14 a D+83, origem móvel por nível, período do Visuelle) e documentos das Fases 1, 4, 5, 7, 9 e 10;
+  - 12 ADR com uma «Emenda de 2026-12-10» cada e o índice;
+  - materiais da defesa: roteiro (MongoDB, `mongosh`, ordem do `--demo`, dashboard 7, perfis), perguntas difíceis (P2, P3, P6, P14, P16, P22 e as novas 41 a 45) e notas;
+  - estados em `docs/ideias.md` (P-01 integrada, D-11, modelo Typst).
+- **Decisões menores:**
+  - as listas «ler:» e a evidência das perguntas citam funções em vez de números de linha, que mudam a cada alteração (DOC-10);
+  - os documentos de fase recebem notas datadas em vez de terem as medições reescritas;
+  - onde o resultado depende da execução final, o texto diz «(números da execução final, Bloco 2)»;
+  - «Execuções presas» só fecha as execuções com mais de 2 horas, acima da etapa mais longa (≈ 28 min);
+  - `python -m pytest -m ""` é a forma documentada de correr todos os testes, porque o `-m` da linha de comandos substitui o do `pytest.ini`.
+- **Testes e resultado:** `pytest -m unitario`: 205 passed, com 194 desmarcados; `ruff check src tests notebooks`: sem erros; `docker compose … config -q`: válido. Só mudou texto, por isso não há testes novos; os comandos, os nomes de funções e de testes citados foram conferidos no código.
+- **Fica para depois do Bloco 2:** contagens de testes (TST-05, DOC-06), métricas, `docs/rastreabilidade.md` (incluindo os 33 requisitos, DOC-09), DOC-14, os números marcados nas perguntas 41 a 45 e no roteiro, e as correções em `docs/relatorio/` (Anexo H, `indice_proposto.md`, bibliografia).
