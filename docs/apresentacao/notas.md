@@ -56,7 +56,7 @@ Os ADR-0001 a ADR-0018 começaram como rascunhos retroativos da auditoria inicia
 
 ## 1. Arquitetura e camadas
 
-- **O que é:** dois PostgreSQL 16 em Docker Compose: `visuelle_origem`, que simula o sistema transacional da empresa, e o DW; mais o Metabase. O DW tem cinco esquemas: `raw` (cópia do que foi extraído em cada execução), `stg` (dados limpos e conformados), `dw` (modelo em estrela, com seis tabelas de factos), `ml` (tabelas de trabalho dos modelos) e `ctl` (execuções, watermarks, erros, regras de qualidade e quarentena).
+- **O que é:** dois PostgreSQL 16 em Docker Compose: `visuelle_origem`, que simula o sistema transacional da empresa, e o DW; mais o Metabase e o MongoDB das reviews. O DW tem cinco esquemas: `raw` (cópia do que foi extraído em cada execução), `stg` (dados limpos e conformados), `dw` (modelo em estrela, com sete tabelas de factos: seis das Fases 3 a 6 e a das reviews, da Fase 9), `ml` (tabelas de trabalho dos modelos) e `ctl` (execuções, watermarks, erros, regras de qualidade e quarentena).
 - **Porque foi feito assim:** separar o sistema operacional do analítico e tornar a extração um passo explícito e testável (ADR-0001); separar o bruto, o limpo e o publicado (ADR-0002). Correspondência com a arquitetura de referência: os CSV imutáveis com manifesto e o `raw` fazem de bronze, o `stg` de silver e o `dw` de gold.
 - **Alternativas rejeitadas:** um só PostgreSQL com transformações em SQL (mais simples, mas mistura operacional e analítico); um lago de ficheiros (sem ganho a esta escala). O MongoDB entra só para as reviews (ADR-0019).
 - **Limitações:** um só computador, sem alta disponibilidade.
