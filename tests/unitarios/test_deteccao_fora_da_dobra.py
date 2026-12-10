@@ -137,6 +137,24 @@ def test_artefacto_guardado_reproduz_as_previsoes(tmp_path):
     assert (r["classe_alerta"].to_numpy() == m2["classe_alerta"].to_numpy()).all()
 
 
+def test_sem_lancamentos_depois_do_corte_o_modelo_operacional_fica_guardado(tmp_path):
+    """O caso real: o Visuelle 2.0 acaba em dezembro de 2019, e o corte operacional (2020-01-01) não tem produtos."""
+    v = _variaveis()
+    assert (v["data_lancamento"] < CORTE_OPERACIONAL).all()
+    ajustes: dict = {}
+    prev, met = avaliar(v, cortes=[CORTE], ajustes=ajustes)
+    prev_sem, met_sem = avaliar(v, cortes=[CORTE])
+    pd.testing.assert_frame_equal(prev, prev_sem)                       # guardar o modelo não muda a avaliação
+    pd.testing.assert_frame_equal(met, met_sem)
+    info = ajustes[CORTE_OPERACIONAL]
+    assert info["n_teste"] == 0 and info["n_treino"] == int((v["data_fim_alvo"] < CORTE_OPERACIONAL).sum())
+    assert set(info["limiares"]) == set(deteccao_precoce.MODELOS) | {deteccao_precoce.INGENUO}
+    caminho = artefactos.guardar(artefactos.construir(info, CORTE_OPERACIONAL), "base_teste",
+                                 pd.Timestamp("2020-02-24").date(), 7, pasta=tmp_path)
+    r = artefactos.prever(artefactos.carregar(caminho), v.head(20))
+    assert np.isfinite(r["valor_previsto"]).all() and set(r["classe_alerta"]) <= {"aceleracao_forte", "sem_alerta"}
+
+
 def test_artefacto_alterado_e_recusado(tmp_path):
     caminho = tmp_path / "x.joblib"
     caminho.write_bytes(b"conteudo")

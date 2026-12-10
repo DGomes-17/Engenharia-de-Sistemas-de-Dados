@@ -13,7 +13,9 @@ random_state=0 — resultados determinísticos (reexecutar dá as mesmas previs�
 Origem móvel (C1): para cada corte T, treino = produtos cujo alvo terminou ANTES de T; teste = produtos
 lançados em [T, T + 3 meses) com origem <= data de referência. A codificação dos atributos e o limiar do
 alerta usam só o treino. Cortes de avaliação: trimestres de 2019 (como na análise exploratória); corte
-operacional 2020-01-01 (produtos de 2020, alvo ainda desconhecido).
+operacional 2020-01-01 (produtos de 2020, alvo ainda desconhecido). O modelo do corte operacional é treinado mesmo
+sem lançamentos depois do corte (o caso do Visuelle 2.0, que acaba em dezembro de 2019): é o que preveria os
+lançamentos seguintes e o que o RM9 guarda.
 
 Fora da dobra (H-02, emenda ao ADR-0010): o treino é partido em 5 dobras com semente fixa. Cada produto do treino
 recebe a codificação calculada nas outras dobras, para não aprender com o próprio alvo; o teste recebe a de todo o
@@ -178,6 +180,20 @@ def previsoes_por_corte(var: pd.DataFrame, corte: pd.Timestamp, com_alertas: boo
     return pd.concat(linhas, ignore_index=True), info
 
 
+def ajuste_sem_teste(var: pd.DataFrame, corte: pd.Timestamp) -> dict:
+    """Modelos, codificação e limiares do corte quando ainda não há lançamentos a prever (RM9).
+
+    Treina com todo o treino do corte, como `previsoes_por_corte`, e tira os limiares das previsões fora da dobra
+    (H-02). Devolve {} se o treino estiver vazio."""
+    treino, _ = treino_e_teste(var, corte)
+    if treino.empty:
+        return {}
+    _, ajuste = _ajustar(treino, [])
+    referencia = previsoes_fora_da_dobra(treino)
+    limiares = {codigo: float(np.quantile(p, PERCENTIL_ALERTA)) for codigo, p in referencia.items()}
+    return {"n_treino": len(treino), "n_teste": 0, "limiares": limiares, **ajuste}
+
+
 def avaliar(var: pd.DataFrame, cortes=CORTES_AVALIACAO, operacional: bool = True, com_alertas: bool = True,
             ajustes: dict | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Previsões de todos os cortes e métricas por modelo x corte (só cortes de avaliação, alvo conhecido).
@@ -189,6 +205,10 @@ def avaliar(var: pd.DataFrame, cortes=CORTES_AVALIACAO, operacional: bool = True
     for corte in todos:
         prev, info = previsoes_por_corte(var, corte, com_alertas)
         if prev.empty:
+            if ajustes is not None and operacional and com_alertas and corte == CORTE_OPERACIONAL:
+                info = ajuste_sem_teste(var, corte)      # sem lançamentos depois do corte, o modelo fica guardado
+                if info:
+                    ajustes[corte] = info
             continue
         if ajustes is not None:
             ajustes[corte] = info
