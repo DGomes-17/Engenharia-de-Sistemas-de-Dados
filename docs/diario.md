@@ -607,3 +607,21 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
   - capturas dos dashboards (o browser ligado ao Claude está noutro computador);
   - logótipo e fontes do modelo Typst;
   - Bloco 4.
+
+## 2026-12-10 — Bloco 3B: números da execução final nos documentos e nos dashboards
+
+- **Feito:**
+  - Os números da execução final entraram nos materiais da defesa, nos documentos das fases 4, 5, 9 e 10, nos ADR 0001, 0002, 0010, 0011, 0012, 0016, 0018, 0019 e 0021, na rastreabilidade, no README e em `docs/ideias.md`:
+    - a defesa abrange o roteiro, as perguntas (duas novas: a H2 refutada e a descida das métricas com o H-02), as notas e os 5 V;
+    - em `docs/ideias.md` ficou uma linha de resultado por proposta, de P-04 a P-07; as regras do pré-registo não mudaram.
+  - Os textos dos dashboards 2 e 4 ainda diziam 37,5 %, 0,53, 0,482 → 0,412 e «limiar do treino». Foram corrigidos no ramo do código (PR #12) e trazidos para aqui com `cherry-pick`. Há agora um teste de integração que compara esses textos com o DW, e o Metabase foi provisionado de novo: todos os cartões devolvem dados e `verificar_fase7` dá 13/13.
+- **Decisões menores:**
+  - O `COMMENT` de `dw.fact_previsao.classe_alerta` (script 08) fica como está: continua certo, e mudá-lo obrigava a um script novo (ETL-09).
+  - Os registos com data (auditorias antigas, `decisoes.md`, `registo_progresso.md`) mantêm os números da altura.
+- **Testes e resultado:**
+  - `pytest -m unitario`: 207 passed;
+  - o teste novo dos textos falha sem a correção (37,5 %) e passa com ela;
+  - os testes da precisão dos alertas passam.
+- **Próximos passos:**
+  - Bloco 4 (relatório em Typst): falta o logótipo e as fontes do modelo;
+  - capturas dos dashboards.
