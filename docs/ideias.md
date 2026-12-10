@@ -175,11 +175,15 @@ O RC8 continua **parcial**, agora com uma proposta concreta para produção.
 - **Fase 6:** o A_GT e o A_MOMENTUM_GT padronizam o sinal por termo com o desvio-padrão das origens anteriores a 2019, por isso uma escala constante por termo não muda nenhuma previsão. Previsão: as previsões de atributo ficam iguais; um teste de integração verifica a invariância.
 - **Regra de leitura:** para cada par (P_M1_GT contra P_M0; P_M3_TALOES_GT contra P_M2_TALOES), calcula-se a diferença da média nos cortes oficiais de 2019 em WAPE, Spearman e precisão no top-10 %, com o IC de 95 % por bootstrap por conglomerado da P-06. Diz-se que o Google Trends **ajuda** no produto se o IC excluir 0 a favor do modelo com GT em pelo menos 2 das 3 métricas; caso contrário, escreve-se «sem ganho consistente», como hoje.
 
+**Resultado (2026-12-10):** sem ganho consistente. Na execução só com esta correção, o P_M0, o P_M2_TALOES, o P_INGENUO_CAT e a previsão por atributo ficaram iguais bit a bit; o M1 passou a WAPE 0,460 e o M3 a 0,430. Na execução final, o IC exclui 0 a favor do GT só na WAPE do M1 − M0 (−0,018 [−0,036; −0,002]), 1 de 3 métricas, e em nenhuma do M3 − M2 (`ml.robustez_leitura`; `docs/fase5_analise.md` §7.6).
+
 ### P-05 — Codificação dos atributos e limiar P90 fora da amostra (H-02, emenda ao ADR-0010)
 
 - **Problema (ML-10 e dívida H-02):** a codificação de categoria, cor e tecido pela média do alvo usa o alvo de cada produto do treino, e o limiar P90 dos alertas sai das previsões dentro da amostra.
 - **Correção:** codificação fora da dobra no treino (K = 5, partição com semente fixa); as linhas de teste usam a média de todo o treino. O limiar P90 sai das previsões fora da dobra do treino.
 - **Regra de leitura:** os números novos do M0 e do M2 passam a ser os oficiais. A afirmação principal do relatório («as compras dos clientes fidelizados nos primeiros 14 dias melhoram a deteção») mantém-se se a WAPE média do M2 for menor do que a do M0 em pelo menos 3 dos 4 cortes de 2019 **e** o IC de 95 % da diferença M2 − M0 excluir 0. Se só a primeira condição se cumprir, escreve-se «melhora em média, sem significância»; se nenhuma se cumprir, a afirmação sai do relatório.
+
+**Resultado (2026-12-10):** a afirmação mantém-se. O M2 tem WAPE menor do que o M0 nos 4 cortes de 2019 (0,426 contra 0,490), e o IC da diferença exclui 0 (−0,064 [−0,097; −0,041]). As métricas descem face às de antes (M2: top-10 % 0,530 → 0,506; precisão dos alertas 37,5 % → 33,1 %; antecedência 17 → 14 dias), porque as de antes eram otimistas.
 
 ### P-06 — Robustez da deteção: cortes de 2018, referência log-linear e IC
 
@@ -189,11 +193,15 @@ O RC8 continua **parcial**, agora com uma proposta concreta para produção.
   - **H2:** a precisão no top-10 % do M2 é maior do que a da regra sem modelo (talões D1–14, k = 0), em média nos 4 cortes de 2018, com o IC da diferença a excluir 0.
 - **Regra de leitura:** cada hipótese é «confirmada», «não confirmada com significância» (diferença no sentido esperado com o IC a incluir 0) ou «refutada». A comparação com a referência log-linear é descritiva: diz-se que o M2 a bate se tiver WAPE menor em pelo menos 3 dos 4 cortes, em 2018 e em 2019 separadamente. Os resultados publicam-se todos.
 
+**Resultado (2026-12-10):** H1 confirmada (em 2018, M2 − M0 na WAPE: −0,075 [−0,102; −0,046], 3 de 4 cortes). **H2 refutada:** em 2018, a regra sem modelo fica à frente do M2 no top-10 % (0,506 contra 0,456; −0,051 [−0,117; +0,022], 0 de 4 cortes). O M2 bate a log-linear em 2018 e em 2019 (3 de 4 cortes em cada; em 2019, com o IC a incluir 0). Detalhe em `docs/fase5_analise.md` §7.6.
+
 ### P-07 — Falsos negativos no filtro de vestuário e na correspondência das reviews
 
 - **Problema (MB-11):** títulos como «Dress with Belt», «Boot Cut Jeans», «Paper Bag Waist Shorts» ou «Scarf Neck Blouse» são excluídos por uma palavra de acessório, e «long-sleeve» com hífen não corresponde ao termo «long sleeve».
 - **Correção:** exceções às exclusões («with belt», «boot cut», «paper bag», «scarf neck», «o-ring») e hífen entre letras tratado como espaço na correspondência, sem partir «t-shirt»; testes unitários com estes títulos. Reprocessam-se as reviews e corre-se de novo a experiência da Fase 9.
 - **Regra de leitura:** contam-se os produtos e as correspondências recuperados (antes e depois). Diz-se que as reviews melhoram a previsão se juntar o sinal ao momentum (`A_MOMENTUM_REV` contra `A_MOMENTUM_AMOSTRA_REV`, na mesma amostra) melhorar o MAE em pelo menos 5 das 9 combinações tipo × horizonte; caso contrário, mantém-se a conclusão da Fase 9 (§10: as reviews não melhoram a previsão). Se a conclusão mudar, o relatório diz que mudou e porquê. A precisão de 96 % da amostra (unidade: produto × termo) mantém-se como medida dos falsos positivos e não é refeita.
+
+**Resultado (2026-12-10):** as correspondências passam de 596 458 para 605 837 (+9 379, +1,6 %) e o facto de 6 402 para 6 433 linhas; os maiores ganhos são *long sleeve* (+1 397), *maxi* (+1 367) e *black* (+1 130), e só o *nylon* perde (−28). Juntas ao momentum, as reviews melhoram o MAE em 0 das 9 combinações, por isso mantém-se a conclusão da Fase 9 (`docs/fase9_reviews.md` §10.1).
 
 ---
 
@@ -209,8 +217,8 @@ Detalhe das opções na secção 9 de `docs/auditoria/2026-11-08-auditoria-inici
 |---|---|---|
 | D-01a | Fonte semiestruturada: reviews Amazon_Fashion com MongoDB (P-01) | ADR-0019 aceite e implementado a 2026-11-09 (`docs/fase9_reviews.md`); amostra de correspondências validada a 2026-11-10 (precisão de 96 %) |
 | D-01b | Imagens do Visuelle como fonte não estruturada (prioridade 2) | **fechada a 2026-11-11: não fazer** (ADR-0003). O enunciado já está cumprido com fontes de três naturezas, e o tempo que resta vai para o relatório e para a defesa. O `caminho_imagem` fica como metadado |
-| D-02 | Velocidade demonstrada em micro-lotes com o ETL existente (data de referência a avançar), sem Kafka | feito a 2026-11-10 (Fase 10, `docs/fase10_microlotes.md`): `src/main_microlotes.py` numa base de demonstração separada; um lote de uma semana demora cerca de 93 s com as tendências (17–28 s de ETL) e 182 s com a deteção; dashboard «Micro-lotes» no Metabase; tabela dos 5 V em `docs/enquadramento_5v.md`; ADR-0005 aceite. Falta o texto do cap. 1 |
-| D-03 | Manter a deteção por produto e medir a antecedência; avaliar os alertas por z-score | feito a 2026-11-10 (`docs/fase5_analise.md` §7.5): o M2 vale 17 dias de vendas face à regra sem modelo; os alertas por atributo persistem 3,7 a 4 vezes mais do que a taxa de base. ADR-0010 aceite a 2026-11-10. Falta o texto do cap. 7 |
+| D-02 | Velocidade demonstrada em micro-lotes com o ETL existente (data de referência a avançar), sem Kafka | feito a 2026-11-10 (Fase 10, `docs/fase10_microlotes.md`): `src/main_microlotes.py` numa base de demonstração separada; um lote de uma semana demora cerca de 93 s com as tendências (17–28 s de ETL) e 182 s com a deteção (52 s, 13–14 s e 232 s na execução final de 2026-12-10, §4.1); dashboard «Micro-lotes» no Metabase; tabela dos 5 V em `docs/enquadramento_5v.md`; ADR-0005 aceite. Falta o texto do cap. 1 |
+| D-03 | Manter a deteção por produto e medir a antecedência; avaliar os alertas por z-score | feito a 2026-11-10 (`docs/fase5_analise.md` §7.5): o M2 vale 17 dias de vendas face à regra sem modelo (14 dias depois da H-02, 2026-12-10; em 2018 a regra fica à frente no top-10 %, P-06); os alertas por atributo persistem 3,7 a 4 vezes mais do que a taxa de base. ADR-0010 aceite a 2026-11-10. Falta o texto do cap. 7 |
 | D-04 | Renomear para ZAZA só na narrativa e na interface; manter os identificadores técnicos | feito na interface a 2026-11-11: README, Metabase (site, coleção e administrador `admin@zaza.local`), `.env.example` e glossário (`docs/glossario.md`); ADR-0017 aceite. Falta o relatório, com o modelo do docente |
 | D-05 | Manter o Metabase; documentar o pgAdmin desktop para inspeção | feito a 2026-11-10: ADR-0012 aceite e ligação do pgAdmin no README |
 | D-06 | PDF e DOCX do relatório fora do Git (releases) | feito a 2026-11-10: os dois ficheiros saíram do índice e estão na release `v0.1-relatorio-provisorio` (PR de higiene); ADR-0014 aceite a 2026-11-11 |
