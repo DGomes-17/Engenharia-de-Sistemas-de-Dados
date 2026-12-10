@@ -2,10 +2,10 @@
 -- Dashboard 2 — Deteção precoce: produtos promissores (RSD2)
 -- Fonte: dw.fact_previsao, NÍVEL PRODUTO (Fase 5): previsão das unidades dos talões de clientes fidelizados entre
 -- D+14 e D+83 do lançamento, feita aos 14 dias de vida; alerta "aceleracao_forte" = previsão ≥ percentil 90 das
--- previsões do treino (limiar conhecido na origem). Coortes de 2019 (origem móvel trimestral); o dataset não tem
+-- previsões fora da dobra do treino (limiar conhecido na origem, H-02). Coortes de 2019 (origem móvel trimestral); o dataset não tem
 -- lançamentos depois de dezembro de 2019, por isso não há alertas "atuais".
--- Duas métricas distintas (auditoria da Fase 8, M1): precisão top-10% de ORDENAÇÃO (avaliação a posteriori, 0,53 no M2)
--- e precisão dos ALERTAS operacionais (limiar do treino, 37,5% no M2), com a % sinalizada e a cobertura.
+-- Duas métricas distintas (auditoria da Fase 8, M1): precisão top-10% de ORDENAÇÃO (avaliação a posteriori, 0,506 no M2)
+-- e precisão dos ALERTAS operacionais (limiar do treino, 33,1% no M2), com a % sinalizada e a cobertura.
 -- Variáveis: {{modelo_produto}} (obrigatória), {{categoria}} (opcional), {{desde}}, {{ate}} (data de origem).
 -- =====================================================================================
 
@@ -18,7 +18,7 @@ WHERE m.nivel = 'produto' AND m.codigo = {{modelo_produto}}
   [[AND c.valor = {{categoria}}]] [[AND o.data >= {{desde}}]] [[AND o.data <= {{ate}}]];
 
 -- [p_alertas] Produtos em alerta (aceleração forte)
--- descrição: Previsão ≥ percentil 90 das previsões do treino.
+-- descrição: Previsão ≥ percentil 90 das previsões fora da dobra do treino.
 SELECT count(*) FILTER (WHERE f.classe_alerta = 'aceleracao_forte') AS "Produtos em alerta"
 FROM dw.fact_previsao f JOIN dw.dim_modelo m USING (modelo_key) JOIN dw.dim_produto p USING (produto_key)
 JOIN dw.dim_atributo c ON c.atributo_key = p.categoria_key JOIN dw.dim_data o ON o.data_key = f.data_origem_key
@@ -26,7 +26,7 @@ WHERE m.nivel = 'produto' AND m.codigo = {{modelo_produto}}
   [[AND c.valor = {{categoria}}]] [[AND o.data >= {{desde}}]] [[AND o.data <= {{ate}}]];
 
 -- [p_sinalizados] Produtos sinalizados (% dos avaliados)
--- descrição: Percentagem dos produtos avaliados com alerta. O limiar vem do treino (percentil 90 das previsões do treino), por isso não marca exatamente 10%: as coortes de 2019 venderam mais do que o histórico.
+-- descrição: Percentagem dos produtos avaliados com alerta. O limiar vem do treino (percentil 90 das previsões fora da dobra do treino), por isso não marca exatamente 10%: as coortes de 2019 venderam mais do que o histórico.
 SELECT round(100.0 * count(*) FILTER (WHERE f.classe_alerta = 'aceleracao_forte') / count(*), 1) AS "% sinalizados"
 FROM dw.fact_previsao f JOIN dw.dim_modelo m USING (modelo_key) JOIN dw.dim_produto p USING (produto_key)
 JOIN dw.dim_atributo c ON c.atributo_key = p.categoria_key JOIN dw.dim_data o ON o.data_key = f.data_origem_key
@@ -34,7 +34,7 @@ WHERE m.nivel = 'produto' AND m.codigo = {{modelo_produto}}
   [[AND c.valor = {{categoria}}]] [[AND o.data >= {{desde}}]] [[AND o.data <= {{ate}}]];
 
 -- [p_acerto_alertas] Precisão dos alertas operacionais (%)
--- descrição: Dos produtos com alerta (limiar conhecido aos 14 dias), percentagem que ficou no top-10% das vendas reais (talões D+14 a D+83) da sua coorte. Ao acaso seria 10%. NÃO é a "precisão top-10% de ordenação" (0,53 no M2), que compara os 10% com maior previsão de cada coorte e só se calcula a posteriori.
+-- descrição: Dos produtos com alerta (limiar conhecido aos 14 dias), percentagem que ficou no top-10% das vendas reais (talões D+14 a D+83) da sua coorte. Ao acaso seria 10%. NÃO é a "precisão top-10% de ordenação" (0,506 no M2), que compara os 10% com maior previsão de cada coorte e só se calcula a posteriori.
 WITH base AS (
     SELECT f.*, ct.data AS corte, c.valor AS categoria, o.data AS origem
     FROM dw.fact_previsao f JOIN dw.dim_modelo m USING (modelo_key) JOIN dw.dim_produto p USING (produto_key)
@@ -100,7 +100,7 @@ WHERE m.nivel = 'produto' AND m.codigo = {{modelo_produto}}
 GROUP BY 1 ORDER BY 2 DESC, 1;
 
 -- [p_lista] Produtos em alerta
--- descrição: Previsão e valor observado das unidades dos talões de clientes fidelizados entre D+14 e D+83. "Percentil (%)" = posição da previsão face às previsões do treino (≥ 90 = alerta).
+-- descrição: Previsão e valor observado das unidades dos talões de clientes fidelizados entre D+14 e D+83. "Percentil (%)" = posição da previsão face às previsões fora da dobra do treino (≥ 90 = alerta).
 SELECT pr.produto_id AS "Produto", c.valor AS "Categoria", co.valor AS "Cor", te.valor AS "Tecido", pr.estacao AS "Estação",
        pr.data_lancamento_ref AS "Lançamento (aprox.)", o.data AS "Data do alerta (D+14)",
        round(f.valor_previsto::numeric) AS "Previsto (unid.)", round((100 * f.percentil_previsto)::numeric, 1) AS "Percentil (%)",

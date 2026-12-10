@@ -81,10 +81,10 @@ TEXTO_DETECAO = """## Deteção precoce: produtos promissores
 **Para que serve:** aos 14 dias de vida de cada produto, prever as unidades vendidas a clientes fidelizados entre o dia 14 e o dia 83 e assinalar os produtos com aceleração forte.
 
 **Duas métricas diferentes — não as confundir:**
-* **Precisão dos alertas operacionais** (37,5% no M2): o alerta usa como limiar o percentil 90 das previsões do *treino*, conhecido aos 14 dias. Como as coortes de 2019 venderam mais do que o histórico, sinaliza 11% a 28% dos produtos por corte (não 10%); acerta menos, mas apanha cerca de 2/3 dos produtos que ficaram no top-10% real (*cobertura*).
-* **Precisão top-10% de ordenação** (0,53 no M2): dos 10% com maior previsão em cada coorte, quantos ficaram no top-10% real. Só se calcula *a posteriori* (precisa das previsões da coorte inteira); mede a qualidade da ordenação do modelo.
+* **Precisão dos alertas operacionais** (33,1% no M2): o alerta usa como limiar o percentil 90 das previsões *fora da dobra* do treino (cada produto do treino previsto por um modelo que não o viu), conhecido aos 14 dias. Como as coortes de 2019 venderam mais do que o histórico, sinaliza 11,5% a 30% dos produtos por corte (não 10%); acerta menos, mas apanha cerca de 2/3 dos produtos que ficaram no top-10% real (*cobertura*).
+* **Precisão top-10% de ordenação** (0,506 no M2): dos 10% com maior previsão em cada coorte, quantos ficaram no top-10% real. Só se calcula *a posteriori* (precisa das previsões da coorte inteira); mede a qualidade da ordenação do modelo.
 
-**Validade:** coortes de **2019** (4 cortes trimestrais), as mesmas usadas na análise exploratória para escolher as variáveis e a janela de 14 dias — **não é validação independente** (resultados otimistas). O M2 (lançamento + talões dos primeiros 14 dias) foi o melhor nesses cortes; os modelos com Google Trends não melhoram de forma consistente. Sem lançamentos depois de 12/2019: **não há alertas atuais**. Lançamento aproximado (1.ª reposição + 7 dias); sem preços, euros nem imagens."""
+**Validade:** coortes de **2019** (4 cortes trimestrais), as mesmas usadas na análise exploratória para escolher as variáveis e a janela de 14 dias — **não é validação independente** (resultados otimistas). O M2 (lançamento + talões dos primeiros 14 dias) foi o melhor nesses cortes; os modelos com Google Trends não melhoram de forma consistente. Nos 4 cortes de **2018**, fora da análise exploratória, o M2 continua melhor do que o M0 no WAPE, mas no top-10% não bate a regra sem modelo (ordenar pelos talões dos primeiros 14 dias). Sem lançamentos depois de 12/2019: **não há alertas atuais**. Lançamento aproximado (1.ª reposição + 7 dias); sem preços, euros nem imagens."""
 
 TEXTO_PREVISOES_ATR = """## Previsões vs valores observados — nível ATRIBUTO
 Intensidade semanal (unidades dos talões por par ativo) prevista a **1, 4 ou 8 semanas** (filtro *Horizonte*). Cada previsão foi feita só com semanas terminadas antes da origem. A linha *Sazonal ingénuo* é a referência (mesma semana do ano anterior). Origens de 2019-01-07 a 2020-02-10; os modelos com Google Trends só existem até 2019-12-23."""
@@ -102,9 +102,9 @@ TEXTO_AVALIACAO = """## Avaliação e comparação dos modelos
 TEXTO_EXPLORATORIO = """### Exploratório vs DW (validado)
 | | Análise exploratória (notebooks) | DW (validado no computador do grupo) |
 |---|---|---|
-| Deteção M0 → M2 (WAPE) | 0,449 → 0,396 | 0,482 → **0,412** |
-| Spearman M0 → M2 | 0,45 → 0,64 | 0,564 → **0,657** |
-| Top-10% M0 → M2 | 0,40 → 0,47 | 0,394 → **0,530** |
+| Deteção M0 → M2 (WAPE) | 0,449 → 0,396 | 0,490 → **0,426** |
+| Spearman M0 → M2 | 0,45 → 0,64 | 0,552 → **0,649** |
+| Top-10% M0 → M2 | 0,40 → 0,47 | 0,386 → **0,506** |
 | Momentum, categoria, h = 1 | +0,114 | **+0,121** |
 | Sazonal ingénuo, MAE categoria h = 1 | 0,4368 | 0,4368 (mesma seleção de termos) |
 

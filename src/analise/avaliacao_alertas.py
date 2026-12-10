@@ -11,7 +11,7 @@ Funções puras (sem acesso a bases), chamadas pelas etapas `deteccao` e `tenden
    para k = 0..69 (média dos cortes). A antecedência equivalente de um modelo é o menor k em que a regra sem
    modelo iguala a sua precisão: são os dias de vendas que o modelo poupa. É 0 quando a regra, já na origem,
    ordena tão bem como o modelo.
-   Os alertas (`aceleracao_forte`, percentil 90 das previsões do treino) avaliam-se à parte: precisão =
+   Os alertas (`aceleracao_forte`, percentil 90 das previsões fora da dobra do treino) avaliam-se à parte: precisão =
    verdadeiros positivos / alertas e cobertura = verdadeiros positivos / produtos do top-10% real.
 
 2. Persistência dos alertas por atributo (z-score robusto, |z| >= 3, src/analise/indicadores.py)

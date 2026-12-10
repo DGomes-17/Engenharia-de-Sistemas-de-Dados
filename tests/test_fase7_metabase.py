@@ -282,6 +282,33 @@ def test_precisao_dos_alertas_distinta_da_precisao_de_ordenacao(leitura, dw):
     assert all(float(r[j]) > 10 for r in cortes)                                  # o limiar do treino marca > 10%
 
 
+def _pt(x: float, casas: int) -> str:
+    return f"{x:.{casas}f}".replace(".", ",")
+
+
+@pytest.mark.integracao
+def test_textos_dos_dashboards_citam_os_numeros_do_dw(dw):
+    """Os textos fixos dos dashboards 2 e 4 citam números da análise; depois de uma reexecução têm de mudar com ela
+    (P-05: na v0.9 ficaram 37,5 % e 0,412 quando o DW já dizia 33,1 % e 0,426)."""
+    from src.metabase.dashboards import TEXTO_DETECAO, TEXTO_EXPLORATORIO
+    with dw.connect() as c:
+        precisao = c.execute(text("SELECT precisao_alertas FROM ml.antecedencia_deteccao "
+                                  "WHERE modelo_codigo = 'P_M2_TALOES'")).scalar_one()
+        medias = {m: (w, s, t) for m, w, s, t in c.execute(text(
+            """SELECT modelo_codigo, avg(wape), avg(spearman), avg(prec_top10) FROM ml.avaliacao_deteccao
+               WHERE variante = 'oficial' AND modelo_codigo IN ('P_M0', 'P_M2_TALOES') GROUP BY 1"""))}
+        pct = [float(r[0]) for r in c.execute(text(
+            """SELECT 100.0 * count(*) FILTER (WHERE f.classe_alerta = 'aceleracao_forte') / count(*)
+               FROM dw.fact_previsao f JOIN dw.dim_modelo m USING (modelo_key)
+               WHERE m.codigo = 'P_M2_TALOES' AND m.nivel = 'produto' GROUP BY f.data_corte_treino_key"""))]
+    assert f"({_pt(100 * precisao, 1)}% no M2)" in TEXTO_DETECAO
+    assert f"({_pt(medias['P_M2_TALOES'][2], 3)} no M2)" in TEXTO_DETECAO
+    assert f"sinaliza {_pt(min(pct), 1).removesuffix(',0')}% a {_pt(max(pct), 1).removesuffix(',0')}%" in TEXTO_DETECAO
+    for k, nome in enumerate(("Deteção M0 → M2 (WAPE)", "Spearman M0 → M2", "Top-10% M0 → M2")):
+        linha = next(x for x in TEXTO_EXPLORATORIO.splitlines() if x.startswith(f"| {nome} |"))
+        assert linha.endswith(f"| {_pt(medias['P_M0'][k], 3)} → **{_pt(medias['P_M2_TALOES'][k], 3)}** |"), linha
+
+
 @pytest.mark.integracao
 def test_previsoes_por_atributo_iguais_ao_dw(leitura, dw):
     _, serie = correr(leitura, "v_serie", atributo="categoria · long dress", horizonte=4, modelo="A_MOMENTUM")
