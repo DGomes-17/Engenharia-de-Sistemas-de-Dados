@@ -1,13 +1,13 @@
 # Notas para a apresentação
 
-> Materiais da defesa oral: resposta ao achado N-01 da auditoria inicial e ao `CLAUDE.md` §4.4. Criado a 09/11/2026. Diogo Borges faz todo o trabalho restante e defende sozinho todos os componentes, por isso estas notas são também um plano de estudo. Atualizar o bloco de um componente sempre que ele mudar (o bloco 8 muda com a implementação da P-01).
+> Materiais da defesa oral: resposta ao achado N-01 da auditoria inicial e ao `CLAUDE.md` §4.4. Criado a 09/11/2026. Diogo Borges faz todo o trabalho restante e defende sozinho todos os componentes, por isso estas notas são também um plano de estudo. Atualizar o bloco de um componente sempre que ele mudar. Revistas a 10/12/2026 com a auditoria final: as listas «ler:» citam funções em vez de números de linha, que mudam a cada alteração do código.
 
 Ficheiros desta pasta:
 - `notas.md` (este): um bloco por componente;
 - `perguntas-dificeis.md`: perguntas de um professor exigente, com resposta curta e evidência;
 - `roteiro-demo.md`: a demonstração de 10 minutos, com verificação prévia e plano B.
 
-Os ADR-R são rascunhos retroativos da auditoria (`docs/auditoria/adr-rascunhos/`, estado Proposta). Cada um tem as secções «Como explicar ao professor» e «Perguntas prováveis do júri», que também servem para estudar. As alternativas indicadas nos blocos que remetem para ADR-R foram reconstruídas pela auditoria: na altura não houve comparação formal (o cap. 8 admite-o). Se o júri perguntar, dizer isso.
+Os ADR-0001 a ADR-0018 começaram como rascunhos retroativos da auditoria inicial (ADR-R, em `docs/auditoria/adr-rascunhos/`) e foram todos aceites a 10 e 11/11/2026; hoje os 21 ADR estão aceites (`docs/decisoes/README.md`). Cada um tem as secções «Como explicar ao professor» e «Perguntas prováveis do júri», que também servem para estudar. As alternativas dos ADR retroativos foram reconstruídas pela auditoria: na altura não houve comparação formal (o cap. 8 admite-o). Se o júri perguntar, dizer isso.
 
 ## Plano de estudo e ensaios
 
@@ -50,7 +50,7 @@ Os ADR-R são rascunhos retroativos da auditoria (`docs/auditoria/adr-rascunhos/
 | 13 | Previsão e avaliação | ADR-0011 | `src/analise/previsao.py`, `avaliacao.py` | dashboards 3 e 4 |
 | 14 | Metabase e perfis | ADR-0012, ADR-0020 | `src/metabase/` | dashboards 1 a 7; uma conta por perfil |
 | 15 | Testes e reprodutibilidade | ADR-0016, ADR-0015 | `tests/`, `tests/unitarios/`, `pytest.ini`, `.github/workflows/ci.yml`, `.githooks/` | a CI verde num PR; `pytest -m unitario` em segundos |
-| 16 | Big data e 5 V | ADR-0005 (velocidade); achado C1-01 | `docs/enquadramento_5v.md`; cap. 1 (a escrever) | tabela real / emulado com números medidos |
+| 16 | Big data e 5 V | ADR-0005 (velocidade); achado C1-01 | `docs/enquadramento_5v.md`; cap. 1 | tabela real / emulado com números medidos |
 
 ---
 
@@ -66,7 +66,7 @@ Os ADR-R são rascunhos retroativos da auditoria (`docs/auditoria/adr-rascunhos/
   - versões exatas em `requirements.lock`, validado num venv novo.
 - **Como demonstrar:** diagrama do cap. 5; `docker compose ps`; esquemas no pgAdmin.
 - **Para dominar:**
-  - ler: `docker/docker-compose.yml:16-78` (serviços e portas); `database/dw/01_esquemas.sql`; ADR-0001 e ADR-0002;
+  - ler: `docker/docker-compose.yml` (os quatro serviços e as portas); `database/dw/01_esquemas.sql`; ADR-0001 e ADR-0002;
   - correr: `docker compose --env-file .env -f docker/docker-compose.yml ps`;
   - autoavaliação: (1) Porque dois servidores e não um? (2) O que guarda cada esquema? (3) Onde está o «lago de dados»?
 
@@ -79,7 +79,7 @@ Os ADR-R são rascunhos retroativos da auditoria (`docs/auditoria/adr-rascunhos/
 - **Proveniência (D-10, confirmada a 09/11/2026):** CSV obtidos pelo formulário oficial do HumaticsLab antes de 30/10/2026; sem licença declarada; uso académico, citação de Skenderi et al. (2022), sem redistribuição (`data/sources/README.md`).
 - **Como demonstrar:** pgAdmin na base `visuelle_origem`; contagens por tabela.
 - **Para dominar:**
-  - ler: `src/bootstrap/importar_origem.py:73` (`validar_pressupostos`), `:129` (`transformar`), `:221` (`importar`); `database/sources/origem_schema.sql`; `data/sources/README.md`;
+  - ler: `src/bootstrap/importar_origem.py` (`validar_pressupostos`, `transformar`, `importar`); `database/sources/origem_schema.sql`; `data/sources/README.md`;
   - correr: `python -m src.utils.integridade verificar`;
   - autoavaliação: (1) Que pressupostos sobre os CSV são verificados antes de importar? (2) O que quer dizer «o ETL não escreve na origem» e como é testado? (3) De onde vieram os CSV e em que condições podem ser usados?
 
@@ -103,22 +103,22 @@ Os ADR-R são rascunhos retroativos da auditoria (`docs/auditoria/adr-rascunhos/
   - `python -m src.main_microlotes --estado`, depois `--semanas 1`;
   - a dashboard «Micro-lotes» antes e depois, com os *watermarks*, as cargas e o *ranking* da última semana.
 - **Para dominar:**
-  - ler: `src/main_etl.py:188` (`verificar_modo`), `:226` (`carregar_fonte`), `:304` (`etapa_factos_internos`), `:452-455` (argumentos); `src/utils/controlo.py:48-69` (ler e atualizar o watermark); `database/dw/02_ctl.sql:31` (tabela `ctl.watermark`, comentada como «NÃO é CDC»); `src/etl/extratores/extract_origem.py:92` (janela de extração);
+  - ler: `src/main_etl.py` (`verificar_modo`, `carregar_fonte`, `etapa_factos_internos` e os argumentos em `main`); `src/utils/controlo.py` (`ler_watermark`, `atualizar_watermark` e `registar_falha`); `database/dw/02_ctl.sql` (tabela `ctl.watermark`, comentada como «NÃO é CDC»); `src/etl/extratores/extract_origem.py` (`_janela`: janela de extração);
   - correr: `python -m src.main_etl --etapa factos_internos --modo incremental --data-referencia 2020-02-24` (repetir à mesma data não altera os dados);
   - autoavaliação: (1) Porque é que isto não é CDC? (2) O que acontece ao watermark se a carga falhar a meio? (3) Como se prova que várias cargas incrementais dão o mesmo resultado que uma carga inicial?
 
 ## 4. Qualidade e quarentena
 
-- **O que é:** dez regras (Q01 a Q10), catalogadas em `ctl.regra_qualidade`. Cada linha que falha vai para `ctl.quarentena` com a regra, a fonte, a chave de origem e o registo original em JSON. Nada é apagado. Os clientes anómalos são tratados por uma lista fechada.
+- **O que é:** treze regras (Q01 a Q13; as Q11 a Q13 são das reviews, Fase 9), catalogadas em `ctl.regra_qualidade`. Cada linha que falha vai para `ctl.quarentena` com a regra, a fonte, a chave de origem e o registo original em JSON. Nada é apagado. Os clientes anómalos são tratados por uma lista fechada.
 - **Porque foi feito assim:** rastreabilidade e revisão dos problemas, sem os esconder (RC1; ADR-0013).
 - **Alternativas rejeitadas:** apagar ou corrigir em silêncio; parar a carga ao primeiro erro.
 - **Limitações:** a resolução é manual (colunas `resolvido` e `resolucao`); as regras estão fixas no código.
 - **Variedade não é veracidade:** valores impossíveis (por exemplo, 3 386 unidades negativas) são um problema de qualidade e não mudam a forma dos dados (bloco 6).
 - **Como demonstrar:** dashboard 6; `SELECT regra, count(*) FROM ctl.quarentena GROUP BY regra ORDER BY regra;`
 - **Para dominar:**
-  - ler: `database/dw/02_ctl.sql:53` (regras) e `:82` (quarentena); `src/utils/quarentena.py:32` (`enviar`); onde nasce cada regra: `src/etl/transforms/transform_relatorio.py:45-46` (Q01, Q02), `transform_compras.py:52-54` (Q03, Q05, Q06), `transform_reposicoes.py:50-51` (Q04, Q06), `transform_gtrends.py:56` (Q09), `src/main_etl.py:103` (Q07), `:276` (Q08) e `:348` (Q10); `src/etl/transforms/validacoes.py:31` (clientes anómalos);
+  - ler: `database/dw/02_ctl.sql` (tabelas `ctl.regra_qualidade` e `ctl.quarentena`); `src/utils/quarentena.py` (`enviar`); onde nasce cada regra (procurar o código, por exemplo «"Q07"»): `src/etl/transforms/transform_relatorio.py` (Q01, Q02), `transform_compras.py` (Q03, Q05, Q06), `transform_reposicoes.py` (Q04, Q06), `transform_gtrends.py` (Q09), `transform_reviews.py` (Q11 a Q13), `src/main_etl.py` (Q07, Q08 e Q10); `src/etl/transforms/validacoes.py` (`CLIENTES_ANOMALOS`);
   - correr: a consulta acima, no pgAdmin, sobre o DW;
-  - autoavaliação: (1) Porque é que as linhas inválidas não são apagadas? (2) O que é que cada uma das regras Q01 a Q10 deteta? (3) Porque é que os clientes anómalos estão numa lista fechada e não numa regra automática?
+  - autoavaliação: (1) Porque é que as linhas inválidas não são apagadas? (2) O que é que cada uma das regras Q01 a Q13 deteta? (3) Porque é que os clientes anómalos estão numa lista fechada e não numa regra automática?
 
 ## 5. Idempotência
 
@@ -129,7 +129,7 @@ Os ADR-R são rascunhos retroativos da auditoria (`docs/auditoria/adr-rascunhos/
 - **Limitações:** cada execução cria registos técnicos novos; a idempotência é medida nos dados de negócio.
 - **Como demonstrar:** correr o teste de reexecução ou repetir a carga e comparar contagens e somas antes e depois.
 - **Para dominar:**
-  - ler: `src/etl/loaders/loader.py:95` (cópia versionada para `raw`), `:118` e `:195` (`IS DISTINCT FROM`), `:190` (`carregar_facto`); `src/main_analise.py:102-104` (o mesmo padrão na análise); `tests/test_fase3_factos.py:334` (reexecução à mesma data), `:556` e `:651` (retoma);
+  - ler: `src/etl/loaders/loader.py` (`copiar_raw_versionado`: cópia versionada para `raw`; `carregar_facto`; ambas com `IS DISTINCT FROM`); `src/main_analise.py` (`_upsert`: o mesmo padrão na análise); `tests/test_fase3_factos.py` (`test_reexecucao_a_mesma_data_e_idempotente`, `test_retoma_da_carga_inicial_interrompida` e `test_retoma_de_carga_incremental_interrompida`);
   - correr: `python -m pytest tests/test_fase3_factos.py -k "idempotente or retoma" -q`;
   - autoavaliação: (1) O que muda se a mesma carga correr duas vezes? (2) Porque não basta `ON CONFLICT DO UPDATE`? (3) Como se retoma uma carga inicial interrompida?
 
@@ -157,7 +157,7 @@ Os ADR-R são rascunhos retroativos da auditoria (`docs/auditoria/adr-rascunhos/
 - **Limitações:** índices relativos, não volumes; valores calculados sobre uma amostra das pesquisas (Google, s.d.).
 - **Como demonstrar:** dashboard 5.
 - **Para dominar:**
-  - ler: `src/main_etl.py:352` (`etapa_google_trends`); `src/etl/extratores/extract_gtrends.py`; `src/etl/transforms/transform_gtrends.py:56` (Q09); `database/dw/07_google_trends.sql`; `src/analise/variaveis.py:47` (só semanas terminadas);
+  - ler: `src/main_etl.py` (`etapa_google_trends`); `src/etl/extratores/extract_gtrends.py`; `src/etl/transforms/transform_gtrends.py` (Q09); `database/dw/07_google_trends.sql`; `src/analise/variaveis.py` (`_gt_por_semana` e `fator_escala_gt`: só semanas terminadas, também na escala; ADR-0021);
   - correr: `python -m pytest tests/test_fase4_google_trends.py -q`;
   - autoavaliação: (1) Porque é que o Google Trends não ajuda a prever, e porque é que isso é um resultado? (2) Porque não se pode usar a semana em curso? (3) O que significa o valor 100?
 
@@ -182,7 +182,7 @@ Os ADR-R são rascunhos retroativos da auditoria (`docs/auditoria/adr-rascunhos/
 
 ## 9. Requisitos, perfis e plano de levantamento
 
-- **O que é:** 7 perfis de utilização (Tabela 4.3); 32 requisitos (6 RSD, 8 RO, 9 RC, 9 RM) com prioridade MoSCoW e estado; plano de levantamento em seis etapas para o sistema (Tabela 4.1) e por processo (Tabela 4.2); método efetivamente seguido, sem acesso à empresa (4.2); ligação de cada RSD ao dashboard e aos testes (Tabela 4.13).
+- **O que é:** 7 perfis de utilização (Tabela 4.3); 33 requisitos (7 RSD, 8 RO, 9 RC, 9 RM) com prioridade MoSCoW e estado; plano de levantamento em seis etapas para o sistema (Tabela 4.1) e por processo (Tabela 4.2); método efetivamente seguido, sem acesso à empresa (4.2); ligação de cada RSD ao dashboard e aos testes (Tabela 4.13).
 - **Porque foi feito assim:** ponto 4 do enunciado; o plano responde ao achado C2a-01.
 - **Limitações:** perfis propostos, sem utilizadores reais; RO, RC e RM formalizados depois da implementação (o capítulo di-lo); RC8 parcial; o RM1 passou a implementado depois da auditoria (C2c-01).
 - **Como demonstrar:** seguir um RSD da Tabela 4.4 até ao dashboard e ao teste (Tabela 4.13).
@@ -199,7 +199,7 @@ Os ADR-R são rascunhos retroativos da auditoria (`docs/auditoria/adr-rascunhos/
 - **Limitações:** só clientes fidelizados, não o total das vendas; janela de 12 semanas por par.
 - **Como demonstrar:** dashboard 1.
 - **Para dominar:**
-  - ler: `src/analise/indicadores.py:4` (regra do fim da semana), `:30-31` (limiar e janela), `:39` (`_zscore_robusto`), `:57` (`_taxas`), `:79` (`calcular_indicadores`); `src/analise/variaveis.py:4` (lançamento); `database/dw/08_factos_analiticos.sql:11` (o relatório nunca é usado aqui);
+  - ler: `src/analise/indicadores.py` (docstring: regra do fim da semana; `LIMIAR_Z` e `JANELA_Z`; `_zscore_robusto`, `_taxas`, `calcular_indicadores`); `src/analise/variaveis.py` (docstring e `lancamentos`: lançamento); `database/dw/08_factos_analiticos.sql` (comentário do topo: o relatório nunca é usado aqui);
   - correr: `python -m src.utils.verificar_fase5` (só leitura);
   - autoavaliação: (1) Porque dividir pelos pares ativos? (2) Porque não usaram o `sales.csv`, a fonte do artigo? (3) Porque um z-score robusto e não média e desvio-padrão?
 
@@ -211,23 +211,23 @@ Os ADR-R são rascunhos retroativos da auditoria (`docs/auditoria/adr-rascunhos/
 - **Limitações:** as regras são testadas, não provadas; a avaliação de 2019 não é independente, porque o desenho foi afinado com esses dados.
 - **Como demonstrar:** correr os testes e explicar um deles.
 - **Para dominar:**
-  - ler: `src/analise/indicadores.py:4`; `src/analise/variaveis.py:11`; `src/analise/avaliacao.py:45`; `tests/test_fase3_factos.py:421`; `tests/test_fase5_analise.py:198`;
+  - ler: as docstrings de `src/analise/indicadores.py` e `src/analise/variaveis.py` (regras anti-fuga e escala do Google Trends, ADR-0021); `src/analise/deteccao_precoce.py` (`treino_e_teste`, `previsoes_fora_da_dobra`: H-02); `src/analise/avaliacao.py` (`escala_mase`: só semanas anteriores); `tests/test_fase3_factos.py` (`test_nenhum_passo_incremental_carrega_informacao_futura`); `tests/test_fase5_analise.py` (`test_variaveis_reais_nao_usam_dados_da_origem_em_diante`); `tests/unitarios/test_escala_gt.py`;
   - correr: `python -m pytest tests/test_fase3_factos.py tests/test_fase5_analise.py -k futur -q`;
   - autoavaliação: (1) Dê um exemplo concreto de fuga de informação que o sistema evita. (2) Como é que um teste de perturbação deteta uma fuga? (3) Porque é que a avaliação de 2019 não é independente?
 
 ## 12. Deteção precoce
 
-- **O que é:** para cada produto, aos 14 dias do lançamento, um modelo HistGradientBoosting prevê as unidades de talões dos dias 14 a 83 (10 semanas). Compara quatro conjuntos de variáveis (`P_M0` base; `P_M1_GT` com Google Trends; `P_M2_TALOES` com os talões das duas primeiras semanas; `P_M3_TALOES_GT` com ambos) e um ingénuo por categoria. Gera alerta quando a previsão fica acima do percentil 90 das previsões do treino.
-- **Resultados (origens de 2019, 1 887 produtos):** o modelo com os talões dos primeiros 14 dias (`P_M2_TALOES`) melhora o modelo base (`P_M0`): WAPE 0,482 → 0,412 e precisão no top-10% 0,39 → 0,53. Alertas: 333 avaliáveis, com precisão de 37,5% e cobertura de 65,8% do top-10% real, contra 10% ao acaso (cap. 2, Tabela 2.5).
+- **O que é:** para cada produto, aos 14 dias do lançamento, um modelo HistGradientBoosting prevê as unidades de talões dos dias 14 a 83 (10 semanas). Compara quatro conjuntos de variáveis (`P_M0` base; `P_M1_GT` com Google Trends; `P_M2_TALOES` com os talões das duas primeiras semanas; `P_M3_TALOES_GT` com ambos) e um ingénuo por categoria. Gera alerta quando a previsão fica acima do percentil 90 das previsões fora da dobra do treino (H-02, emenda de 2026-12-10 ao ADR-0010).
+- **Resultados (origens de 2019, 1 887 produtos; números de antes da auditoria final, a substituir pelos da execução final (Bloco 2)):** o modelo com os talões dos primeiros 14 dias (`P_M2_TALOES`) melhora o modelo base (`P_M0`): WAPE 0,482 → 0,412 e precisão no top-10% 0,39 → 0,53. Alertas: 333 avaliáveis, com precisão de 37,5% e cobertura de 65,8% do top-10% real, contra 10% ao acaso (cap. 2, Tabela 2.5).
 - **Armadilha:** 0,53 (precisão da ordenação no top-10%) e 37,5% (precisão dos alertas) são métricas diferentes.
 - **Porque foi feito assim:** o sinal útil para detetar cedo é o dos talões das primeiras semanas (ADR-0010).
-- **Alternativas rejeitadas:** classificador binário top-10% sim/não (perde a ordenação); regra simples sobre as vendas da 1.ª semana (fica como referência).
+- **Alternativas rejeitadas:** classificador binário top-10% sim/não (perde a ordenação); ordenar pelos talões D1–14 mais *k* dias de espera, sem modelo (fica como referência: D-03). Desde a auditoria final há também a referência log-linear R_LOGLINEAR_D14 e os cortes de 2018 com IC (P-06, `src/analise/experiencia_robustez.py`; resultados da execução final, Bloco 2).
 - **Limitações:** antecedência fixa por desenho (14 dias), mas medida contra a alternativa sem modelo: o M2 vale 17 dias de vendas, e os modelos sem talões não batem a regra simples (D-03; `docs/fase5_analise.md` §7.5); os alertas por atributo persistem 3,7 a 4 vezes mais do que a taxa de base, exceto as subidas das cores; sem lançamentos depois de 12/2019, por isso não há alertas atuais.
 - **Como demonstrar:** dashboard 2.
 - **Para dominar:**
-  - ler: `src/analise/deteccao_precoce.py:28-36` (cortes, modelos, percentil), `:43` (`precisao_top`), `:62` (`previsoes_por_corte`), `:90` (`avaliar`); `src/analise/variaveis.py:63` (`variaveis_d14`); `src/main_analise.py:47` (horizonte) e `:141` (`_deteccao`);
+  - ler: `src/analise/deteccao_precoce.py` (`CORTES_AVALIACAO`, `MODELOS`, `PERCENTIL_ALERTA`; `precisao_top`, `_codificar`, `previsoes_fora_da_dobra`, `previsoes_por_corte`, `avaliar`); `src/analise/variaveis.py` (`variaveis_d14`); `src/main_analise.py` (`HORIZONTE_PRODUTO` e `_deteccao`); `src/analise/artefactos.py` (RM9); `src/analise/experiencia_robustez.py` (P-06);
   - correr: `python -m pytest tests/test_fase5_analise.py -q`;
-  - autoavaliação: (1) O que prevê o modelo, quando, e porquê aos 14 dias? (2) O que significam 37,5% de precisão e 65,8% de cobertura, e qual é a referência? (3) Porque o percentil 90 das previsões do treino como limiar?
+  - autoavaliação: (1) O que prevê o modelo, quando, e porquê aos 14 dias? (2) O que significam 37,5% de precisão e 65,8% de cobertura, e qual é a referência? (3) Porque o percentil 90 das previsões fora da dobra do treino como limiar?
 
 ## 13. Previsão e avaliação
 
@@ -239,10 +239,10 @@ Os ADR-R são rascunhos retroativos da auditoria (`docs/auditoria/adr-rascunhos/
   - o RMSE também, exceto no tecido a 1 semana: o momentum dá +5,2 % de MAE e −1,6 % de RMSE, porque acerta mais vezes mas falha por mais em algumas semanas;
   - no nível produto, a ordem é a do WAPE: o M2 tem sMAPE 0,487 e RMSE 236,8 unidades.
 - **Alternativas rejeitadas:** Prophet, LightGBM global, SARIMA (mais modelos não mudariam a conclusão).
-- **Limitações:** 2019 não é independente; só dez/2019 a fev/2020 é novo e a amostra é pequena; sMAPE e RMSE em falta (D-09, aprovada).
+- **Limitações:** 2019 não é independente; só dez/2019 a fev/2020 é novo e a amostra é pequena; o sMAPE e o RMSE não têm IC (o IC é só o do ganho em MAE).
 - **Como demonstrar:** dashboards 3 e 4.
 - **Para dominar:**
-  - ler: `src/analise/previsao.py:41-49` (horizontes, origens, sinais, modelos), `:92` (`_regressoes`), `:121` (`ets_por_origem`), `:152` (`prever`); `src/analise/avaliacao.py:6` e `:22` (*bootstrap* em blocos), `:25` (`escala_mase`), `:42` (`metricas`); `src/analise/catalogo_modelos.py`;
+  - ler: `src/analise/previsao.py` (`HORIZONTES`, `INICIO_TESTE`, `SINAIS`, `MODELOS`; `tabela_origens`, `_regressoes`, `ets_por_origem`, `prever`); `src/analise/avaliacao.py` (docstring e `REPLICAS`, `BLOCO_DIAS`: *bootstrap* em blocos; `escala_mase`, `metricas`); `src/analise/catalogo_modelos.py`;
   - correr: `python -m src.utils.verificar_fase6` (só leitura, com a comparação com o sazonal ingénuo);
   - autoavaliação: (1) Porque é o sazonal ingénuo a referência certa? (2) Porque *bootstrap* em blocos e não simples? (3) Que decisão de negócio se toma com estes resultados?
 
@@ -265,19 +265,19 @@ Os ADR-R são rascunhos retroativos da auditoria (`docs/auditoria/adr-rascunhos/
   - o arranque leva ≈ 2 min e o provisionamento ≈ 7 min.
 - **Como demonstrar:** dashboards 1 a 7; entrar com `planeamento@zaza.local` e mostrar que só vê os dashboards 1, 2, 3 e 7.
 - **Para dominar:**
-  - ler: `src/metabase/provisionar.py:183` (`provisionar`), `:235` (`seguranca`), `:262` (`verificar`); `src/metabase/dashboards.py`; `database/queries/01_tendencias_atributo.sql` a `06_qualidade_dados.sql`; `database/dw/11_vistas_bi.sql`;
+  - ler: `src/metabase/provisionar.py` (`provisionar`, `arquivar_obsoletos`, `seguranca`, `verificar`); `src/metabase/dashboards.py` (`DASHBOARDS` e `PERFIS`); `database/queries/01_tendencias_atributo.sql` a `07_lojas.sql`; `database/dw/11_vistas_bi.sql`;
   - correr: `python -m src.utils.verificar_fase7` (só leitura);
   - autoavaliação: (1) Porque é que o Metabase só lê o esquema `dw`? (2) Como se recriam os dashboards do zero? (3) O que vê hoje o responsável de uma loja e o que falta?
 
 ## 15. Testes e reprodutibilidade
 
-- **O que é:** testes `pytest` por fase (12 ficheiros) contra bases reais em contentor, com os marcadores `lento` e `completo`; verificadores só de leitura (`verificar_fase4` a `verificar_fase7`); manifesto SHA-256 dos CSV.
-- **Verificado na auditoria** (clone limpo, Windows): 208/208 testes (201 rápidos, 5 `completo`, 2 `lento`); pipeline completo em ≈ 24,5 min; Metabase recriado numa stack isolada (12/12), por isso o estado «RM1 parcial» pode ser corrigido (C2c-01).
+- **O que é:** testes `pytest` por fase (15 ficheiros `tests/test_fase*.py`) contra bases reais em contentor, com os marcadores `lento` e `completo` (fora da bateria por omissão do `pytest.ini`) e `dados` (precisam dos CSV); verificadores só de leitura (`verificar_fase4` a `verificar_fase7` e `verificar_fase9`); manifesto SHA-256 dos CSV.
+- **Verificado na auditoria de 08/11/2026** (clone limpo, Windows): 208/208 testes (201 rápidos, 5 `completo`, 2 `lento`); pipeline completo em ≈ 24,5 min; Metabase recriado numa stack isolada (12/12), por isso o estado «RM1 parcial» pode ser corrigido (C2c-01).
 - **Porque foi feito assim:** testes de aceitação por fase, que reconciliam com os dados reais (RM4; ADR-0016).
 - **Pirâmide de testes (D-08, ADR-0016):**
   - na base, 101 testes unitários (`pytest -m unitario`, ≈ 8 s), com dados sintéticos e valores calculados à mão;
   - a CI no GitHub corre o `ruff` e esses testes em cada PR, sem bases;
-  - o *hook* de pré-commit do Git recusa ficheiros com mais de 5 MB e dados brutos, e corre os unitários.
+  - o *hook* de pré-commit do Git recusa ficheiros com mais de 5 MB, dados brutos e ficheiros `.env`, e corre os unitários; só atua nos clones onde foi ativado e contorna-se com `--no-verify`, por isso a barreira comum é a CI.
 - **Ambiente fixado (D-07, ADR-0015):** `requirements.lock`, validado num venv novo.
 - **Alternativas rejeitadas:**
   - só unitários, que não reconciliam com os dados reais;
@@ -290,8 +290,8 @@ Os ADR-R são rascunhos retroativos da auditoria (`docs/auditoria/adr-rascunhos/
   - a CI verde num PR;
   - o registo de uma execução da bateria de aceitação.
 - **Para dominar:**
-  - ler: `pytest.ini` (marcadores); `tests/test_fase3_factos.py` (idempotência, retoma, equivalência); `src/utils/integridade.py:45`; secção 3 do relatório da auditoria;
-  - correr: `python -m pytest -m "not lento and not completo" -q`;
+  - ler: `pytest.ini` (marcadores); `tests/test_fase3_factos.py` (idempotência, retoma, equivalência); `src/utils/integridade.py` (`verificar`); secção 3 do relatório da auditoria;
+  - correr: `python -m pytest -q` (o `pytest.ini` já exclui os `lento` e os `completo`);
   - autoavaliação: (1) Que tipos de teste existem e o que verifica cada um? (2) Como se prova que o sistema é reproduzível noutro computador? (3) O que falta na estratégia de testes e como vai ser resolvido?
 
 ## 16. Big data e os 5 V (achado C1-01; base em `docs/enquadramento_5v.md`)
@@ -312,6 +312,6 @@ Os ADR-R são rascunhos retroativos da auditoria (`docs/auditoria/adr-rascunhos/
   - **valor:** a deteção poupa 17 dias de vendas, e os alertas acertam 37,5 %.
 - **Escalabilidade:** o que mudaria a 10× e a 100× o volume está descrito, não medido: partições por mês, retenção da `raw`, processamento distribuído e CDC.
 - **Para dominar:**
-  - ler: cap. 1 e 2 quando estiverem escritos; secção 3 do relatório da auditoria;
+  - ler: cap. 1 e 2 do relatório; secção 3 do relatório da auditoria;
   - correr: `SELECT pg_size_pretty(pg_database_size(current_database()));` em cada base;
   - autoavaliação: (1) Porque é que isto é um cenário de big data, se cabe num portátil? (2) Que V são reais e quais são emulados? (3) O que mudaria com 10× e 100× o volume?

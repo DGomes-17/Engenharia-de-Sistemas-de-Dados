@@ -1,6 +1,6 @@
 # Roteiro da demonstração (10 minutos)
 
-> Base: secção 11.3 do relatório da auditoria inicial, atualizada a 09/11/2026. Os passos marcados «depois da P-01» ou «depois da D-02» só entram quando essas tarefas estiverem feitas e testadas. Treinar com cronómetro (ensaios em `notas.md`).
+> Base: secção 11.3 do relatório da auditoria inicial, atualizada a 09/11/2026 e revista a 10/12/2026 (auditoria final: MB-06, DOC-03 e DOC-04). A P-01 (reviews) e a D-02 (micro-lotes) estão feitas. Os números das frases-chave (37,5%, 0,53, 14 alertas em 71 produtos) são de antes da auditoria final e mudam com a H-02: substituí-los pelos da execução final (Bloco 2). Treinar com cronómetro (ensaios em `notas.md`).
 
 ## Na véspera
 
@@ -9,18 +9,20 @@
    Get-NetTCPConnection -State Listen -LocalPort 15434,15433,13000,17017 -ErrorAction SilentlyContinue
    netsh int ipv4 show excludedportrange protocol=tcp
    ```
-2. **Stack arrancada e Metabase provisionado** (tempos medidos na auditoria: bases ≈ 19 s; Metabase ≈ 2 min até responder; provisionamento ≈ 5 min):
+2. **Stack arrancada e Metabase provisionado** (tempos medidos: bases ≈ 19 s; Metabase ≈ 2 min até responder; provisionamento ≈ 7 min, com os perfis da D-12). O MongoDB arranca à parte (não depende dos outros serviços) e é preciso no minuto 4–5:
    ```
    docker compose --env-file .env -f docker/docker-compose.yml up -d postgres_origem postgres_dw
+   docker compose --env-file .env -f docker/docker-compose.yml up -d mongo_reviews
    docker compose --env-file .env -f docker/docker-compose.yml up -d metabase
    python -m src.metabase.provisionar
-   python -m src.metabase.provisionar --demo     # dashboard dos micro-lotes (passo 4)
    ```
-3. **Verificadores só de leitura** (resultados da auditoria: 18/18, 13/13, 12/12):
+   O `provisionar --demo` só corre no passo 4, depois de criada a base de demonstração; antes disso termina com «ERRO: a base … não existe».
+3. **Verificadores só de leitura** (esperado: 18/18, 13/13, 13/13 e 14/14; confirmar depois da execução final):
    ```
    python -m src.utils.verificar_fase5
    python -m src.utils.verificar_fase6
    python -m src.utils.verificar_fase7
+   python -m src.utils.verificar_fase9      # reviews: relê os ficheiros originais (≈ 2 min)
    ```
 4. **Base de demonstração dos micro-lotes** (D-02, `docs/fase10_microlotes.md`), preparada com antecedência:
    ```
@@ -32,13 +34,14 @@
    - O lote ao vivo é o seguinte, a 2019-11-04, só com as tendências (≈ 1,5 min).
    - Se a base já estiver mais à frente, mostrar `--estado` e correr o lote seguinte.
    - Para recomeçar: `--preparar --inicio 2019-10-07 --recriar`, que apaga só a base de demonstração.
-5. **Plano B pronto:** capturas `docs/relatorio/figuras/fig7_3_dashboard1_tendencias.png` a `fig7_8_dashboard6_qualidade.png`; captura do watermark antes e depois; consultas SQL do plano B guardadas no pgAdmin.
-6. **Ecrã:** separadores abertos (diagrama da Figura 5.2, pgAdmin no DW, Metabase nos dashboards 1, 2, 3, 4 e 6); terminal na raiz do repositório com o `.venv` ativo; letra grande; notificações desligadas.
+   - Depois do lote de 2019-10-28, guardar um instantâneo da base de demonstração, para voltar a esse estado sem repetir a preparação: (instantâneo da base de demonstração: comando no Bloco 2).
+5. **Plano B pronto:** capturas `docs/relatorio/figuras/fig7_3_dashboard1_tendencias.png` a `fig7_8_dashboard6_qualidade.png`; capturas do dashboard 7 e da vista da conta de perfil (a fazer no Bloco 2); captura do watermark antes e depois; captura de um documento de produto no `mongosh` e da consulta a `dw.vw_opiniao_atributo`; consultas SQL do plano B guardadas no pgAdmin.
+6. **Ecrã:** separadores abertos (diagrama da Figura 5.2, pgAdmin no DW com a consulta a `dw.vw_opiniao_atributo` guardada, Metabase nos dashboards 1, 2, 3, 4, 6 e 7 e na dashboard «Micro-lotes»); uma janela privada do browser com a sessão da conta `planeamento@zaza.local` (palavra-passe `METABASE_DEMO_PASSWORD` do `.env`); terminal na raiz do repositório com o `.venv` ativo; letra grande; notificações desligadas.
 
 ## Verificação 5 minutos antes
 
 ```
-docker compose --env-file .env -f docker/docker-compose.yml ps    # postgres_origem e postgres_dw «healthy»; metabase a correr
+docker compose --env-file .env -f docker/docker-compose.yml ps    # postgres_origem, postgres_dw e mongo_reviews «healthy»; metabase a correr
 python -m src.utils.bd                                            # ligação às duas bases
 ```
 
@@ -51,13 +54,19 @@ Abrir um dashboard no Metabase e confirmar que os cartões têm dados.
 | 0–1 | arquitetura | Figura 5.2 (camadas) | «A origem simula o sistema da empresa e o DW serve a análise; cada camada tem um papel: bruto, limpo, publicado. As reviews ficam num sistema documental.» |
 | 1–3 | carga incremental e velocidade (micro-lote) | `python -m src.main_microlotes --estado` → `python -m src.main_microlotes --semanas 1` (≈ 1,5 min; enquanto corre, explicar a janela ]watermark, referência[) → dashboard «Micro-lotes» atualizada | «Não é CDC: é a carga incremental por data de referência, em micro-lotes de uma semana de negócio. Este lote trouxe cerca de 23 mil linhas de talões, e o ETL demorou menos de 30 s. Cada fonte carrega numa só transação; repetir dá o mesmo resultado.» |
 | 3–4 | qualidade | dashboard 6 (quarentena por regra) | «Nada é apagado: cada problema fica em quarentena, com o registo original, a regra e a fonte.» |
-| 4–5 | reviews (P-01, implementada a 09/11) | um documento de produto no `mongosh`, com `details` variável; o facto `dw.fact_opiniao_atributo` | «Dados semiestruturados num sistema documental; para o DW vai só o agregado por atributo e semana, com as mesmas regras.» |
+| 4–5 | reviews (P-01) | um documento de produto no `mongosh` (comandos abaixo), com `details` variável; o agregado `dw.vw_opiniao_atributo` no pgAdmin | «Dados semiestruturados num sistema documental; para o DW vai só o agregado por atributo e semana, com as mesmas regras.» |
 | 5–6 | tendências | dashboard 1 | «A intensidade é por par ativo: separa o que a empresa comprou do que os clientes querem.» |
 | 6–8 | deteção precoce | dashboard 2 | «Aos 14 dias, 37,5% dos alertas acertam no top-10% real, contra 10% ao acaso. A precisão da ordenação, 0,53, é outra métrica.» |
 | 8–9 | previsão e avaliação | dashboards 3 e 4 | «Comparamos sempre com o sazonal ingénuo e com intervalos de confiança. A 1 semana, os talões ajudam; a 4 e 8 semanas, só na categoria.» |
 | 9–10 | limitações | uma lâmina «real / emulado / em falta» | «Os resultados negativos, como o do Google Trends, também são resultados.» |
 
-A P-01 está implementada desde 09/11/2026, por isso o minuto 4–5 fica com as reviews.
+**Minuto 4–5, comandos.** O MongoDB tem autenticação: a conta só de leitura é a `MONGO_LEITURA_USER` do `.env` (`reviews_leitura` no `.env.example`), autenticada na própria base, e o `-p` sem valor pede a palavra-passe (`MONGO_LEITURA_PASSWORD`):
+```
+docker compose --env-file .env -f docker/docker-compose.yml exec mongo_reviews mongosh -u reviews_leitura -p --authenticationDatabase reviews_amazon reviews_amazon
+db.produtos.findOne({}, {title: 1, features: 1, details: 1})
+```
+
+**Acesso por perfil (D-12, RO8 e RSD7; 30 s, se o tempo der, por exemplo no fim do minuto 8–9).** Na janela privada, a conta `planeamento@zaza.local` só vê os dashboards do seu perfil (1, 2, 3 e 7). Frase-chave: «Cada perfil entra com a sua conta e só vê o que precisa; o Metabase lê só objetos agregados, sem clientes.»
 
 ## Plano B
 
@@ -67,7 +76,7 @@ A P-01 está implementada desde 09/11/2026, por isso o minuto 4–5 fica com as 
 | Porta ocupada | parar o contentor que a ocupa (sem apagar volumes) ou mudar a porta no `.env` e voltar a arrancar só o serviço afetado |
 | Micro-lote lento ou com erro | mostrar o resumo de um lote anterior (`--estado` e a tabela de tempos em `docs/fase10_microlotes.md` §4) e a dashboard «Micro-lotes»; explicar o teste de equivalência (`tests/test_fase3_factos.py`) e o da Fase 10 |
 | Base de dados indisponível | mostrar o registo da última bateria de testes e do pipeline (secção 3 do relatório da auditoria) |
-| MongoDB indisponível (depois da P-01) | captura de um documento e da agregação; o facto no DW continua consultável |
+| MongoDB indisponível | captura de um documento e da agregação; o facto no DW continua consultável |
 
 Durante as perguntas, não parar contentores: o júri pode pedir para ver outra coisa.
 

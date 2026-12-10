@@ -1,6 +1,8 @@
 # Perguntas difíceis
 
-> Perguntas que um professor exigente faria, com resposta curta e evidência (`CLAUDE.md` §4.4). Base: as 25 perguntas da secção 11.2 do relatório da auditoria inicial, atualizadas a 09/11/2026 com as decisões aprovadas (D-01a a D-14, D-10 confirmada, ADR-0019, P-02), mais as perguntas do ADR-0019, da classificação das fontes e do plano de requisitos. Atualizar cada resposta quando a «Falta» for resolvida.
+> Perguntas que um professor exigente faria, com resposta curta e evidência (`CLAUDE.md` §4.4). Base: as 25 perguntas da secção 11.2 do relatório da auditoria inicial, atualizadas a 09/11/2026 com as decisões aprovadas (D-01a a D-14, D-10 confirmada, ADR-0019, P-02), mais as perguntas do ADR-0019, da classificação das fontes e do plano de requisitos. Revistas a 10/12/2026 com a auditoria final (DOC-01, DOC-02, LING-10, RAST-14), que acrescentou as perguntas 41 a 45. Atualizar cada resposta quando a «Falta» for resolvida.
+>
+> **Números a substituir:** os da deteção por produto (17 dias, 0,530, 37,5%, 333 alertas, os 14 alertas da Fase 10) e os da experiência das reviews (perguntas 27 e 34) são de antes da auditoria final. Mudam com a H-02 e a P-07 e passam a ser os da execução final (Bloco 2). Os da previsão por atributo e os da persistência dos alertas por atributo não mudam.
 
 **Como treinar:** responder em voz alta em menos de 1 minuto; dizer primeiro a resposta e só depois a justificação; ter a evidência pronta a mostrar. Os números de bloco remetem para `notas.md`.
 
@@ -19,12 +21,12 @@
 
 **2. Onde estão os dados semiestruturados e não estruturados? (bloco 8)**
 - **Resposta:** nas reviews do Amazon Reviews 2023 (Amazon_Fashion): os registos JSON de reviews e produtos são semiestruturados; o texto das reviews é não estruturado. Ficam no MongoDB, e o ETL leva um facto atributo × semana para o DW.
+  - Está implementado e integrado desde 09–10/11/2026 (P-01, PR #1): 1,28 M de reviews no MongoDB, na janela do Visuelle; o facto `dw.fact_opiniao_atributo` (atributo × semana); o `verificar_fase9` passa 14/14 e reconta a partir dos ficheiros originais.
 - **Evidência:** `docs/decisoes/ADR-0019-reviews-amazon-mongodb.md`; `docs/fase9_reviews.md`; `python -m src.utils.verificar_fase9`.
-- **Falta:** a implementação (16 a 29/11). Até lá, responder com o desenho e os números da viabilidade.
 
 **3. O que é real e o que é simulado?**
 - **Resposta:** reais: os dados (Visuelle 2.0 e reviews da Amazon). Simulados: o sistema operacional (origem importada dos CSV), a passagem do tempo (data de referência) e a empresa (ZAZA, idealizada a partir da Nuna Lie).
-- **Evidência:** ADR-0001, ADR-0005, ADR-R-0017; a tabela «real / emulado» dos 5 V em `docs/enquadramento_5v.md`.
+- **Evidência:** ADR-0001, ADR-0005, ADR-0017; a tabela «real / emulado» dos 5 V em `docs/enquadramento_5v.md`.
 - **Falta:** levar essa tabela para o cap. 1.
 
 **4. Como obtiveram os dados e em que condições os podem usar? (bloco 2)**
@@ -39,8 +41,15 @@
 ## Arquitetura e integração
 
 **6. Qual é o grão de cada tabela de factos? (bloco 1)**
-- **Resposta:** cada facto tem a chave primária no grão; treinar a frase «uma linha é…» para os seis factos.
-- **Evidência:** `database/dw/06_factos_internos.sql`, `08_factos_analiticos.sql`; ADR-0006.
+- **Resposta:** cada facto tem a chave primária no grão. Os sete factos, com a frase «uma linha é…»:
+  - `fact_compra`: uma linha de talão de um cliente fidelizado;
+  - `fact_reposicao`: produto × loja × semana ISO;
+  - `fact_relatorio_vendas`: produto × loja × semana do ciclo (as 12 semanas após o lançamento);
+  - `fact_interesse_pesquisa`: atributo × semana do Google Trends (índice relativo 0–100);
+  - `fact_tendencia_atributo`: atributo × semana, com os indicadores de tendência;
+  - `fact_previsao`: modelo × entidade × origem × período-alvo, nos dois níveis (produto e atributo);
+  - `fact_opiniao_atributo`: atributo × semana das reviews da Amazon (medidas aditivas; as taxas estão na vista `dw.vw_opiniao_atributo`).
+- **Evidência:** `database/dw/06_factos_internos.sql`, `07_google_trends.sql`, `08_factos_analiticos.sql`, `12_reviews.sql`; ADR-0006.
 
 **7. Porque dois PostgreSQL e não um? E porque mais um MongoDB? (blocos 1 e 8)**
 - **Resposta:** a origem simula o sistema transacional e o DW é o sistema analítico; separá-los torna a extração um passo explícito e testável. O MongoDB guarda os documentos das reviews na sua forma original. Cada sistema guarda a forma de dados para que foi feito.
@@ -48,7 +57,7 @@
 
 **8. Onde está o data lake? (bloco 1)**
 - **Resposta:** não há um lago com esse nome. Os ficheiros originais ficam imutáveis, fora do Git, com manifesto SHA-256 (aterragem); o esquema `raw` guarda o que cada execução extraiu; `stg` e `dw` fazem de silver e gold. As reviews seguem o mesmo padrão de aterragem.
-- **Evidência:** ADR-0002; `data/sources/README.md`; `src/etl/loaders/loader.py:95`.
+- **Evidência:** ADR-0002; `data/sources/README.md`; `src/etl/loaders/loader.py` (`copiar_raw_versionado`).
 
 **9. Isto é CDC? Onde está a velocidade? (bloco 3)**
 - **Resposta:**
@@ -58,33 +67,33 @@
     - Com as tendências, o lote demora cerca de 93 s; com a deteção, 182 s.
   - Kafka e Debezium ficaram de fora pelo custo, pela memória e pelo prazo, e porque as decisões apoiadas são semanais. O CDC fica descrito como evolução.
 - **Evidência:**
-  - `database/dw/02_ctl.sql:31-37`, a tabela `ctl.watermark`, comentada como «NÃO é CDC»;
+  - `database/dw/02_ctl.sql`, a tabela `ctl.watermark`, comentada como «NÃO é CDC»;
   - ADR-0005;
   - `docs/fase10_microlotes.md` §4;
   - um lote ao vivo, com `python -m src.main_microlotes --semanas 1`, e a dashboard dos micro-lotes.
 
 **10. Se correrem a carga duas vezes, o que muda? (bloco 5)**
 - **Resposta:** nada nos dados de negócio; só os registos técnicos de `ctl`. A auditoria verificou-o: 42 tabelas iguais depois da segunda execução.
-- **Evidência:** `src/etl/loaders/loader.py:118` e `:195` (`IS DISTINCT FROM`); `tests/test_fase3_factos.py:334`.
+- **Evidência:** `src/etl/loaders/loader.py` (`IS DISTINCT FROM` em `copiar_raw_versionado` e `carregar_facto`); `tests/test_fase3_factos.py` (`test_reexecucao_a_mesma_data_e_idempotente`).
 
 **11. Como sabem que os modelos não usam informação do futuro? (bloco 11)**
 - **Resposta:**
   - **Por regra de desenho testada.** Exemplo: o Google Trends da semana em curso não entra, e o indicador da semana *s* só usa talões com dia anterior a *s* + 7. Os testes de perturbação mostram que alterar o futuro não muda o passado.
   - **Por uma prova independente (D-02).** A base de demonstração tinha dados só até 2019-10-28. Mesmo assim, deu exatamente as mesmas previsões do M2 que o DW principal, com dados até 2020-02-24, para os 71 produtos que chegaram ao dia 14 nessa semana, e os mesmos 14 alertas.
-- **Evidência:** `src/analise/indicadores.py:4`; `tests/test_fase3_factos.py:421`; `tests/test_fase5_analise.py:198`; ADR-0009; `docs/fase10_microlotes.md` §4.
+- **Evidência:** `src/analise/indicadores.py` (docstring); `tests/test_fase3_factos.py` (`test_nenhum_passo_incremental_carrega_informacao_futura`); `tests/test_fase5_analise.py` (`test_variaveis_reais_nao_usam_dados_da_origem_em_diante`); ADR-0009 e ADR-0021 (pergunta 41); `docs/fase10_microlotes.md` §4.
 
 ## Análise e modelos
 
 **12. Porque não usaram o `sales.csv`, que é a fonte do artigo? (bloco 10)**
 - **Resposta:** é um subconjunto selecionado de pares produto × loja, e medir a procura com uma seleção dependente do resultado enviesaria os indicadores. A procura mede-se com os talões de clientes fidelizados; o relatório fica fora dos modelos e nunca é somado aos talões.
-- **Evidência:** `data/sources/README.md` («subconjunto selecionado»); `database/dw/08_factos_analiticos.sql:11`; ADR-0007.
+- **Evidência:** `data/sources/README.md` («subconjunto selecionado»); `database/dw/08_factos_analiticos.sql` (comentário do topo); ADR-0007.
 
 **13. Como distinguem «a empresa comprou mais» de «os clientes querem mais»? (bloco 10)**
 - **Resposta:** pela intensidade: unidades por par produto × loja ativo. Mais produtos em loja aumentam as vendas sem aumento de procura; dividir pelos pares ativos retira esse efeito.
-- **Evidência:** `src/analise/indicadores.py:79`; ADR-0008. É um ponto forte: dizê-lo cedo.
+- **Evidência:** `src/analise/indicadores.py` (`calcular_indicadores`); ADR-0008. É um ponto forte: dizê-lo cedo.
 
 **14. O que é a deteção precoce no vosso sistema e com quanta antecedência? (bloco 12)**
-- **Resposta:** aos 14 dias do lançamento, o modelo prevê as unidades dos dias 14 a 83 e gera alerta acima do percentil 90 das previsões do treino.
+- **Resposta:** aos 14 dias do lançamento, o modelo prevê as unidades dos dias 14 a 83 e gera alerta acima do percentil 90 das previsões fora da dobra do treino (pergunta 42).
   - Medimos a antecedência contra a alternativa sem modelo, que é esperar e ordenar os produtos pelas vendas acumuladas.
   - Essa regra só iguala a precisão no top-10% do M2 (0,530) ao fim de mais 17 dias de vendas; com os talões D1–14 fica em 0,447. O M2 vale, portanto, 17 dias.
   - Os modelos sem talões (M0 e M1) não batem a regra simples.
@@ -97,9 +106,10 @@
 - **Evidência:** `docs/fase5_analise.md` §7.4 e §7.5; `ml.antecedencia_deteccao` e `ml.persistencia_alertas`; dashboard 2.
 
 **16. E os 192 alertas de anomalia por atributo, acertam? (bloco 10)**
-- **Resposta:** ainda não foram avaliados: são descritivos (192 em 3 775 semanas, 5,1%). A D-03 prevê confrontá-los com acontecimentos conhecidos, como saldos, Black Friday e março de 2020.
-- **Evidência:** cap. 2, Tabela 2.5; dashboard 1.
-- **Falta:** D-03.
+- **Resposta:**
+  - **Foram avaliados pela persistência (D-03).** São 192 alertas em 3 775 semanas atributo × semana (5,1%): 77 subidas e 115 quedas. 72,0% das quedas e 46,7% das subidas mantêm-se nas 4 semanas seguintes, contra 18,0% e 12,5% nas semanas sem alerta (*lift* de 4,0 e 3,7). A exceção são as subidas das cores (*lift* 1,2).
+  - **Limites:** persistir não prova efeito no negócio, e os alertas não foram confrontados com acontecimentos conhecidos, como os saldos ou a Black Friday.
+- **Evidência:** `ml.persistencia_alertas`; `src/analise/avaliacao_alertas.py`; `docs/fase5_analise.md` §7.5; ADR-0010; dashboard 2.
 
 **17. Porque é que o Google Trends não ajuda? (bloco 7)**
 - **Resposta:** foi testado com comparação emparelhada e intervalos de confiança, na deteção e na previsão, e não houve ganho consistente. É um resultado: com estes dados, o interesse de pesquisa por atributo não melhorou a previsão da procura dos clientes fidelizados. Por isso fica só descritivo, e nunca se diz que «antecipa» a procura.
@@ -130,9 +140,9 @@
 ## Ferramentas, requisitos e processo
 
 **22. Que alternativas consideraram para cada ferramenta e porque as rejeitaram?**
-- **Resposta:** cada decisão estrutural tem um ADR com opções, prós e contras e o trade-off: o ADR-0019 está aceite, e há 18 ADR retroativos por aprovar. Nas decisões antigas, as alternativas foram reconstruídas depois; não houve comparação formal na altura, e o relatório di-lo.
+- **Resposta:** cada decisão estrutural tem um ADR com opções, prós e contras e o trade-off, e os 21 estão aceites. Os ADR-0001 a ADR-0018 são retroativos, aceites a 10 e 11/11/2026: nessas decisões, as alternativas foram reconstruídas depois, não houve comparação formal na altura, e o relatório di-lo. O ADR-0019 e o ADR-0020 foram decididos antes de implementar, e o ADR-0021 saiu da auditoria final.
 - **Evidência:** `docs/decisoes/README.md`; cap. 8.
-- **Falta:** aprovar os rascunhos e integrá-los nos cap. 5 a 8 (C2b-03).
+- **Falta:** confirmar a integração dos ADR nos cap. 5 a 8 ao passar o relatório para o modelo (C2b-03).
 
 **23. O que vê o responsável de reposição de uma loja? (bloco 14)**
 - **Resposta:**
@@ -219,3 +229,44 @@
   - As imagens exigiam extrair variáveis com uma rede pré-treinada, só com CPU, e testar o seu valor. A experiência das reviews mostrou que uma fonte nova pode não melhorar a previsão, por isso preferimos dar esse tempo ao relatório e à defesa.
   - O caminho de cada imagem fica no DW, para uma extensão futura.
 - **Evidência:** ADR-0003; D-01b em `docs/ideias.md`; `docs/fase9_reviews.md` §10.
+
+## Correções da auditoria final (2026-12-10)
+
+**41. O Google Trends dos produtos não usava informação do futuro? (ADR-0021)**
+- **Resposta:**
+  - **Usava, na escala, e foi corrigido.** Cada termo do CSV do Visuelle vem normalizado a 100 no máximo da janela toda, por isso o valor de uma semana de 2017 dependia do pico do termo, que podia estar em 2019. Os testes de perturbação não o apanharam, porque alteram o futuro sem renormalizar o passado.
+  - **Correção:** as variáveis do produto passaram a ser reescaladas, em cada semana *s*, por 100 / máximo do termo até *s*, como numa descarga feita nesse dia. O DW (`fact_interesse_pesquisa`) fica com a escala da fonte, para consulta.
+  - **O que muda:** só o M1 e o M3 usam o Google Trends; o M0, o M2 e o ingénuo não mudam. A previsão por atributo também não, porque padroniza cada termo e uma escala constante não mexe nas previsões. Efeito nos números: (números da execução final, Bloco 2).
+- **Evidência:** ADR-0021; `src/analise/variaveis.py` (`fator_escala_gt`); `tests/unitarios/test_escala_gt.py`.
+
+**42. A codificação dos atributos e o limiar do alerta não aprendiam com o próprio alvo? (H-02)**
+- **Resposta:**
+  - **Aprendiam, e foi corrigido.** Cada produto do treino recebia a média de log1p(alvo) da sua categoria, cor e tecido calculada com o seu próprio alvo, e o limiar P90 saía de previsões dentro da amostra, que são otimistas.
+  - **Correção:** o treino é partido em 5 dobras, com semente fixa. A codificação de cada produto vem das outras dobras, e o limiar e o percentil saem de previsões de modelos treinados sem a dobra desse produto, como se fosse novo. O teste continua a receber a codificação de todo o treino.
+  - **Alternativas rejeitadas:** a suavização para a média global reduz o viés mas não o elimina; um conjunto de validação separado no tempo tira ao treino os produtos mais recentes, que são os mais informativos.
+  - Efeito nos números: (números da execução final, Bloco 2).
+- **Evidência:** emenda de 2026-12-10 ao ADR-0010; `src/analise/deteccao_precoce.py` (`_codificar`, `previsoes_fora_da_dobra`); `tests/unitarios/test_deteccao_fora_da_dobra.py`.
+
+**43. Afinaram tudo com 2019. Como sabem que os resultados da deteção não são sorte desses cortes? (P-06)**
+- **Resposta:**
+  - **Com um período que nunca usámos.** Uma experiência isolada avalia os mesmos modelos em 4 cortes de 2018 (janeiro, abril, julho e outubro), sem mexer nos alertas nem nos dashboards.
+  - **Com intervalos de confiança:** IC de 95 % das diferenças entre modelos por *bootstrap* emparelhado por conglomerado (a semana de lançamento), com 2 000 réplicas, semente 0 e o método dos percentis.
+  - **Contra uma referência simples com a mesma informação:** a log-linear R_LOGLINEAR_D14, log1p(alvo) = *a* + *b* · log1p(talões D1–14), ajustada no treino de cada corte.
+  - **Pré-registo:** as hipóteses e as regras de leitura foram escritas antes de ver os resultados (P-04 a P-06 em `docs/ideias.md`) e estão no código: cada leitura fica em `ml.robustez_leitura` como «confirmada», «não confirmada com significância» ou «refutada». Publicam-se todas, também as desfavoráveis.
+  - Resultados: (números da execução final, Bloco 2).
+- **Evidência:** `src/analise/experiencia_robustez.py`; `ml.robustez_deteccao` e `ml.robustez_leitura`; `tests/unitarios/test_experiencia_robustez.py`; emenda de 2026-12-10 ao ADR-0010.
+
+**44. O filtro das reviews não deixava vestuário de fora? (P-07)**
+- **Resposta:**
+  - **Deixava algum.** Títulos como «Dress with Belt», «Boot Cut Jeans» ou «Scarf Neck Blouse» eram excluídos por uma palavra de acessório, e «long-sleeve», com hífen, não correspondia ao termo «long sleeve».
+  - **Correção:** exceções às exclusões e o hífen entre palavras tratado como espaço, sem partir «t-shirt», com testes unitários com esses títulos. As reviews são reprocessadas e a experiência da Fase 9 corre de novo.
+  - **Regra de leitura, fixada antes:** as reviews só passam a melhorar a previsão se, juntas ao momentum, melhorarem o MAE em pelo menos 5 das 9 combinações tipo × horizonte. A precisão de 96 % mede os falsos positivos e não muda.
+  - Resultados: (números da execução final, Bloco 2).
+- **Evidência:** P-07 em `docs/ideias.md`; `src/etl/transforms/transform_reviews.py` (`EXCECOES`, `HIFEN_ENTRE_PALAVRAS`); `tests/unitarios/test_reviews_falsos_negativos.py`.
+
+**45. Se uma carga for interrompida a meio, o que fica registado? (ETL-05)**
+- **Resposta:**
+  - **A execução fica como «falha», com o erro em `ctl.erro`**, também quando a interrupção é um Ctrl+C ou um `SystemExit`. Antes, o `except Exception` não as apanhava e a execução ficava «em_curso». Os dados não ficam a meio, porque cada fonte carrega numa só transação.
+  - **O sucesso só se regista depois do COMMIT.**
+  - Se nem o registo da falha for possível (por exemplo, o DW caiu), o processo avisa no terminal, e o README explica como fechar a execução presa.
+- **Evidência:** `src/utils/controlo.py` (`registar_falha`); `src/main_etl.py`; `tests/unitarios/test_etl_falhas_e_guardas.py`; README, «Execuções presas».
