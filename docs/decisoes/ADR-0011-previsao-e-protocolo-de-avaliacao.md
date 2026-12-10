@@ -70,17 +70,17 @@ Ficam na escala original (intensidade no nível atributo, unidades no nível pro
 
   O sMAPE confirma o MAE em todos os casos. O RMSE também, exceto no tecido a 1 semana. Aí o momentum melhora o erro típico mas aumenta alguns erros grandes, o que bate com o IC do ganho de MAE a tocar no zero.
 
-- **Nível produto (média dos 4 cortes de 2019):**
+- **Nível produto (média dos 4 cortes de 2019; execução final de 2026-12-10, com a H-02 e a escala do Google Trends corrigida):**
 
 | Modelo | WAPE | sMAPE | RMSE (unidades) |
 |---|---|---|---|
-| P_M2_TALOES | 0,412 | 0,487 | 236,8 |
-| P_M3_TALOES_GT | 0,417 | 0,487 | 243,7 |
-| P_M1_GT | 0,466 | 0,521 | 272,8 |
-| P_M0 | 0,482 | 0,527 | 268,6 |
+| P_M2_TALOES | 0,426 | 0,493 | 242,8 |
+| P_M3_TALOES_GT | 0,431 | 0,499 | 247,7 |
+| P_M1_GT | 0,472 | 0,523 | 274,1 |
+| P_M0 | 0,490 | 0,535 | 270,9 |
 | P_INGENUO_CAT | 0,602 | 0,693 | 346,6 |
 
-  A ordem é a do WAPE. A exceção é o par M0 e M1, que o RMSE inverte por pouco (268,6 contra 272,8 unidades).
+  A ordem é a do WAPE. A exceção é o par M0 e M1, que o RMSE inverte por pouco (270,9 contra 274,1 unidades). Antes das correções da auditoria final: M2 0,412 / 0,487 / 236,8; M3 0,417 / 0,487 / 243,7; M1 0,466 / 0,521 / 272,8; M0 0,482 / 0,527 / 268,6 (ADR-0010 e ADR-0021).
 
 ## Como explicar ao professor
 

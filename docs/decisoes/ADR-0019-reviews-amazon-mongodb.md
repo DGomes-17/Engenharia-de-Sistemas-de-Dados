@@ -2,7 +2,7 @@
 
 **Estado:** Aceite · **Data:** 2026-11-09 · **Decisor:** Diogo Borges (responsável único pelo trabalho restante desde 2026-11-09) · **Origem:** proposta P-01 em `docs/ideias.md`, decisão D-01a da auditoria inicial (aprovada pelo grupo a 2026-11-08)
 
-> **Emenda de 2026-12-10 (auditoria final; LING-04, DOC-12, MB-11):** a validação da correspondência deixa de se dizer «verificada à mão» (23 itens marcados por um membro do grupo e 77 por um modelo de linguagem); os rascunhos ADR-R-0003 e ADR-R-0018 já foram aceites como ADR-0003 e ADR-0018. A P-07 (`docs/ideias.md`) corrigiu falsos negativos no filtro de vestuário e na correspondência (`src/etl/transforms/transform_reviews.py`); as contagens e a experiência da Fase 9 são refeitas na execução final.
+> **Emenda de 2026-12-10 (auditoria final; LING-04, DOC-12, MB-11):** a validação da correspondência deixa de se dizer «verificada à mão» (23 itens marcados por um membro do grupo e 77 por um modelo de linguagem); os rascunhos ADR-R-0003 e ADR-R-0018 já foram aceites como ADR-0003 e ADR-0018. A P-07 (`docs/ideias.md`) corrigiu falsos negativos no filtro de vestuário e na correspondência (`src/etl/transforms/transform_reviews.py`); as contagens e a experiência da Fase 9 foram refeitas na execução final de 2026-12-10, e a conclusão mantém-se (ver «Execução final» em «Resultados medidos»).
 
 ## Contexto
 
@@ -145,6 +145,11 @@ A decisão mantém-se. Detalhes fixados durante a implementação (`docs/fase9_r
   - junto ao momentum, piora-o nas 9 combinações, comparado na mesma amostra;
   - por isso, as reviews ficam como informação descritiva e os modelos de produção não mudam;
   - também não entram nos dashboards: a Fase F, opcional, não se fez. Um cartão no dashboard de decisão sugeria um uso que as reviews não têm. Ficam em `dw.vw_opiniao_atributo` para consulta.
+- **Execução final (2026-12-10), com os falsos negativos corrigidos (P-07):**
+  - correspondências review × termo: 596 458 → 605 837 (+9 379, +1,6 %); facto: 6 402 → 6 433 linhas, com os mesmos 67 termos e 173 semanas;
+  - maiores ganhos: *long sleeve* +1 397, *maxi* +1 367 e *black* +1 130; só o *nylon* perde (−28);
+  - Q11 igual (11 013); `verificar_fase9` 14/14;
+  - regra pré-registada: juntas ao momentum, as reviews melhoram o MAE em **0 das 9** combinações (eram precisas 5), por isso a conclusão mantém-se; sozinho, o sinal continua pior do que o sazonal ingénuo nas 9 (`docs/fase9_reviews.md` §10.1).
 
 ## Referências
 

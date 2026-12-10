@@ -1,4 +1,4 @@
-# ADR-0010 — Deteção precoce por produto aos 14 dias (HistGradientBoosting) e alerta pelo percentil 90 do treino
+# ADR-0010 — Deteção precoce por produto aos 14 dias (HistGradientBoosting) e alerta pelo percentil 90 das previsões fora da dobra do treino
 
 **Estado:** Aceite a 2026-11-10 por Diogo Borges (rascunho retroativo da auditoria de 2026-11-08, completado com a decisão D-03) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como I53, I55, I56, I73); a medição da D-03 foi aprovada pelo grupo a 2026-11-08
 
@@ -18,9 +18,9 @@
 >   - as previsões são determinísticas;
 >   - o artefacto guardado reproduz as previsões.
 >
-> Os números desta página são os da versão anterior. Os novos substituem-nos depois da reexecução, segundo a regra de leitura pré-registada na P-05.
+> **Resultado (execução final de 2026-12-10):** os números desta página são os novos. A regra pré-registada na P-05 mantém-se: o M2 tem WAPE menor do que o M0 nos 4 cortes de 2019, e o IC de 95 % da diferença exclui 0 (−0,064 [−0,097; −0,041]). As métricas descem porque as de antes eram otimistas: no M2, WAPE 0,412 → 0,426, top-10 % 0,530 → 0,506, precisão dos alertas 37,5 % → 33,1 %, antecedência 17 → 14 dias. O título passou a dizer «fora da dobra».
 
-> **Emenda de 2026-12-10 (auditoria final; ML-04, P-06):** a resposta do júri sobre o HistGradientBoosting dizia que «a regressão linear foi a referência implícita pelo M0», mas o M0 também é um HistGradientBoosting e não havia regressão linear no código; foi corrigida. A P-06 (`docs/ideias.md`) acrescenta, numa experiência isolada (`src/analise/experiencia_robustez.py`, tabelas `ml.robustez_deteccao` e `ml.robustez_leitura`), os 4 cortes de 2018 (variante `retroativo_2018`), a referência log-linear R_LOGLINEAR_D14 e IC de 95 % por bootstrap por conglomerado (semana de lançamento), com as regras de leitura pré-registadas. Os números entram depois da execução final.
+> **Emenda de 2026-12-10 (auditoria final; ML-04, P-06):** a resposta do júri sobre o HistGradientBoosting dizia que «a regressão linear foi a referência implícita pelo M0», mas o M0 também é um HistGradientBoosting e não havia regressão linear no código; foi corrigida. A P-06 (`docs/ideias.md`) acrescenta, numa experiência isolada (`src/analise/experiencia_robustez.py`, tabelas `ml.robustez_deteccao` e `ml.robustez_leitura`), os 4 cortes de 2018 (variante `retroativo_2018`), a referência log-linear R_LOGLINEAR_D14 e IC de 95 % por bootstrap por conglomerado (semana de lançamento), com as regras de leitura pré-registadas. **Resultados (2026-12-10):** H1 confirmada (em 2018, o M2 bate o M0 na WAPE, −0,075 [−0,102; −0,046], no Spearman e no top-10 %, com o IC a excluir 0); **H2 refutada** (em 2018, a regra sem modelo fica à frente do M2 no top-10 %: 0,506 contra 0,456, −0,051 [−0,117; +0,022], 0 de 4 cortes); o M2 bate a log-linear na WAPE em 3 de 4 cortes em 2018 e em 2019. Detalhe em `docs/fase5_analise.md` §7.6.
 
 ## Contexto
 
@@ -30,24 +30,24 @@ O entregável 7 pede modelos de aprendizagem máquina para a deteção precoce d
 
 | Opção | Prós | Contras |
 |---|---|---|
-| **A. Regressão HistGradientBoosting aos 14 dias do lançamento (alvo: unidades dos dias 14–83), alerta «aceleração forte» se a previsão ≥ percentil 90 das previsões do treino** — *escolhida* | sinal real e forte (talões D1–14); conhecido na data do alerta; avaliado com origem móvel | é sucesso de produto, não «tendência emergente» de atributo; antecedência fixa por desenho; limiar calculado dentro da amostra |
+| **A. Regressão HistGradientBoosting aos 14 dias do lançamento (alvo: unidades dos dias 14–83), alerta «aceleração forte» se a previsão ≥ percentil 90 das previsões do treino (fora da dobra desde 2026-12-10)** — *escolhida* | sinal real e forte (talões D1–14); conhecido na data do alerta; avaliado com origem móvel | é sucesso de produto, não «tendência emergente» de atributo; antecedência fixa por desenho; limiar calculado dentro da amostra até à emenda de 2026-12-10 |
 | B. Classificador «atributo emergente nas próximas 4–8 semanas» (rótulo por limiar de crescimento) | corresponde à leitura literal de «tendência» | rótulo arbitrário; poucas séries; sem certeza de bater o sazonal ingénuo |
 | C. Só deteção de anomalias (z-score, Isolation Forest) | simples | deteta o extraordinário, não antecipa |
 | Não fazer | — | não cumpre o entregável 7 |
 
 ## Decisão e trade-off
 
-Opção A: um sinal preditivo comprovado (WAPE 0,482 → 0,412 do M0 para o M2) acima da leitura literal de «tendência». O limiar do alerta é conhecido na origem, ao contrário de um top-10% da coorte. Ao nível do atributo, o sistema mantém a deteção de subidas e quedas anómalas pelo *z*-score, que a D-03 também avaliou.
+Opção A: um sinal preditivo comprovado (WAPE 0,490 → 0,426 do M0 para o M2, com o IC de 95 % da diferença a excluir 0, em 2019 e nos cortes de 2018) acima da leitura literal de «tendência». O limiar do alerta é conhecido na origem, ao contrário de um top-10% da coorte. Ao nível do atributo, o sistema mantém a deteção de subidas e quedas anómalas pelo *z*-score, que a D-03 também avaliou.
 
 ## Consequências
 
 - **Mais fácil:**
   - alertas acionáveis por produto aos 14 dias;
   - avaliação clara: WAPE, Spearman, precisão no top-10%, precisão e cobertura dos alertas, e a antecedência equivalente medida pela D-03.
-- **Mais difícil:** a taxa de alertas varia por corte (11–28%).
+- **Mais difícil:** a taxa de alertas varia por corte (no M2, de 11,5 % a 30 %).
 - **Dívida aceite:**
-  - o limiar é calculado sobre as previsões do treino (achado H-02);
-  - a antecedência é uma média dos 4 cortes de 2019, que não são independentes, e não tem intervalo de confiança;
+  - o limiar era calculado sobre as previsões do treino dentro da amostra (achado H-02): dívida paga a 2026-12-10, com o limiar e a codificação fora da dobra;
+  - a antecedência é uma média dos 4 cortes de 2019, que não são independentes, e não tem intervalo de confiança; nos cortes de 2018, a regra sem modelo já fica à frente do M2 no top-10 % (H2 refutada), por isso a antecedência não é uma propriedade estável;
   - as subidas das cores quase não persistem (*lift* 1,2), por isso valem pouco como alerta.
 
 ## Validação
@@ -57,9 +57,22 @@ Opção A: um sinal preditivo comprovado (WAPE 0,482 → 0,412 do M0 para o M2) 
 
 | Modelo | Precisão no top-10% | Antecedência equivalente | Precisão dos alertas | Cobertura dos alertas |
 |---|---|---|---|---|
-| P_M2_TALOES | 0,530 | **17 dias** | 37,5% | 65,8% |
-| P_M3_TALOES_GT | 0,504 | 11 dias | 36,7% | 66,8% |
-| P_M0, P_M1_GT e ingénuo | 0,394; 0,355; 0,182 | 0 | 22,9%; 22,5%; 16,1% | 59,5%; 53,2%; 31,1% |
+| P_M2_TALOES | 0,506 | **14 dias** | 33,1% | 67,4% |
+| P_M3_TALOES_GT | 0,481 | 8 dias | 33,1% | 67,9% |
+| P_M0, P_M1_GT e ingénuo | 0,386; 0,363; 0,182 | 0 | 20,3%; 21,7%; 20,8% | 64,2%; 58,9%; 28,4% |
+
+Execução final de 2026-12-10. Antes da H-02: M2 0,530, 17 dias, 37,5% e 65,8%; M3 0,504, 11 dias, 36,7% e 66,8%.
+
+- **Robustez (P-06, `ml.robustez_deteccao` e `ml.robustez_leitura`):** IC de 95 % por *bootstrap* emparelhado por conglomerado (semana de lançamento), 2 000 réplicas, semente 0.
+
+| Período | Comparação | Diferença | IC 95 % | Leitura |
+|---|---|---|---|---|
+| 2019 | M2 − M0, WAPE | −0,064 | [−0,097; −0,041] | P-05 mantém-se (4 de 4 cortes) |
+| 2018 | M2 − M0, WAPE | −0,075 | [−0,102; −0,046] | H1 confirmada (3 de 4 cortes) |
+| 2018 | M2 − regra sem modelo, top-10 % | −0,051 | [−0,117; +0,022] | H2 refutada (0 de 4 cortes) |
+| 2019 | M2 − regra sem modelo, top-10 % | +0,059 | [−0,022; +0,143] | a favor do M2, sem significância |
+| 2018 | M2 − log-linear, WAPE | −0,037 | [−0,069; −0,002] | o M2 bate-a (3 de 4 cortes) |
+| 2019 | M2 − log-linear, WAPE | −0,023 | [−0,055; +0,021] | o M2 bate-a (3 de 4 cortes), sem significância |
 
 - **Persistência dos alertas por atributo** (D-03, `ml.persistencia_alertas`):
   - 72% das quedas e 47% das subidas mantêm-se nas 4 semanas seguintes;
@@ -72,20 +85,21 @@ Opção A: um sinal preditivo comprovado (WAPE 0,482 → 0,412 do M0 para o M2) 
 
 ## Como explicar ao professor
 
-Num retalhista de moda rápida, a decisão crítica é reforçar ou não um produto logo no início da sua vida. O nosso modelo olha para as primeiras duas semanas de vendas, para a distribuição pelas lojas e para os atributos, e prevê quanto o produto vai vender nas dez semanas seguintes. Se a previsão está entre as 10% mais altas do histórico, emite um alerta. Os alertas acertam em cerca de 37% dos casos e apanham dois terços dos produtos que acabam no topo, contra 10% ao acaso. Medimos também o tempo que isto poupa: ao dia 14, o modelo ordena os produtos tão bem como quem esperasse mais 17 dias de vendas.
+Num retalhista de moda rápida, a decisão crítica é reforçar ou não um produto logo no início da sua vida. O nosso modelo olha para as primeiras duas semanas de vendas, para a distribuição pelas lojas e para os atributos, e prevê quanto o produto vai vender nas dez semanas seguintes. Se a previsão está entre as 10% mais altas do histórico, emite um alerta. Os alertas acertam em cerca de 33% dos casos e apanham dois terços dos produtos que acabam no topo, contra 10% ao acaso. Medimos também o tempo que isto poupa: nos cortes de 2019, ao dia 14, o modelo ordena os produtos tão bem como quem esperasse mais 14 dias de vendas. Num período nunca usado, 2018, o ganho sobre o modelo sem talões repete-se, mas no top-10 % uma regra simples sobre os mesmos talões fica à frente, e dizemo-lo.
 
 ## Perguntas prováveis do júri
 
 - **P:** Isto é deteção de tendências ou previsão de vendas? — **R:** É deteção precoce ao nível do produto: identificar, aos 14 dias, os produtos que vão acelerar. Ao nível do atributo, o sistema deteta subidas e quedas anómalas, e esses alertas mantêm-se 3,7 a 4 vezes mais do que a taxa de base.
-- **P:** Com quanta antecedência? — **R:** O alerta sai ao dia 14 e refere-se aos dias 14 a 83. Face à alternativa sem modelo, o M2 poupa 17 dias: ao dia 14 acerta tanto como esperar até ao dia 31 e ordenar os produtos pelas vendas.
+- **P:** Com quanta antecedência? — **R:** O alerta sai ao dia 14 e refere-se aos dias 14 a 83. Face à alternativa sem modelo, nos cortes de 2019, o M2 poupa 14 dias: ao dia 14 acerta tanto como esperar até ao dia 28 e ordenar os produtos pelas vendas. Nos cortes de 2018 não poupa: a regra já fica à frente no dia 14.
 - **P:** Então o modelo não serve sem os talões? — **R:** Exato. O M0 e o M1, sem os talões D1–14, ficam abaixo de ordenar por esses talões. O valor vem dos talões, combinados com os atributos e o abastecimento.
+- **P:** A H2 foi refutada. Para que serve então o M2? — **R:** Em 2018, ordenar só pelos talões D1–14 pôs mais produtos no top-10 % real do que o M2 (0,506 contra 0,456, sem significância), e em 2019 foi o contrário. O que se repete nos dois anos, com o IC a excluir 0, é o M2 bater o M0 e ordenar melhor o sortido todo (Spearman +0,067 em 2018 e +0,089 em 2019 face à regra). O valor do M2 está na quantidade prevista e na ordenação de todos os produtos; para escolher só o topo, a regra simples é uma alternativa à altura. As hipóteses foram registadas antes de ver os resultados, e publicamos também esta.
 - **P:** Porque HistGradientBoosting? — **R:** Lida com variáveis heterogéneas e não lineares sem pré-processamento pesado, corre em CPU em segundos e foi o modelo da análise exploratória. O M0 é a referência sem talões. Com os talões D1–14 há duas referências simples: a regra sem modelo da D-03 em *k* = 0, que ordena os produtos por esses talões (precisão no top-10 % de 0,447), e, desde a auditoria final, a referência log-linear R_LOGLINEAR_D14, log1p(alvo) = *a* + *b* · log1p(talões D1–14), ajustada no treino de cada corte, que também dá WAPE (`src/analise/experiencia_robustez.py`). Antes disso não houve regressão linear.
 
 ## Gatilhos de revisão
 
-- Um novo período de avaliação independente (os cortes de 2019 não o são). Os 4 cortes de 2018 da P-06 são o primeiro: os resultados entram depois da execução final.
+- Um novo período de avaliação independente (os cortes de 2019 não o são). Os 4 cortes de 2018 da P-06 foram o primeiro (2026-12-10): H1 confirmada e H2 refutada. Se outro período confirmar que a regra sem modelo iguala o M2 no top-10 %, os alertas podem passar a usar a regra, que é mais simples de explicar.
 - Um pedido do docente para a leitura literal de «tendência» por atributo (opção B).
 
 ## Referências
 
-`src/analise/deteccao_precoce.py`; `src/analise/variaveis.py`; `src/analise/avaliacao_alertas.py`; `database/dw/13_avaliacao_alertas.sql`; `docs/fase5_analise.md` §7.4–7.5; `docs/decisoes.md` (I53, I55, I56, I73); `docs/auditoria_fase8.md` §2.8.
+`src/analise/deteccao_precoce.py`; `src/analise/variaveis.py`; `src/analise/avaliacao_alertas.py`; `database/dw/13_avaliacao_alertas.sql`; `src/analise/experiencia_robustez.py`; `docs/fase5_analise.md` §7.4–7.6; `docs/decisoes.md` (I53, I55, I56, I73); `docs/auditoria_fase8.md` §2.8.

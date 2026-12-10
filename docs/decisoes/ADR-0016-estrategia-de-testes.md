@@ -5,6 +5,8 @@
 > **Nota de 2026-11-10 (D-08):** Os testes de aceitação por fase, a estratégia inicial, ficam. Por baixo entram uma bateria unitária com dados sintéticos, uma CI no GitHub e um *hook* de pré-commit.
 
 > **Emenda de 2026-12-10 (auditoria final; TST-02):** o *hook* protegia menos do que este ADR dizia. Passou a ter modo executável no Git (corre também em Linux e macOS), a recusar `.env` e `.env.*` (exceto o `.env.example`) e a correr os unitários quando mudam dependências (`.lock`, `.txt`) ou configuração (`.yml`, `.yaml`), com testes em `tests/unitarios/test_antes_do_commit.py`. Só atua nos clones onde foi ativado (`git config core.hooksPath .githooks`) e contorna-se com `--no-verify`; a barreira comum é a CI. Por omissão, o `pytest.ini` deixa de fora os testes `lento` e `completo`, e o marcador `dados` identifica os testes que precisam dos CSV do Visuelle.
+>
+> **Contagens da execução final (2026-12-10):** 401 testes recolhidos, todos a passar. `pytest -m unitario`: 207 passed em ≈ 42 s. Bateria por omissão: 390 passed em 48 min (o único que falhou comparava a precisão dos alertas com 37,5 % fixos; foi corrigido para comparar com o cálculo da D-03 e repetido). `completo`: 5 passed em 22 min. `lento`: 6 passed em 8 min.
 
 ## Contexto
 
@@ -26,7 +28,7 @@ O plano de implementação definiu fases com critérios de aceitação. O `CLAUD
 ## Decisão e trade-off
 
 Opção B: feedback rápido e uma CI possível sem os dados, sem perder os testes de aceitação.
-- **Bateria unitária** (`pytest -m unitario`, 101 testes, ≈ 8 s): cobre as regras de cálculo, ou seja, as transformações e a qualidade (Q01–Q10), o calendário, os indicadores, as variáveis D+14, as métricas, a avaliação dos alertas, os micro-lotes, as reviews e a configuração.
+- **Bateria unitária** (`pytest -m unitario`; 101 testes e ≈ 8 s a 2026-11-10, 207 e ≈ 42 s a 2026-12-10): cobre as regras de cálculo, ou seja, as transformações e a qualidade (Q01–Q10), o calendário, os indicadores, as variáveis D+14, as métricas, a avaliação dos alertas, os micro-lotes, as reviews e a configuração; desde a auditoria final, também a escala do Google Trends, a deteção fora da dobra, a experiência de robustez e as falhas do ETL.
 - **CI e *hook*:**
   - a CI corre o `ruff` e essa bateria em cada PR e em cada *push* para o `main`;
   - o *hook* corre-a antes de cada commit com código, e recusa ficheiros com mais de 5 MB e caminhos de dados.
@@ -47,26 +49,26 @@ Opção B: feedback rápido e uma CI possível sem os dados, sem perder os teste
 - **Dívida aceite:**
   - a cobertura de código não é medida;
   - a CI não corre os testes de integração (precisam das bases e dos dados);
-  - os testes de aceitação continuam a demorar ≈ 35 min e correm à mão;
+  - os testes de aceitação continuam a demorar ≈ 35 min (48 min a 2026-12-10) e correm à mão;
   - as regras de estilo do `ruff` (E731, E741) ficam desligadas.
 
 ## Validação
 
-- **Bateria unitária:** `pytest -m unitario` dá 101 passed em ≈ 8 s. Inclui os 49 de `tests/unitarios/` (métricas, transformações, dimensões e Google Trends, indicadores e variáveis, *hook*) e os testes puros já existentes, agora marcados (configuração, Google Trends, D-03, Fase 9, Fase 10).
+- **Bateria unitária:** `pytest -m unitario` dava 101 passed em ≈ 8 s a 2026-11-10; a 2026-12-10 dá 207 passed em ≈ 42 s. Inclui os 49 de `tests/unitarios/` (métricas, transformações, dimensões e Google Trends, indicadores e variáveis, *hook*) e os testes puros já existentes, agora marcados (configuração, Google Trends, D-03, Fase 9, Fase 10).
 - **`ruff check src tests`:** sem erros. Corrigiu 6 importações por usar, uma *f-string* sem variáveis e uma variável por usar no ETL.
 - **CI:** os passos foram corridos à mão num clone novo sem `.env` e passaram. O resultado no GitHub está no PR da D-08.
 - ***Hook*:** recusou um ficheiro de 6 MB num clone de teste e aceitou um commit normal, e correu nos commits da própria D-08.
 
 ## Como explicar ao professor
 
-Os testes têm três níveis. Na base, cerca de cem testes unitários verificam as regras de cálculo com exemplos pequenos, feitos à mão, e correm em segundos. Acima, os testes de aceitação de cada fase correm sobre os dados reais e verificam o que importa no sistema: que nada se perde entre a origem e o DW, que repetir uma carga não muda nada e que os modelos não usam informação do futuro. Os testes unitários correm automaticamente no GitHub em cada pull request e, nos clones onde o hook de pré-commit foi ativado, antes de cada commit. O hook também recusa ficheiros grandes, caminhos de dados brutos e ficheiros `.env`, mas é uma barreira local, que se contorna com `--no-verify`: a barreira comum a todos é a CI.
+Os testes têm três níveis. Na base, cerca de duzentos testes unitários verificam as regras de cálculo com exemplos pequenos, feitos à mão, e correm em menos de um minuto. Acima, os testes de aceitação de cada fase correm sobre os dados reais e verificam o que importa no sistema: que nada se perde entre a origem e o DW, que repetir uma carga não muda nada e que os modelos não usam informação do futuro. Os testes unitários correm automaticamente no GitHub em cada pull request e, nos clones onde o hook de pré-commit foi ativado, antes de cada commit. O hook também recusa ficheiros grandes, caminhos de dados brutos e ficheiros `.env`, mas é uma barreira local, que se contorna com `--no-verify`: a barreira comum a todos é a CI.
 
 ## Perguntas prováveis do júri
 
 - **P:** Quanto tempo demora a bateria? — **R:**
-  - a unitária, ≈ 8 s, e corre na CI e antes de cada commit;
-  - a de aceitação, ≈ 35 min, e precisa das bases e dos dados;
-  - as longas, mais ≈ 30 min.
+  - a unitária, ≈ 42 s (207 testes a 2026-12-10), e corre na CI e antes de cada commit;
+  - a de aceitação, ≈ 48 min (390 testes), e precisa das bases e dos dados;
+  - as longas, mais ≈ 30 min (5 `completo` e 6 `lento`).
 - **P:** Os testes dependem dos dados reais? — **R:** Os de aceitação sim, e por isso não correm na CI. Os unitários usam dados sintéticos e correm em qualquer máquina.
 - **P:** Que testes provam a ausência de fuga? — **R:**
   - os de perturbação das Fases 5 e 6, que alteram dados posteriores à origem e verificam que nada muda;

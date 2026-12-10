@@ -57,11 +57,22 @@ Opção A, aplicada em `variaveis._gt_por_semana` com `fator_escala_gt` (`src/an
 
   Antes da correção, os 3 testes do oráculo, das semanas posteriores e da escala constante falhavam (3 failed, 4 passed); depois, passam todos.
 - `tests/test_fase5_analise.py::test_escala_do_gt_igual_a_de_uma_descarga_na_origem` (integração, dados reais): para os produtos com origem até 2019-01-07, as variáveis com o GT do DW são iguais às de uma descarga feita a 2019-01-07.
-- Execução «só GT» (Bloco 2): o P_M0, o P_M2_TALOES e o P_INGENUO_CAT ficam iguais aos da versão anterior.
+- **Execução «só GT» (2026-12-10), só com esta correção:**
+  - o P_M0, o P_M2_TALOES e o P_INGENUO_CAT ficaram iguais bit a bit à versão anterior (previsões, percentis e classes dos 1 887 produtos);
+  - a previsão por atributo também: 126 comparações, diferença máxima 0;
+  - mudaram as 1 887 previsões do P_M1_GT e do P_M3_TALOES_GT (a classe de alerta mudou em 168 e 66 produtos).
+
+| Modelo (médias dos 4 cortes de 2019) | WAPE antes → só GT → final | Spearman | top-10 % |
+|---|---|---|---|
+| P_M1_GT | 0,466 → 0,460 → 0,472 | 0,550 → 0,556 → 0,550 | 0,355 → 0,363 → 0,363 |
+| P_M3_TALOES_GT | 0,417 → 0,430 → 0,431 | 0,654 → 0,649 → 0,647 | 0,504 → 0,459 → 0,481 |
+
+  A escala com o futuro favorecia o M3. A coluna «final» junta a H-02 (ADR-0010).
+- **Leitura pré-registada (P-04), com o IC da P-06 na execução final:** **sem ganho consistente** do Google Trends no produto. O M1 só bate o M0 na WAPE (−0,018 [IC 95 %: −0,036; −0,002]; Spearman −0,002 [−0,025; +0,017]; top-10 % −0,023 [−0,101; +0,032]), 1 de 3 métricas; o M3 não bate o M2 em nenhuma (WAPE +0,005 [−0,009; +0,019]).
 
 ## Como explicar ao professor
 
-O Google Trends dá cada termo numa escala de 0 a 100, em que 100 é o máximo da janela pedida. Como os dados foram descarregados de uma vez até dezembro de 2019, um valor de 2017 já trazia a informação de que o pico do termo seria em 2019: era uma fuga de informação pela escala, que a auditoria final encontrou. Corrigimo-la reescalando, em cada origem, cada termo ao máximo das semanas já terminadas, o que equivale a uma descarga feita nesse dia. A previsão por atributo não muda, porque já padronizava cada termo; os modelos do produto com Google Trends foram reavaliados, e os números novos substituem os antigos.
+O Google Trends dá cada termo numa escala de 0 a 100, em que 100 é o máximo da janela pedida. Como os dados foram descarregados de uma vez até dezembro de 2019, um valor de 2017 já trazia a informação de que o pico do termo seria em 2019: era uma fuga de informação pela escala, que a auditoria final encontrou. Corrigimo-la reescalando, em cada origem, cada termo ao máximo das semanas já terminadas, o que equivale a uma descarga feita nesse dia. A previsão por atributo não muda, porque já padronizava cada termo; os modelos do produto com Google Trends foram reavaliados, e os números novos substituem os antigos. A conclusão não mudou: o Google Trends não melhora a deteção de forma consistente.
 
 ## Perguntas prováveis do júri
 
@@ -69,6 +80,7 @@ O Google Trends dá cada termo numa escala de 0 a 100, em que 100 é o máximo d
 - **P:** Porque não descarregaram de novo os dados? — **R:** O Google Trends não devolve hoje a mesma série que devolvia em 2019: a amostragem muda e não há pedidos retroativos. O reescalamento é exato em relação a uma descarga com início fixo, exceto no arredondamento.
 - **P:** Os resultados da previsão por atributo também tinham fuga? — **R:** Não: o sinal era padronizado por termo com dados anteriores a 2019, e uma escala constante por termo cancela-se. Há um teste que o prova.
 - **P:** E o índice que aparece no dashboard? — **R:** É a cópia fiel da fonte, para análise descritiva; os modelos do produto usam a escala reescalada.
+- **P:** Quanto mudaram os resultados? — **R:** Só no M1 e no M3. O M3 piorou (WAPE 0,417 → 0,430, top-10 % 0,504 → 0,459), porque a escala com o futuro o favorecia. O M0, o M2, o ingénuo e a previsão por atributo ficaram iguais bit a bit. A conclusão mantém-se: com o IC, o Google Trends não dá ganho consistente.
 
 ## Gatilhos de revisão
 

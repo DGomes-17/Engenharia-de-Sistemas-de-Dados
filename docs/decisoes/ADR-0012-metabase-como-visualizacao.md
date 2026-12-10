@@ -28,11 +28,19 @@ Opção A: dashboards reprodutíveis e seguros para perfis de negócio, acima de
 
 - **Mais fácil:** reconstruir os 6 dashboards (43 cartões) num computador novo (verificado pela auditoria: 12/12); mostrar avisos de validade fixos.
 - **Mais difícil:** demonstrar perfis distintos (só existe o administrador, achado B-05); vista por loja inexistente (achado I-01). Ambos foram resolvidos pela D-12 (ADR-0020).
-- **Dívida aceite:** interface em português do Brasil (não existe pt-PT na v0.58).
+- **Dívida aceite:**
+  - interface em português do Brasil (não existe pt-PT na v0.58);
+  - sem `METABASE_ENCRYPTION_KEY` no `.env`, as credenciais da ligação ao DW ficam por cifrar na base de metadados (`metabase_app`). A variável passou a existir a 2026-12-10 (MB-16): fora do ambiente local, deve ser definida antes do 1.º arranque e nunca mudada, ou o Metabase deixa de ler a ligação.
 
 ## Validação
 
 `src/utils/verificar_fase7.py` 12/12; `tests/test_fase7_metabase.py` 32 passaram; tempos SQL dos cartões p95 ≤ 251 ms (auditoria). São os valores da aceitação, antes da D-12; depois dela, o `verificar_fase7` tem 13 verificações, incluindo a dos perfis.
+
+**Execução final (2026-12-10):**
+- `python -m src.metabase.provisionar`: 459 s, 7 dashboards e 47 cartões, todos com dados, nada arquivado; `verificar_fase7` 13/13;
+- `python -m src.metabase.provisionar --demo`: 111 s, 8 cartões com dados;
+- chave de cifra (MB-16): com a chave definida, o Metabase arrancou com a cifra ativa (numa instância descartável); com a chave vazia, arranca sem cifra, como antes, e o `verificar_fase7` passa 13/13;
+- `tests/test_fase7_metabase.py`: a precisão dos alertas, os produtos sinalizados e a cobertura do dashboard 2 passaram a ser comparados com o cálculo da D-03 (`ml.antecedencia_deteccao`) e com o facto, em vez de números fixos.
 
 ## Como explicar ao professor
 
