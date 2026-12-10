@@ -2,6 +2,8 @@
 
 **Estado:** Aceite · **Data:** 2026-11-09 · **Decisor:** Diogo Borges (responsável único pelo trabalho restante desde 2026-11-09) · **Origem:** proposta P-01 em `docs/ideias.md`, decisão D-01a da auditoria inicial (aprovada pelo grupo a 2026-11-08)
 
+> **Emenda de 2026-12-10 (auditoria final; LING-04, DOC-12, MB-11):** a validação da correspondência deixa de se dizer «verificada à mão» (23 itens marcados por um membro do grupo e 77 por um modelo de linguagem); os rascunhos ADR-R-0003 e ADR-R-0018 já foram aceites como ADR-0003 e ADR-0018. A P-07 (`docs/ideias.md`) corrigiu falsos negativos no filtro de vestuário e na correspondência (`src/etl/transforms/transform_reviews.py`); as contagens e a experiência da Fase 9 são refeitas na execução final.
+
 ## Contexto
 
 - Todas as fontes integradas são estruturadas: CSV do Visuelle 2.0 e Google Trends (achado C2b-01 da auditoria). O enunciado descreve o desafio como a «diversidade estrutural — estruturados, semiestruturados e não estruturados», dá como exemplo de fonte adicional «opiniões de clientes sobre produtos» e pede, no entregável 5, os tipos de sistemas de dados adequados. A hipótese H8 do `CLAUDE.md` (NoSQL para JSON e texto) estava por implementar.
@@ -71,7 +73,7 @@ Na comparação feita a 2026-11-09, o JSONB (opção B) foi identificado como a 
 
 **Pressupostos documentados:** a ligação ao catálogo da ZAZA é só por atributo; as reviews medem a opinião online sobre o atributo, não a procura dos clientes da ZAZA, e usam-se como sinal relativo (variação no tempo), nunca em totais; licença não declarada pelos autores, por isso uso académico, citação e nenhuma redistribuição.
 
-**Relação com outros ADR:** substitui, nesta parte, os rascunhos retroativos ADR-R-0003 (só fontes estruturadas; reviews excluídas) e ADR-R-0018 (NoSQL excluído), que têm de ser revistos antes de serem aceites.
+**Relação com outros ADR:** substituiu, nesta parte, os rascunhos retroativos ADR-R-0003 (só fontes estruturadas; reviews excluídas) e ADR-R-0018 (NoSQL excluído), que foram revistos e aceites a 2026-11-11 como ADR-0003 e ADR-0018.
 
 ## Validação
 
@@ -80,7 +82,7 @@ Na comparação feita a 2026-11-09, o JSONB (opção B) foi identificado como a 
 - **Idempotência:** segunda carga com 0 documentos inseridos ou modificados no MongoDB e 0 linhas alteradas no DW.
 - **Anti-fuga:** reviews da semana em curso não entram no facto.
 - **Recursos:** tempo da carga completa e memória máxima do contentor MongoDB (`docker stats`), comparados com os valores da auditoria.
-- **Correspondência:** 100 correspondências atributo × produto verificadas à mão. Feito a 10/11/2026, com 23 itens marcados à mão e 77 por um modelo de linguagem: ver «Resultados medidos».
+- **Correspondência:** amostra de 100 correspondências atributo × produto, 23 marcadas por um membro do grupo e 77 por um modelo de linguagem, com justificação. Feito a 10/11/2026: ver «Resultados medidos».
 - **Valor:** comparação emparelhada com o mesmo esquema do Google Trends (`src/analise/previsao.py`, modelo `A_GT`), com intervalos de confiança; o resultado é reportado, mesmo que o ganho seja nulo.
 
 ## Como explicar ao professor

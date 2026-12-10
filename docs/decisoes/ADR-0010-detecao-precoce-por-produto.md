@@ -20,6 +20,8 @@
 >
 > Os números desta página são os da versão anterior. Os novos substituem-nos depois da reexecução, segundo a regra de leitura pré-registada na P-05.
 
+> **Emenda de 2026-12-10 (auditoria final; ML-04, P-06):** a resposta do júri sobre o HistGradientBoosting dizia que «a regressão linear foi a referência implícita pelo M0», mas o M0 também é um HistGradientBoosting e não havia regressão linear no código; foi corrigida. A P-06 (`docs/ideias.md`) acrescenta, numa experiência isolada (`src/analise/experiencia_robustez.py`, tabelas `ml.robustez_deteccao` e `ml.robustez_leitura`), os 4 cortes de 2018 (variante `retroativo_2018`), a referência log-linear R_LOGLINEAR_D14 e IC de 95 % por bootstrap por conglomerado (semana de lançamento), com as regras de leitura pré-registadas. Os números entram depois da execução final.
+
 ## Contexto
 
 O entregável 7 pede modelos de aprendizagem máquina para a deteção precoce de tendências de aquisição. No Visuelle cada produto vende cerca de 12 semanas; a análise exploratória mostrou que as vendas dos primeiros 14 dias melhoram muito a previsão do resto do ciclo, e que o Google Trends não ajuda.
@@ -77,11 +79,11 @@ Num retalhista de moda rápida, a decisão crítica é reforçar ou não um prod
 - **P:** Isto é deteção de tendências ou previsão de vendas? — **R:** É deteção precoce ao nível do produto: identificar, aos 14 dias, os produtos que vão acelerar. Ao nível do atributo, o sistema deteta subidas e quedas anómalas, e esses alertas mantêm-se 3,7 a 4 vezes mais do que a taxa de base.
 - **P:** Com quanta antecedência? — **R:** O alerta sai ao dia 14 e refere-se aos dias 14 a 83. Face à alternativa sem modelo, o M2 poupa 17 dias: ao dia 14 acerta tanto como esperar até ao dia 31 e ordenar os produtos pelas vendas.
 - **P:** Então o modelo não serve sem os talões? — **R:** Exato. O M0 e o M1, sem os talões D1–14, ficam abaixo de ordenar por esses talões. O valor vem dos talões, combinados com os atributos e o abastecimento.
-- **P:** Porque HistGradientBoosting? — **R:** Lida com variáveis heterogéneas e não lineares sem pré-processamento pesado, corre em CPU em segundos e foi o modelo da análise exploratória; a regressão linear foi a referência implícita pelo M0.
+- **P:** Porque HistGradientBoosting? — **R:** Lida com variáveis heterogéneas e não lineares sem pré-processamento pesado, corre em CPU em segundos e foi o modelo da análise exploratória. O M0 é a referência sem talões. Com os talões D1–14 há duas referências simples: a regra sem modelo da D-03 em *k* = 0, que ordena os produtos por esses talões (precisão no top-10 % de 0,447), e, desde a auditoria final, a referência log-linear R_LOGLINEAR_D14, log1p(alvo) = *a* + *b* · log1p(talões D1–14), ajustada no treino de cada corte, que também dá WAPE (`src/analise/experiencia_robustez.py`). Antes disso não houve regressão linear.
 
 ## Gatilhos de revisão
 
-- Um novo período de avaliação independente (os cortes de 2019 não o são).
+- Um novo período de avaliação independente (os cortes de 2019 não o são). Os 4 cortes de 2018 da P-06 são o primeiro: os resultados entram depois da execução final.
 - Um pedido do docente para a leitura literal de «tendência» por atributo (opção B).
 
 ## Referências

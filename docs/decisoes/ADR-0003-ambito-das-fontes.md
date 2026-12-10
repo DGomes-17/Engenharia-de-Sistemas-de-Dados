@@ -4,6 +4,8 @@
 
 > **Nota de 2026-11-11:** O rascunho descrevia o estado inicial (opção A: só fontes estruturadas). A D-01a acrescentou as reviews da Amazon (opção C, ADR-0019, Fase 9). A D-01b, que deixava as imagens para depois de 29/11 se houvesse capacidade, fica fechada como «não fazer». A decisão passa a ser A + C.
 
+> **Emenda de 2026-12-10 (auditoria final; LING-04):** a resposta «Como explicar ao professor» dizia «amostra validada à mão»; passa a dizer quem marcou a amostra (23 itens por um membro do grupo e 77 por um modelo de linguagem), como o ADR-0019 e as notas da apresentação.
+
 ## Contexto
 
 O enunciado descreve dados «estruturados, semiestruturados e não estruturados» e exige, no mínimo, vendas históricas e uma fonte adicional de natureza distinta. O Visuelle 2.0 traz, além das vendas, imagens dos produtos (não estruturadas), meteorologia, Google Trends e os ficheiros `stfore` (as partições do protocolo SO-fore dos autores). As reviews da Amazon (Amazon Reviews 2023, categoria Amazon_Fashion) são uma fonte externa em JSON Lines, com campos variáveis e aninhados e com texto livre. Os testes exploratórios concluíram que a meteorologia e o Google Trends não acrescentam valor preditivo. A auditoria (achado C2b-01) registou que todas as fontes integradas eram estruturadas.
@@ -57,7 +59,7 @@ O trade-off foi trocar a variedade máxima (as imagens) por uma fonte real, com 
 
 ## Como explicar ao professor
 
-Integrámos as fontes que respondem ao problema e que conseguimos ligar com um pressuposto explícito. As vendas, as reposições e os descontos da Nuna Lie e o Google Trends são estruturados; as reviews de moda da Amazon são documentos JSON semiestruturados, guardados em MongoDB. O texto livre dos produtos é a parte não estruturada: procuramos nele os termos de cada categoria, cor e tecido, com 96 % de precisão numa amostra validada à mão. A meteorologia ficou de fora porque não acrescentou nada nos testes. As imagens também ficaram de fora: transformá-las em variáveis custava tempo que preferimos dar ao relatório e à defesa, para um valor incerto, e o caminho de cada imagem fica guardado para uma extensão futura.
+Integrámos as fontes que respondem ao problema e que conseguimos ligar com um pressuposto explícito. As vendas, as reposições e os descontos da Nuna Lie e o Google Trends são estruturados; as reviews de moda da Amazon são documentos JSON semiestruturados, guardados em MongoDB. O texto livre dos produtos é a parte não estruturada: procuramos nele os termos de cada categoria, cor e tecido, com 96 % de precisão numa amostra de 100 correspondências, 23 marcadas por um membro do grupo e 77 por um modelo de linguagem, com justificação. A meteorologia ficou de fora porque não acrescentou nada nos testes. As imagens também ficaram de fora: transformá-las em variáveis custava tempo que preferimos dar ao relatório e à defesa, para um valor incerto, e o caminho de cada imagem fica guardado para uma extensão futura.
 
 ## Perguntas prováveis do júri
 

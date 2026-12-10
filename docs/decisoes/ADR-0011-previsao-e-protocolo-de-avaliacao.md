@@ -4,6 +4,8 @@
 
 > **Nota de 2026-11-10 (D-09):** A avaliação passou a incluir o sMAPE e o RMSE, nos dois níveis (`database/dw/14_metricas_smape_rmse.sql`). As métricas que já existiam não mudaram. Os resultados estão em «Validação».
 
+> **Emenda de 2026-12-10 (auditoria final; LING-14):** as duas obras citadas passam a ter a entrada completa em APA 7 nas «Referências»; Hyndman e Athanasopoulos (2021) não tinha entrada em lado nenhum.
+
 ## Contexto
 
 O enunciado pede séries temporais para prever a procura de produtos ou categorias e avaliação com métricas apropriadas. As séries por atributo (categoria, cor, tecido) são contínuas mas curtas: cerca de 3 ciclos anuais. O `CLAUDE.md` §7 lista cinco métricas para a previsão: MAE, RMSE, WAPE, sMAPE e MASE. Até à D-09 faltavam duas (achado C1-08).
@@ -100,4 +102,8 @@ Comparámos todos os modelos contra a referência mais difícil de bater em moda
 
 ## Referências
 
-`src/analise/previsao.py`; `src/analise/avaliacao.py`; `src/analise/deteccao_precoce.py` (`smape`, `rmse`); `database/dw/10_vistas.sql`; `database/dw/14_metricas_smape_rmse.sql`; `tests/unitarios/test_metricas.py`; `docs/decisoes.md` (I59–I65); Hyndman e Athanasopoulos (2021); Hyndman e Koehler (2006).
+`src/analise/previsao.py`; `src/analise/avaliacao.py`; `src/analise/deteccao_precoce.py` (`smape`, `rmse`); `database/dw/10_vistas.sql`; `database/dw/14_metricas_smape_rmse.sql`; `tests/unitarios/test_metricas.py`; `docs/decisoes.md` (I59–I65).
+
+Hyndman, R. J., & Athanasopoulos, G. (2021). *Forecasting: Principles and practice* (3.ª ed.). OTexts. https://otexts.com/fpp3/
+
+Hyndman, R. J., & Koehler, A. B. (2006). Another look at measures of forecast accuracy. *International Journal of Forecasting*, *22*(4), 679–688. https://doi.org/10.1016/j.ijforecast.2006.03.001

@@ -2,7 +2,9 @@
 
 **Estado:** Aceite a 2026-11-10 por Diogo Borges (rascunho retroativo da auditoria de 2026-11-08) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como I13, I18, I29, I37, I43, I44)
 
-> **Nota de 2026-11-10 (Fase 9):** O catálogo passou a Q01–Q13 com a Fase 9 (ADR-0019), com a mesma quarentena: Q11, review repetida no ficheiro (sinalizar); Q12, review sem metadados do produto (rejeitar); Q13, nota fora de [1, 5] (rejeitar).
+> **Nota de 2026-11-10 (Fase 9):** O catálogo passou a Q01–Q13 com a Fase 9 (ADR-0019), com a mesma quarentena: Q11, review repetida no ficheiro (sinalizar); Q12, review sem metadados do produto (rejeitar); Q13, nota fora de {1, 2, 3, 4, 5} (rejeitar).
+
+> **Emenda de 2026-12-10 (auditoria final; ETL-12):** a Q13 rejeita as notas fora do conjunto {1, 2, 3, 4, 5} (`12_reviews.sql`, `transform_reviews.py`), e não fora do intervalo [1, 5]: uma nota 3,5 seria rejeitada. O texto da Q01 no catálogo citava um indicador inexistente (`valor_negativo`); `database/dw/16_robustez_e_correcoes.sql` corrige-o para `unidades_negativas`.
 
 ## Contexto
 

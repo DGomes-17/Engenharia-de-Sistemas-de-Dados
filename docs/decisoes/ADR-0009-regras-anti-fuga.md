@@ -2,6 +2,8 @@
 
 **Estado:** Aceite a 2026-11-10 por Diogo Borges (rascunho retroativo da auditoria de 2026-11-08) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como C1, D7, I21, I23, I54, I61, I62)
 
+> **Emenda de 2026-12-10 (auditoria final; DOC-10, ML-06):** as referências ao código citavam números de linha que mudaram com a D-09 e com a auditoria final; passam a citar as funções. A H-02 (ADR-0010) estendeu a regra a dentro do treino: a codificação dos atributos e o limiar do alerta saem de dobras que não contêm o próprio produto. A escala do Google Trends também passou a usar só as semanas terminadas (ADR-0021).
+
 ## Contexto
 
 Indicadores e modelos são avaliados com origem móvel. Qualquer informação posterior à origem (dados futuros, estatísticas do período de teste, normalizações globais, seleção dependente do resultado) torna os resultados otimistas e inválidos.
@@ -45,4 +47,4 @@ Novas variáveis ou fontes; novo período de avaliação.
 
 ## Referências
 
-`docs/decisoes.md` (C1, D7, I21, I53, I54, I61, I62, I65); `src/analise/variaveis.py:10-14`; `src/analise/previsao.py:8-9,85-88`; `src/analise/deteccao_precoce.py:48-55,80`; `tests/test_fase5_analise.py`; `tests/test_fase6_previsao.py`.
+`docs/decisoes.md` (C1, D7, I21, I53, I54, I61, I62, I65); `src/analise/variaveis.py` (docstring e `variaveis_d14`); `src/analise/previsao.py` (docstring e `tabela_origens`: padronização só com o período de treino); `src/analise/deteccao_precoce.py` (`treino_e_teste`, `_codificar`, `previsoes_fora_da_dobra` e `previsoes_por_corte`); `tests/test_fase5_analise.py`; `tests/test_fase6_previsao.py`.

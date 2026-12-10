@@ -4,6 +4,8 @@
 
 > **Nota de 2026-11-10 (D-08):** Os testes de aceitação por fase, a estratégia inicial, ficam. Por baixo entram uma bateria unitária com dados sintéticos, uma CI no GitHub e um *hook* de pré-commit.
 
+> **Emenda de 2026-12-10 (auditoria final; TST-02):** o *hook* protegia menos do que este ADR dizia. Passou a ter modo executável no Git (corre também em Linux e macOS), a recusar `.env` e `.env.*` (exceto o `.env.example`) e a correr os unitários quando mudam dependências (`.lock`, `.txt`) ou configuração (`.yml`, `.yaml`), com testes em `tests/unitarios/test_antes_do_commit.py`. Só atua nos clones onde foi ativado (`git config core.hooksPath .githooks`) e contorna-se com `--no-verify`; a barreira comum é a CI. Por omissão, o `pytest.ini` deixa de fora os testes `lento` e `completo`, e o marcador `dados` identifica os testes que precisam dos CSV do Visuelle.
+
 ## Contexto
 
 O plano de implementação definiu fases com critérios de aceitação. O `CLAUDE.md` §4.2 pede também testes unitários com fixtures pequenas e um *hook* antes de cada commit. A auditoria verificou três coisas:
@@ -57,7 +59,7 @@ Opção B: feedback rápido e uma CI possível sem os dados, sem perder os teste
 
 ## Como explicar ao professor
 
-Os testes têm três níveis. Na base, cerca de cem testes unitários verificam as regras de cálculo com exemplos pequenos, feitos à mão, e correm em segundos. Acima, os testes de aceitação de cada fase correm sobre os dados reais e verificam o que importa no sistema: que nada se perde entre a origem e o DW, que repetir uma carga não muda nada e que os modelos não usam informação do futuro. Os testes unitários correm automaticamente no GitHub em cada pull request e antes de cada commit; o mesmo controlo impede que entrem no Git ficheiros grandes ou dados brutos.
+Os testes têm três níveis. Na base, cerca de cem testes unitários verificam as regras de cálculo com exemplos pequenos, feitos à mão, e correm em segundos. Acima, os testes de aceitação de cada fase correm sobre os dados reais e verificam o que importa no sistema: que nada se perde entre a origem e o DW, que repetir uma carga não muda nada e que os modelos não usam informação do futuro. Os testes unitários correm automaticamente no GitHub em cada pull request e, nos clones onde o hook de pré-commit foi ativado, antes de cada commit. O hook também recusa ficheiros grandes, caminhos de dados brutos e ficheiros `.env`, mas é uma barreira local, que se contorna com `--no-verify`: a barreira comum a todos é a CI.
 
 ## Perguntas prováveis do júri
 

@@ -4,6 +4,8 @@
 
 > **Nota de 2026-11-10 (Fase 9):** As reviews da Amazon (Fase 9) ficam fora dos dashboards: a experiência mostrou que não melhoram a previsão, e um cartão no dashboard de decisão sugeria um uso que não têm (decisão de 2026-11-09; ADR-0019). O Metabase continua a ler só o DW.
 
+> **Emenda de 2026-12-10 (auditoria final; DOC-08, MB-07):** este ADR não tinha sido revisto depois da D-12 ([ADR-0020](ADR-0020-vista-loja-e-perfis-metabase.md), 2026-11-10), que resolveu os dois pontos de «Mais difícil». Estado atual: 7 dashboards e 47 cartões; o papel `metabase_leitura` lê 15 objetos (os 14 e a `dw.vw_loja_semana`); há um grupo e uma conta de demonstração por perfil. «Validação» mantém os valores da aceitação, com a nota do que mudou; «Como explicar ao professor», as respostas do júri e os gatilhos foram atualizados. A D-05 (pgAdmin desktop para inspeção, ligação no README) fica referida na «Decisão».
+
 ## Contexto
 
 O entregável 7 pede um sistema de visualização e análise para os perfis de utilização. A base recomendada nas aulas é Docker + PostgreSQL + pgAdmin 4; o pgAdmin é uma ferramenta de administração, não de dashboards.
@@ -20,31 +22,31 @@ O entregável 7 pede um sistema de visualização e análise para os perfis de u
 
 ## Decisão e trade-off
 
-Opção A: dashboards reprodutíveis e seguros para perfis de negócio, acima de leveza e de alinhamento literal com a ferramenta das aulas. O pgAdmin continua útil para inspecionar as bases (ligação documentada no relatório da auditoria).
+Opção A: dashboards reprodutíveis e seguros para perfis de negócio, acima de leveza e de alinhamento literal com a ferramenta das aulas. O pgAdmin continua útil para inspecionar as bases (decisão D-05: ligação do pgAdmin desktop documentada no README).
 
 ## Consequências
 
 - **Mais fácil:** reconstruir os 6 dashboards (43 cartões) num computador novo (verificado pela auditoria: 12/12); mostrar avisos de validade fixos.
-- **Mais difícil:** demonstrar perfis distintos (só existe o administrador, achado B-05); vista por loja inexistente (achado I-01).
+- **Mais difícil:** demonstrar perfis distintos (só existe o administrador, achado B-05); vista por loja inexistente (achado I-01). Ambos foram resolvidos pela D-12 (ADR-0020).
 - **Dívida aceite:** interface em português do Brasil (não existe pt-PT na v0.58).
 
 ## Validação
 
-`src/utils/verificar_fase7.py` 12/12; `tests/test_fase7_metabase.py` 32 passaram; tempos SQL dos cartões p95 ≤ 251 ms (auditoria).
+`src/utils/verificar_fase7.py` 12/12; `tests/test_fase7_metabase.py` 32 passaram; tempos SQL dos cartões p95 ≤ 251 ms (auditoria). São os valores da aceitação, antes da D-12; depois dela, o `verificar_fase7` tem 13 verificações, incluindo a dos perfis.
 
 ## Como explicar ao professor
 
-O pgAdmin serve para administrar a base; para os gestores precisávamos de dashboards. Escolhemos o Metabase porque corre num contentor, liga-se ao PostgreSQL e tem uma API, o que nos permitiu criar os seis dashboards por código, em vez de os desenhar à mão. O Metabase só consegue ler 14 objetos agregados do DW: não vê talões nem identificadores de clientes.
+O pgAdmin serve para administrar a base; para os gestores precisávamos de dashboards. Escolhemos o Metabase porque corre num contentor, liga-se ao PostgreSQL e tem uma API, o que nos permitiu criar os sete dashboards por código, em vez de os desenhar à mão. O Metabase só consegue ler 15 objetos agregados do DW: não vê talões nem identificadores de clientes. Cada perfil de utilizador tem um grupo e uma conta, e só vê os dashboards de que precisa (ADR-0020).
 
 ## Perguntas prováveis do júri
 
 - **P:** Porque não pgAdmin, como nas aulas? — **R:** Usamos o pgAdmin para inspecionar as bases; o Metabase serve os utilizadores de negócio, que não escrevem SQL.
 - **P:** Se apagarem o Metabase, perdem os dashboards? — **R:** Não: estão em `src/metabase/dashboards.py` e `database/queries/`; o script recria-os.
-- **P:** Que dados vê o Metabase? — **R:** Só 14 objetos agregados, com um papel só de leitura; o acesso a talões é recusado e isso é testado.
+- **P:** Que dados vê o Metabase? — **R:** Só 15 objetos agregados (incluindo a vista por loja e semana, sem clientes), com um papel só de leitura; o acesso a talões é recusado e isso é testado.
 
 ## Gatilhos de revisão
 
-Necessidade de grupos por perfil, alertas por e-mail ou vista por loja; problemas de memória na máquina de demonstração.
+Necessidade de alertas por e-mail; problemas de memória na máquina de demonstração. (Os grupos por perfil e a vista por loja foram feitos na D-12.)
 
 ## Referências
 

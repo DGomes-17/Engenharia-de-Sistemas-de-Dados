@@ -4,6 +4,8 @@
 
 > **Nota de 2026-11-11:** O rascunho mantinha os binários do relatório no Git (opção C), sem decisão explícita. A D-06 escolheu a opção D, feita a 2026-11-10: o PDF e o DOCX saíram do índice e estão na *release* `v0.1-relatorio-provisorio`. A D-08 juntou o *hook* de pré-commit, que impede a entrada de dados e de ficheiros grandes.
 
+> **Emenda de 2026-12-10 (auditoria final; LING-06):** «anonimizados» passa a «pseudonimizados», como no cap. 2 e no Anexo A do relatório: o identificador do cliente é um pseudónimo, não uma anonimização completa (RGPD, considerando 26).
+
 ## Contexto
 
 O Visuelle 2.0 é distribuído para investigação, através de um formulário, sem licença explícita de redistribuição. O Amazon Reviews 2023 é público, mas também não é nosso. O `CLAUDE.md` proíbe versionar dados brutos, mesmo no histórico. Os CSV do Visuelle ocupam ≈ 155 MB e os dois ficheiros da Amazon ≈ 517 MB comprimidos. O relatório provisório (PDF e DOCX, ≈ 21 MB) estava versionado, e cada regeneração acrescentaria dezenas de MB incompressíveis ao histórico.
@@ -61,7 +63,7 @@ Os dados do Visuelle são distribuídos só para investigação e os da Amazon t
 - **P:** Porque não apagaram os binários antigos do histórico?
   - **R:** Reescrever o histórico obriga a um *push* forçado e a refazer todos os clones, para ganhar pouco: o pacote tem 31,7 MiB.
 - **P:** Há dados pessoais no repositório?
-  - **R:** Não há dados brutos: só resultados agregados e os manifestos. A única exceção é a lista fechada de 3 identificadores anonimizados de clientes anómalos, no código do ETL (ADR-0013).
+  - **R:** Não há dados brutos: só resultados agregados e os manifestos. A única exceção é a lista fechada de 3 identificadores pseudonimizados de clientes anómalos, no código do ETL (ADR-0013).
 
 ## Gatilhos de revisão
 

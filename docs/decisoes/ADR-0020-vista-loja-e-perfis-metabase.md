@@ -2,6 +2,8 @@
 
 **Estado:** Aceite a 2026-11-10 por Diogo Borges (decisão D-12 da auditoria, aprovada pelo grupo a 2026-11-08; implementação aprovada no plano de 2026-11-10) · **Decisores:** Diogo Borges
 
+> **Emenda de 2026-12-10 (auditoria final; LING-06):** «clientes anonimizados» passa a «identificador pseudonimizado», como no cap. 2 e no Anexo A do relatório.
+
 ## Contexto
 
 A auditoria encontrou duas lacunas na visualização:
@@ -10,7 +12,7 @@ A auditoria encontrou duas lacunas na visualização:
 
 Os dados têm restrições:
 - as lojas só têm código;
-- os talões identificam clientes anonimizados, que não devem chegar aos dashboards;
+- os talões identificam clientes por um identificador pseudonimizado, que não deve chegar aos dashboards;
 - o relatório de vendas nunca se junta com os talões (I35).
 
 ## Opções consideradas

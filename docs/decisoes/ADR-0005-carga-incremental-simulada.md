@@ -4,6 +4,8 @@
 
 > **Nota de 2026-11-10 (D-02):** A velocidade passou a ser demonstrada em micro-lotes semanais (`src/main_microlotes.py`, `docs/fase10_microlotes.md`). Usam o mesmo ETL, numa base de demonstração separada. Os tempos medidos estão em «Validação».
 
+> **Emenda de 2026-12-10 (auditoria final; LING-20):** «corretude» (forma do português do Brasil) passa a «correção».
+
 ## Contexto
 
 Os dados são históricos e não mudam. Os laboratórios da UC mostraram *streaming* (PL02, MQTT) e CDC sobre PostgreSQL (PL04). O enunciado pede um cenário de big data, e a velocidade é um dos 5 V. As decisões que o sistema apoia (reforçar ou repor um produto, ler uma tendência) são semanais.
@@ -20,7 +22,7 @@ Os dados são históricos e não mudam. Os laboratórios da UC mostraram *stream
 
 ## Decisão e trade-off
 
-Opção A. A corretude verificável pesou mais do que o realismo da velocidade:
+Opção A. A correção verificável pesou mais do que o realismo da velocidade:
 - carregar aos bocados dá o mesmo que carregar de uma vez;
 - nunca entram dados do futuro.
 

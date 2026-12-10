@@ -4,6 +4,8 @@
 
 > **Nota de 2026-11-10 (Fase 9):** A Fase 9 acrescenta `dw.fact_opiniao_atributo`, com grão atributo × semana e medidas aditivas (contagens e somas). As taxas calculam-se na vista `dw.vw_opiniao_atributo` (ADR-0019).
 
+> **Emenda de 2026-12-10 (auditoria final; DOC-12):** a remissão para o rascunho ADR-R-0003 passa para o ADR-0003, aceite a 2026-11-11.
+
 ## Contexto
 
 As fontes têm grãos diferentes: linha de talão (cliente × produto × loja × instante), reposição semanal (produto × loja × semana ISO), relatório de 12 semanas (produto × loja × semana do ciclo) e Google Trends (termo × semana). As análises produzem tendências (atributo × semana) e previsões por produto e por atributo.
@@ -25,7 +27,7 @@ Opção A: preservar o grão de cada fonte e nunca somar talões com relatório 
 
 - **Mais fácil:** reconciliação linha a linha com a origem; linhagem por `execucao_id`; avaliação separada por nível (C3).
 - **Mais difícil:** consultas ad hoc a `fact_previsao` podem somar níveis por engano.
-- **Dívida aceite:** sem `dim_cliente` (o cliente fica como dimensão degenerada); `dim_loja` só com o identificador (ver ADR-R-0003 e achado E-01).
+- **Dívida aceite:** sem `dim_cliente` (o cliente fica como dimensão degenerada); `dim_loja` só com o identificador (ver ADR-0003 e achado E-01).
 
 ## Validação
 
