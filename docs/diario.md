@@ -463,3 +463,41 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
   - `pytest tests/test_fase7_metabase.py -m "not lento and not completo"`: 35 passed, em 455 s;
   - verificação de escrita: sem «garantir» nem «assegurar».
 - **Próximos passos:** o relatório, quando chegar o modelo do docente. Inclui a ZAZA nos capítulos, a figura do dashboard 7, as contagens de testes no Anexo E e nas Tabelas 8.4 e 8.5, e as duas frases desatualizadas dos cap. 3 e 5.
+
+## 2026-12-10 — Auditoria final (só leitura) e plano de fecho
+
+- **Feito:**
+  - Auditoria final só de leitura a todo o repositório (`main` em `6ca6eef`), com 9 revisores, um por dimensão, e um verificador cético por dimensão. Resultado em `docs/auditoria/2026-12-10-auditoria-final.md`:
+    - 184 achados, nenhum crítico: 25 altos, 67 médios, 61 baixos e 31 cosméticos;
+    - todos confirmados pelo verificador, 19 só em parte.
+  - Segunda ronda só de leitura:
+    - três olhares sobre melhorias além da auditoria, ordenadas por um juiz;
+    - o desenho do reescalamento do Google Trends;
+    - o desenho da passagem do relatório para Typst.
+  - O modelo do relatório chegou: é o projeto Typst do grupo, com a capa, os 5 membros e os números, o Resumo e os índices. Foi só lido.
+  - Pré-registo das correções metodológicas em `docs/ideias.md` (P-04 a P-07), feito antes de qualquer reexecução.
+- **Decisões do utilizador:**
+  - relatório em Typst com o modelo do grupo, com a fonte no repositório;
+  - corrigir os bugs e correr a bateria completa antes da `v0.9`;
+  - reescalar o Google Trends e reexecutar a análise;
+  - retirar do Git os ficheiros de trabalho (`docs/contexto_novo_chat.md`, consolidados do relatório, caminhos locais nas evidências);
+  - lâminas em PowerPoint;
+  - incluir a correção do H-02, os cortes de 2018 com IC, o RM9 e os falsos negativos das reviews.
+- **Plano por blocos (um ramo e um PR cada):**
+  - 0: registo e pré-registo;
+  - 1: código;
+  - 2: reexecução com o Docker;
+  - 3: documentação e defesa;
+  - 4: relatório em Typst;
+  - 5: lâminas;
+  - 6: higiene.
+
+  O calendário fecha a 19/12 com o PDF final.
+- **Decisão menor:** na Fase 6 o reescalamento não muda as previsões, porque o A_GT padroniza o sinal por termo, e uma escala constante por termo não altera nada. A correção aplica-se às variáveis do produto, e o índice do DW fica na escala da versão entregue (detalhe na P-04 e no futuro ADR-0021).
+- **Testes e resultado:**
+  - `pytest -m unitario`: 107 passed, com 207 desmarcados (314 recolhidos);
+  - `ruff check src tests`: sem erros;
+  - `ruff check .`: 137 erros, só em scripts de `docs/`.
+
+  Os testes de integração não correram: o Docker Desktop estava em pausa.
+- **Próximos passos:** o Bloco 1 (correções de código), com testes primeiro.

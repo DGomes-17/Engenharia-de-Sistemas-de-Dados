@@ -162,6 +162,41 @@ O RC8 continua **parcial**, agora com uma proposta concreta para produção.
 
 ---
 
+## Pré-registo das correções metodológicas da auditoria final (P-04 a P-07)
+
+**Estado:** aprovadas a 2026-12-10 com o plano da auditoria final (`docs/auditoria/2026-12-10-auditoria-final.md`). Este registo é feito **antes** de qualquer reexecução, e a data do commit serve de prova. As regras de leitura abaixo decidem o que se escreve no relatório, seja qual for o resultado. Os números novos substituem os antigos em todos os documentos, e os antigos ficam numa tabela «antes e depois» no Anexo G.
+
+**Ordem de execução.** Primeiro, uma execução só com a correção do Google Trends (P-04), para isolar o seu efeito: nessa execução o P_M0, o P_M2_TALOES e o P_INGENUO_CAT têm de dar resultados iguais aos atuais (mesmas entradas, `random_state=0`). Depois, a execução final com todas as correções (P-04 a P-07). As tabelas são geradas por consulta ao DW, nunca transcritas à mão.
+
+### P-04 — Escala do Google Trends sem informação futura (ADR-0021)
+
+- **Problema (achado ML-02):** cada termo do Google Trends vem normalizado a 100 no máximo de toda a janela de recolha (2015-10 a 2019-12). Em 24 dos 96 termos esse máximo cai em 2019, por isso a escala das variáveis do produto calculadas antes de 2019 depende do futuro.
+- **Correção:** para cada termo e cada origem `o`, as variáveis usam os valores multiplicados por 100 / (máximo do termo nas semanas já terminadas, `s + 7 ≤ o`). Aplica-se às 6 variáveis `gt_*` do produto (P_M1_GT e P_M3_TALOES_GT). O DW mantém-se como cópia fiel.
+- **Fase 6:** o A_GT e o A_MOMENTUM_GT padronizam o sinal por termo com o desvio-padrão das origens anteriores a 2019, por isso uma escala constante por termo não muda nenhuma previsão. Previsão: as previsões de atributo ficam iguais; um teste de integração verifica a invariância.
+- **Regra de leitura:** para cada par (P_M1_GT contra P_M0; P_M3_TALOES_GT contra P_M2_TALOES), calcula-se a diferença da média nos cortes oficiais de 2019 em WAPE, Spearman e precisão no top-10 %, com o IC de 95 % por bootstrap por conglomerado da P-06. Diz-se que o Google Trends **ajuda** no produto se o IC excluir 0 a favor do modelo com GT em pelo menos 2 das 3 métricas; caso contrário, escreve-se «sem ganho consistente», como hoje.
+
+### P-05 — Codificação dos atributos e limiar P90 fora da amostra (H-02, emenda ao ADR-0010)
+
+- **Problema (ML-10 e dívida H-02):** a codificação de categoria, cor e tecido pela média do alvo usa o alvo de cada produto do treino, e o limiar P90 dos alertas sai das previsões dentro da amostra.
+- **Correção:** codificação fora da dobra no treino (K = 5, partição com semente fixa); as linhas de teste usam a média de todo o treino. O limiar P90 sai das previsões fora da dobra do treino.
+- **Regra de leitura:** os números novos do M0 e do M2 passam a ser os oficiais. A afirmação principal do relatório («as compras dos clientes fidelizados nos primeiros 14 dias melhoram a deteção») mantém-se se a WAPE média do M2 for menor do que a do M0 em pelo menos 3 dos 4 cortes de 2019 **e** o IC de 95 % da diferença M2 − M0 excluir 0. Se só a primeira condição se cumprir, escreve-se «melhora em média, sem significância»; se nenhuma se cumprir, a afirmação sai do relatório.
+
+### P-06 — Robustez da deteção: cortes de 2018, referência log-linear e IC
+
+- **Desenho:** uma experiência isolada (`src/analise/experiencia_robustez.py`) avalia os mesmos modelos em 4 cortes de 2018 nunca usados (2018-01-01, 2018-04-01, 2018-07-01 e 2018-10-01), com a variante `retroativo_2018` em `ml.avaliacao_deteccao`, sem mexer nos alertas nem nos dashboards. Acrescenta uma referência log-linear, `log1p(alvo) ~ a + b · log1p(talões D1–14)`, ajustada só no treino de cada corte, fora do catálogo. O IC de 95 % vem de um bootstrap por conglomerado (semana de lançamento, dentro de cada corte), com 2 000 réplicas e semente 0, pelo método dos percentis.
+- **Hipóteses:**
+  - **H1:** o M2 tem WAPE menor do que o M0 em pelo menos 3 dos 4 cortes de 2018.
+  - **H2:** a precisão no top-10 % do M2 é maior do que a da regra sem modelo (talões D1–14, k = 0), em média nos 4 cortes de 2018, com o IC da diferença a excluir 0.
+- **Regra de leitura:** cada hipótese é «confirmada», «não confirmada com significância» (diferença no sentido esperado com o IC a incluir 0) ou «refutada». A comparação com a referência log-linear é descritiva: diz-se que o M2 a bate se tiver WAPE menor em pelo menos 3 dos 4 cortes, em 2018 e em 2019 separadamente. Os resultados publicam-se todos.
+
+### P-07 — Falsos negativos no filtro de vestuário e na correspondência das reviews
+
+- **Problema (MB-11):** títulos como «Dress with Belt», «Boot Cut Jeans», «Paper Bag Waist Shorts» ou «Scarf Neck Blouse» são excluídos por uma palavra de acessório, e «long-sleeve» com hífen não corresponde ao termo «long sleeve».
+- **Correção:** exceções às exclusões («with belt», «boot cut», «paper bag», «scarf neck», «o-ring») e hífen entre letras tratado como espaço na correspondência, sem partir «t-shirt»; testes unitários com estes títulos. Reprocessam-se as reviews e corre-se de novo a experiência da Fase 9.
+- **Regra de leitura:** contam-se os produtos e as correspondências recuperados (antes e depois). Diz-se que as reviews melhoram a previsão se juntar o sinal ao momentum (`A_MOMENTUM_REV` contra `A_MOMENTUM_AMOSTRA_REV`, na mesma amostra) melhorar o MAE em pelo menos 5 das 9 combinações tipo × horizonte; caso contrário, mantém-se a conclusão da Fase 9 (§10: as reviews não melhoram a previsão). Se a conclusão mudar, o relatório diz que mudou e porquê. A precisão de 96 % da amostra (unidade: produto × termo) mantém-se como medida dos falsos positivos e não é refeita.
+
+---
+
 ## Decisões da auditoria aprovadas pelo grupo (2026-11-08)
 
 Detalhe das opções na secção 9 de `docs/auditoria/2026-11-08-auditoria-inicial.md`. Cada decisão estrutural aprovada dá origem a um ADR antes de ser implementada (os rascunhos estão em `docs/auditoria/adr-rascunhos/`).
