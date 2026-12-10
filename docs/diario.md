@@ -501,3 +501,53 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
 
   Os testes de integração não correram: o Docker Desktop estava em pausa.
 - **Próximos passos:** o Bloco 1 (correções de código), com testes primeiro.
+
+## 2026-12-10 — Bloco 1: correções de código (ramo `correcoes-v09`)
+
+- **Feito (um commit por tema):**
+  - **Google Trends (ADR-0021, P-04):** as 6 variáveis `gt_*` do produto passam a usar a escala que uma descarga na origem teria, ou seja, 100 / máximo do termo nas semanas já terminadas. O DW continua a ser uma cópia fiel. Este commit (`3aa22b5`) fica isolado para a execução «só GT».
+  - **H-02 (P-05, emenda ao ADR-0010):**
+    - codificação dos atributos fora da dobra (K = 5, semente 0);
+    - limiar P90 e percentil tirados de previsões fora da dobra;
+    - o M2 operacional fica guardado em `modelos/`, fora do Git, com SHA-256 (RM9);
+    - a avaliação D-03 já não falha quando não há previsões (ML-09).
+  - **Reviews (P-07):** exceções às exclusões («with belt», «boot cut», …) e hífen entre palavras tratado como espaço.
+  - **ETL:**
+    - interrupções marcadas como `falha`, com o «sucesso» só depois do COMMIT (ETL-05);
+    - extrações das dimensões só de leitura (ETL-03);
+    - a etapa `dimensoes` recusa uma referência diferente da dos factos (ETL-07);
+    - `criar_dw --atualizar` recusa scripts alterados depois de aplicados (ETL-09).
+  - **Metabase e micro-lotes:**
+    - cartões obsoletos arquivados (MB-15);
+    - aviso das palavras-passe de exemplo (MB-16);
+    - texto Q01–Q13 (MB-05);
+    - `config_demo` só aceita bases de demonstração ou de teste (ML-01).
+  - **Robustez (P-06):**
+    - `src/analise/experiencia_robustez.py`, com 4 cortes de 2018, a referência log-linear, a regra k = 0 e IC por bootstrap por conglomerado;
+    - as regras de leitura P-04 a P-06 são aplicadas pelo código;
+    - script `16_robustez_e_correcoes.sql`, com as tabelas novas e os comentários corrigidos sem reaplicar scripts antigos (ML-07, ETL-12).
+  - **Testes e ferramentas:**
+    - marcadores coerentes (TST-01, TST-09);
+    - `pytest` sem opções sem os testes destrutivos (TST-12);
+    - unitários sem `.env` (TST-08);
+    - *hook* que recusa o `.env` (TST-02);
+    - CI com `docker compose config` e ruff aos notebooks (TST-15);
+    - Python ≥ 3.12 (TST-03), `DADOS_ORIGEM_DIR=../visuelle2` (ETL-04) e `.gitignore` (TST-11);
+    - texto «validação manual ou assistida» (LING-04).
+- **Decisões menores:**
+  - as correções de comentários dos scripts já aplicados vão para o script 16, porque a ETL-09 proíbe mudar um script aplicado;
+  - a regra sem modelo não tem WAPE (não está nas unidades do alvo);
+  - a etapa `deteccao` só apaga as suas variantes de `ml.avaliacao_deteccao`;
+  - a experiência de robustez recusa correr se as variáveis e a variante oficial vierem de execuções diferentes.
+- **Adiado para o Bloco 2:** a chave de cifra do Metabase (`MB_ENCRYPTION_SECRET_KEY`), a testar com o Docker antes de mudar o contentor que tem os dashboards provisionados.
+- **Testes e resultado:**
+  - `pytest -m unitario`: 205 passed, com 194 desmarcados (399 recolhidos). Corre também num *worktree* limpo sem `.env`.
+  - `ruff check src tests notebooks`: sem erros.
+  - `docker compose … config -q`: válido.
+  - Os testes novos do GT, das reviews e do H-02 foram corridos antes da correção e falharam (GT 3 de 7, reviews 10 de 20, a propriedade fora da dobra); os do ETL, do Metabase e da robustez foram escritos com o código.
+  - Os testes de integração não correram: o Docker Desktop está em pausa.
+- **Próximos passos:** o Bloco 2, com o Docker:
+  - instantâneo do DW;
+  - `criar_dw --atualizar`;
+  - execução «só GT» no commit `3aa22b5`;
+  - reviews, a execução final, a experiência de robustez e a bateria completa.
