@@ -76,6 +76,8 @@ services:
       MB_DB_DBNAME: ${METABASE_APP_DB:-metabase_app}
       MB_DB_USER: ${METABASE_APP_USER:-metabase_app}
       MB_DB_PASS: ${METABASE_APP_PASSWORD:-metabase_app}
+      # Cifra as credenciais da ligação ao DW guardadas em metabase_app (MB-16). Vazia = sem cifra.
+      MB_ENCRYPTION_SECRET_KEY: ${METABASE_ENCRYPTION_KEY:-}
       MB_SITE_LOCALE: pt_BR
       MB_REPORT_TIMEZONE: UTC
       MB_LOAD_SAMPLE_CONTENT: "false"
