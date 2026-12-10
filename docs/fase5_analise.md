@@ -210,9 +210,9 @@ O M0 piora um pouco (WAPE 0,449 → 0,482), sobretudo por perder o preço. O M2 
   - o percentil da previsão face às previsões do treino;
   - a classe de alerta.
 - **Classe de alerta:** `aceleracao_forte` quando a previsão é pelo menos o percentil 90 das previsões do treino, um limiar **conhecido na origem**.
-  - No M2, 334 produtos têm alerta.
+  - No M2, 334 produtos têm alerta, 333 deles com o valor real já conhecido (o outro tem o alvo por terminar).
   - Estes produtos venderam em média **725 unidades** no período-alvo, contra 275 dos restantes.
-  - **37,5%** deles ficaram de facto no top-10% real da coorte, contra 10% ao acaso.
+  - **37,5%** destes 333 ficaram de facto no top-10% real da coorte, contra 10% ao acaso.
 - **Sem corte operacional de 2020:** o corte de 2020-01-01 está implementado mas fica **vazio**. O dataset não tem lançamentos depois de dezembro de 2019 (os últimos são 7 produtos lançados nesse mês).
 
 ### 7.5 Avaliação dos alertas (decisão D-03, 10/11/2026)

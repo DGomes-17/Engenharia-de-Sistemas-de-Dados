@@ -203,7 +203,7 @@ Nenhum destes comandos altera `visuelle_origem` nem o CSV original. É criado um
 
 ## 12. Notas para o relatório
 
-- **Fonte de natureza distinta (requisito do enunciado):** cumprido pela origem, pelo canal, pelo grão e pela semântica, não pela estrutura. Todas as fontes são estruturadas, e isso deve ser declarado na análise crítica.
+- **Fonte de natureza distinta (requisito do enunciado):** cumprido pela origem, pelo canal, pelo grão e pela semântica, não pela estrutura. Todas as fontes são estruturadas, e isso deve ser declarado na análise crítica. *Nota (2026-12-10): isto valia até à Fase 9. Desde o [ADR-0019](decisoes/ADR-0019-reviews-amazon-mongodb.md), as reviews da Amazon (documentos JSON em MongoDB) são a fonte semiestruturada, e o texto dos produtos é a parte não estruturada ([fase9_reviews.md](fase9_reviews.md)).*
 - **Integração:** zona de aterragem com cópia datada e verificação de integridade (SHA-256); conversão largo → longo; tabela de lookup atributo → termo (PL04); watermark no destino.
 - **Qualidade:** distinção explícita entre ausência de dado e zero; qualidade das séries como atributo descritivo calculado à data.
 - **Limitações:**

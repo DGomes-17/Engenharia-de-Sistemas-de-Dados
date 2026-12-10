@@ -1,6 +1,6 @@
 # Fase 9 — Reviews da Amazon em MongoDB (fonte semiestruturada)
 
-**Estado:** implementada a 09/11/2026 no ramo `p01-reviews-mongodb`, seguindo o
+**Estado:** implementada a 09/11/2026 no ramo `p01-reviews-mongodb` e integrada no `main` (PR #1, 10/11/2026), seguindo o
 [ADR-0019](decisoes/ADR-0019-reviews-amazon-mongodb.md). Verificação: `verificar_fase9` 14/14;
 `tests/test_fase9_reviews.py` 25 passed; bateria rápida (`-m "not lento and not completo"`, com o Metabase ligado):
 224 passed, 7 deselected, em 32 min, antes dos 2 testes unitários da amostra (§8). Sem regressões:
@@ -194,11 +194,12 @@ carga. Q12 e Q13 têm 0 casos nos dados reais; existem para a carga não depende
 - `12_reviews.sql` aplicado; 173 semanas, todas segundas-feiras; nenhuma semana depois da referência;
 - `raw` = reviews do MongoDB; produtos no `raw` = produtos com reviews;
 - Q11 = reviews com `_ocorrencias > 1`; produtos sem metadados, Q12 e Q13 = (0, 0, 0);
-- **recontagem independente:** relê os ficheiros originais, sem passar pelo MongoDB nem pelo ETL, para 3 semanas
-  sorteadas com semente fixa (23/01/2017, 25/09/2017 e 25/03/2019). As 109 combinações termo × semana coincidem com o
+- **recontagem a partir dos ficheiros originais:** relê-os sem passar pelo MongoDB nem pela extração e agregação do
+  ETL, mas aplica as mesmas regras de filtro e de correspondência (importadas do ETL), cuja validade se mede na §9.2.
+  Fá-lo para 3 semanas sorteadas com semente fixa (23/01/2017, 25/09/2017 e 25/03/2019). As 109 combinações termo × semana coincidem com o
   facto.
 
-### 9.2 Validação manual das correspondências
+### 9.2 Validação das correspondências (manual e assistida)
 
 `python -m src.utils.verificar_fase9 --amostra 100` escreve `docs/fase9_amostra_correspondencias.md`, com
 100 correspondências produto × termo sorteadas entre 230 344 (semente 20261109): 33 de categoria, 48 de cor e 19 de

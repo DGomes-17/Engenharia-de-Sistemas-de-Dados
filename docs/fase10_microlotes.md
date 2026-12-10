@@ -20,7 +20,7 @@
   - O script recusa o nome do DW e o da origem do `.env`, por isso o DW principal nunca é tocado.
   - A configuração é a do `.env`, só com outro nome de base (`config_demo`).
 - **Preparação (`--preparar --inicio AAAA-MM-DD`):**
-  - cria a base e aplica o esquema completo (os 13 ficheiros de `database/dw/`);
+  - cria a base e aplica o esquema completo (todos os ficheiros de `database/dw/` em `criar_dw.FICHEIROS_SQL`: 13 a 2026-11-10, 16 desde a auditoria final);
   - dá a leitura ao utilizador do Metabase (`configurar_metabase`);
   - faz a carga inicial das 4 fontes e a análise completa à data de início.
 - **Cada micro-lote (`--semanas N`):**
@@ -36,7 +36,7 @@
   - uma 2.ª ligação, à base de demonstração;
   - uma dashboard numa coleção só do administrador;
   - 8 cartões, todos com consultas que já existiam nos dashboards 1, 2 e 6 (data de referência, última semana, produtos avaliados e em alerta, *watermarks*, estado das cargas, *ranking* da última semana, lista de alertas).
-  - As 6 dashboards principais continuam ligadas ao DW principal.
+  - Os dashboards principais (6 a 2026-11-10; 7 desde a D-12) continuam ligados ao DW principal.
 
 ## 3. Como correr
 
@@ -54,6 +54,8 @@ python -m src.main_microlotes --preparar --inicio 2019-10-07 --recriar    # apag
 - **Na apresentação:** os lotes anteriores correm antes. Ao vivo corre 1 lote, e a dashboard é atualizada a seguir.
 
 ## 4. Resultados medidos (2026-11-10)
+
+> **Nota (2026-12-10):** as medições desta secção são anteriores à D-09 e à D-12. Nessa altura o esquema tinha 13 ficheiros SQL (hoje 16), o Metabase 6 dashboards e 43 cartões (hoje 7 e 47) e o `verificar_fase7` 12 verificações (hoje 13).
 
 Máquina: Windows 11, 31,6 GB de RAM, Docker Desktop, com outros programas abertos.
 

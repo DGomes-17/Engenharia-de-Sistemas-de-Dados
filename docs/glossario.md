@@ -8,7 +8,7 @@ Este glossário separa os nomes que aparecem no projeto e define os termos do si
 |---|---|---|
 | **ZAZA** | A empresa idealizada que o enunciado pede: uma cadeia de moda *fast fashion*, com lojas físicas e loja online, que precisa de detetar cedo o que vai vender. Não existe. | narrativa e relatório; README; Metabase (site, coleção, administrador `admin@zaza.local` e contas `<perfil>@zaza.local`) |
 | **Nuna Lie** | Cadeia italiana de moda *fast fashion*, real, cujas vendas foram publicadas no Visuelle 2.0. É a origem dos dados, não o caso do trabalho. | só onde se fala da origem dos dados, e nos documentos históricos anteriores à D-04 |
-| **Visuelle 2.0** | O dataset de Skenderi et al. (2022), obtido pelo formulário oficial do HumaticsLab, para investigação. Tem talões, relatório de vendas, descontos, reposições, Google Trends, meteorologia e imagens, de nov. 2016 a dez. 2019. | nomes técnicos: as bases `visuelle_origem`, `visuelle_dw` e `visuelle_dw_demo`, o projeto Compose e os contentores `visuelle-<serviço>-1`, e a ligação «Visuelle DW (só leitura)» no Metabase |
+| **Visuelle 2.0** | O dataset de Skenderi et al. (2022), obtido pelo formulário oficial do HumaticsLab, para investigação. Tem talões, relatório de vendas, descontos, reposições, Google Trends, meteorologia e imagens. Os lançamentos vão de nov. 2016 a dez. 2019 (os talões chegam a jun. 2021); o DW carrega só os dados anteriores à data de referência 2020-02-24. | nomes técnicos: as bases `visuelle_origem`, `visuelle_dw` e `visuelle_dw_demo`, o projeto Compose e os contentores `visuelle-<serviço>-1`, e a ligação «Visuelle DW (só leitura)» no Metabase |
 | **Amazon Reviews 2023 (Amazon_Fashion)** | Reviews e metadados de produtos de moda da Amazon dos EUA (Hou et al., 2024). É a fonte semiestruturada, guardada em MongoDB, e liga-se à ZAZA só por atributo (categoria, cor e tecido). | Fase 9; ADR-0019 |
 
 **Frase para a defesa:** «A ZAZA é a empresa que idealizámos. Os dados são reais, da Nuna Lie, publicados no Visuelle 2.0. Os nomes técnicos guardam "visuelle" porque descrevem a origem dos dados.»
@@ -23,10 +23,10 @@ Este glossário separa os nomes que aparecem no projeto e define os termos do si
 | Micro-lote | Um avanço de uma semana da data de referência, numa base de demonstração, para mostrar a velocidade. | ADR-0005; Fase 10 |
 | Quarentena | Registos que falham uma regra de qualidade (Q01 a Q13), guardados à parte com o motivo, sem parar a carga. | ADR-0013 |
 | Talões | Linhas de compra dos clientes fidelizados: a medida da procura usada nos modelos. | ADR-0007 |
-| Par ativo | Um par produto × loja nas 12 semanas que se seguem ao lançamento (1.ª reposição + 7 dias). | ADR-0008 |
+| Par ativo | Um par produto × loja durante 12 semanas, a contar da semana que começa 7 dias depois da semana da 1.ª reposição desse par. Cada par tem a sua 1.ª reposição, que pode ser posterior à do produto. | ADR-0008; `src/analise/painel.py` |
 | Intensidade | Unidades compradas pelos clientes fidelizados nos pares ativos, a dividir pelo número de pares ativos: a procura normalizada pelo sortido. | Fase 5 (`src/analise/indicadores.py`) |
-| Deteção precoce (D+14) | Aos 14 dias de vida de um produto, prever as vendas dos dias 14 a 84 e alertar os mais promissores, acima do percentil 90 do treino. | ADR-0010 |
-| Origem móvel | Avaliação em que, para cada data de origem, o modelo só usa o passado e prevê 1, 4 e 8 semanas à frente. | ADR-0011 |
+| Deteção precoce (D+14) | Aos 14 dias de vida de um produto, prever as unidades compradas pelos clientes fidelizados nos dias 14 a 83 (70 dias) e alertar os mais promissores: os que ficam acima do percentil 90 das previsões fora da dobra do treino (H-02). | ADR-0010 |
+| Origem móvel | Avaliação em que, para cada data de origem, o modelo só usa o passado. No atributo (previsão, Fase 6), as origens são semanais e prevê-se 1, 4 e 8 semanas à frente. No produto (deteção D+14), as origens são cortes trimestrais, e o treino só tem produtos cujo alvo já terminou. | ADR-0011 (atributo); ADR-0010 (produto) |
 | Perfis | Os 7 perfis de utilizador, cada um com uma conta de demonstração `<perfil>@zaza.local` que só vê os seus dashboards. | ADR-0020 |
 | RSD, RO, RC e RM | Os requisitos do sistema: de suporte à decisão, operacionais, de controlo e de manutenção. | cap. 4 do relatório |
 | D-01 a D-14 | As decisões que saíram da auditoria de 2026-11-08. | `docs/ideias.md` |
