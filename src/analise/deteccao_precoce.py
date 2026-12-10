@@ -70,6 +70,19 @@ def precisao_top(y, yh, q: float = 0.9) -> float:
     return float((real & prev).sum() / prev.sum())
 
 
+def metricas(y, yh) -> dict[str, float]:
+    """As cinco métricas de um modelo num corte (só produtos com alvo conhecido)."""
+    return {"wape": wape(y, yh), "spearman": float(spearmanr(y, yh)[0]), "prec_top10": precisao_top(y, yh),
+            "smape": smape(y, yh), "rmse": rmse(y, yh)}
+
+
+def treino_e_teste(var: pd.DataFrame, corte: pd.Timestamp) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Treino = produtos cujo alvo terminou antes do corte; teste = produtos lançados em [corte, corte + 3 meses)."""
+    treino = var[var["alvo_d14_d84"].notna() & (var["data_fim_alvo"] < corte)].copy()
+    teste = var[(var["data_lancamento"] >= corte) & (var["data_lancamento"] < corte + pd.DateOffset(months=3))].copy()
+    return treino, teste
+
+
 def _dobras(n: int) -> np.ndarray:
     """Dobra de cada linha do treino (0 a K − 1): partição aleatória com semente fixa (H-02). Uma só dobra se n < 2."""
     k = min(K_DOBRAS, n)
@@ -143,8 +156,7 @@ def previsoes_por_corte(var: pd.DataFrame, corte: pd.Timestamp, com_alertas: boo
 
     Sem alertas (`com_alertas=False`), não calcula as previsões fora da dobra: o percentil e a classe ficam nulos e as
     previsões e as métricas não mudam."""
-    treino = var[var["alvo_d14_d84"].notna() & (var["data_fim_alvo"] < corte)].copy()
-    teste = var[(var["data_lancamento"] >= corte) & (var["data_lancamento"] < corte + pd.DateOffset(months=3))].copy()
+    treino, teste = treino_e_teste(var, corte)
     if treino.empty or teste.empty:
         return pd.DataFrame(columns=COLUNAS_PREVISAO), {"n_treino": len(treino), "n_teste": len(teste)}
     previsoes, ajuste = _ajustar(treino, [teste])
@@ -172,7 +184,7 @@ def avaliar(var: pd.DataFrame, cortes=CORTES_AVALIACAO, operacional: bool = True
 
     Se `ajustes` for um dicionário, guarda nele a informação de cada corte (modelos treinados, codificação e limiares),
     para o artefacto do RM9."""
-    previsoes, metricas = [], []
+    previsoes, linhas = [], []
     todos = list(cortes) + ([CORTE_OPERACIONAL] if operacional else [])
     for corte in todos:
         prev, info = previsoes_por_corte(var, corte, com_alertas)
@@ -187,9 +199,7 @@ def avaliar(var: pd.DataFrame, cortes=CORTES_AVALIACAO, operacional: bool = True
             g = g[g["valor_real"].notna()]
             if len(g) < MIN_TESTE:
                 continue
-            y, yh = g["valor_real"].to_numpy(), g["valor_previsto"].to_numpy()
-            metricas.append({"modelo_codigo": codigo, "data_corte": corte.date(), "n_treino": info["n_treino"],
-                             "n_teste": len(g), "wape": wape(y, yh), "spearman": float(spearmanr(y, yh)[0]),
-                             "prec_top10": precisao_top(y, yh), "smape": smape(y, yh), "rmse": rmse(y, yh)})
+            linhas.append({"modelo_codigo": codigo, "data_corte": corte.date(), "n_treino": info["n_treino"],
+                           "n_teste": len(g), **metricas(g["valor_real"].to_numpy(), g["valor_previsto"].to_numpy())})
     prev = pd.concat(previsoes, ignore_index=True) if previsoes else pd.DataFrame(columns=COLUNAS_PREVISAO)
-    return prev, pd.DataFrame(metricas)
+    return prev, pd.DataFrame(linhas)

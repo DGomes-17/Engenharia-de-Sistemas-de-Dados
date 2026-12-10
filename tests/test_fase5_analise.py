@@ -329,13 +329,36 @@ def test_revalidacao_dos_resultados_exploratorios(dw):
 
 def test_sensibilidade_lancamento_e_par_ativo(dw):
     var = dict(q(dw, "SELECT variante, count(*) FROM ml.avaliacao_deteccao GROUP BY 1"))
-    assert var == {"oficial": 20, "lancamento_mais_0": 20}
+    # retroativo_2018 e referencia_2019 são da experiência de robustez (src/analise/experiencia_robustez.py)
+    assert var == {"oficial": 20, "lancamento_mais_0": 20, "retroativo_2018": 4 * 7, "referencia_2019": 4 * 2}
     s = {(r[0], r[1]): r[2:] for r in q(dw, """SELECT desfasamento_dias, semanas_ativas, cobertura_unidades, celulas_cobertas,
                                               correlacao_com_base FROM ml.sensibilidade_par_ativo""")}
     assert len(s) == 9 and s[(7, 12)][2] == pytest.approx(1.0)
     assert 0.6 < s[(7, 12)][0] < 0.8                                           # ~30% das unidades fora das janelas
     assert all(v[2] > 0.8 for v in s.values())
     assert all(s[(d, 12)][2] > 0.95 for d in (0, 14))                         # robusto ao desfasamento com 12 semanas
+
+
+def test_experiencia_de_robustez_guardada(dw):
+    """P-04 a P-06: intervalos e leituras da última execução de src.analise.experiencia_robustez, coerentes com as
+    métricas da variante oficial (2019) e da retroativo_2018."""
+    ic = pd.read_sql(text("SELECT * FROM ml.robustez_deteccao"), dw)
+    assert len(ic) == 2 * (4 * 3 + 2) and set(ic["periodo"]) == {"2018", "2019"}
+    assert (ic["replicas"] == 2000).all() and (ic["semente"] == 0).all() and (ic["n_cortes"] == 4).all()
+    assert (ic["ic95_inf"] <= ic["ic95_sup"]).all()
+    medias = pd.read_sql(text("""SELECT CASE variante WHEN 'retroativo_2018' THEN '2018' ELSE '2019' END AS periodo,
+                                        modelo_codigo, avg(wape) AS wape, avg(spearman) AS spearman,
+                                        avg(prec_top10) AS prec_top10
+                                 FROM ml.avaliacao_deteccao WHERE variante <> 'lancamento_mais_0' GROUP BY 1, 2"""), dw)
+    medias = medias.set_index(["periodo", "modelo_codigo"])
+    for r in ic.itertuples():                       # a diferença guardada é a das médias dos cortes guardados
+        assert r.diferenca == pytest.approx(medias.loc[(r.periodo, r.modelo_a), r.metrica]
+                                            - medias.loc[(r.periodo, r.modelo_b), r.metrica], abs=1e-9)
+    assert um(dw, "SELECT count(*) FROM ml.avaliacao_deteccao WHERE modelo_codigo = 'R_REGRA_D14' "
+                  "AND (wape IS NOT NULL OR n_treino <> 0)") == 0
+    leituras = dict(q(dw, "SELECT hipotese || ' ' || periodo || ' ' || left(regra, 30), resultado "
+                          "FROM ml.robustez_leitura"))
+    assert len(leituras) == 7 and all(leituras.values())
 
 
 def test_analise_recusa_referencias_invalidas(dw, ref_analise):

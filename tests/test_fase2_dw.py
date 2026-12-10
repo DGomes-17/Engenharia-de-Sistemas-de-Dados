@@ -117,6 +117,8 @@ ML_D03 = {"antecedencia_deteccao", "curva_espera_deteccao", "persistencia_alerta
 # Acrescentada pela decisão D-12 (15_vista_loja_semana.sql): vista loja x semana para o dashboard 7 (a D-09, com o
 # 14, só acrescentou colunas)
 DW_D12 = {"vw_loja_semana"}
+# Acrescentadas pela auditoria final (16_robustez_e_correcoes.sql): experiência de robustez da deteção (P-06)
+ML_ROBUSTEZ = {"robustez_deteccao", "robustez_leitura"}
 
 
 def test_tabelas_de_controlo(dw):
@@ -137,7 +139,7 @@ def test_as_cinco_dimensoes_e_so_os_factos_implementados(dw):
     D-12: + a vista vw_loja_semana. Mais nenhum."""
     assert _tabelas(dw, "dw") == {"dim_data", "dim_produto", "dim_loja", "dim_atributo", "dim_modelo"} \
         | FACTOS_FASE3 | FACTOS_FASE4 | FACTOS_FASE5 | DW_FASE6 | DW_FASE7 | DW_FASE9 | DW_D12
-    assert _tabelas(dw, "ml") == ML_FASE5 | ML_FASE6 | ML_FASE9 | ML_D03
+    assert _tabelas(dw, "ml") == ML_FASE5 | ML_FASE6 | ML_FASE9 | ML_D03 | ML_ROBUSTEZ
 
 
 def test_todas_as_tabelas_do_dw_tem_chave_primaria(dw):

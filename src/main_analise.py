@@ -162,7 +162,7 @@ def _deteccao(ref: date):
         # a variante do lançamento só serve para as métricas: sem alertas, não precisa das previsões fora da dobra
         _, met0 = avaliar(variaveis_d14(prods, repo, comp, gtr, ref, desfasamento=0), operacional=False,
                           com_alertas=False)
-        c.execute(text("DELETE FROM ml.avaliacao_deteccao"))
+        c.execute(text("DELETE FROM ml.avaliacao_deteccao WHERE variante IN ('oficial', 'lancamento_mais_0')"))   # as outras são da experiência de robustez
         metricas = pd.concat([met.assign(variante="oficial"), met0.assign(variante="lancamento_mais_0")],
                              ignore_index=True)
         if len(metricas):
