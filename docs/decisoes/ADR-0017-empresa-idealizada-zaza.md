@@ -75,4 +75,4 @@ A ZAZA é a cadeia de moda que idealizámos: lojas físicas, loja online e o pro
 
 ## Referências
 
-`docs/glossario.md`; `src/metabase/dashboards.py` (`COLECAO`, `COLECAO_ANTIGA`, `NOME_SITE`); `src/metabase/provisionar.py` (`renomear_colecao_antiga`, `administrador_zaza`); `.env.example`; `docs/relatorio/cap1_introducao.md` (a rever com o modelo); inventário A1 da auditoria (pegada da renomeação).
+`docs/glossario.md`; `src/metabase/dashboards.py` (`COLECAO`, `COLECAO_ANTIGA`, `NOME_SITE`); `src/metabase/provisionar.py` (`renomear_colecao_antiga`, `administrador_zaza`); `.env.example`; `docs/relatorio/capitulos/cap1.typ` (a rever com o modelo); inventário A1 da auditoria (pegada da renomeação).

@@ -45,4 +45,4 @@ Replicação do protocolo do artigo (que usa o relatório); acesso a vendas tota
 
 ## Referências
 
-`docs/decisoes.md` (C1, D8, I35, I53, I66); `src/analise/extracao.py:1-6`; `src/analise/painel.py:7-12`; `docs/relatorio/cap9_analise_critica.md:48`.
+`docs/decisoes.md` (C1, D8, I35, I53, I66); `src/analise/extracao.py:1-6`; `src/analise/painel.py:7-12`; `docs/relatorio/capitulos/cap9.typ`.

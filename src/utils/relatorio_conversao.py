@@ -1,7 +1,8 @@
 """Conversão única do relatório Markdown (`docs/relatorio/*.md`) para Typst (ADR-0022).
 
-Corre-se uma vez: depois da conversão, a fonte do relatório passa a ser o Typst e edita-se à mão. O módulo fica no
-repositório para documentar como os ficheiros `.typ` nasceram e para que a conversão se possa repetir e comparar.
+Correu uma vez: depois da conversão, a fonte do relatório passou a ser o Typst, que se edita à mão. Os `.md` de origem
+saíram do repositório na limpeza do Bloco 4 e ficam no histórico do Git (commit e9e0125 e anteriores). O módulo fica
+para documentar como os ficheiros `.typ` nasceram e para que a conversão se possa repetir a partir desse histórico.
 
 Caminho: Markdown → pandoc (commonmark_x, AST JSON) → transformações em Python → pandoc (Typst) → pós-processamento.
 As transformações:

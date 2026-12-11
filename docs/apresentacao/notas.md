@@ -43,7 +43,7 @@ Os ADR-0001 a ADR-0018 começaram como rascunhos retroativos da auditoria inicia
 | 6 | Classificação das fontes | P-02 (`docs/ideias.md`) | — | um CSV e um JSON lado a lado |
 | 7 | Google Trends | ADR-0004 | `src/main_etl.py` (etapa `google_trends`) | dashboard 5 |
 | 8 | Reviews e MongoDB | ADR-0019 | implementado a 09/11 (`docs/fase9_reviews.md`) | `verificar_fase9` 14/14; `tests/test_fase9_reviews.py` 23 passed |
-| 9 | Requisitos e perfis | — (cap. 4) | `docs/relatorio/cap4_requisitos.md` | Tabelas 4.1, 4.2 e 4.13 |
+| 9 | Requisitos e perfis | — (cap. 4) | `docs/relatorio/capitulos/cap4.typ` | Tabelas 4.1, 4.2 e 4.16 |
 | 10 | Indicadores e normalização | ADR-0007, ADR-0008 | `src/analise/indicadores.py` | dashboard 1 |
 | 11 | Regras anti-fuga | ADR-0009 | `src/analise/`; testes | testes de perturbação |
 | 12 | Deteção precoce | ADR-0010 | `src/analise/deteccao_precoce.py` | dashboard 2 |
@@ -188,7 +188,7 @@ Os ADR-0001 a ADR-0018 começaram como rascunhos retroativos da auditoria inicia
 - **Limitações:** perfis propostos, sem utilizadores reais; RO, RC e RM formalizados depois da implementação (o capítulo di-lo); RC8 parcial; o RM1 passou a implementado depois da auditoria (C2c-01).
 - **Como demonstrar:** seguir um RSD da Tabela 4.4 até ao dashboard e ao teste (Tabela 4.13).
 - **Para dominar:**
-  - ler: `docs/relatorio/cap4_requisitos.md` (secções 4.1 e 4.2; Tabelas 4.3, 4.12 e 4.13);
+  - ler: `docs/relatorio/capitulos/cap4.typ` (secções 4.1 e 4.2; Tabelas 4.5, 4.15 e 4.16);
   - correr: abrir o dashboard de cada perfil principal da Tabela 4.10;
   - autoavaliação: (1) Como levantariam os requisitos numa empresa real, e porque por esta ordem? (2) O que fizeram em vez das entrevistas, e que risco isso traz? (3) Que requisitos Must estão parciais e porquê?
 

@@ -77,4 +77,4 @@ O responsável de reposição precisa de ver cada loja: o que vendeu, o que lhe 
 
 ## Referências
 
-`database/dw/15_vista_loja_semana.sql`; `database/queries/07_lojas.sql`; `src/metabase/dashboards.py` (`PERFIS`, dashboard 7); `src/metabase/provisionar.py` (`utilizadores_demo`, `seguranca`); `tests/test_fase7_metabase.py`; `src/utils/verificar_fase7.py`; `docs/relatorio/cap4_requisitos.md` (Tabelas 4.3, 4.4, 4.10, 4.12); achados I-01 e B-05 da auditoria; ADR-0012.
+`database/dw/15_vista_loja_semana.sql`; `database/queries/07_lojas.sql`; `src/metabase/dashboards.py` (`PERFIS`, dashboard 7); `src/metabase/provisionar.py` (`utilizadores_demo`, `seguranca`); `tests/test_fase7_metabase.py`; `src/utils/verificar_fase7.py`; `docs/relatorio/capitulos/cap4.typ` (Tabelas 4.3, 4.4, 4.10, 4.12); achados I-01 e B-05 da auditoria; ADR-0012.

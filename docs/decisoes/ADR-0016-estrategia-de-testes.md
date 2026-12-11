@@ -85,4 +85,4 @@ Os testes têm três níveis. Na base, cerca de duzentos testes unitários verif
 
 ## Referências
 
-`pytest.ini`; `tests/`; `tests/unitarios/`; `.github/workflows/ci.yml`; `ruff.toml`; `.githooks/pre-commit`; `src/utils/antes_do_commit.py`; `docs/plano_implementacao.md`; `docs/relatorio/anexos/E_testes_aceitacao.md`; `docs/decisoes.md` (D4, I38); achados B-04 e J-03 da auditoria.
+`pytest.ini`; `tests/`; `tests/unitarios/`; `.github/workflows/ci.yml`; `ruff.toml`; `.githooks/pre-commit`; `src/utils/antes_do_commit.py`; `docs/plano_implementacao.md`; `docs/relatorio/anexos/E.typ`; `docs/decisoes.md` (D4, I38); achados B-04 e J-03 da auditoria.

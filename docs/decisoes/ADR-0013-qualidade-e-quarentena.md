@@ -49,4 +49,4 @@ Cargas com dados novos; adoção de contratos declarativos.
 
 ## Referências
 
-`database/dw/02_ctl.sql`; `database/dw/06_factos_internos.sql:40-90`; `src/utils/quarentena.py`; `src/etl/transforms/validacoes.py`; `docs/decisoes.md` (I18, I29, I37); `docs/relatorio/anexos/C_regras_qualidade.md`.
+`database/dw/02_ctl.sql`; `database/dw/06_factos_internos.sql:40-90`; `src/utils/quarentena.py`; `src/etl/transforms/validacoes.py`; `docs/decisoes.md` (I18, I29, I37); `docs/relatorio/anexos/C.typ`.

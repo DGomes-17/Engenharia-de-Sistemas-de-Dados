@@ -155,7 +155,7 @@
 
 **24. Como fizeram o levantamento de requisitos? (bloco 9)**
 - **Resposta:** o plano tem seis etapas para o sistema (Tabela 4.1) e um plano por processo (Tabela 4.2), segundo o ciclo de vida de Kimball e Ross (2013). Sem acesso à empresa, foi executado por análise documental e dos dados (secção 4.2); as entrevistas e a validação por utilizadores ficaram por fazer, e o capítulo di-lo.
-- **Evidência:** `docs/relatorio/cap4_requisitos.md`, secções 4.1 e 4.2.
+- **Evidência:** `docs/relatorio/capitulos/cap4.typ`, secções 4.1 e 4.2.
 
 **25. Quem fez o quê, e que papel teve a IA?**
 - **Resposta:** a implementação inicial entrou no repositório num único commit (2641f0f). Daí em diante, o trabalho fica registado no diário, nos ADR (com data e decisor) e em commits pequenos e datados. Desde 09/11/2026, Diogo Borges faz o trabalho restante e defende todos os componentes. O uso de IA generativa está declarado no cap. 3 (3.2).
@@ -212,7 +212,7 @@
 
 **37. O plano de levantamento foi escrito depois de o sistema estar construído. Não é um plano feito a posteriori? (bloco 9)**
 - **Resposta:** sim, foi acrescentado a 09/11/2026, depois de a auditoria identificar a falta, e o capítulo não o esconde: o plano (4.1) descreve como seria feito numa empresa real, e o método efetivamente seguido está descrito à parte (4.2). Os RO, RC e RM são apresentados como formalização posterior, não como requisitos levantados antes da implementação.
-- **Evidência:** `docs/relatorio/cap4_requisitos.md` (nota no topo, secções 4.1 e 4.2).
+- **Evidência:** `docs/relatorio/capitulos/cap4.typ` (secções 4.1 e 4.2).
 
 **38. Que requisitos Must não estão cumpridos?**
 - **Resposta:** um está parcial: RC8 (proteção de dados), porque a política de retenção e os pedidos de eliminação ficam como proposta para produção. A proposta concreta está em `docs/ideias.md` (P-03): uma janela de 13 semanas nos incrementos da `raw` e um procedimento para apagar um cliente. O RM1 (recriar o sistema por scripts) passou a implementado: a auditoria recriou o sistema completo, incluindo o Metabase, num clone limpo em Windows, numa stack Docker Compose isolada.

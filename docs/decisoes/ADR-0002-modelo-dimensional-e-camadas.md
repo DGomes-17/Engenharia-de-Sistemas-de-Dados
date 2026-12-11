@@ -47,4 +47,4 @@ Volume 10× maior; necessidade de reprocessar histórico a partir de ficheiros; 
 
 ## Referências
 
-`database/dw/01_esquemas.sql`–`11_vistas_bi.sql`; `docs/decisoes.md` (I5, I16, I19, I20, I28, I31, I33); `docs/relatorio/cap5_sistemas_de_dados.md`.
+`database/dw/01_esquemas.sql`–`11_vistas_bi.sql`; `docs/decisoes.md` (I5, I16, I19, I20, I28, I31, I33); `docs/relatorio/capitulos/cap5.typ`.
