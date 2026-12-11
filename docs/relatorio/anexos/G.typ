@@ -79,7 +79,7 @@ Resultados das tabelas de avaliação do esquema `ml`, exportados só por leitur
 
 As execuções 112 a 114 são da própria bateria de testes de 10/12/2026: os testes de idempotência repetem a análise no DW principal e confirmam que os resultados de negócio não mudam (#ref(<anexo-e>)). O script `docs/relatorio/anexos/gerar_anexo_g.py` repete a exportação (só `SELECT`, com `\copy … TO STDOUT WITH CSV HEADER`); usa o utilizador do DW porque o papel só de leitura do Metabase não vê o esquema `ml`.
 
-#strong[Métricas.] O WAPE, o viés, o sMAPE e o RMSE estão na escala original: unidades fidelizadas de D+14 a D+83 na deteção precoce, intensidade por par ativo na previsão por atributo. O MAE e o MASE da previsão por atributo estão na escala log. O sMAPE vai de 0 a 2, e um termo com valor real e previsto iguais a 0 vale 0. O RMSE só se compara entre modelos nas mesmas linhas (D-09, ADR-0011).
+#strong[Métricas.] A WAPE, o viés, o sMAPE e o RMSE estão na escala original: unidades fidelizadas de D+14 a D+83 na deteção precoce, intensidade por par ativo na previsão por atributo. O MAE e o MASE da previsão por atributo estão na escala log. O sMAPE vai de 0 a 2, e um termo com valor real e previsto iguais a 0 vale 0. O RMSE só se compara entre modelos nas mesmas linhas (D-09, ADR-0011).
 
 #strong[Validade (#ref(<cap-7>)):] as origens e os cortes de 2019 foram usados na análise exploratória e #strong[não são validação independente]. Os 4 cortes de 2018 da experiência de robustez (G.3) nunca tinham sido usados.
 

@@ -121,7 +121,7 @@ O projeto recorreu de forma #strong[substancial] a ferramentas de inteligência 
 - #strong[Claude (Anthropic):] proposta de arquitetura e de plano, escrita do código do ETL, dos modelos e dos dashboards, escrita dos testes, execução das análises, das auditorias e da reexecução final, e redação da documentação e do relatório. O \"ambiente de desenvolvimento\" referido neste relatório é o ambiente de execução usado pelo Claude.
 - #strong[ChatGPT (OpenAI):] revisão crítica de propostas e resultados e apoio à tomada de decisões.
 
-O papel do grupo foi definir e acompanhar o âmbito, analisar as propostas, decidir (cada fase e cada decisão só avançou com aprovação explícita) e validar o sistema no seu próprio computador, onde correu as cargas, os testes e as verificações. A implementação não foi, portanto, inteiramente manual. A responsabilidade pelas decisões e pelo conteúdo entregue é do grupo. A forma final desta declaração seguirá as regras da unidade curricular e as orientações do docente.
+O papel do grupo foi definir e acompanhar o âmbito, analisar as propostas, decidir (cada fase e cada decisão só avançou com aprovação explícita) e validar o sistema no seu próprio computador, onde correu as cargas, os testes e as verificações. A implementação não foi, portanto, inteiramente manual. Esta declaração descreve a utilização efetiva das ferramentas; a responsabilidade pelas decisões e pelo conteúdo entregue é do grupo.
 
 #figure(kind: table, caption: [Fases do projeto: 0 a 8 no plano de 30/10/2026; 9 e 10 acrescentadas pela auditoria inicial])[
 
@@ -147,7 +147,7 @@ O papel do grupo foi definir e acompanhar o âmbito, analisar as propostas, deci
 == Cronograma
 <sec-3-3>
 === Planeamento
-O plano de 30/10/2026 fixou um prazo para cada uma das Fases 0 a 8 até à entrega, a 20/12/2026, cerca de 7 semanas (folha \"Plano de fases\" de `acompanhamento_projeto.xlsx`). Os prazos foram propostos com assistência de IA e aprovados pelo grupo. As atividades de preparação (3.2) aconteceram antes dessa data, mas as datas exatas não ficaram registadas nos documentos do projeto. Por isso não aparecem no cronograma com datas. O plano de fases não foi refeito depois: as auditorias e as Fases 9 e 10 entraram como trabalho acrescentado, sem prazo no plano, e aparecem à parte na #ref(<fig-3-1>).
+O plano de 30/10/2026 fixou um prazo para cada uma das Fases 0 a 8 até à entrega, a 20/12/2026, cerca de 7 semanas (folha «Plano de fases» de `acompanhamento_projeto.xlsx`). Os prazos foram propostos com assistência de IA e aprovados pelo grupo. A análise do enunciado, a escolha do conjunto de dados e a análise exploratória (3.2) aconteceram antes dessa data, mas as datas exatas não ficaram registadas nos documentos do projeto. Por isso não aparecem no cronograma com datas. A proposta técnica está datada de 30/10/2026, o mesmo dia do plano. O plano de fases não foi refeito depois: as auditorias e as Fases 9 e 10 entraram como trabalho acrescentado, sem prazo no plano, e aparecem à parte na #ref(<fig-3-1>).
 
 === Execução
 A execução das Fases 0 a 7 foi muito mais rápida do que o previsto. Ficaram concluídas e validadas no computador do grupo entre 30 e 31/10/2026, bastante antes dos prazos previstos (#ref(<fig-3-1>), #ref(<tab-3-3>)). Contribuíram para isso quatro fatores:
@@ -180,7 +180,7 @@ O tempo ganho foi usado para auditar o sistema e fechar as lacunas encontradas. 
     [4], [22/11/2026], [31/10/2026], [137 passed; `verificar_fase4` 30/30],
     [5], [02/12/2026], [31/10/2026], [154 passed; `verificar_fase5` 18/18],
     [6], [09/12/2026], [31/10/2026], [166 passed; `verificar_fase6` 13/13],
-    [7], [14/12/2026], [31/10/2026], [32 testes da Fase 7; `verificar_fase7` 12/12],
+    [7], [14/12/2026], [31/10/2026], [32 testes da Fase 7; `verificar_fase7` 12/12 (depois das correções da auditoria da Fase 8)],
     [8], [20/12/2026], [em curso], [bateria rápida completa: 201 passed (31/10/2026)],
     [Auditoria inicial], [---], [08/11/2026], [208 de 208 testes num clone limpo; Metabase recriado com 12/12 verificações],
     [9], [---], [10/11/2026], [25 passed (`test_fase9_reviews.py`); `verificar_fase9` 14/14],
@@ -192,11 +192,10 @@ O tempo ganho foi usado para auditar o sistema e fechar as lacunas encontradas. 
 Os números de testes são cumulativos: cada fase acrescentou os seus testes aos das anteriores. A 11/12/2026, o repositório tem 441 testes. Os 40 a mais são posteriores à execução final, 39 deles da ferramenta do relatório (ADR-0022), e não mudam os números do sistema.
 
 === Calendário de fecho
-O calendário de fecho foi aprovado a 10/12/2026, com o plano da auditoria final. As correções de código, a reexecução e a atualização da documentação estavam previstas para 10 a 13/12 e ficaram feitas a 10/12. Falta:
+O calendário de fecho foi aprovado a 10/12/2026, com o plano da auditoria final. As correções de código, a reexecução e a atualização da documentação estavam previstas para 10 a 13/12 e ficaram feitas a 10/12. O conteúdo do relatório em Typst, as lâminas e o plano B em vídeo ficaram feitos a 11/12, e a verificação final só de leitura, prevista para 18 e 19/12, foi antecipada para 11/12. Falta:
 
 - 13/12: etiqueta `v0.9` do repositório;
-- 14 a 17/12: conteúdo do relatório em Typst e lâminas da apresentação, com ensaios cronometrados até 18/12 (D-14);
-- 18/12: revisão final, com uma nova auditoria só de leitura (18 a 19/12);
+- 14 a 18/12: ensaios cronometrados (D-14) e revisão do texto;
 - 19/12: PDF final, etiqueta `v1.0` e #emph[release]\;
 - 20/12: envio do relatório por e-mail ao docente.
 
@@ -225,7 +224,7 @@ A #ref(<fig-3-2>) mostra os componentes do sistema e os serviços de que depende
   )]
 
 ] <tab-3-4>
-As portas ficam fora das dos laboratórios da UC e da gama dinâmica do Windows, e mudam-se no `.env`. Os contentores chamam-se `visuelle-<serviço>-1` (decisão D-07, ADR-0015). As reviews ficam num MongoDB, e não numa coluna JSON do PostgreSQL, porque são registos JSON com campos variáveis e aninhados: uma base documental aceita-os como chegam e consulta os campos aninhados com índices. O custo é mais um serviço, limitado em memória e só acessível localmente (ADR-0019).
+As portas ficam fora das dos laboratórios da UC e da gama dinâmica do Windows, e mudam-se no `.env`. Os contentores chamam-se `visuelle-<serviço>-1` (decisão D-07, ADR-0015). As reviews ficam num MongoDB. Um JSONB no PostgreSQL também as guardaria e seria mais simples de operar. Escolheu-se a base documental porque acrescenta à arquitetura um tipo de sistema de dados adequado a documentos, como pede o entregável 5, e esse ganho pesou mais do que o custo de mais um serviço. Esse custo ficou limitado: memória restrita e acesso só local (ADR-0019, #ref(<sec-5-mongodb>)).
 
 #figure(kind: table, caption: [Componentes de software])[
 
@@ -305,7 +304,7 @@ Os critérios técnicos de sucesso vêm dos testes de aceitação definidos no p
     [Velocidade], [processar uma semana de negócio em minutos (D-02)], [lote de uma semana: cerca de 52 s com as tendências e 232 s com a deteção], [cumprido (velocidade emulada)],
     [Visualização], [um dashboard por requisito; todas as consultas com dados], [7 dashboards (o 7.º da D-12); 47 cartões com dados; acesso por perfil verificado com cada conta], [cumprido],
     [Validação no computador do grupo], [testes de todas as fases aprovados], [401 testes a passar, incluindo os 6 `lento` e os 5 `completo` (Windows, Docker Desktop)], [cumprido],
-    [Reprodutibilidade de ponta a ponta], [recriar tudo a partir de bases vazias], [cadeia de dados e análise reproduzida a partir de bases vazias, igual ao DW principal nos dados de negócio (ambiente de desenvolvimento, 31/10/2026); sistema completo, incluindo o Metabase, recriado num clone limpo em Windows, numa stack Docker Compose isolada (auditoria de 07--08/11/2026)], [cumprido],
+    [Reprodutibilidade de ponta a ponta], [recriar tudo a partir de bases vazias], [cadeia de dados e análise reproduzida a partir de bases vazias, igual ao DW de referência do ambiente de desenvolvimento nos dados de negócio (31/10/2026); sistema completo de então, incluindo o Metabase, recriado num clone limpo em Windows, numa stack Docker Compose isolada (auditoria de 07--08/11/2026)], [cumprido para o sistema de 08/11; as reproduções são anteriores ao MongoDB e aos micro-lotes (#ref(<cap-10>))],
     [Entrega], [relatório completo, no modelo Typst do grupo (ADR-0022)], [em curso (calendário em 3.3)], [por fazer (20/12/2026)],
   )]
 

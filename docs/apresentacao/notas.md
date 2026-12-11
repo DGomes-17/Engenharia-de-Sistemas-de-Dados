@@ -239,7 +239,7 @@ Os ADR-0001 a ADR-0018 começaram como rascunhos retroativos da auditoria inicia
 - **sMAPE e RMSE (D-09):**
   - o sMAPE confirma o MAE em todos os casos;
   - o RMSE também, exceto no tecido a 1 semana: o momentum dá +5,2 % de MAE e −1,6 % de RMSE, porque acerta mais vezes mas falha por mais em algumas semanas;
-  - no nível produto, a ordem é a do WAPE: o M2 tem sMAPE 0,493 e RMSE 242,8 unidades (execução final de 2026-12-10).
+  - no nível produto, a ordem é a da WAPE: o M2 tem sMAPE 0,493 e RMSE 242,8 unidades (execução final de 2026-12-10).
 - **Alternativas rejeitadas:** Prophet, LightGBM global, SARIMA (mais modelos não mudariam a conclusão).
 - **Limitações:** 2019 não é independente; só dez/2019 a fev/2020 é novo e a amostra é pequena; o sMAPE e o RMSE não têm IC (o IC é só o do ganho em MAE).
 - **Como demonstrar:** dashboards 3 e 4.

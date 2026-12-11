@@ -164,7 +164,7 @@ Skenderi et al. (2022) descrevem a identidade dos clientes como anonimizada. O p
 
 Por isso, o tratamento dos talões deve ser considerado, por prudência, um tratamento de dados pessoais (artigo 4.º, n.º 1).
 
-#strong[Os autores das reviews.] Cada review da Amazon traz o identificador do utilizador na Amazon (`user_id`). Também é persistente: liga todas as reviews da mesma pessoa, com o produto e a data. O texto e a data de uma review pública podem permitir encontrá-la na loja de origem. Por isso, o projeto aplica-lhe o mesmo critério: é um dado pseudonimizado de terceiros, não um dado anónimo. Os autores são clientes de uma loja dos EUA, mas o tratamento é feito na União Europeia (artigo 3.º, n.º 1). O `user_id` fica:
+#strong[Os autores das reviews.] Cada review da Amazon traz o identificador do utilizador na Amazon (`user_id`). Também é persistente: liga todas as reviews da mesma pessoa, com o produto e a data. O texto e a data de uma review pública podem permitir encontrá-la na loja de origem. Por isso, o projeto aplica-lhe o mesmo critério: é um dado pseudonimizado de terceiros, não um dado anónimo. Os autores são clientes de uma loja dos EUA, mas o responsável pelo tratamento está estabelecido na União Europeia (o projeto decorre numa universidade portuguesa), o que basta para aplicar o RGPD, independentemente do local onde os dados são tratados (artigo 3.º, n.º 1). O `user_id` fica:
 
 - no MongoDB, dentro da chave de cada review (`_id` = `user_id|parent_asin|timestamp`), que torna a carga idempotente (ADR-0019);
 - na camada `raw` do DW, dentro do `review_id` de `raw.reviews_amazon`, uma vez por extração: hoje há duas, com 2 553 348 linhas (569 MB, 11/12/2026);
@@ -217,7 +217,7 @@ Os ganhos operacionais esperados resultam dos requisitos de suporte à decisão 
     align: (left,left,left,),
     table.header([Ganho esperado (RSD)], [Evidência no protótipo], [Estado],),
     table.hline(),
-    [Identificar cedo os produtos com procura forte (RSD2)], [M2 com talões dos primeiros 14 dias, nos 4 cortes de 2019: WAPE 0,490 → 0,426 face ao M0; precisão no top-10% 0,386 → 0,506; alertas com precisão de 33,1% e cobertura de 67,4%; vale 14 dias de vendas face à regra sem modelo. Nos 4 cortes de 2018: o M2 volta a bater o M0 na WAPE, mas a regra sem modelo fica à frente no top-10%], [#strong[medido]\; 2019 não é validação independente; 2018 confirma o ganho face ao M0, não face à regra],
+    [Identificar cedo os produtos com procura forte (RSD2)], [M2 com talões dos primeiros 14 dias, nos 4 cortes de 2019: WAPE 0,490 → 0,426 face ao M0; precisão no top-10% 0,386 → 0,506; alertas com precisão de 33,1% e cobertura de 67,4%; vale 14 dias de vendas face à regra sem modelo. Nos 4 cortes de 2018: o M2 volta a bater o M0 na WAPE, em média (melhor em 3 de 4), mas a regra sem modelo fica à frente no top-10%], [#strong[medido]\; 2019 não é validação independente; 2018 confirma o ganho face ao M0; face à regra, só no Spearman, não no top-10%],
     [Prever a procura de curto prazo por atributo (RSD3)], [momentum dos talões melhora o sazonal ingénuo a 1 semana (categoria +12%, cor +6%, tecido +5%; no tecido o intervalo toca o 0)], [#strong[medido], só nas origens de 2019; a 4 e 8 semanas só se mantém na categoria; nas origens de 23/12/2019 a fevereiro de 2020, sem ganho],
     [Detetar subidas e quedas anómalas por atributo (RSD1)], [192 alertas em 3 775 semanas de atributo (5,1%); persistem 3,7 a 4 vezes mais do que a taxa de base; março de 2020 sinalizado como queda anómala], [#strong[medido] como persistência; a utilidade dos alertas para decisões não foi avaliada],
     [Usar o interesse de pesquisa para antecipar a procura (RSD5)], [sem ganho consistente na deteção nem na previsão, também depois de corrigida a escala do Google Trends], [#strong[não demonstrado]: o Google Trends fica só descritivo],
@@ -243,7 +243,7 @@ Os ganhos medidos são ganhos de #strong[exatidão estatística] sobre dados his
     [Económica], [custo de licenças nulo], [dados de custos e margens; teste com decisões reais],
     [Organizacional], [perfis e processos propostos, coerentes com o sistema; contas de demonstração por perfil], [validação com a empresa; formação; período em paralelo],
     [Legal e ética], [medidas técnicas de limitação de acesso implementadas; identificadores pseudonimizados de clientes e de autores de reviews fora do Metabase; avaliação jurídica incompleta; RC8 parcial], [base jurídica; retenção e pedidos de eliminação (P-03); termos de utilização dos dados],
-    [Ganhos], [ganhos de exatidão medidos em 2019, não independentes; em 2018, o M2 bate o M0, mas não a regra sem modelo], [validação em dados novos e medição do efeito nas decisões],
+    [Ganhos], [ganhos de exatidão medidos em 2019, não independentes; em 2018, o M2 bate o M0, mas não a regra sem modelo no top-10%], [validação em dados novos e medição do efeito nas decisões],
   )]
 
 ] <tab-2-6>

@@ -105,7 +105,7 @@ Os resultados dependem de pressupostos que os dados não deixam verificar por co
 
 #strong[Horizontes de previsão.] Na convenção usada (I60), a origem #emph[t] é uma segunda-feira, a última semana observada começa em #emph[t] − 7 e #emph[h] = 1 é a semana que começa em #emph[t] + 7. #strong[A semana em curso não é prevista.] Para um planeador, o horizonte útil mais curto é, por isso, de 1 a 2 semanas. O ganho do momentum concentra-se nesse horizonte e desaparece a 4 semanas na cor e no tecido, o que limita o seu uso a decisões de reposição de muito curto prazo.
 
-#strong[Escala da avaliação.] O MAE é calculado em log(intensidade + 0,05), ou seja, mede diferenças na escala logarítmica. Para erros pequenos, essas diferenças aproximam diferenças proporcionais, mas não correspondem diretamente a um erro percentual, e a constante 0,05 altera a relação quando a intensidade é baixa. O WAPE e o viés na escala da intensidade vêm de uma previsão mediana retransformada, sem correção de viés.
+#strong[Escala da avaliação.] O MAE é calculado em log(intensidade + 0,05), ou seja, mede diferenças na escala logarítmica. Para erros pequenos, essas diferenças aproximam diferenças proporcionais, mas não correspondem diretamente a um erro percentual, e a constante 0,05 altera a relação quando a intensidade é baixa. A WAPE e o viés na escala da intensidade vêm de uma previsão mediana retransformada, sem correção de viés.
 
 #strong[Google Trends: um resultado negativo que não se consegue explicar.] O efeito nulo confirma a análise exploratória, incluindo os testes placebo, e manteve-se com a escala corrigida. Mas não foi possível separar as causas possíveis: índice relativo, região e data de recolha desconhecidas, termos ambíguos, ou simplesmente ausência de relação entre pesquisa e compra neste retalhista. A integração cumpriu o requisito de uma fonte de natureza distinta; o seu valor analítico não foi demonstrado.
 
@@ -303,6 +303,6 @@ O artigo do Visuelle 2.0 (Skenderi et al., 2022) publica resultados de previsão
 - #strong[divisão:] aqui, cortes trimestrais de 2019, com o lançamento estimado pela 1.ª reposição + 7 dias; no artigo, as partições fixas dos autores;
 - #strong[informação:] aqui não entram o preço nem o `release_date`, que só existem para o subconjunto do relatório (C1).
 
-Um WAPE calculado sobre outra fonte, outro grão e outros produtos de teste mede outra coisa. Pô-lo ao lado do do artigo sugeria uma comparação que não existe.
+Uma WAPE calculada sobre outra fonte, outro grão e outros produtos de teste mede outra coisa. Pô-la ao lado da do artigo sugeria uma comparação que não existe.
 
 A decisão D-13 foi #strong[não replicar] o protocolo. Replicá-lo exigiria importar as partições `stfore`, que ficaram fora do sistema (D8), e usar o relatório de vendas como alvo, contra a regra C1. Seria uma experiência de referência à parte, com essa ressalva escrita. O grupo preferiu dar esse tempo à correção dos seus próprios resultados (@sec-8-5) e à defesa. Fica uma pergunta em aberto: a que distância está o M2 dos modelos do artigo, no mesmo protocolo.

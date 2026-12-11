@@ -62,11 +62,12 @@
     [sMAPE], [erro percentual absoluto médio simétrico],
     [SO-fore], [protocolo de previsão de vendas de produtos novos do artigo do Visuelle 2.0],
     [SQL], [linguagem de consulta estruturada],
+    [S1--S5], [cenários de decisão da ZAZA (#ref(<tab-1-5>))],
     [SSPL], [#emph[Server Side Public License], a licença do MongoDB Community],
     [STM], [mapeamento fonte-destino (#emph[source-to-target mapping])],
     [UC], [unidade curricular],
     [UE], [União Europeia],
     [UTC], [tempo universal coordenado],
-    [WAPE], [erro percentual absoluto ponderado],
+    [WAPE], [(a) métrica do erro percentual absoluto ponderado (#emph[weighted absolute percentage error])],
     [XML], [#emph[Extensible Markup Language]],
   )]

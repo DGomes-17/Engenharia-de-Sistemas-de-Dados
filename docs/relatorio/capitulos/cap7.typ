@@ -377,7 +377,7 @@ Os resultados completos das tabelas `ml.avaliacao_deteccao` (76 linhas, com as v
 
 - o MAE, na escala logarítmica, mede o erro relativo típico e é comparável entre atributos de tamanhos muito diferentes;
 - o MASE compara com o sazonal ingénuo;
-- o WAPE e o viés pesam pelo volume;
+- a WAPE e o viés pesam pelo volume;
 - o sMAPE é um erro relativo simétrico e limitado;
 - o RMSE pesa os erros grandes, os que levam a roturas ou a excesso de stock;
 - a precisão, a cobertura e a antecedência avaliam o alerta como decisão: quantos acertam, quantos dos produtos promissores apanha e quanto tempo poupa;

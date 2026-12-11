@@ -12,7 +12,7 @@
   texto(c.at(3), 0.05, w, [Integração (ETL)], peso: "bold")
 
   // Linha 1: fontes → carga inicial → sistemas de origem → ETL
-  caixa(c.at(0), 0.6, w, 1.3, fundo: cores.ficheiro)[*4 CSV internos do Visuelle 2.0* \ talões, clientes, descontos e reposições]
+  caixa(c.at(0), 0.6, w, 1.3, fundo: cores.ficheiro)[*4 CSV internos do Visuelle 2.0* \ talões, relatório de vendas, preços e descontos, reposições]
   caixa(c.at(0), 2.15, w, 1.3, fundo: cores.ficheiro)[*JSON Lines da Amazon* \ reviews e metadados de produtos (Amazon_Fashion)]
   caixa(c.at(0), 3.7, w, 0.95, fundo: cores.ficheiro)[*CSV do Google Trends* \ 96 termos × 220 semanas]
 

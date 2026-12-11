@@ -89,7 +89,7 @@ dw.vw_avaliacao_modelo,prec_top10,complementa,"precisão no top-10%, média dos 
 dw.vw_avaliacao_modelo,rmse,complementa,"RMSE: em unidades fidelizadas, média dos cortes (produto), ou na escala da intensidade (atributo); compara-se só nas mesmas linhas \[14\_metricas\_smape\_rmse.sql\]"
 dw.vw_avaliacao_modelo,smape,complementa,sMAPE (0 a 2): média dos cortes (produto) ou na escala da intensidade (atributo) \[14\_metricas\_smape\_rmse.sql\]
 dw.vw_avaliacao_modelo,spearman,complementa,"correlação de postos, média dos cortes (só produto) \[10\_vistas.sql\]"
-dw.vw_avaliacao_modelo,vies,complementa,"viés relativo, calculado como o WAPE \[10\_vistas.sql\]"
+dw.vw_avaliacao_modelo,vies,complementa,"viés relativo, calculado como a WAPE \[10\_vistas.sql\]"
 dw.vw_avaliacao_modelo,wape,complementa,WAPE: média dos cortes (produto) ou na escala da intensidade (atributo) \[10\_vistas.sql\]
 dw.vw_comparacao_modelos,ganho_vs_b0_const,complementa,1 − MAE ÷ MAE do sazonal ingénuo com constante \[`ml.comparacao_atributo`\; avaliacao.py\]
 dw.vw_comparacao_modelos,ganho_vs_b0_puro,complementa,1 − MAE ÷ MAE do sazonal ingénuo \[`ml.comparacao_atributo`\; avaliacao.py\]

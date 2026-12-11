@@ -89,7 +89,7 @@ ax.spines["bottom"].set_color("#b7b6ad")
 ax.tick_params(colors="#4a4943", length=0)
 ax.legend(loc="upper left", bbox_to_anchor=(0.36, 0.93), frameon=False, fontsize=8.5)
 fig.text(0.01, 0.005, "Antes de 30/10/2026 (datas não registadas nos documentos do projeto): análise do enunciado, "
-         "escolha do dataset, análise exploratória e proposta técnica.\nDatas reais do trabalho acrescentado: "
+         "escolha do dataset e análise exploratória; proposta técnica e plano: 30/10/2026.\nDatas reais do trabalho acrescentado: "
          "docs/diario.md. O plano de fases não foi refeito depois de 30/10; as Fases 9 e 10 não tinham prazo.",
          fontsize=8, color="#4a4943")
 fig.tight_layout(rect=(0, 0.06, 1, 1))
