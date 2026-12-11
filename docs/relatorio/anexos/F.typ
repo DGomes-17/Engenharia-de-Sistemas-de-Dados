@@ -230,7 +230,7 @@ Evidência completa: `docs/auditoria/2026-12-10-auditoria-final.md` (os 184 acha
     [Bateria rápida (`pytest`, sem `lento` nem `completo`)], [389 passaram e 1 falhou, em 48 min. O teste que falhou tinha fixa a precisão antiga dos alertas (37,5%). Passou a compará-la com o DW, foi repetido e passa: 390/390],
     [`pytest -m completo` (histórico completo dos ficheiros)], [5 passaram, em ≈ 22 min],
     [`pytest -m lento` (reimportação da origem e micro-lotes numa base de teste)], [6 passaram, em 8 min],
-    [#strong[Total]], [#strong[401 testes recolhidos, todos a passar, 207 deles unitários]],
+    [#strong[Total]], [#strong[401 testes recolhidos a 10/12/2026, todos a passar, 207 deles unitários]],
   )]
 
 ] <tab-f-10>

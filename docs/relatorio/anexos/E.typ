@@ -116,12 +116,12 @@ Não há Fase 8 nos testes: é a auditoria e a validação (#ref(<anexo-f>)). As
     [09/11/2026 (Fase 9)], [`test_fase9_reviews` 23/23; bateria rápida 224 aprovados, em 32 min; `verificar_fase9` 14/14], [---],
     [10/11/2026 (D-02, D-03, D-07, D-08, D-09, D-12)], [`test_fase10_microlotes` 16/16; `-m unitario` 101/101; bateria rápida 297 aprovados, em 2~015 s; verificadores 18/18, 13/13, 13/13 e 14/14 (Fases 5, 6, 7 e 9)], [---],
     [11/11/2026 (D-04)], [`-m unitario` 107/107 (314 testes recolhidos); `test_fase7_metabase` 35/35], [---],
-    [#strong[10/12/2026 (execução final)]], [#strong[401/401]: bateria por omissão 389 aprovados e 1 falhado, em 48 min 08 s; o teste que falhou foi corrigido e repetido (390/390); `completo` 5/5 (21 min 49 s); `lento` 6/6 (7 min 59 s); 207 unitários], [---],
-    [11/12/2026 (relatório em Typst)], [#contar(com("unitario")) testes `unitario` recolhidos: 244 aprovados e 2 ignorados (ferramentas do relatório sem as fontes do modelo nem o pandoc nesta máquina)], [---],
+    [10/12/2026 (execução final)], [401/401: bateria por omissão 389 aprovados e 1 falhado, em 48 min 08 s; o teste que falhou foi corrigido e repetido (390/390); `completo` 5/5 (21 min 49 s); `lento` 6/6 (7 min 59 s); 207 unitários], [---],
+    [#strong[11/12/2026 (verificação final)]], [#strong[444 aprovados e 1 ignorado], de #recolha.testes: bateria por omissão 433 aprovados e 1 ignorado, em 30 min 19 s; `completo` 5/5 (16 min 45 s); `lento` 6/6 (6 min 04 s); `unitario` 248 aprovados e 1 ignorado (59 s). O ignorado precisa do pandoc, que não está instalado neste computador e só serviu a conversão inicial do relatório], [---],
   )]
 
 ] <tab-e-3>
-#strong[A execução final (10/12/2026).] Correu depois das correções da auditoria final, sobre o DW principal e sobre a base de demonstração. O único teste que falhou comparava a precisão dos alertas no Metabase com um número fixo (37,5 %), que mudou com a correção H-02 (33,1 %): `test_precisao_dos_alertas_distinta_da_precisao_de_ordenacao`, da Fase 7. A correção não tocou no sistema: o teste passou a comparar o Metabase com a tabela `ml.antecedencia_deteccao` e com os factos, como os outros testes do Metabase (commit `c66a338`). Depois dessa execução entraram 40 testes: 1 de integração da Fase 7, que compara os textos dos dashboards com o DW (passou no Bloco 3B, a 10/12/2026), e 39 unitários das ferramentas do relatório em Typst (ADR-0022). Daí os #recolha.testes testes recolhidos.
+#strong[A execução final (10/12/2026).] Correu depois das correções da auditoria final, sobre o DW principal e sobre a base de demonstração. O único teste que falhou comparava a precisão dos alertas no Metabase com um número fixo (37,5 %), que mudou com a correção H-02 (33,1 %): `test_precisao_dos_alertas_distinta_da_precisao_de_ordenacao`, da Fase 7. A correção não tocou no sistema: o teste passou a comparar o Metabase com a tabela `ml.antecedencia_deteccao` e com os factos, como os outros testes do Metabase (commit `c66a338`). Depois dessa execução entraram 44 testes: 2 de integração da Fase 7 (um compara os textos dos dashboards com o DW; o outro confirma que as barras horizontais só servem listas curtas), 1 unitário do ETL e 41 unitários das ferramentas do relatório em Typst (ADR-0022). Daí os #recolha.testes testes recolhidos. Na verificação final de 11/12/2026 correram todos: 444 passaram e 1 ficou ignorado, por faltar o pandoc.
 
 #strong[Nota sobre a bateria rápida no ambiente de desenvolvimento (31/10/2026).] O registo de progresso guarda o resumo «198 passed, 2 skipped» e indica que a única falha é o teste dos contentores Docker, que não existem nesse ambiente: 198 + 2 + 1 = 201. A saída original do pytest com os nomes dos testes ignorados não foi guardada. A folha «Testes» identificava como não executáveis nesse ambiente exatamente três testes:
 
@@ -137,9 +137,9 @@ Estes dois testes do Metabase dependem de um #emph[fixture] que ignora o teste q
     align: (left, left, left),
     table.header([Grupo], [Computador do grupo], [Ambiente de desenvolvimento (31/10/2026)]),
     table.hline(),
-    [Bateria por omissão], [#strong[390/390] a 10/12/2026 (201/201 a 31/10/2026)], [198 aprovados, 2 ignorados (Metabase), 1 falhado (contentores Docker), de 201],
-    [`completo` (5)], [#strong[5/5] a 10/12/2026; antes, não executados], [5/5],
-    [`lento` (6; 2 a 31/10/2026)], [#strong[6/6] a 10/12/2026; antes, não executados, por serem destrutivos], [2/2],
+    [Bateria por omissão], [#strong[433 aprovados e 1 ignorado] a 11/12/2026 (390/390 a 10/12/2026; 201/201 a 31/10/2026)], [198 aprovados, 2 ignorados (Metabase), 1 falhado (contentores Docker), de 201],
+    [`completo` (5)], [#strong[5/5] a 10/12/2026 e a 11/12/2026; antes, não executados], [5/5],
+    [`lento` (6; 2 a 31/10/2026)], [#strong[6/6] a 10/12/2026 e a 11/12/2026; antes, não executados, por serem destrutivos], [2/2],
   )]
 
 ] <tab-e-4>
@@ -154,7 +154,7 @@ Até 31/10/2026, os testes `completo` e `lento` só tinham corrido no ambiente d
     table.hline(),
     [Auditoria técnica interna (scripts `a1`--`a6`\; `a7` acrescentado na revisão do #ref(<cap-7>))], [desenvolvimento, com comparação com o DW do grupo através do Metabase (só os 14 objetos autorizados na altura)], [sem erros de dados nem de cálculo], [F],
     [Validação de ponta a ponta da cadeia de dados e análise], [desenvolvimento (Linux), bases temporárias], [igual ao DW de referência nos dados de negócio; `verificar_fase4/5/6` 30/30, 18/18, 13/13], [F],
-    [Verificadores só de leitura depois da execução final (10/12/2026)], [computador do grupo, DW principal], [`verificar_fase4/5/6/7/9`: 30/30, 18/18, 13/13, 13/13 e 14/14], [---],
+    [Verificadores só de leitura depois da execução final (10/12/2026) e na verificação final (11/12/2026)], [computador do grupo, DW principal], [`verificar_fase4/5/6/7/9`: 30/30, 18/18, 13/13, 13/13 e 14/14], [---],
   )]
 
 === E.5 Lista completa e como se regenera

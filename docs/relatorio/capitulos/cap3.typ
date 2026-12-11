@@ -186,10 +186,11 @@ O tempo ganho foi usado para auditar o sistema e fechar as lacunas encontradas. 
     [9], [---], [10/11/2026], [25 passed (`test_fase9_reviews.py`); `verificar_fase9` 14/14],
     [10], [---], [10/11/2026], [16 passed (`test_fase10_microlotes.py`); dashboard Micro-lotes com os 8 cartões com dados],
     [Auditoria final e reexecução], [---], [10/12/2026], [401 testes a passar (390 da bateria por omissão, 5 `completo` e 6 `lento`; 207 unitários); verificadores das Fases 4, 5, 6, 7 e 9: 30/30, 18/18, 13/13, 13/13 e 14/14],
+    [Verificação final], [---], [11/12/2026], [445 testes: 444 aprovados e 1 ignorado (falta o pandoc), incluindo 5 `completo` e 6 `lento`; 249 unitários; os mesmos verificadores voltaram a passar],
   )]
 
 ] <tab-3-3>
-Os números de testes são cumulativos: cada fase acrescentou os seus testes aos das anteriores. A 11/12/2026, o repositório tem 441 testes. Os 40 a mais são posteriores à execução final, 39 deles da ferramenta do relatório (ADR-0022), e não mudam os números do sistema.
+Os números de testes são cumulativos: cada fase acrescentou os seus testes aos das anteriores. Os 44 testes que a verificação final tem a mais do que a execução de 10/12/2026 vêm das ferramentas do relatório (41, ADR-0022) e das correções da verificação final (3) e não mudam os números do sistema.
 
 === Calendário de fecho
 O calendário de fecho foi aprovado a 10/12/2026, com o plano da auditoria final. As correções de código, a reexecução e a atualização da documentação estavam previstas para 10 a 13/12 e ficaram feitas a 10/12. O conteúdo do relatório em Typst, as lâminas e o plano B em vídeo ficaram feitos a 11/12, e a verificação final só de leitura, prevista para 18 e 19/12, foi antecipada para 11/12. Falta:
@@ -286,7 +287,7 @@ A coluna «proposta num sistema em produção» descreve um funcionamento que #s
 <sec-3-6>
 Os critérios técnicos de sucesso vêm dos testes de aceitação definidos no plano de 30/10/2026 e nos ADR das Fases 9 e 10 (#ref(<tab-3-2>)). Os resultados dos modelos não foram fixados como metas no plano: são apresentados como resultados, com as respetivas limitações (#ref(<cap-7>)). Na auditoria final, as leituras das correções foram pré-registadas antes da reexecução (P-04 a P-07), e a tabela mostra-as como saíram.
 
-#figure(kind: table, caption: [Objetivos mensuráveis e estado a 10/12/2026 (execução final)])[
+#figure(kind: table, caption: [Objetivos mensuráveis e estado final (execução de 10/12/2026; testes de 11/12/2026)])[
 
 #align(center)[#table(
     columns: 4,
@@ -303,7 +304,7 @@ Os critérios técnicos de sucesso vêm dos testes de aceitação definidos no p
     [Fontes de natureza distinta], [vendas históricas e pelo menos uma fonte de natureza distinta], [Google Trends (CSV) e reviews da Amazon (JSON Lines, em MongoDB). Sem ganho consistente do Google Trends (P-04); as reviews melhoram 0 de 9 combinações (P-07)], [cumprido na integração; sem ganho preditivo],
     [Velocidade], [processar uma semana de negócio em minutos (D-02)], [lote de uma semana: cerca de 52 s com as tendências e 232 s com a deteção], [cumprido (velocidade emulada)],
     [Visualização], [um dashboard por requisito; todas as consultas com dados], [7 dashboards (o 7.º da D-12); 47 cartões com dados; acesso por perfil verificado com cada conta], [cumprido],
-    [Validação no computador do grupo], [testes de todas as fases aprovados], [401 testes a passar, incluindo os 6 `lento` e os 5 `completo` (Windows, Docker Desktop)], [cumprido],
+    [Validação no computador do grupo], [testes de todas as fases aprovados], [444 dos 445 testes aprovados e 1 ignorado (falta o pandoc), incluindo os 6 `lento` e os 5 `completo` (Windows, Docker Desktop; 11/12/2026)], [cumprido],
     [Reprodutibilidade de ponta a ponta], [recriar tudo a partir de bases vazias], [cadeia de dados e análise reproduzida a partir de bases vazias, igual ao DW de referência do ambiente de desenvolvimento nos dados de negócio (31/10/2026); sistema completo de então, incluindo o Metabase, recriado num clone limpo em Windows, numa stack Docker Compose isolada (auditoria de 07--08/11/2026)], [cumprido para o sistema de 08/11; as reproduções são anteriores ao MongoDB e aos micro-lotes (#ref(<cap-10>))],
     [Entrega], [relatório completo, no modelo Typst do grupo (ADR-0022)], [em curso (calendário em 3.3)], [por fazer (20/12/2026)],
   )]

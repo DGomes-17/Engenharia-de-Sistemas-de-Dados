@@ -25,7 +25,7 @@ O resultado mais sólido do trabalho continua a ser a fiabilidade da cadeia de d
 - os indicadores e as métricas foram recalculados de forma independente, com os mesmos resultados;
 - as regras contra a fuga de informação foram testadas com dados reais. Uma fuga escapou a esses testes, na escala do Google Trends: a auditoria final encontrou-a, corrigiu-a e mediu o seu efeito (#ref(<sec-9-fuga-gt>));
 - as cargas são idempotentes nos dados de negócio, atómicas por fonte e retomáveis após uma falha, também na passagem das reviews do MongoDB para o DW;
-- na execução final de 10/12/2026, os verificadores só de leitura deram 30/30, 18/18, 13/13, 13/13 e 14/14 (Fases 4, 5, 6, 7 e 9). A bateria de testes automáticos está no #ref(<cap-8>).
+- na execução final de 10/12/2026, e de novo na verificação final de 11/12/2026, os verificadores só de leitura deram 30/30, 18/18, 13/13, 13/13 e 14/14 (Fases 4, 5, 6, 7 e 9). A bateria de testes automáticos está no #ref(<cap-8>).
 
 A cadeia de dados e análise foi reproduzida a partir de bases vazias a 31/10/2026. A 07--08/11/2026, o sistema completo de então, incluindo o Metabase e os dashboards, foi recriado a partir dos scripts, num clone limpo e numa stack Docker Compose isolada. Por isso, o requisito RM1 está implementado (#ref(<sec-8-6>)). Ficam dois limites: as duas reproduções foram feitas pelo próprio projeto, e foram anteriores à entrada do MongoDB e dos micro-lotes. A reexecução de 10/12/2026, com as correções da auditoria final, usou os mesmos scripts sobre o DW principal.
 

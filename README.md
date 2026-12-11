@@ -158,8 +158,8 @@ docker exec visuelle-postgres_dw-1 psql -U dw -d postgres -c "CREATE DATABASE vi
 docker exec visuelle-postgres_dw-1 psql -U dw -d postgres -c "DROP DATABASE visuelle_dw_demo WITH (FORCE);" -c "CREATE DATABASE visuelle_dw_demo TEMPLATE visuelle_dw_demo_inst STRATEGY FILE_COPY;"
 
 # 12. Testes (por omissão, o pytest.ini deixa de fora os `lento` e os `completo`; um -m na linha de comandos substitui o filtro)
-python -m pytest -m unitario                       # bateria unitária: funções puras, dados sintéticos, sem bases (207 testes, ≈ 42 s; a da CI)
-python -m pytest                                   # bateria de aceitação (precisa das bases; não escreve na origem; 390 testes, ≈ 48 min)
+python -m pytest -m unitario                       # bateria unitária: funções puras, dados sintéticos, sem bases (249 testes, ≈ 1 min; a da CI)
+python -m pytest                                   # bateria de aceitação (precisa das bases; não escreve na origem; 434 testes, 30 a 48 min)
 git config core.hooksPath .githooks                # uma vez por clone: ativa o hook de pré-commit (D-08)
 
 # 13. Relatório (Typst 0.15.1, ADR-0022)

@@ -243,7 +243,7 @@ Registo das correções de 01/11/2026 à secção «Utilização» (alteração 
     align: (left,left,left,),
     table.header([Comando], [Efeito], [Quando usar],),
     table.hline(),
-    [`python -m pytest -m completo`], [carrega todo o histórico em bases temporárias (cerca de 22 min)], [validação completa, com tempo disponível],
+    [`python -m pytest -m completo`], [carrega todo o histórico em bases temporárias (17 a 22 min)], [validação completa, com tempo disponível],
     [`python -m pytest -m lento` e `python -m pytest -m ""` (todos)], [os 2 testes `lento` da Fase 1 #strong[apagam e recriam a base de origem]\; os 4 da Fase 10 criam e apagam uma base temporária (cerca de 9 min)], [num ambiente descartável ou com a origem reproduzível a partir dos CSV],
     [`python -m src.bootstrap.importar_origem --recriar`], [apaga e reimporta a origem], [só quando se quer refazer a origem de propósito],
     [`python -m src.main_microlotes --preparar --inicio AAAA-MM-DD --recriar`], [apaga só a base de demonstração `visuelle_dw_demo` e prepara-a de novo], [para mudar o início da demonstração],
@@ -275,9 +275,9 @@ Registo das correções de 01/11/2026 à secção «Utilização» (alteração 
     [`provisionar` (7 dashboards, 47 cartões)], [459 s], [computador do grupo, 10/12/2026],
     [Preparação da base de demonstração], [cerca de 9 min], [computador do grupo, 10/12/2026],
     [Um micro-lote com deteção precoce], [232 s por semana], [computador do grupo, 10/12/2026],
-    [Bateria de aceitação (`python -m pytest`)], [20 min 38 s (201 testes); 48 min 08 s (390 testes)], [computador do grupo, 31/10/2026 e 10/12/2026],
-    [Testes `completo`], [entre 6 min 30 s e 9 min 27 s; 21 min 49 s], [desenvolvimento; computador do grupo, 10/12/2026],
-    [Testes `lento` (6)], [7 min 59 s], [computador do grupo, 10/12/2026],
+    [Bateria de aceitação (`python -m pytest`)], [20 min 38 s (201 testes); 48 min 08 s (390 testes); 30 min 19 s (434 testes)], [computador do grupo, 31/10/2026, 10/12/2026 e 11/12/2026],
+    [Testes `completo`], [entre 6 min 30 s e 9 min 27 s; 21 min 49 s; 16 min 45 s], [desenvolvimento; computador do grupo, 10/12/2026 e 11/12/2026],
+    [Testes `lento` (6)], [7 min 59 s; 6 min 04 s], [computador do grupo, 10/12/2026 e 11/12/2026],
   )]
 
 ] <tab-h-2>

@@ -276,9 +276,10 @@ Os ADR-0001 a ADR-0018 começaram como rascunhos retroativos da auditoria inicia
 - **O que é:** testes `pytest` por fase (15 ficheiros `tests/test_fase*.py`) contra bases reais em contentor, com os marcadores `lento` e `completo` (fora da bateria por omissão do `pytest.ini`) e `dados` (precisam dos CSV); verificadores só de leitura (`verificar_fase4` a `verificar_fase7` e `verificar_fase9`); manifesto SHA-256 dos CSV.
 - **Verificado na auditoria de 08/11/2026** (clone limpo, Windows): 208/208 testes (201 rápidos, 5 `completo`, 2 `lento`); pipeline completo em ≈ 24,5 min; Metabase recriado numa stack isolada (12/12), por isso o estado «RM1 parcial» pode ser corrigido (C2c-01).
 - **Execução final de 2026-12-10:** 401 testes, todos a passar: 390 rápidos (48 min; o único que falhou comparava com os 37,5% fixos, foi corrigido e repetido), 5 `completo` (22 min) e 6 `lento` (8 min); verificadores 30/30, 18/18, 13/13, 13/13 e 14/14 (fases 4, 5, 6, 7 e 9).
+- **Verificação final de 2026-12-11:** 445 testes; 444 aprovados e 1 ignorado (o da conversão inicial do relatório, que precisa do pandoc): 433 rápidos (30 min), 5 `completo` (17 min) e 6 `lento` (6 min); os mesmos verificadores voltaram a passar. Se perguntarem pelo ignorado: o pandoc só serviu a conversão única do Markdown para Typst (ADR-0022), não faz parte do sistema.
 - **Porque foi feito assim:** testes de aceitação por fase, que reconciliam com os dados reais (RM4; ADR-0016).
 - **Pirâmide de testes (D-08, ADR-0016):**
-  - na base, 207 testes unitários (`pytest -m unitario`), com dados sintéticos e valores calculados à mão;
+  - na base, 249 testes unitários (`pytest -m unitario`), com dados sintéticos e valores calculados à mão;
   - a CI no GitHub corre o `ruff` e esses testes em cada PR, sem bases;
   - o *hook* de pré-commit do Git recusa ficheiros com mais de 5 MB, dados brutos e ficheiros `.env`, e corre os unitários; só atua nos clones onde foi ativado e contorna-se com `--no-verify`, por isso a barreira comum é a CI.
 - **Ambiente fixado (D-07, ADR-0015):** `requirements.lock`, validado num venv novo.

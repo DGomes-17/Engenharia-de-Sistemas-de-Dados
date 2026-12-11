@@ -46,6 +46,7 @@ FUNCAO = {
     "database/dw/14_metricas_smape_rmse.sql": "sMAPE e RMSE nas tabelas de avaliação e nas vistas (D-09)",
     "database/dw/15_vista_loja_semana.sql": "vista agregada loja × semana para o planeamento e a reposição (D-12)",
     "database/dw/16_robustez_e_correcoes.sql": "robustez da deteção precoce (`ml.robustez_*`) e comentários corrigidos (auditoria final)",
+    "database/dw/17_comentario_google_trends.sql": "comentário corrigido da escala do Google Trends (verificação final)",
     # Consultas dos dashboards (um ficheiro por dashboard)
     "database/queries/01_tendencias_atributo.sql": "1 --- tendências por categoria, cor e tecido (RSD1)",
     "database/queries/02_deteccao_precoce.sql": "2 --- deteção precoce: produtos promissores (RSD2)",

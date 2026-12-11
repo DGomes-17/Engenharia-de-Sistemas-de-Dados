@@ -7,6 +7,8 @@
 > **Emenda de 2026-12-10 (auditoria final; TST-02):** o *hook* protegia menos do que este ADR dizia. Passou a ter modo executável no Git (corre também em Linux e macOS), a recusar `.env` e `.env.*` (exceto o `.env.example`) e a correr os unitários quando mudam dependências (`.lock`, `.txt`) ou configuração (`.yml`, `.yaml`), com testes em `tests/unitarios/test_antes_do_commit.py`. Só atua nos clones onde foi ativado (`git config core.hooksPath .githooks`) e contorna-se com `--no-verify`; a barreira comum é a CI. Por omissão, o `pytest.ini` deixa de fora os testes `lento` e `completo`, e o marcador `dados` identifica os testes que precisam dos CSV do Visuelle.
 >
 > **Contagens da execução final (2026-12-10):** 401 testes recolhidos, todos a passar. `pytest -m unitario`: 207 passed em ≈ 42 s. Bateria por omissão: 390 passed em 48 min (o único que falhou comparava a precisão dos alertas com 37,5 % fixos; foi corrigido para comparar com o cálculo da D-03 e repetido). `completo`: 5 passed em 22 min. `lento`: 6 passed em 8 min.
+>
+> **Contagens da verificação final (2026-12-11):** 445 testes recolhidos; 444 passed e 1 skipped (o teste da conversão inicial do relatório precisa do pandoc, que não está instalado neste computador). `pytest -m unitario`: 248 passed e 1 skipped em ≈ 59 s. Bateria por omissão: 433 passed e 1 skipped em 30 min 19 s. `completo`: 5 passed em 16 min 45 s. `lento`: 6 passed em 6 min 04 s. Verificadores das Fases 4, 5, 6, 7 e 9: 30/30, 18/18, 13/13, 13/13 e 14/14.
 
 ## Contexto
 
@@ -28,7 +30,7 @@ O plano de implementação definiu fases com critérios de aceitação. O `CLAUD
 ## Decisão e trade-off
 
 Opção B: feedback rápido e uma CI possível sem os dados, sem perder os testes de aceitação.
-- **Bateria unitária** (`pytest -m unitario`; 101 testes e ≈ 8 s a 2026-11-10, 207 e ≈ 42 s a 2026-12-10): cobre as regras de cálculo, ou seja, as transformações e a qualidade (Q01–Q10), o calendário, os indicadores, as variáveis D+14, as métricas, a avaliação dos alertas, os micro-lotes, as reviews e a configuração; desde a auditoria final, também a escala do Google Trends, a deteção fora da dobra, a experiência de robustez e as falhas do ETL.
+- **Bateria unitária** (`pytest -m unitario`; 101 testes e ≈ 8 s a 2026-11-10, 207 e ≈ 42 s a 2026-12-10, 249 e ≈ 59 s a 2026-12-11): cobre as regras de cálculo, ou seja, as transformações e a qualidade (Q01–Q10), o calendário, os indicadores, as variáveis D+14, as métricas, a avaliação dos alertas, os micro-lotes, as reviews e a configuração; desde a auditoria final, também a escala do Google Trends, a deteção fora da dobra, a experiência de robustez e as falhas do ETL.
 - **CI e *hook*:**
   - a CI corre o `ruff` e essa bateria em cada PR e em cada *push* para o `main`;
   - o *hook* corre-a antes de cada commit com código, e recusa ficheiros com mais de 5 MB e caminhos de dados.
@@ -54,7 +56,7 @@ Opção B: feedback rápido e uma CI possível sem os dados, sem perder os teste
 
 ## Validação
 
-- **Bateria unitária:** `pytest -m unitario` dava 101 passed em ≈ 8 s a 2026-11-10; a 2026-12-10 dá 207 passed em ≈ 42 s. Inclui os 49 de `tests/unitarios/` (métricas, transformações, dimensões e Google Trends, indicadores e variáveis, *hook*) e os testes puros já existentes, agora marcados (configuração, Google Trends, D-03, Fase 9, Fase 10).
+- **Bateria unitária:** `pytest -m unitario` dava 101 passed em ≈ 8 s a 2026-11-10; a 2026-12-10 dava 207 passed em ≈ 42 s; a 2026-12-11 dá 248 passed e 1 skipped em ≈ 59 s. Inclui os 49 de `tests/unitarios/` (métricas, transformações, dimensões e Google Trends, indicadores e variáveis, *hook*) e os testes puros já existentes, agora marcados (configuração, Google Trends, D-03, Fase 9, Fase 10).
 - **`ruff check src tests`:** sem erros. Corrigiu 6 importações por usar, uma *f-string* sem variáveis e uma variável por usar no ETL.
 - **CI:** os passos foram corridos à mão num clone novo sem `.env` e passaram. O resultado no GitHub está no PR da D-08.
 - ***Hook*:** recusou um ficheiro de 6 MB num clone de teste e aceitou um commit normal, e correu nos commits da própria D-08.
@@ -66,9 +68,9 @@ Os testes têm três níveis. Na base, cerca de duzentos testes unitários verif
 ## Perguntas prováveis do júri
 
 - **P:** Quanto tempo demora a bateria? — **R:**
-  - a unitária, ≈ 42 s (207 testes a 2026-12-10), e corre na CI e antes de cada commit;
-  - a de aceitação, ≈ 48 min (390 testes), e precisa das bases e dos dados;
-  - as longas, mais ≈ 30 min (5 `completo` e 6 `lento`).
+  - a unitária, ≈ 1 min (249 testes a 2026-12-11), e corre na CI e antes de cada commit;
+  - a de aceitação, 30 a 48 min (434 testes a 2026-12-11), e precisa das bases e dos dados;
+  - as longas, mais 23 a 30 min (5 `completo` e 6 `lento`).
 - **P:** Os testes dependem dos dados reais? — **R:** Os de aceitação sim, e por isso não correm na CI. Os unitários usam dados sintéticos e correm em qualquer máquina.
 - **P:** Que testes provam a ausência de fuga? — **R:**
   - os de perturbação das Fases 5 e 6, que alteram dados posteriores à origem e verificam que nada muda;

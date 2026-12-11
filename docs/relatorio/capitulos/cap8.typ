@@ -167,21 +167,21 @@ Há duas exceções:
 Os outros 4 testes `lento`, da Fase 10, correm os micro-lotes numa base temporária e verificam no fim que o DW principal ficou igual.
 
 === Marcadores
-#figure(kind: table, caption: [Grupos de testes (441 no total, a 11/12/2026)])[
+#figure(kind: table, caption: [Grupos de testes (445 no total, a 11/12/2026)])[
 
 #align(center)[#table(
     columns: (auto, auto, 1fr),
     align: (left,left,left,),
     table.header([Grupo], [Nº], [Quando corre],),
     table.hline(),
-    [Por omissão (`not lento and not completo`, o filtro do `pytest.ini`)], [430], [em cada fase e no fim; incluem os testes de Docker, do Metabase e do MongoDB],
-    [#h(1em)dos quais `unitario`], [246], [sem bases nem serviços, com dados sintéticos; na CI e no #emph[hook] de pré-commit],
-    [`completo`], [5], [carga de todo o histórico em bases temporárias: equivalência entre carga incremental e carga única, reconciliação total (4) e anomalia de março de 2020 (1); cerca de 22 min],
-    [`lento`], [6], [2 apagam e recriam a base de origem (destrutivos); 4 correm os micro-lotes numa base temporária; cerca de 8 min],
+    [Por omissão (`not lento and not completo`, o filtro do `pytest.ini`)], [434], [em cada fase e no fim; incluem os testes de Docker, do Metabase e do MongoDB],
+    [#h(1em)dos quais `unitario`], [249], [sem bases nem serviços, com dados sintéticos; na CI e no #emph[hook] de pré-commit],
+    [`completo`], [5], [carga de todo o histórico em bases temporárias: equivalência entre carga incremental e carga única, reconciliação total (4) e anomalia de março de 2020 (1); 17 a 22 min],
+    [`lento`], [6], [2 apagam e recriam a base de origem (destrutivos); 4 correm os micro-lotes numa base temporária; 6 a 8 min],
   )]
 
 ] <tab-8-4>
-Os restantes marcadores dizem de que serviço ou dados o teste precisa e cruzam os grupos acima: `integracao` (187), `mongo` (10), `metabase` (3), `docker` (2) e `dados` (3). O `--strict-markers` recusa marcadores fora da lista do `pytest.ini`. Os números são os de `pytest --collect-only` a 11/12/2026.
+Os restantes marcadores dizem de que serviço ou dados o teste precisa e cruzam os grupos acima: `integracao` (188), `mongo` (10), `metabase` (3), `docker` (2) e `dados` (3). O `--strict-markers` recusa marcadores fora da lista do `pytest.ini`. Os números são os de `pytest --collect-only` na verificação final de 11/12/2026.
 
 #figure(kind: table, caption: [Testes por fase (a 11/12/2026)])[
 
@@ -197,12 +197,12 @@ Os restantes marcadores dizem de que serviço ou dados o teste precisa e cruzam 
     [4 --- Google Trends], [`test_fase4_google_trends`], [23], [7 unitários],
     [5 --- Indicadores, deteção precoce e alertas], [`test_fase5_analise`, `test_fase5_alertas`], [27], [11 unitários; 1 `completo`],
     [6 --- Previsão por atributo], [`test_fase6_previsao`], [12], [---],
-    [7 --- Metabase], [`test_fase7_metabase`], [36], [8 unitários],
+    [7 --- Metabase], [`test_fase7_metabase`], [37], [8 unitários],
     [9 --- Reviews em MongoDB], [`test_fase9_reviews`], [25], [15 unitários],
     [10 --- Micro-lotes], [`test_fase10_microlotes`], [16], [12 unitários; 4 `lento`],
-    [Unitários transversais], [`tests/unitarios/` (12)], [140], [todos unitários],
-    [Ferramentas do relatório], [`tests/unitarios/test_relatorio*` (2)], [39], [todos unitários],
-    [#strong[Total]], [29 ficheiros], [#strong[441]], [246 unitários],
+    [Unitários transversais], [`tests/unitarios/` (12)], [141], [todos unitários],
+    [Ferramentas do relatório], [`tests/unitarios/test_relatorio*` (2)], [41], [todos unitários],
+    [#strong[Total]], [29 ficheiros], [#strong[445]], [249 unitários],
   )]
 
 ] <tab-8-5>
@@ -216,7 +216,7 @@ Até 31/10/2026, quase todos os testes eram de aceitação por fase. Precisavam 
 - #strong[#emph[Hook] de pré-commit do Git:] recusa ficheiros com mais de 5 MB, caminhos de dados e o `.env`, e corre os testes unitários quando o commit tem código, SQL, dependências ou configuração. Só atua nos clones onde foi ativado e pode ser contornado; a barreira comum é a CI.
 - #strong[Testes de integração e de aceitação por fase:] continuam a correr sobre as bases e os dados reais, à mão, porque os dados não estão no Git.
 
-Depois da bateria de 10/12/2026 (@sec-8-4) entraram 40 testes: 39 unitários das ferramentas do relatório (ADR-0022) e 1 de integração, que compara os números escritos nos dashboards 2 e 4 com o DW. A 11/12/2026, `pytest -m unitario` deu 244 aprovados e 2 ignorados, em 72 s: os ignorados precisam do pandoc e de uma fonte do modelo do relatório que ainda não está no repositório.
+Depois da bateria de 10/12/2026 (@sec-8-4) entraram 44 testes: 41 unitários das ferramentas do relatório (ADR-0022), 1 unitário do ETL (uma interrupção depois do COMMIT não marca a carga como falhada) e 2 de integração da Fase 7, que comparam os números escritos nos dashboards 2 e 4 com o DW e confirmam que as barras horizontais só servem listas curtas. Na verificação final de 11/12/2026, `pytest -m unitario` deu 248 aprovados e 1 ignorado, em 59 s. O ignorado precisa do pandoc, que só serviu a conversão inicial do relatório para Typst.
 
 == Validação no computador do grupo
 <sec-8-4>
@@ -242,22 +242,23 @@ Cada fase foi validada no computador do grupo (Windows, Docker Desktop, Python 3
     [10 (10/11/2026)], [16 testes da Fase 10 aprovados (12 unitários e 4 de integração), em 545 s], [numa base temporária, apagada no fim],
     [10/11/2026], [bateria rápida: 297 aprovados, em 2~015 s; `verificar_fase5` 18/18, `verificar_fase6` 13/13, `verificar_fase7` 13/13 e `verificar_fase9` 14/14; CI verde, com 101 unitários], [depois das decisões D-02, D-03, D-07, D-08, D-09 e D-12],
     [11/11/2026], [107 unitários aprovados; 35 testes da Fase 7 aprovados], [depois da D-04 (a ZAZA na interface)],
-    [#strong[10/12/2026 (final)]], [bateria por omissão: #strong[390 aprovados] em 48 min; `completo`: #strong[5 aprovados] em 22 min; `lento`: #strong[6 aprovados] em 8 min. Ao todo, #strong[401 testes, todos a passar], 207 deles unitários. Verificadores: 30/30, 18/18, 13/13, 13/13 e 14/14 (Fases 4, 5, 6, 7 e 9); 7 dashboards e 47 cartões com dados], [na 1.ª execução, 389 aprovados e 1 falhado: o teste comparava a precisão dos alertas com 37,5% fixos. Passou a compará-la com o cálculo da D-03 e foi repetido com sucesso],
+    [10/12/2026], [bateria por omissão: 390 aprovados em 48 min; `completo`: 5 aprovados em 22 min; `lento`: 6 aprovados em 8 min. Ao todo, 401 testes, todos a passar, 207 deles unitários. Verificadores: 30/30, 18/18, 13/13, 13/13 e 14/14 (Fases 4, 5, 6, 7 e 9); 7 dashboards e 47 cartões com dados], [na 1.ª execução, 389 aprovados e 1 falhado: o teste comparava a precisão dos alertas com 37,5% fixos. Passou a compará-la com o cálculo da D-03 e foi repetido com sucesso],
+    [#strong[11/12/2026 (verificação final)]], [bateria por omissão: #strong[433 aprovados e 1 ignorado] em 30 min 19 s; `completo`: #strong[5 aprovados] em 16 min 45 s; `lento`: #strong[6 aprovados] em 6 min 04 s. Ao todo, #strong[445 testes: 444 aprovados e 1 ignorado], 249 deles unitários. Verificadores: 30/30, 18/18, 13/13, 13/13 e 14/14; 7 dashboards e 47 cartões com dados], [depois das correções da verificação final; o ignorado precisa do pandoc, que só serviu a conversão inicial do relatório],
   )]
 
 ] <tab-8-6>
-Até à Fase 7, os números de cada fase são cumulativos: a bateria de cada fase inclui as anteriores. As linhas datadas são execuções da bateria por omissão, exceto a de 11/11/2026 (só os unitários e os testes da Fase 7); a de 10/12/2026 inclui também os testes `completo` e `lento`.
+Até à Fase 7, os números de cada fase são cumulativos: a bateria de cada fase inclui as anteriores. As linhas datadas são execuções da bateria por omissão, exceto a de 11/11/2026 (só os unitários e os testes da Fase 7); as de 10/12/2026 e 11/12/2026 incluem também os testes `completo` e `lento`.
 
 #figure(kind: table, caption: [Estado da validação por grupo de testes e por ambiente])[
 
 #align(center)[#table(
     columns: (auto, 1fr, 1fr, 1fr),
     align: (left,left,left,left,),
-    table.header([Grupo], [Ambiente de desenvolvimento (Linux, até 31/10/2026)], [Auditoria inicial (Windows, clone limpo, 07--08/11/2026)], [Computador do grupo (10/12/2026)],),
+    table.header([Grupo], [Ambiente de desenvolvimento (Linux, até 31/10/2026)], [Auditoria inicial (Windows, clone limpo, 07--08/11/2026)], [Computador do grupo (11/12/2026)],),
     table.hline(),
-    [Por omissão], [198 aprovados, 2 ignorados (Metabase) e 1 falhado (o teste dos contentores, que não existem nesse ambiente), de 201], [201 aprovados], [#strong[390 aprovados]],
-    [`completo`], [#strong[5 aprovados] (9 min 27 s, depois da correção I75)], [5 aprovados], [#strong[5 aprovados] (22 min)],
-    [`lento`], [2 aprovados], [2 aprovados], [#strong[6 aprovados] (8 min)],
+    [Por omissão], [198 aprovados, 2 ignorados (Metabase) e 1 falhado (o teste dos contentores, que não existem nesse ambiente), de 201], [201 aprovados], [#strong[433 aprovados] e 1 ignorado (falta o pandoc)],
+    [`completo`], [#strong[5 aprovados] (9 min 27 s, depois da correção I75)], [5 aprovados], [#strong[5 aprovados] (16 min 45 s)],
+    [`lento`], [2 aprovados], [2 aprovados], [#strong[6 aprovados] (6 min 04 s)],
   )]
 
 ] <tab-8-7>
@@ -439,7 +440,7 @@ A documentação também foi corrigida quando se afastava do código. Por exempl
     table.header([Aspeto], [Estado],),
     table.hline(),
     [Construção em onze fases (0 a 10), com testes de aceitação], [implementado e validado],
-    [Bateria completa no computador do grupo (401 testes, 207 unitários)], [#strong[validada] a 10/12/2026, incluindo os testes `completo` e `lento`; 441 testes recolhidos a 11/12/2026],
+    [Bateria completa no computador do grupo (445 testes, 249 unitários)], [#strong[validada] na verificação final de 11/12/2026, incluindo os testes `completo` e `lento`: 444 aprovados e 1 ignorado (falta o pandoc)],
     [Testes unitários, CI e #emph[hook] de pré-commit (D-08)], [implementado; a CI passou em todos os PR da auditoria final (10/12/2026), em cerca de 1 min],
     [Três auditorias técnicas internas e as correções aprovadas], [concluídas; as correções da auditoria final foram pré-registadas, aplicadas e reexecutadas a 10/12/2026],
     [Recriação por scripts e dashboards como código], [implementado],

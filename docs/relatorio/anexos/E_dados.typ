@@ -1,7 +1,7 @@
 // Gerado por docs/relatorio/anexos/gerar_anexo_e.py: não editar à mão (ADR-0022).
 // Recolha do pytest (--collect-only -m ""), sem executar os testes. O mesmo CSV está em
 // anexos/repositorio/E_lista_testes.csv; aqui fica num bloco de texto para chegar ao compilador.
-#let recolha = (data: "2026-12-11", commit: "eec3bef", testes: 441, funcoes: 349)
+#let recolha = (data: "2026-12-11", commit: "4fddc27", testes: 445, funcoes: 353)
 // Marcadores registados no pytest.ini (nome, descrição).
 #let marcadores = (
   ("integracao", "precisa das bases PostgreSQL a correr (docker compose up)"),
@@ -240,6 +240,7 @@ fase,ficheiro,funcao,teste,marcadores,selecao,descricao
 7,tests/test_fase7_metabase.py,test_utilizador_do_metabase_nao_le_tecnico_nem_escreve,test_utilizador_do_metabase_nao_le_tecnico_nem_escreve[CREATE VIEW dw.teste_metabase AS SELECT 1],integracao,rápida,utilizador do metabase nao le tecnico nem escreve
 7,tests/test_fase7_metabase.py,test_todas_as_consultas_devolvem_dados_com_os_filtros,test_todas_as_consultas_devolvem_dados_com_os_filtros,integracao,rápida,"Cada consulta com as combinações relevantes dos filtros (tipo, horizonte, período, modelos)."
 7,tests/test_fase7_metabase.py,test_filtros_opcionais_restringem,test_filtros_opcionais_restringem,integracao,rápida,filtros opcionais restringem
+7,tests/test_fase7_metabase.py,test_barras_horizontais_so_com_listas_curtas,test_barras_horizontais_so_com_listas_curtas,integracao,rápida,"No Metabase 0.58, as barras horizontais (display ""row"") juntam em «Outros» as linhas que não cabem na altura do cartão, mesmo com `graph.max_categories_enabled` desligado; com uma série por horizonte, a barra «Outros» soma valores de modelos diferentes. Por isso, só listas curtas (no máximo as 13 regras de qualidade) usam barras horizontais; as listas longas usam barras verticais."
 7,tests/test_fase7_metabase.py,test_tendencias_iguais_ao_dw,test_tendencias_iguais_ao_dw,integracao,rápida,tendencias iguais ao dw
 7,tests/test_fase7_metabase.py,test_detecao_igual_ao_dw,test_detecao_igual_ao_dw,integracao,rápida,detecao igual ao dw
 7,tests/test_fase7_metabase.py,test_precisao_dos_alertas_distinta_da_precisao_de_ordenacao,test_precisao_dos_alertas_distinta_da_precisao_de_ordenacao,integracao,rápida,Auditoria da Fase 8 (M1): as duas métricas aparecem separadas e cada uma é igual à sua definição.
@@ -251,7 +252,7 @@ fase,ficheiro,funcao,teste,marcadores,selecao,descricao
 7,tests/test_fase7_metabase.py,test_qualidade_igual_ao_controlo,test_qualidade_igual_ao_controlo,integracao,rápida,qualidade igual ao controlo
 7,tests/test_fase7_metabase.py,test_metabase_ligado_ao_dw_so_de_leitura,test_metabase_ligado_ao_dw_so_de_leitura,metabase,rápida,metabase ligado ao dw so de leitura
 7,tests/test_fase7_metabase.py,test_sete_dashboards_criados_e_todos_os_cartoes_com_dados,test_sete_dashboards_criados_e_todos_os_cartoes_com_dados,metabase,rápida,sete dashboards criados e todos os cartoes com dados
-7,tests/test_fase7_metabase.py,test_cada_perfil_ve_so_os_seus_dashboards,test_cada_perfil_ve_so_os_seus_dashboards,metabase,rápida,"D-12: cada utilizador de demonstração entra, vê só os dashboards do seu perfil (Tabela 4.10) e corre os cartões deles; um dashboard de fora do perfil é recusado."
+7,tests/test_fase7_metabase.py,test_cada_perfil_ve_so_os_seus_dashboards,test_cada_perfil_ve_so_os_seus_dashboards,metabase,rápida,"D-12: cada utilizador de demonstração entra, vê só os dashboards do seu perfil (matriz perfil × RSD, secção 4.7) e corre os cartões deles; um dashboard de fora do perfil é recusado."
 9,tests/test_fase9_reviews.py,test_leitura_janela_repetidas_e_produtos,test_leitura_janela_repetidas_e_produtos,unitario,rápida,leitura janela repetidas e produtos
 9,tests/test_fase9_reviews.py,test_pressupostos_falham_a_leitura,test_pressupostos_falham_a_leitura[linhas0-JSON inv\xe1lido],unitario,rápida,pressupostos falham a leitura
 9,tests/test_fase9_reviews.py,test_pressupostos_falham_a_leitura,test_pressupostos_falham_a_leitura[linhas1-rating],unitario,rápida,pressupostos falham a leitura
@@ -328,6 +329,7 @@ unitários,tests/unitarios/test_etl_falhas_e_guardas.py,test_interrupcao_marca_a
 unitários,tests/unitarios/test_etl_falhas_e_guardas.py,test_erro_comum_guarda_a_mensagem,test_erro_comum_guarda_a_mensagem,unitario,rápida,erro comum guarda a mensagem
 unitários,tests/unitarios/test_etl_falhas_e_guardas.py,test_falha_do_registo_nao_esconde_o_erro_original,test_falha_do_registo_nao_esconde_o_erro_original,unitario,rápida,falha do registo nao esconde o erro original
 unitários,tests/unitarios/test_etl_falhas_e_guardas.py,test_etapa_interrompida_regista_falha_e_volta_a_lancar,test_etapa_interrompida_regista_falha_e_volta_a_lancar,unitario,rápida,etapa interrompida regista falha e volta a lancar
+unitários,tests/unitarios/test_etl_falhas_e_guardas.py,test_interrupcao_depois_do_commit_nao_marca_falha,test_interrupcao_depois_do_commit_nao_marca_falha,unitario,rápida,"Verificação final (D12-02): o registo do COMMIT e o resumo correm já fora do try; uma interrupção aí deixa a execução por fechar (o README diz como), em vez de marcar «falha» uma carga confirmada."
 unitários,tests/unitarios/test_etl_falhas_e_guardas.py,test_referencia_das_dimensoes,test_referencia_das_dimensoes[None-ref0-False-True],unitario,rápida,referencia das dimensoes
 unitários,tests/unitarios/test_etl_falhas_e_guardas.py,test_referencia_das_dimensoes,test_referencia_das_dimensoes[ultima1-ref1-False-True],unitario,rápida,referencia das dimensoes
 unitários,tests/unitarios/test_etl_falhas_e_guardas.py,test_referencia_das_dimensoes,test_referencia_das_dimensoes[ultima2-ref2-False-False],unitario,rápida,referencia das dimensoes
@@ -338,7 +340,7 @@ unitários,tests/unitarios/test_etl_falhas_e_guardas.py,test_extracoes_das_dimen
 unitários,tests/unitarios/test_etl_falhas_e_guardas.py,test_extracoes_das_dimensoes_so_de_leitura,test_extracoes_das_dimensoes_so_de_leitura[extrair_lojas-colunas1],unitario,rápida,extracoes das dimensoes so de leitura
 unitários,tests/unitarios/test_etl_falhas_e_guardas.py,test_extracoes_das_dimensoes_so_de_leitura,test_extracoes_das_dimensoes_so_de_leitura[<lambda>-colunas2],unitario,rápida,extracoes das dimensoes so de leitura
 unitários,tests/unitarios/test_etl_falhas_e_guardas.py,test_scripts_alterados_ignora_os_fins_de_linha,test_scripts_alterados_ignora_os_fins_de_linha,unitario,rápida,scripts alterados ignora os fins de linha
-unitários,tests/unitarios/test_etl_falhas_e_guardas.py,test_scripts_do_repositorio_iguais_aos_registados_por_eles_proprios,test_scripts_do_repositorio_iguais_aos_registados_por_eles_proprios,unitario,rápida,scripts do repositorio iguais aos registados por eles proprios
+unitários,tests/unitarios/test_etl_falhas_e_guardas.py,test_ficheiros_sql_do_repositorio_existem_e_coincidem_consigo_proprios,test_ficheiros_sql_do_repositorio_existem_e_coincidem_consigo_proprios,unitario,rápida,ficheiros sql do repositorio existem e coincidem consigo proprios
 unitários,tests/unitarios/test_etl_falhas_e_guardas.py,test_aceitar_alterados_so_com_atualizar,test_aceitar_alterados_so_com_atualizar,unitario,rápida,aceitar alterados so com atualizar
 unitários,tests/unitarios/test_experiencia_robustez.py,test_referencia_loglinear_recupera_a_relacao_do_treino,test_referencia_loglinear_recupera_a_relacao_do_treino,unitario,rápida,referencia loglinear recupera a relacao do treino
 unitários,tests/unitarios/test_experiencia_robustez.py,test_referencia_loglinear_sem_variacao_nos_taloes_preve_a_media,test_referencia_loglinear_sem_variacao_nos_taloes_preve_a_media,unitario,rápida,referencia loglinear sem variacao nos taloes preve a media
@@ -391,6 +393,8 @@ unitários,tests/unitarios/test_relatorio.py,test_crc32,test_crc32,unitario,ráp
 unitários,tests/unitarios/test_relatorio.py,test_o_modelo_do_grupo_no_repositorio_e_o_do_projeto_web,test_o_modelo_do_grupo_no_repositorio_e_o_do_projeto_web,unitario,rápida,`template.typ` e `cover.typ` nunca se alteram: as regras próprias vivem em `zaza.typ`.
 unitários,tests/unitarios/test_relatorio.py,test_png_substituto_e_valido_e_tem_a_marca,test_png_substituto_e_valido_e_tem_a_marca,unitario,rápida,png substituto e valido e tem a marca
 unitários,tests/unitarios/test_relatorio.py,test_binarios_em_falta,test_binarios_em_falta,unitario,rápida,binarios em falta
+unitários,tests/unitarios/test_relatorio.py,test_avisos_por_resolver_so_perdoa_a_calibri_do_modelo,test_avisos_por_resolver_so_perdoa_a_calibri_do_modelo,unitario,rápida,avisos por resolver so perdoa a calibri do modelo
+unitários,tests/unitarios/test_relatorio.py,test_comparar_web_confere_o_logotipo,test_comparar_web_confere_o_logotipo,unitario,rápida,comparar web confere o logotipo
 unitários,tests/unitarios/test_relatorio.py,test_preparar_fonte_usa_uma_copia_com_o_substituto_so_se_faltar_o_logotipo,test_preparar_fonte_usa_uma_copia_com_o_substituto_so_se_faltar_o_logotipo,unitario,rápida,preparar fonte usa uma copia com o substituto so se faltar o logotipo
 unitários,tests/unitarios/test_relatorio.py,test_paginas_pdf,test_paginas_pdf,unitario,rápida,paginas pdf
 unitários,tests/unitarios/test_relatorio.py,test_remissoes_por_ligar_ignora_codigo_comentarios_e_outros_documentos,test_remissoes_por_ligar_ignora_codigo_comentarios_e_outros_documentos,unitario,rápida,remissoes por ligar ignora codigo comentarios e outros documentos

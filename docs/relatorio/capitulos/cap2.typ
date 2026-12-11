@@ -56,7 +56,7 @@ Tempos medidos no projeto, cada um numa só máquina:
 - carga das reviews do MongoDB para o DW: 317 s (10/12/2026). Em blocos de 13 semanas, o pico de memória do processo fica em 0,6 GB, contra 2,7 GB numa extração única (09/11/2026);
 - análise completa (tendências, deteção, sensibilidade e previsão): 470 s (10/12/2026);
 - um micro-lote de uma semana de negócio: cerca de 52 s com as tendências e 232 s com a deteção (#ref(<sec-1-5v>));
-- testes: 401 a passar a 10 e 11/12/2026. A bateria por omissão (390 testes) demorou cerca de 48 min, os 6 testes `lento` cerca de 8 min e os 5 `completo` 21 min 49 s (#ref(<cap-8>)).
+- testes: na verificação final de 11/12/2026, 444 dos 445 testes passaram; 1 ficou ignorado, porque o pandoc não está instalado neste computador. A bateria por omissão (434 testes) demorou 30 min 19 s, os 6 testes `lento` 6 min 04 s e os 5 `completo` 16 min 45 s; a 10/12/2026, com 401 testes, demoraram 48 min, 8 min e 22 min (#ref(<cap-8>)).
 
 Estes números indicam que o volume do Visuelle 2.0 não exige infraestrutura distribuída. Numa máquina de 8 GB, como as de parte do grupo, a carga das reviews cabe com pouca folga, se as etapas correrem uma de cada vez. Os números não permitem extrapolar o desempenho para o volume total de vendas de uma retalhista, porque os talões cobrem só os clientes fidelizados. A evolução para mais volume está descrita na #ref(<tab-1-4>).
 
@@ -239,7 +239,7 @@ Os ganhos medidos são ganhos de #strong[exatidão estatística] sobre dados his
     align: (left,left,left,),
     table.header([Dimensão], [Protótipo académico], [Condição para produção],),
     table.hline(),
-    [Técnica], [viável e demonstrada: cadeia completa com quatro serviços, micro-lotes semanais medidos, 401 testes a passar], [ligação a fontes reais; agendamento, monitorização, cópias de segurança e registo de versões dos modelos (RO7, RM7, RM8, RM9)],
+    [Técnica], [viável e demonstrada: cadeia completa com quatro serviços, micro-lotes semanais medidos, 444 testes aprovados], [ligação a fontes reais; agendamento, monitorização, cópias de segurança e registo de versões dos modelos (RO7, RM7, RM8, RM9)],
     [Económica], [custo de licenças nulo], [dados de custos e margens; teste com decisões reais],
     [Organizacional], [perfis e processos propostos, coerentes com o sistema; contas de demonstração por perfil], [validação com a empresa; formação; período em paralelo],
     [Legal e ética], [medidas técnicas de limitação de acesso implementadas; identificadores pseudonimizados de clientes e de autores de reviews fora do Metabase; avaliação jurídica incompleta; RC8 parcial], [base jurídica; retenção e pedidos de eliminação (P-03); termos de utilização dos dados],
