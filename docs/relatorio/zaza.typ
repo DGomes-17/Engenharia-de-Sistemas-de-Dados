@@ -55,6 +55,18 @@
   set figure.caption(separator: [ — ])
   show figure.where(kind: table): set figure.caption(position: top)
   show figure.where(kind: table): set block(breakable: true)
+  // Notas entre a legenda e a tabela alinham à esquerda; a legenda fica centrada e a tabela já vem em align(center).
+  // A legenda é «sticky»: nunca fica sozinha no fundo de uma página, separada da tabela.
+  show figure.where(kind: table): it => {
+    set align(left)
+    show figure.caption: c => block(sticky: true, width: 100%, align(center, c))
+    it
+  }
+  // Nomes longos em código (dw.vw_taloes_semanais_atributo) quebram depois de «_», «.» e «/» em vez de saírem da célula.
+  show raw.where(block: false): it => {
+    show regex("[_./]"): c => c + sym.zws
+    it
+  }
   // Os anexos são figuras do modelo (kind: "attachment"): o texto alinha à esquerda, não ao centro como nas figuras.
   show figure.where(kind: "attachment"): set align(left)
   show outline: it => {
