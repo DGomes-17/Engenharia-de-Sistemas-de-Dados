@@ -10,7 +10,7 @@ pytestmark = pytest.mark.unitario
 
 def test_aceita_codigo_documentos_e_ficheiros_de_dados_permitidos():
     assert problemas([("src/main_etl.py", 30_000), ("docs/diario.md", 200_000),
-                      ("docs/relatorio/figuras/fig7_3_dashboard1_tendencias.png", 1_450_000),
+                      ("docs/relatorio/figuras/fig7_3_dashboard1_tendencias.jpg", 1_450_000),
                       ("data/sources/README.md", 5_000), ("data/sources/manifesto_sha256.csv", 900),
                       ("data/landing/gtrends/.gitkeep", 0)]) == []
 

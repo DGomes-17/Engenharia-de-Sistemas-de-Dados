@@ -42,7 +42,7 @@
      ```
      docker exec visuelle-postgres_dw-1 psql -U dw -d postgres -c "DROP DATABASE visuelle_dw_demo WITH (FORCE);" -c "CREATE DATABASE visuelle_dw_demo TEMPLATE visuelle_dw_demo_inst STRATEGY FILE_COPY;"
      ```
-5. **Plano B pronto:** capturas `docs/relatorio/figuras/fig7_3_dashboard1_tendencias.png` a `fig7_8_dashboard6_qualidade.png`; capturas do dashboard 7 e da vista da conta de perfil (por fazer: não foram tiradas na execução final); captura do watermark antes e depois; captura de um documento de produto no `mongosh` e da consulta a `dw.vw_opiniao_atributo`; consultas SQL do plano B guardadas no pgAdmin.
+5. **Plano B pronto:** capturas dos 7 dashboards de 11/12/2026, `docs/relatorio/figuras/fig7_3_dashboard1_tendencias.jpg` a `fig7_9_dashboard7_loja.jpg` (refazem-se com `node docs/relatorio/figuras/capturar_dashboards.mjs .env <pasta> --micro-lotes`, que acrescenta a dashboard «Micro-lotes»); captura da vista da conta de perfil (por fazer); captura do watermark antes e depois; captura de um documento de produto no `mongosh` e da consulta a `dw.vw_opiniao_atributo`; consultas SQL do plano B guardadas no pgAdmin.
 6. **Ecrã:** separadores abertos (diagrama da Figura 5.2, pgAdmin no DW com a consulta a `dw.vw_opiniao_atributo` guardada, Metabase nos dashboards 1, 2, 3, 4, 6 e 7 e na dashboard «Micro-lotes»); uma janela privada do browser com a sessão da conta `planeamento@zaza.local` (palavra-passe `METABASE_DEMO_PASSWORD` do `.env`); terminal na raiz do repositório com o `.venv` ativo; letra grande; notificações desligadas.
 
 ## Verificação 5 minutos antes
