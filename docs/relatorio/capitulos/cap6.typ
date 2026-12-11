@@ -385,7 +385,7 @@ Separar os dois passos permite repetir o ETL sem reler os 290 MB de ficheiros co
 
 ] <tab-6-reviews>
 === Recarga de 2026-12-10
-A auditoria final encontrou falsos negativos no filtro e na correspondência. Títulos como «Dress with Belt» ou «Boot Cut Jeans» eram excluídos por uma palavra de acessório, e «long-sleeve», com hífen, não correspondia ao termo #emph[long sleeve]. A correção acrescentou exceções às exclusões e tratou o hífen entre letras como um espaço, sem partir #emph[t-shirt], com testes unitários para esses títulos.
+A auditoria final encontrou falsos negativos no filtro e na correspondência. Títulos como \"Dress with Belt\" ou \"Boot Cut Jeans\" eram excluídos por uma palavra de acessório, e \"long-sleeve\", com hífen, não correspondia ao termo #emph[long sleeve]. A correção acrescentou exceções às exclusões e tratou o hífen entre letras como um espaço, sem partir #emph[t-shirt], com testes unitários para esses títulos.
 
 O facto e o watermark das reviews foram limpos, e a carga inicial correu de novo (317 s). O resultado:
 
