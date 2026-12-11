@@ -82,9 +82,15 @@ def relatorio_minimo(raiz, corpo="= Olá\n\nTexto.\n"):
 
 def test_preparar_fonte_usa_uma_copia_com_o_substituto_so_se_faltar_o_logotipo(tmp_path):
     rel = relatorio_minimo(tmp_path / "relatorio")
+    for nome in ("figuras/fig.typ", "anexos/repositorio/G.csv", "montagem/velho.typ", "build/antigo.pdf"):
+        (rel / nome).parent.mkdir(parents=True, exist_ok=True)
+        (rel / nome).write_text("x", encoding="utf-8")
     copia = preparar_fonte(rel, rel / "build")
     assert copia == rel / "build" / "fonte"
     assert (copia / "capitulos" / "um.typ").exists() and (copia / "figuras" / "f.png").exists()
+    # figuras desenhadas em Typst e dados em CSV também se leem ao compilar; montagem/ e build/ não entram
+    assert (copia / "figuras" / "fig.typ").exists() and (copia / "anexos" / "repositorio" / "G.csv").exists()
+    assert not (copia / "montagem").exists() and not (copia / "build").exists()
     assert MARCA_SUBSTITUTO in (copia / LOGOTIPO).read_bytes() and not (rel / LOGOTIPO).exists()
     (rel / "images").mkdir()
     (rel / LOGOTIPO).write_bytes(b"logotipo verdadeiro")

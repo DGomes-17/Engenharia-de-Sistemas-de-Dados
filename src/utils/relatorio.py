@@ -54,6 +54,10 @@ LOGOTIPO = "images/uminho.png"
 MARCA_SUBSTITUTO = b"zaza-substituto-do-logotipo"
 LIMITE_PDF = 10 * 1024 * 1024
 PASTAS_FONTE = ("capitulos", "anexos")
+# O que o Typst pode ler ao compilar (figuras desenhadas em .typ, dados em .csv, imagens e fontes); a cópia com o
+# logótipo substituto leva tudo isto, de todas as pastas menos as de saída e de trabalho.
+EXTENSOES_LIDAS = (".typ", ".png", ".jpg", ".jpeg", ".svg", ".csv", ".json", ".ttf", ".otf")
+PASTAS_IGNORADAS = ("build", "montagem")
 PALAVRAS_PROIBIDAS = re.compile(r"\b(garant|assegur)\w*", re.IGNORECASE)
 CODIGO = "\x00"                         # marca do código em linha, no texto sem código
 # Remissão em texto simples. Não conta a que aponta para outro documento («secção 3 de `docs/…`»).
@@ -122,15 +126,10 @@ def preparar_fonte(relatorio: Path, build: Path) -> Path:
         shutil.copy2(origem, destino)
         copiados.add(destino)
 
-    for p in relatorio.glob("*.typ"):
-        copiar(p, copia / p.name)
-    for pasta in PASTAS_FONTE:
-        for p in (relatorio / pasta).rglob("*.typ"):
-            copiar(p, copia / p.relative_to(relatorio))
-    for pasta in ("figuras", "fonts", "images"):
-        for p in (relatorio / pasta).glob("*") if (relatorio / pasta).exists() else []:
-            if p.suffix.lower() in (".png", ".jpg", ".svg", ".ttf", ".otf"):
-                copiar(p, copia / pasta / p.name)
+    for p in relatorio.rglob("*"):
+        rel = p.relative_to(relatorio)
+        if p.is_file() and rel.parts[0] not in PASTAS_IGNORADAS and p.suffix.lower() in EXTENSOES_LIDAS:
+            copiar(p, copia / rel)
     (copia / "images").mkdir(parents=True, exist_ok=True)
     (copia / LOGOTIPO).write_bytes(png_substituto())
     copiados.add(copia / LOGOTIPO)
