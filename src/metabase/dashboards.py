@@ -51,7 +51,9 @@ def linha(x, y, serie=None, **extra):
 
 
 def barras(x, y, serie=None, display="bar", **extra):
-    # sem agrupar categorias em "Outros": cada modelo/categoria/regra aparece com o seu nome
+    # sem agrupar categorias em "Outros": cada modelo/categoria/regra aparece com o seu nome. Só vale nas barras
+    # verticais: nas horizontais (display="row"), o Metabase 0.58 junta em "Outros" as linhas que não cabem na altura
+    # do cartão, por isso estas ficam só para listas curtas (as regras de qualidade).
     return {"display": display, "visualization_settings": {
         "graph.dimensions": [x] + ([serie] if serie else []), "graph.metrics": y if isinstance(y, list) else [y],
         "graph.max_categories_enabled": False, **extra}}
@@ -177,7 +179,7 @@ DASHBOARDS = [
              cartao("p_por_corte", 10, 0, 15, 5, ["modelo_produto"], **TABELA),
              cartao("p_metricas", 10, 15, 9, 5, ["modelo_produto"], **TABELA),
              cartao("p_alertas_categoria", 15, 0, 10, 10, ["modelo_produto", "categoria", "origem_desde", "origem_ate"],
-                    **barras("Categoria", ["Em alerta", "Sem alerta"], display="row", **{"stackable.stack_type": "stacked"})),
+                    **barras("Categoria", ["Em alerta", "Sem alerta"], **{"stackable.stack_type": "stacked"})),
              cartao("p_previsto_vs_real", 15, 10, 14, 10, ["modelo_produto", "categoria", "origem_desde", "origem_ate"],
                     **barras("Mês da origem", ["Em alerta", "Sem alerta"])),
              cartao("p_lista", 25, 0, 24, 10, ["modelo_produto", "categoria", "origem_desde", "origem_ate"], **TABELA),
@@ -196,7 +198,7 @@ DASHBOARDS = [
              cartao("v_produto_dispersao", 23, 0, 12, 9, ["modelo_produto"],
                     **barras("Previsto (unid.)", "Observado (unid.)", display="scatter")),
              cartao("v_produto_categoria", 23, 12, 12, 9, ["modelo_produto"],
-                    **barras("Categoria", ["Previsto (unid.)", "Observado (unid.)"], display="row")),
+                    **barras("Categoria", ["Previsto (unid.)", "Observado (unid.)"])),
          ]),
     dict(nome="4 · Avaliação e comparação dos modelos", requisito="RSD4",
          descricao="Comparação emparelhada com o sazonal ingénuo (IC 95%), MASE, WAPE, viés e métricas da deteção precoce.",
@@ -206,7 +208,7 @@ DASHBOARDS = [
              texto(TEXTO_EXPLORATORIO, 0, 14, 10, 8),
              cartao("a_resumo_validade", 8, 0, 24, 3, **TABELA),
              cartao("a_ganho_grafico", 11, 0, 12, 8, ["tipo", "periodo", "horizonte_opcional"],
-                    **barras("Modelo", "Ganho vs sazonal ingénuo", "Horizonte", display="row")),
+                    **barras("Modelo", "Ganho vs sazonal ingénuo", "Horizonte")),
              cartao("a_mase", 11, 12, 12, 8, ["tipo", "periodo", "horizonte_opcional"],
                     **barras("Modelo", "MASE", "Horizonte")),
              cartao("a_tabela", 19, 0, 24, 9, ["tipo", "periodo", "horizonte_opcional"], **TABELA),
