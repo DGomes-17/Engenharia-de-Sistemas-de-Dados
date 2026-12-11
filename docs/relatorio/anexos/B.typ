@@ -9,7 +9,7 @@ A #ref(<tab-b-1>) resume o percurso de cada fonte pelas camadas do sistema. #str
 
 === B.1 Percurso de cada fonte
 <sec-b-1>
-Contagens de linhas lidas no DW do grupo a 11/12/2026, depois da execução final de 2026-12-10 (referência #strong[2020-02-24]). A origem e o MongoDB contêm todo o histórico dos ficheiros. As camadas `raw` e `dw` só contêm o que estava disponível até à data de referência.
+Contagens de linhas lidas no DW do grupo a 11/12/2026, depois da execução final de 2026-12-10 (referência #strong[2020-02-24]). A origem contém todo o histórico dos ficheiros internos. O MongoDB contém só as reviews da janela do Visuelle 2.0 (31/10/2016 a 23/02/2020) e os produtos com reviews nessa janela. As camadas `raw` e `dw` só contêm o que estava disponível até à data de referência.
 
 #figure(kind: table, caption: [Percurso de cada fonte])[
 
@@ -22,7 +22,7 @@ Contagens de linhas lidas no DW do grupo a 11/12/2026, depois da execução fina
     [`sales.csv` + `price_discount_series.csv`], [`venda_semanal_relatorio` (1~282~200); `desconto_semanal` (1~282~200); `lancamento_produto_loja` (106~850)], [`venda_semanal_relatorio` (1~280~416); `desconto_semanal` (1~280~416); `lancamento_produto_loja` (106~850)], [`relatorio_vendas`], [`fact_relatorio_vendas` (1~280~416)], [produto × loja × semana do ciclo], [Q01, Q02, Q08], [#ref(<tab-6-6>)],
     [`restocks.csv`], [`reposicao` (949~766)], [`reposicao` (939~679)], [`reposicao`], [`fact_reposicao` (939~678)], [produto × loja × semana ISO], [Q04, Q06, Q08], [#ref(<tab-6-7>)],
     [`sales.csv` (atributos) e os 4 ficheiros internos (identificadores)], [`produto` (5~577); `loja` (129)], [`produto`, `produto_marco`, `loja` (só versões novas ou alteradas, I31)], [`produto`, `loja`], [`dim_produto` (5~577 + 2 membros especiais); `dim_loja` (129); `dim_atributo` (96 + 2)], [produto; loja; valor de atributo], [Q07], [#ref(<tab-6-8>)],
-    [`vis2_gtrends_data.csv` (lido diretamente, com cópia datada em `data/landing/gtrends/`)], [--- (fonte externa, não passa pela origem)], [`gtrends_interesse` (21~120)], [`interesse_pesquisa`], [`fact_interesse_pesquisa` (21~120); `dim_atributo.tem_serie_gt` e `qualidade_gt`], [atributo × semana], [Q09, Q10], [#ref(<tab-6-9>)],
+    [`vis2_gtrends_data.csv` (lido diretamente, com cópia datada em `data/landing/gtrends/`)], [--- (fonte externa, não passa pela origem)], [`gtrends_interesse` (21~120)], [`interesse_pesquisa`], [`fact_interesse_pesquisa` (21~120); `dim_atributo.tem_serie_gt` e `qualidade_gt`], [atributo × semana], [Q08, Q09, Q10], [#ref(<tab-6-9>)],
     [Amazon Reviews 2023, categoria `Amazon_Fashion` (2 ficheiros JSONL)], [MongoDB: `reviews` (1~276~674); `produtos` (448~080)], [`reviews_amazon` (2~553~348, duas extrações); `produtos_amazon` (448~080)], [`produtos_amazon`, `opiniao_atributo`], [`fact_opiniao_atributo` (6~433)], [atributo × semana], [Q08, Q11 a Q13], [#ref(<tab-b-2>)],
   )]
 

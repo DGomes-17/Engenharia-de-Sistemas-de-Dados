@@ -164,12 +164,12 @@ dw.vw_relatorio_semanal_atributo,atributo_key,complementa,`dim_atributo.atributo
 dw.vw_relatorio_semanal_atributo,pares_reportados,complementa,linhas par produto × loja × semana \[11\_vistas\_bi.sql\]
 dw.vw_relatorio_semanal_atributo,semana,complementa,`dim_data.inicio_semana` (segunda-feira) \[11\_vistas\_bi.sql\]
 dw.vw_relatorio_semanal_atributo,tipo,complementa,"categoria, cor ou tecido \[11\_vistas\_bi.sql\]"
-dw.vw_relatorio_semanal_atributo,unidades_reportadas_validas,complementa,igual a `dw.fact_relatorio_vendas.unidades_reportadas_validas` \[definição da vista\]
+dw.vw_relatorio_semanal_atributo,unidades_reportadas_validas,complementa,soma de `dw.fact_relatorio_vendas.unidades_reportadas_validas` por atributo e semana \[definição da vista\]
 dw.vw_taloes_semanais_atributo,atributo,complementa,`dim_atributo.valor` \[11\_vistas\_bi.sql\]
 dw.vw_taloes_semanais_atributo,atributo_key,complementa,`dim_atributo.atributo_key` (sem membros especiais) \[11\_vistas\_bi.sql\]
 dw.vw_taloes_semanais_atributo,semana,complementa,`dim_data.inicio_semana` (segunda-feira) \[11\_vistas\_bi.sql\]
 dw.vw_taloes_semanais_atributo,tipo,complementa,"categoria, cor ou tecido \[11\_vistas\_bi.sql\]"
-dw.vw_taloes_semanais_atributo,unidades_fidelizadas,complementa,igual a `dw.fact_compra.unidades_fidelizadas` \[definição da vista\]
+dw.vw_taloes_semanais_atributo,unidades_fidelizadas,complementa,"soma de `dw.fact_compra.unidades_fidelizadas` por atributo e semana, sem clientes anómalos nem linhas fora do período \[definição da vista\]"
 ml.antecedencia_deteccao,antecedencia_equivalente_dias,complementa,dias que a regra sem modelo tem de esperar para igualar o modelo (0 = já iguala na origem) \[13\_avaliacao\_alertas.sql\]
 ml.antecedencia_deteccao,cobertura_alertas,complementa,`n_verdadeiros` ÷ `n_top10` \[13\_avaliacao\_alertas.sql\]
 ml.antecedencia_deteccao,modelo_codigo,complementa,modelo de deteção precoce (`dim_modelo.codigo`) \[13\_avaliacao\_alertas.sql\]

@@ -18,7 +18,7 @@ O dicionário contém só a estrutura, sem valores de dados. Mostra ao nível da
 <sec-a-1>
 ===== `origem.cliente`
 Clientes com cartão de fidelização (ids anonimizados de customer\_data.csv; inclui o id 0) #emph[\[comentário SQL original; neste relatório, os identificadores são tratados como pseudonimizados --- #ref(<cap-2>, supplement: [Cap.])\]] \
-Linhas: 665 285
+Linhas: 665~285
 
 #align(center)[#table(
     columns: 6,
@@ -30,7 +30,7 @@ Linhas: 665 285
 
 ===== `origem.compra_cliente`
 Linhas de talão de clientes fidelizados (customer\_data.csv). Não é o total de vendas da empresa \
-Linhas: 3 184 162
+Linhas: 3~184~162
 
 #align(center)[#table(
     columns: 6,
@@ -47,7 +47,7 @@ Linhas: 3 184 162
 
 ===== `origem.desconto_semanal`
 price\_discount\_series.csv em formato longo. Desconto em fração (0 a 1); o NaN da fonte é guardado como NULL \
-Linhas: 1 282 200
+Linhas: 1~282~200
 
 #align(center)[#table(
     columns: 6,
@@ -80,7 +80,7 @@ Linhas: 4
 
 ===== `origem.lancamento_produto_loja`
 Pares produto x loja do relatório de vendas (sales.csv). SUBCONJUNTO SELECIONADO (\~28% dos pares abastecidos), não o histórico completo \
-Linhas: 106 850
+Linhas: 106~850
 
 #align(center)[#table(
     columns: 6,
@@ -109,7 +109,7 @@ Linhas: 129
 
 ===== `origem.produto`
 Produtos (external\_code). Atributos vêm de sales.csv; produtos que só aparecem noutros ficheiros ficam com atributos\_conhecidos = false \
-Linhas: 5 577
+Linhas: 5~577
 
 #align(center)[#table(
     columns: 6,
@@ -127,7 +127,7 @@ Linhas: 5 577
 
 ===== `origem.reposicao`
 Reposições semanais de todos os pares abastecidos (restocks.csv). Chave duplicada e datas de 2021-2022 preservadas \
-Linhas: 949 766
+Linhas: 949~766
 
 #align(center)[#table(
     columns: 6,
@@ -145,7 +145,7 @@ Linhas: 949 766
 
 ===== `origem.venda_semanal_relatorio`
 sales.csv em formato longo: colunas 0..11 -\> uma linha por semana do ciclo. Unidades negativas preservadas \
-Linhas: 1 282 200
+Linhas: 1~282~200
 
 #align(center)[#table(
     columns: 6,
@@ -183,7 +183,7 @@ Restrições entre colunas: (atributo\_key \> 0) OR (tipo IN (\'desconhecido\', 
 
 ===== `dw.dim_data`
 Calendário diário 2015-01-01 a 2022-12-31; os factos semanais usam a segunda-feira (inicio\_semana\_key) \
-Linhas: 2 922
+Linhas: 2~922
 
 #align(center)[#table(
     columns: 6,
@@ -250,7 +250,7 @@ Linhas: 26
 
 ===== `dw.dim_produto`
 Produtos (SCD tipo 1: atributos estáticos). Sem preço nem agregados de vendas (regra anti-fuga) \
-Linhas: 5 579
+Linhas: 5~579
 
 #align(center)[#table(
     columns: 6,
@@ -274,7 +274,7 @@ Restrições entre colunas: (data\_lancamento\_ref IS NULL) = (origem\_data\_lan
 
 ===== `dw.fact_compra`
 Linhas de talão de clientes fidelizados (grão: 1 linha de talão). NÃO é o total de vendas e nunca se soma a fact\_relatorio\_vendas \
-Linhas: 3 150 684
+Linhas: 3~150~684
 
 #align(center)[#table(
     columns: 6,
@@ -295,8 +295,8 @@ Linhas: 3 150 684
   )]
 
 ===== `dw.fact_interesse_pesquisa`
-Interesse de pesquisa no Google Trends (grão: atributo x semana; data\_key = segunda-feira de início da semana). Índice RELATIVO 0–100 normalizado por série NA ESCALA DA VERSÃO DISTRIBUÍDA do Visuelle 2.0 (100 = máximo de toda a janela de recolha, incluindo semanas futuras face a uma origem): cópia fiel, para consulta. Os modelos de produto reescalam-no em cada origem só com semanas já terminadas (ADR-0021). Não é comparável entre termos nem é uma medida de procura \
-Linhas: 21 120
+Interesse de pesquisa no Google Trends (grão: atributo x semana; data\_key = segunda-feira de início da semana). Índice RELATIVO 0–100 tal como distribuído no Visuelle 2.0: a escala de cada termo é uma constante fixada pela janela de recolha, que inclui semanas futuras face a uma origem (em 80 dos 93 termos com dados o máximo é 100; nos outros 13 fica entre 27 e 98). Cópia fiel, para consulta. Os modelos de produto reescalam-no em cada origem só com semanas já terminadas (ADR-0021). Não é comparável entre termos nem é uma medida de procura \
+Linhas: 21~120
 
 #align(center)[#table(
     columns: 6,
@@ -313,7 +313,7 @@ Restrições entre colunas: valor\_em\_falta = (indice\_interesse IS NULL).
 
 ===== `dw.fact_opiniao_atributo`
 Opinião online por atributo e semana (reviews da Amazon de produtos de VESTUÁRIO cujo texto menciona o termo do atributo; data\_key = segunda-feira). Medidas aditivas; as taxas estão em dw.vw\_opiniao\_atributo. Sinal relativo (variação no tempo, quota): NÃO é procura da ZAZA nem é comparável em totais \
-Linhas: 6 433
+Linhas: 6~433
 
 #align(center)[#table(
     columns: 6,
@@ -334,7 +334,7 @@ Restrições entre colunas: (n\_produtos \>= 1) AND (n\_produtos \<= n\_reviews)
 
 ===== `dw.fact_previsao`
 Previsões e alertas (grão: modelo x entidade x origem x período-alvo). Nível produto (Fase 5): unidades fidelizadas de D+14 a D+83 (inclusive), previstas em D+14; nível categoria/cor/tecido (Fase 6). As métricas são sempre calculadas por nível (C3) \
-Linhas: 56 881
+Linhas: 56~881
 
 #align(center)[#table(
     columns: 6,
@@ -360,7 +360,7 @@ Restrições entre colunas: (produto\_key = -2) \<\> (atributo\_key = -2); data\
 
 ===== `dw.fact_relatorio_vendas`
 Relatório de vendas das 12 semanas após o lançamento (grão: produto x loja x semana do ciclo). SUBCONJUNTO SELECIONADO (sales.csv): depende do resultado, não usar a pertença como variável (C1). Nunca se soma a fact\_compra \
-Linhas: 1 280 416
+Linhas: 1~280~416
 
 #align(center)[#table(
     columns: 6,
@@ -383,7 +383,7 @@ Restrições entre colunas: unidades\_reportadas\_validas = GREATEST(unidades\_r
 
 ===== `dw.fact_reposicao`
 Reposições (grão: produto x loja x semana ISO; data\_key = segunda-feira da semana) \
-Linhas: 939 678
+Linhas: 939~678
 
 #align(center)[#table(
     columns: 6,
@@ -403,7 +403,7 @@ Restrições entre colunas: chave\_duplicada = (n\_linhas\_origem \> 1).
 
 ===== `dw.fact_tendencia_atributo`
 Indicadores semanais por categoria/cor/tecido (grão: atributo x semana; data\_key = segunda-feira). Calculados SÓ com talões de clientes fidelizados (sem clientes anómalos) e pares ativos. Cada linha usa apenas informação disponível no fim da sua semana (anti-fuga, C1) \
-Linhas: 13 685
+Linhas: 13~685
 
 #align(center)[#table(
     columns: 6,
@@ -446,7 +446,7 @@ Linhas: 131
     [`mae`], [double precision], [], [sim], [], [MAE na escala log (só atributo) \[10\_vistas.sql\]],
     [`mase`], [double precision], [], [sim], [], [MAE ÷ média de |crescimento homólogo| das semanas anteriores à origem (só atributo) \[10\_vistas.sql\]],
     [`wape`], [double precision], [], [sim], [], [WAPE: média dos cortes (produto) ou na escala da intensidade (atributo) \[10\_vistas.sql\]],
-    [`vies`], [double precision], [], [sim], [], [viés relativo, calculado como o WAPE \[10\_vistas.sql\]],
+    [`vies`], [double precision], [], [sim], [], [viés relativo, calculado como a WAPE \[10\_vistas.sql\]],
     [`spearman`], [double precision], [], [sim], [], [correlação de postos, média dos cortes (só produto) \[10\_vistas.sql\]],
     [`prec_top10`], [double precision], [], [sim], [], [precisão no top-10%, média dos cortes (só produto) \[10\_vistas.sql\]],
     [`smape`], [double precision], [], [sim], [], [sMAPE (0 a 2): média dos cortes (produto) ou na escala da intensidade (atributo) \[14\_metricas\_smape\_rmse.sql\]],
@@ -488,7 +488,7 @@ Linhas: 126
 
 ===== `dw.vw_loja_semana` (vista)
 Loja x semana (segunda-feira) para o planeamento e a reposição (D-12, RSD7): unidades dos TALÕES de clientes fidelizados (sem anómalos nem fora do período), reposições e produtos com alerta do M2 ativos na loja (vendidos ou repostos, entre a origem e o fim do alvo do alerta). Sem identificadores de cliente. Não é o total de vendas \
-Linhas: 13 732
+Linhas: 13~732
 
 #align(center)[#table(
     columns: 6,
@@ -507,7 +507,7 @@ Linhas: 13 732
 
 ===== `dw.vw_opiniao_atributo` (vista)
 Taxas da opinião online por atributo e semana; quota = reviews do atributo / reviews de vestuário da semana (normaliza o crescimento da própria plataforma) \
-Linhas: 6 433
+Linhas: 6~433
 
 #align(center)[#table(
     columns: 6,
@@ -589,7 +589,7 @@ Linhas: 9
 
 ===== `dw.vw_relatorio_semanal_atributo` (vista)
 Unidades do RELATÓRIO de vendas (fact\_relatorio\_vendas, negativos a 0) por atributo e semana; pares\_reportados = linhas par produto x loja x semana. Cobre só os pares selecionados para o relatório (12 semanas após o lançamento). Nunca somar com vw\_taloes\_semanais\_atributo \
-Linhas: 11 311
+Linhas: 11~311
 
 #align(center)[#table(
     columns: 6,
@@ -600,13 +600,13 @@ Linhas: 11 311
     [`atributo`], [character varying(40)], [], [sim], [], [`dim_atributo.valor` \[11\_vistas\_bi.sql\]],
     [`atributo_key`], [integer], [], [sim], [], [`dim_atributo.atributo_key` (sem membros especiais) \[11\_vistas\_bi.sql\]],
     [`semana`], [date], [], [sim], [], [`dim_data.inicio_semana` (segunda-feira) \[11\_vistas\_bi.sql\]],
-    [`unidades_reportadas_validas`], [bigint], [], [sim], [], [igual a `dw.fact_relatorio_vendas.unidades_reportadas_validas` \[definição da vista\]],
+    [`unidades_reportadas_validas`], [bigint], [], [sim], [], [soma de `dw.fact_relatorio_vendas.unidades_reportadas_validas` por atributo e semana \[definição da vista\]],
     [`pares_reportados`], [bigint], [], [sim], [], [linhas par produto × loja × semana \[11\_vistas\_bi.sql\]],
   )]
 
 ===== `dw.vw_taloes_semanais_atributo` (vista)
 Unidades dos TALÕES de clientes fidelizados (fact\_compra, sem clientes anómalos nem linhas fora do período) por atributo e semana (segunda-feira). Não é o total de vendas da empresa. Nunca somar com vw\_relatorio\_semanal\_atributo \
-Linhas: 12 311
+Linhas: 12~311
 
 #align(center)[#table(
     columns: 6,
@@ -617,7 +617,7 @@ Linhas: 12 311
     [`atributo`], [character varying(40)], [], [sim], [], [`dim_atributo.valor` \[11\_vistas\_bi.sql\]],
     [`atributo_key`], [integer], [], [sim], [], [`dim_atributo.atributo_key` (sem membros especiais) \[11\_vistas\_bi.sql\]],
     [`semana`], [date], [], [sim], [], [`dim_data.inicio_semana` (segunda-feira) \[11\_vistas\_bi.sql\]],
-    [`unidades_fidelizadas`], [bigint], [], [sim], [], [igual a `dw.fact_compra.unidades_fidelizadas` \[definição da vista\]],
+    [`unidades_fidelizadas`], [bigint], [], [sim], [], [soma de `dw.fact_compra.unidades_fidelizadas` por atributo e semana, sem clientes anómalos nem linhas fora do período \[definição da vista\]],
   )]
 
 === A.3 Esquemas técnicos (nível da tabela)
@@ -630,17 +630,17 @@ Uma tabela por esquema, com as contagens de 11/12/2026. Nas duas secções anter
     align: (left,right,right,left,),
     table.header([Tabela], [Colunas], [Linhas], [Descrição \[comentário SQL\]],),
     table.hline(),
-    [`raw.compra_cliente`], [7], [3 150 685], [Incremento de origem.compra\_cliente extraído em cada execução (data\_hora entre o watermark e a data de referência)],
-    [`raw.desconto_semanal`], [6], [1 280 416], [Incremento de origem.desconto\_semanal (mesma janela do relatório de vendas)],
-    [`raw.gtrends_interesse`], [5], [21 120], [Incremento do Google Trends extraído em cada execução: uma linha por termo x semana, valor tal como no CSV (-1 preservado). A passagem de largo (96 colunas) a longo é estrutural e não altera nenhum valor],
-    [`raw.lancamento_produto_loja`], [4], [106 850], [Preço normalizado dos pares do relatório, guardado só quando o par aparece pela primeira vez (ou o preço muda). release\_date e total\_reposto\_reportado NÃO são extraídos (regra C1)],
+    [`raw.compra_cliente`], [7], [3~150~685], [Incremento de origem.compra\_cliente extraído em cada execução (data\_hora entre o watermark e a data de referência)],
+    [`raw.desconto_semanal`], [6], [1~280~416], [Incremento de origem.desconto\_semanal (mesma janela do relatório de vendas)],
+    [`raw.gtrends_interesse`], [5], [21~120], [Incremento do Google Trends extraído em cada execução: uma linha por termo x semana, valor tal como no CSV (-1 preservado). A passagem de largo (96 colunas) a longo é estrutural e não altera nenhum valor],
+    [`raw.lancamento_produto_loja`], [4], [106~850], [Preço normalizado dos pares do relatório, guardado só quando o par aparece pela primeira vez (ou o preço muda). release\_date e total\_reposto\_reportado NÃO são extraídos (regra C1)],
     [`raw.loja`], [2], [129], [Versões de origem.loja: uma linha só quando a loja é nova],
-    [`raw.produto`], [7], [5 577], [Versões de origem.produto: uma linha só quando o produto é novo ou mudou (caminho\_imagem não é extraído — D9)],
-    [`raw.produto_marco`], [4], [5 577], [Versões das datas do PRIMEIRO evento de cada produto à data de referência (só quando mudam). Base de data\_lancamento\_ref],
-    [`raw.produtos_amazon`], [8], [448 080], [Metadados dos produtos extraídos do MongoDB (título, categorias, características e detalhes, tal como estão nos documentos). Uma linha por conteúdo distinto (como ctl.ficheiro\_externo): execucao\_id = 1.ª extração. detalhes é semiestruturado: as chaves mudam de produto para produto],
-    [`raw.reposicao`], [8], [939 679], [Incremento de origem.reposicao (semanas terminadas entre o watermark e a data de referência)],
-    [`raw.reviews_amazon`], [7], [2 553 348], [Reviews extraídas do MongoDB em cada execução (projeção: só os campos usados). review\_id = \_id no MongoDB (user\_id|parent\_asin|timestamp); data\_hora em UTC; ocorrencias \> 1 = linha repetida no ficheiro (Q11)],
-    [`raw.venda_semanal_relatorio`], [6], [1 280 416], [Incremento de origem.venda\_semanal\_relatorio (semanas terminadas)],
+    [`raw.produto`], [7], [5~577], [Versões de origem.produto: uma linha só quando o produto é novo ou mudou (caminho\_imagem não é extraído — D9)],
+    [`raw.produto_marco`], [4], [5~577], [Versões das datas do PRIMEIRO evento de cada produto à data de referência (só quando mudam). Base de data\_lancamento\_ref],
+    [`raw.produtos_amazon`], [8], [448~080], [Metadados dos produtos extraídos do MongoDB (título, categorias, características e detalhes, tal como estão nos documentos). Uma linha por conteúdo distinto (como ctl.ficheiro\_externo): execucao\_id = 1.ª extração. detalhes é semiestruturado: as chaves mudam de produto para produto],
+    [`raw.reposicao`], [8], [939~679], [Incremento de origem.reposicao (semanas terminadas entre o watermark e a data de referência)],
+    [`raw.reviews_amazon`], [7], [2~553~348], [Reviews extraídas do MongoDB em cada execução (projeção: só os campos usados). review\_id = \_id no MongoDB (user\_id|parent\_asin|timestamp); data\_hora em UTC; ocorrencias \> 1 = linha repetida no ficheiro (Q11)],
+    [`raw.venda_semanal_relatorio`], [6], [1~280~416], [Incremento de origem.venda\_semanal\_relatorio (semanas terminadas)],
   )]
 
 ==== Esquema `stg`: preparação transitória
@@ -651,9 +651,9 @@ Uma tabela por esquema, com as contagens de 11/12/2026. Nas duas secções anter
     table.hline(),
     [`stg.compra_cliente`], [9], [0], [área de preparação transitória de `fact_compra` (UNLOGGED): esvaziada (TRUNCATE) no início de cada carga dessa fonte; pode ficar com as linhas da última carga \[04\_stg.sql; main\_etl.py\]],
     [`stg.interesse_pesquisa`], [4], [0], [área de preparação transitória de `fact_interesse_pesquisa` (UNLOGGED): esvaziada (TRUNCATE) no início de cada carga dessa fonte; pode ficar com as linhas da última carga \[04\_stg.sql; main\_etl.py\]],
-    [`stg.loja`], [1], [129], [área de preparação transitória de `dim_loja` (UNLOGGED): esvaziada (TRUNCATE) no início de cada carga dessa fonte; pode ficar com as linhas da última carga \[04\_stg.sql; main\_etl.py\]],
+    [`stg.loja`], [1], [0], [área de preparação transitória de `dim_loja` (UNLOGGED): esvaziada (TRUNCATE) no início de cada carga dessa fonte; pode ficar com as linhas da última carga \[04\_stg.sql; main\_etl.py\]],
     [`stg.opiniao_atributo`], [8], [0], [área de preparação transitória de `fact_opiniao_atributo` (UNLOGGED), por termo e semana; esvaziada no início de cada carga das reviews \[12\_reviews.sql; main\_etl.py\]],
-    [`stg.produto`], [10], [5 577], [área de preparação transitória de `dim_produto` (UNLOGGED): esvaziada (TRUNCATE) no início de cada carga dessa fonte; pode ficar com as linhas da última carga \[04\_stg.sql; main\_etl.py\]],
+    [`stg.produto`], [10], [0], [área de preparação transitória de `dim_produto` (UNLOGGED): esvaziada (TRUNCATE) no início de cada carga dessa fonte; pode ficar com as linhas da última carga \[04\_stg.sql; main\_etl.py\]],
     [`stg.produtos_amazon`], [8], [0], [área de preparação transitória dos metadados de produto extraídos do MongoDB (UNLOGGED); esvaziada em cada bloco da carga das reviews \[12\_reviews.sql; main\_etl.py\]],
     [`stg.relatorio_vendas`], [10], [0], [área de preparação transitória de `fact_relatorio_vendas` (UNLOGGED): esvaziada (TRUNCATE) no início de cada carga dessa fonte; pode ficar com as linhas da última carga \[04\_stg.sql; main\_etl.py\]],
     [`stg.reposicao`], [7], [0], [área de preparação transitória de `fact_reposicao` (UNLOGGED): esvaziada (TRUNCATE) no início de cada carga dessa fonte; pode ficar com as linhas da última carga \[04\_stg.sql; main\_etl.py\]],
@@ -670,12 +670,12 @@ Uma tabela por esquema, com as contagens de 11/12/2026. Nas duas secções anter
     [`ml.comparacao_atributo`], [18], [126], [Comparação EMPARELHADA de cada modelo com o sazonal ingénuo nas mesmas linhas (termo x origem), com IC 95% por bootstrap em blocos de 4 semanas de origens. Regenerável (etapa previsao de main\_analise)],
     [`ml.comparacao_reviews`], [18], [108], [Experiência isolada (src/analise/experiencia\_reviews.py): ganho de MAE face ao sazonal ingénuo dos modelos com o sinal das reviews, emparelhado e com IC 95% por bootstrap em blocos, como ml.comparacao\_atributo. Não alimenta dim\_modelo nem fact\_previsao],
     [`ml.curva_espera_deteccao`], [4], [70], [Precisão no top-10% (média dos cortes de 2019) de uma regra sem modelo que ordena os produtos pelas unidades vendidas desde o lançamento até à origem + dias\_espera. Em 0 só usa os talões D1–14],
-    [`ml.painel_par_semana`], [5], [4 521 954], [Pares produto x loja nas semanas ativas, COM ZEROS: 12 semanas a partir da segunda-feira seguinte à 1.ª reposição (C2). Unidades = talões de clientes fidelizados (sem clientes anómalos). Só semanas já terminadas na data de referência. Base do denominador (pares ativos) dos indicadores por atributo],
+    [`ml.painel_par_semana`], [5], [4~521~954], [Pares produto x loja nas semanas ativas, COM ZEROS: 12 semanas a partir da segunda-feira seguinte à 1.ª reposição (C2). Unidades = talões de clientes fidelizados (sem clientes anómalos). Só semanas já terminadas na data de referência. Base do denominador (pares ativos) dos indicadores por atributo],
     [`ml.persistencia_alertas`], [9], [8], [Alertas por atributo (|z| \>= 3). Um alerta na semana s é persistente se a média do crescimento homólogo nas 4 semanas seguintes fica a \>= 1 MAD escalado da linha de base da semana s, no mesmo sentido. taxa\_base = a mesma medida nas semanas sem alerta; lift = taxa\_persistencia / taxa\_base. Só semanas com as 4 seguintes terminadas (n\_avaliaveis)],
     [`ml.robustez_deteccao`], [15], [28], [Experiência isolada (src/analise/experiencia\_robustez.py): diferença entre dois modelos de deteção precoce (média dos cortes de a menos a de b) e IC 95% por bootstrap por conglomerado (semanas de lançamento sorteadas com reposição dentro de cada corte, o mesmo sorteio para todos os modelos; percentis). Período 2018: cortes 2018-01-01/04-01/07-01/10-01, nunca usados antes; 2019: os cortes oficiais. Não alimenta fact\_previsao],
     [`ml.robustez_leitura`], [6], [7], [Regras de leitura pré-registadas (docs/ideias.md, P-04 a P-06) aplicadas a ml.robustez\_deteccao pelo código: o texto do relatório sai daqui, seja qual for o resultado],
     [`ml.sensibilidade_par_ativo`], [7], [9], [Sensibilidade da definição de par ativo (C2): desfasamento 0/7/14 dias x 8/12/16 semanas. Cobertura = unidades dos talões dentro das janelas / total; correlação do log da intensidade (atributo x semana) com a definição base (7 dias, 12 semanas); MAE do sazonal ingénuo a 1 semana em 2019 (categorias)],
-    [`ml.variaveis_produto_d14`], [25], [5 577], [Variáveis de cada produto conhecidas em D+14 (origem = lançamento + 14 dias) e alvo (unidades fidelizadas de D+14 a D+83, todas as lojas). Sem preço, release\_date nem pertença ao relatório de vendas (C1)],
+    [`ml.variaveis_produto_d14`], [25], [5~577], [Variáveis de cada produto conhecidas em D+14 (origem = lançamento + 14 dias) e alvo (unidades fidelizadas de D+14 a D+83, todas as lojas). Sem preço, release\_date nem pertença ao relatório de vendas (C1)],
   )]
 
 ==== Esquema `ctl`: controlo, qualidade e linhagem
@@ -687,10 +687,10 @@ Uma tabela por esquema, com as contagens de 11/12/2026. Nas duas secções anter
     [`ctl.erro`], [7], [0], [Erros técnicos (ligações, exceções); erros de DADOS vão para ctl.quarentena],
     [`ctl.execucao`], [13], [102], [Uma linha por execução de uma etapa do ETL ou da análise],
     [`ctl.ficheiro_externo`], [11], [1], [Versões dos ficheiros externos lidos pelo ETL (uma linha por conteúdo distinto, identificado pelo SHA-256), com a cópia datada em data/landing. Um ficheiro igual não volta a ser copiado],
-    [`ctl.quarentena`], [12], [14 631], [Registos rejeitados ou sinalizados, com o registo original em JSON para revisão],
-    [`ctl.quarentena_detecao`], [4], [32 970], [Histórico das validações: uma linha por (problema, execução que o detetou). O registo original fica uma única vez em ctl.quarentena],
+    [`ctl.quarentena`], [12], [14~631], [Registos rejeitados ou sinalizados, com o registo original em JSON para revisão],
+    [`ctl.quarentena_detecao`], [4], [32~970], [Histórico das validações: uma linha por (problema, execução que o detetou). O registo original fica uma única vez em ctl.quarentena],
     [`ctl.regra_qualidade`], [5], [13], [Catálogo das regras de qualidade aplicadas pelo ETL (problemas conhecidos das fontes)],
-    [`ctl.script_sql`], [4], [16], [Ficheiros database/dw\/\*.sql aplicados a este DW (permite acrescentar fases sem recriar o DW)],
+    [`ctl.script_sql`], [4], [17], [Ficheiros database/dw\/\*.sql aplicados a este DW (permite acrescentar fases sem recriar o DW)],
     [`ctl.watermark`], [5], [9], [Última data de negócio carregada por fonte (carga incremental simulada; NÃO é CDC)],
   )]
 

@@ -52,7 +52,7 @@ Os relatórios completos, os scripts, os registos de execução e os ficheiros d
     [B1], [baixa], [Descrição imprecisa do momentum], [descrição corrigida, sem mudar cálculos (I72)],
     [B2], [baixa], [Grupo «All Users» com SQL nativo e descargas], [corrigido (I74)],
     [B3], [baixa], [Portas publicadas em `0.0.0.0`\; credenciais predefinidas], [portas só em `127.0.0.1` (I74); credenciais registadas como limitação],
-    [B4], [baixa], [Gráficos de barras com «Outros»], [mantido (cosmético)],
+    [B4], [baixa], [Gráficos de barras com «Outros»], [mantido a 31/10 (cosmético); contornado a 11/12/2026 (listas longas em barras verticais, com teste)],
     [B5, B6], [baixa], [README e proposta técnica desatualizados], [corrigidos],
     [B7], [baixa], [Coluna `por_resolver` não usada], [mantida],
     [I1, I2], [informativo], [ETS entre plataformas; só dados estruturados], [documentados],

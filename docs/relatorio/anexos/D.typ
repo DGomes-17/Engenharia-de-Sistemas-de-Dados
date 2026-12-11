@@ -6,7 +6,7 @@
 #paisagem[
 #attachment(caption: [Diagramas BPMN (reproduções ampliadas)], numbering: "A")[
 
-As três figuras deste anexo são #strong[reproduções ampliadas das Figuras #ref(<fig-6-2>, supplement: none) a #ref(<fig-6-4>, supplement: none)] do #ref(<cap-6>), em página inteira, só para facilitar a leitura. O conteúdo é o mesmo, e não há numeração nova de figuras. A descrição de cada fluxo e a legenda dos elementos estão no #ref(<cap-6>) (6.6 e #ref(<tab-6-12>)).
+As três figuras deste anexo são #strong[reproduções ampliadas das Figuras #ref(<fig-6-2>, supplement: none) a #ref(<fig-6-4>, supplement: none)] do #ref(<cap-6>), em página inteira, só para facilitar a leitura. O conteúdo é o mesmo, e não há numeração nova de figuras. A descrição de cada fluxo e a legenda dos elementos estão no #ref(<cap-6>) (#ref(<sec-6-6>, supplement: none) e #ref(<tab-6-12>)).
 
 Os diagramas são ficheiros BPMN 2.0 (XML), gerados por `figuras/gerar_bpmn.py` e convertidos em imagem com o renderizador bpmn-js (`figuras/render_bpmn.js`). Na verificação de 31/10/2026, os três ficheiros passaram as regras recomendadas do bpmnlint sem nenhum problema.
 
