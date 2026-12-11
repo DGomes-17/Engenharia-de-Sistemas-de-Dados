@@ -107,7 +107,7 @@ Detalhes:
 | RMSE (D-09) | √média((ŷ − y)²), na escala da intensidade; pesa mais os erros grandes; só se compara nas mesmas linhas | vista + `ml` |
 | Spearman, top-10% | só nível produto (ordenação de produtos), média dos 4 cortes trimestrais; não se aplicam às séries por atributo | vista |
 
-O sMAPE e o RMSE entraram a 2026-11-10 (decisão D-09, ADR-0011, `database/dw/14_metricas_smape_rmse.sql`), também no nível produto (em unidades). Não têm IC, como o MASE e o WAPE, e não usam sorteios: os IC do ganho não mudaram.
+O sMAPE e o RMSE entraram a 2026-11-10 (decisão D-09, ADR-0011, `database/dw/14_metricas_smape_rmse.sql`), também no nível produto (em unidades). Não têm IC, como o MASE e a WAPE, e não usam sorteios: os IC do ganho não mudaram.
 
 A vista `dw.vw_avaliacao_modelo` calcula tudo em SQL a partir de `fact_previsao`, separada por nível (C3). Um teste confirma que dá os mesmos valores que o Python: nível atributo igual a 10⁻⁹; nível produto igual a `ml.avaliacao_deteccao`.
 

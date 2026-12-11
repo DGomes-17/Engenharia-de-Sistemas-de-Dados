@@ -169,7 +169,7 @@ Configuração igual à do teste exploratório 2a: HistGradientBoosting, alvo em
 | **M2** | **0,493** | **242,8** |
 | M3 | 0,499 | 247,7 |
 
-- **A ordem é a do WAPE:** o M2 é o melhor nas três métricas.
+- **A ordem é a da WAPE:** o M2 é o melhor nas três métricas.
 - **A exceção é o par M0 e M1.** O RMSE inverte-o por pouco: o Google Trends reduz o erro típico, mas aumenta alguns erros grandes.
 
 Por corte:

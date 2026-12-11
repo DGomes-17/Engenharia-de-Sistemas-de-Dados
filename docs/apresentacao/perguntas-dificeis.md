@@ -123,7 +123,7 @@
 
 **19. Porque não sMAPE e RMSE? E o que acrescentam? (bloco 13)**
 - **Resposta:**
-  - **Já estão calculados** desde a D-09, nos dois níveis, ao lado do MAE (escala log), do MASE, do WAPE e do viés.
+  - **Já estão calculados** desde a D-09, nos dois níveis, ao lado do MAE (escala log), do MASE, da WAPE e do viés.
   - **Cada métrica responde a uma pergunta:** o sMAPE mede o erro relativo, limitado entre 0 e 2; o RMSE pesa os erros grandes, os que causam roturas.
   - **O sMAPE confirma o MAE** em todos os casos.
   - **O RMSE tem uma exceção, no tecido a 1 semana:** o momentum melhora o MAE (+5,2 %) e piora o RMSE (−1,6 %). Acerta mais vezes, mas falha por mais em algumas semanas.
