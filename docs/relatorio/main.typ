@@ -1,5 +1,6 @@
 #import "cover.typ": cover
 #import "template.typ": *
+#import "zaza.typ": *
 
 #show: project
 
@@ -11,6 +12,9 @@
   (name: "Sérgio Carvalho", number: "PG63711"),
   (name: "Tiago Mendes", number: "PG64031")),
   "Dezembro, 2026")
+
+// Regras próprias do relatório (zaza.typ, ADR-0022): depois da capa, para não mexer nela.
+#show: zaza
 
 
 
@@ -42,6 +46,8 @@ O sistema foi validado com 308 testes automáticos e por uma auditoria que o rep
 *Área de Aplicação:* Engenharia de Dados, _Business Intelligence_ e Previsão da Procura no Retalho.
 
 *Palavras-Chave:* #keywords.join(", ").
+
+#include "capitulos/abstract.typ"
 
 
 #show outline: it => {
@@ -84,7 +90,31 @@ O sistema foi validado com 308 testes automáticos e por uma auditoria que o rep
   #v(-2pt)
   #text(size: 7.5pt)[#corpo]
 ]
+#include "capitulos/siglas.typ"
+
 // Make the page counter reset to 1
 #set page(numbering: "1", number-align: center)
 #counter(page).update(1)
 
+// Capítulos, referências e anexos (convertidos do Markdown, ADR-0022)
+#include "capitulos/cap1.typ"
+#include "capitulos/cap2.typ"
+#include "capitulos/cap3.typ"
+#include "capitulos/cap4.typ"
+#include "capitulos/cap5.typ"
+#include "capitulos/cap6.typ"
+#include "capitulos/cap7.typ"
+#include "capitulos/cap8.typ"
+#include "capitulos/cap9.typ"
+#include "capitulos/cap10.typ"
+#include "capitulos/referencias.typ"
+#include "anexos/indice.typ"
+#include "anexos/A.typ"
+#include "anexos/B.typ"
+#include "anexos/C.typ"
+#include "anexos/D.typ"
+#include "anexos/E.typ"
+#include "anexos/F.typ"
+#include "anexos/G.typ"
+#include "anexos/H.typ"
+#include "anexos/I.typ"
