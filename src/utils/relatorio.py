@@ -118,6 +118,13 @@ def binarios_em_falta(relatorio: Path) -> list[str]:
     return falta
 
 
+def ficheiros_lidos(relatorio: Path) -> list[Path]:
+    """Ficheiros que o Typst pode ler ao compilar, relativos à pasta do relatório (sem as pastas de saída e de trabalho)."""
+    return sorted(p.relative_to(relatorio) for p in relatorio.rglob("*")
+                  if p.is_file() and p.relative_to(relatorio).parts[0] not in PASTAS_IGNORADAS
+                  and p.suffix.lower() in EXTENSOES_LIDAS)
+
+
 def preparar_fonte(relatorio: Path, build: Path) -> Path:
     """Pasta a compilar: a do relatório, ou uma cópia em build/fonte com o logótipo substituto se faltar o verdadeiro.
 
@@ -134,10 +141,8 @@ def preparar_fonte(relatorio: Path, build: Path) -> Path:
         shutil.copy2(origem, destino)
         copiados.add(destino)
 
-    for p in relatorio.rglob("*"):
-        rel = p.relative_to(relatorio)
-        if p.is_file() and rel.parts[0] not in PASTAS_IGNORADAS and p.suffix.lower() in EXTENSOES_LIDAS:
-            copiar(p, copia / rel)
+    for rel in ficheiros_lidos(relatorio):
+        copiar(relatorio / rel, copia / rel)
     (copia / "images").mkdir(parents=True, exist_ok=True)
     (copia / LOGOTIPO).write_bytes(png_substituto())
     copiados.add(copia / LOGOTIPO)
@@ -401,13 +406,11 @@ def empacotar(relatorio: Path = RELATORIO, *, incompleto: bool = False) -> int:
         return 1
     destino = relatorio / "build" / "relatorio-typst.zip"
     destino.parent.mkdir(exist_ok=True)
+    # O mesmo que o compilar lê (figuras em .typ, dados em .csv, …): o zip tem de compilar sozinho na web.
     with zipfile.ZipFile(destino, "w", zipfile.ZIP_DEFLATED) as z:
-        for nome in fontes_typ(relatorio):
-            z.write(relatorio / nome, nome)
-        for pasta in ("figuras", "fonts", "images"):
-            for p in sorted((relatorio / pasta).glob("*")) if (relatorio / pasta).exists() else []:
-                if p.suffix.lower() in (".png", ".jpg", ".svg", ".ttf", ".otf") and MARCA_SUBSTITUTO not in p.read_bytes():
-                    z.write(p, f"{pasta}/{p.name}")
+        for rel in ficheiros_lidos(relatorio):
+            if MARCA_SUBSTITUTO not in (relatorio / rel).read_bytes():
+                z.write(relatorio / rel, rel.as_posix())
     print(f"{destino} ({destino.stat().st_size / 1024 / 1024:.1f} MB)")
     print("Carregue-o num projeto NOVO em typst.app (New project → Upload). Não o carregue no projeto do colega.")
     return 0

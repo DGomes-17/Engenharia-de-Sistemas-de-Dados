@@ -218,11 +218,16 @@ def test_empacotar_recusa_sem_binarios_e_nunca_leva_o_substituto(tmp_path, capsy
     rel = relatorio_minimo(tmp_path / "relatorio")
     (rel / "images").mkdir()
     (rel / LOGOTIPO).write_bytes(png_substituto())
+    # figuras desenhadas em Typst e dados em CSV também se leem ao compilar; scripts, montagem/ e build/ não
+    for nome in ("figuras/fig.typ", "anexos/repositorio/G.csv", "anexos/gerar.py", "montagem/velho.typ",
+                 "build/antigo.typ"):
+        (rel / nome).parent.mkdir(parents=True, exist_ok=True)
+        (rel / nome).write_text("x", encoding="utf-8")
     assert empacotar(rel) == 1
     assert empacotar(rel, incompleto=True) == 0
     with zipfile.ZipFile(rel / "build" / "relatorio-typst.zip") as z:
         nomes = set(z.namelist())
-    assert nomes == {"main.typ", "capitulos/um.typ", "figuras/f.png"}
+    assert nomes == {"main.typ", "capitulos/um.typ", "figuras/f.png", "figuras/fig.typ", "anexos/repositorio/G.csv"}
     assert "projeto NOVO" in capsys.readouterr().out
 
 
