@@ -13,8 +13,8 @@ Os comandos usam só scripts, opções e serviços que existem no repositório. 
 <sec-h-1>
 - Docker Desktop.
 - Python 3.14: é a versão suportada e testada. As versões exatas das bibliotecas estão em `requirements.lock` (D-07, ADR-0015), que exige Python ≥ 3.12 por causa do numpy 2.5 e do scipy 1.18.
-- A pasta com os CSV do Visuelle 2.0 ao lado do repositório (`../visuelle2`) ou indicada em `DADOS_ORIGEM_DIR`. Se o zip oficial criar uma subpasta, aponta-se para ela. Os CSV originais nunca são alterados e não fazem parte do repositório.
-- Para a Fase 9, os dois ficheiros do Amazon Reviews 2023 (`Amazon_Fashion.jsonl.gz` e `meta_Amazon_Fashion.jsonl.gz`) em `../amazon_reviews_2023` ou em `DADOS_REVIEWS_DIR`.
+- A pasta com os CSV do Visuelle 2.0 (Skenderi et al., 2022) ao lado do repositório (`../visuelle2`) ou indicada em `DADOS_ORIGEM_DIR`. Se o zip oficial criar uma subpasta, aponta-se para ela. Os CSV originais nunca são alterados e não fazem parte do repositório.
+- Para a Fase 9, os dois ficheiros do Amazon Reviews 2023 (Hou et al., 2024), `Amazon_Fashion.jsonl.gz` e `meta_Amazon_Fashion.jsonl.gz`, em `../amazon_reviews_2023` ou em `DADOS_REVIEWS_DIR`.
 - Espaço em disco medido a 10/12/2026: origem 863 MB, DW 2,6 GB e MongoDB cerca de 1,1 GB. A demonstração dos micro-lotes pede mais 1,6 GB para a base e 1,6 GB para o instantâneo.
 
 === H.2 Configuração
