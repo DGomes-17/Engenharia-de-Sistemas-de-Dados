@@ -21,6 +21,7 @@ from src.utils.relatorio import (
     caracteres_da_fonte,
     caracteres_usados,
     citacoes,
+    comparar_web,
     compilar,
     crc32,
     empacotar,
@@ -81,6 +82,20 @@ def test_avisos_por_resolver_so_perdoa_a_calibri_do_modelo():
     assert avisos_por_resolver([calibri, outro, remissao], so_fontes_do_modelo=True) == [outro, remissao]
     # com as fontes do sistema a Calibri existe: um aviso destes seria outra coisa e conta
     assert avisos_por_resolver([calibri], so_fontes_do_modelo=False) == [calibri]
+
+
+def test_comparar_web_confere_o_logotipo(tmp_path, capsys):
+    for nome, (sha, _) in MODELO.items():
+        (tmp_path / nome).write_bytes((RELATORIO / nome).read_bytes())
+    for nome in FONTES:
+        (tmp_path / nome).parent.mkdir(exist_ok=True)
+        (tmp_path / nome).write_bytes((RELATORIO / nome).read_bytes())
+    (tmp_path / "images").mkdir()
+    (tmp_path / LOGOTIPO).write_bytes((RELATORIO / LOGOTIPO).read_bytes())
+    assert comparar_web(tmp_path) == 0
+    (tmp_path / LOGOTIPO).write_bytes(b"outro logotipo")
+    assert comparar_web(tmp_path) == 1
+    assert "DIFERENTE" in capsys.readouterr().out.splitlines()[-1]
 
 
 def relatorio_minimo(raiz, corpo="= Olá\n\nTexto.\n"):

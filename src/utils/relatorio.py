@@ -436,8 +436,10 @@ def comparar_web(relatorio: Path = RELATORIO) -> int:
         problemas += atual != esperado
         print(f"{nome:32} {atual:10} {esperado:10} {estado}")
     logo = relatorio / LOGOTIPO
-    print(f"{LOGOTIPO:32} {crc32(logo.read_bytes()) if logo.exists() else 'em falta':10} {'—':10} sem CRC32 registado")
-    problemas += not logo.exists()
+    atual = crc32(logo.read_bytes()) if logo.exists() else "em falta"
+    problemas += atual != LOGOTIPO_CRC32
+    print(f"{LOGOTIPO:32} {atual:10} {LOGOTIPO_CRC32:10} "
+          f"{'igual ao projeto web' if atual == LOGOTIPO_CRC32 else 'DIFERENTE'}")
     return 1 if problemas else 0
 
 

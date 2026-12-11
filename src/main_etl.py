@@ -141,14 +141,14 @@ def etapa_dimensoes(data_referencia: date, cfg: Config | None = None, _dentro_do
             loader.carregar_dim_modelo(c, modelos)        # o resumo conta len(modelos)
             n_q = quarentena.enviar(c, execucao_id, "Q07", "origem.produto", "dw.dim_produto",
                                     sem_atributos, ["produto_id"])
-        _log("Dimensões carregadas (COMMIT)", t0)
-        resumo = {"dim_atributo": n_atr, "dim_produto": n_prod, "dim_loja": n_loja,
-                  "dim_data": n_data, "dim_modelo": len(modelos), "raw_versoes_novas": n_raw,
-                  "quarentena_Q07": n_q}
     except BaseException as erro:
         controlo.registar_falha(dw, execucao_id, "dimensoes", erro)
         raise
     else:                                   # depois do COMMIT: um erro aqui não marca 'falha' uma carga confirmada
+        _log("Dimensões carregadas (COMMIT)", t0)
+        resumo = {"dim_atributo": n_atr, "dim_produto": n_prod, "dim_loja": n_loja,
+                  "dim_data": n_data, "dim_modelo": len(modelos), "raw_versoes_novas": n_raw,
+                  "quarentena_Q07": n_q}
         controlo.terminar_execucao(dw, execucao_id, "sucesso",
                                    linhas_lidas=len(produtos) + len(lojas),
                                    linhas_carregadas=n_atr + n_prod + n_loja + n_data + len(modelos),
@@ -325,13 +325,13 @@ def carregar_fonte(fonte: FonteInterna, modo: str, ref: date, cfg: Config,
             novo_wm = principal[fonte.coluna_negocio].max() if not principal.empty else None
             novo_wm = None if novo_wm is None or pd.isna(novo_wm) else pd.Timestamp(novo_wm).to_pydatetime()
             controlo.atualizar_watermark(c, fonte.nome, novo_wm, execucao_id, ref)
-        _log(f"{fonte.facto}: {n_facto:,d} linhas inseridas/alteradas, {n_q} deteções na quarentena (COMMIT)", t0)
-        resumo = {"lidas": lidas, "raw": n_raw, "stg": len(resultado.stg), "facto": n_facto, "quarentena": n_q,
-                  **{f"q_{k}": v for k, v in resultado.contagens().items()}, "q_Q08": len(sem_dim)}
     except BaseException as erro:
         controlo.registar_falha(dw, execucao_id, fonte.etapa, erro)
         raise
     else:                                   # depois do COMMIT: um erro aqui não marca 'falha' uma carga confirmada
+        _log(f"{fonte.facto}: {n_facto:,d} linhas inseridas/alteradas, {n_q} deteções na quarentena (COMMIT)", t0)
+        resumo = {"lidas": lidas, "raw": n_raw, "stg": len(resultado.stg), "facto": n_facto, "quarentena": n_q,
+                  **{f"q_{k}": v for k, v in resultado.contagens().items()}, "q_Q08": len(sem_dim)}
         controlo.terminar_execucao(dw, execucao_id, "sucesso", linhas_lidas=lidas, linhas_carregadas=n_facto,
                                    linhas_quarentena=n_q, mensagem=str(resumo))
         return resumo
@@ -465,15 +465,15 @@ def etapa_google_trends(data_referencia: date, modo: str = "incremental", cfg: C
             # ---- watermark na MESMA transação
             novo_wm = incremento["semana"].max().to_pydatetime() if not incremento.empty else None
             controlo.atualizar_watermark(c, fonte.nome, novo_wm, execucao_id, ref)
+    except BaseException as erro:
+        controlo.registar_falha(dw, execucao_id, fonte.etapa, erro)
+        raise
+    else:                                   # depois do COMMIT: um erro aqui não marca 'falha' uma carga confirmada
         _log(f"{fonte.facto}: {n_facto:,d} linhas inseridas/alteradas, {n_q} deteções na quarentena (COMMIT)", t0)
         resumo = {"valores_ficheiro": len(ficheiro.longo), "copia_landing_nova": int(ficheiro.copia_nova),
                   "lidas": len(incremento), "raw": n_raw, "stg": len(resultado.stg), "facto": n_facto,
                   "quarentena": n_q, **{f"q_{k}": v for k, v in resultado.contagens().items()},
                   "q_Q10": n_q10, "q_Q08": len(sem_dim)}
-    except BaseException as erro:
-        controlo.registar_falha(dw, execucao_id, fonte.etapa, erro)
-        raise
-    else:                                   # depois do COMMIT: um erro aqui não marca 'falha' uma carga confirmada
         controlo.terminar_execucao(dw, execucao_id, "sucesso", linhas_lidas=len(incremento),
                                    linhas_carregadas=n_facto, linhas_quarentena=n_q, mensagem=str(resumo))
         return resumo
@@ -586,14 +586,14 @@ def etapa_reviews(data_referencia: date, modo: str = "incremental", cfg: Config 
             # ---- watermark na MESMA transação: última semana terminada processada
             novo_wm = None if vazia else datetime.combine(fim - timedelta(days=7), datetime.min.time())
             controlo.atualizar_watermark(c, fonte.nome, novo_wm, execucao_id, ref)
-        _log(f"{fonte.facto}: {n_facto:,d} linhas inseridas/alteradas, {n_q} deteções na quarentena (COMMIT)", t0)
-        resumo = {"reviews": n_reviews, "produtos": len(asins), "raw": n_raw, "raw_produtos_novos": n_raw_produtos,
-                  "stg": n_stg, "facto": n_facto, "quarentena": n_q,
-                  **{f"q_{k}": v for k, v in sorted(regras.items())}, "q_Q08": len(sem_dim)}
     except BaseException as erro:
         controlo.registar_falha(dw, execucao_id, fonte.etapa, erro)
         raise
     else:                                   # depois do COMMIT: um erro aqui não marca 'falha' uma carga confirmada
+        _log(f"{fonte.facto}: {n_facto:,d} linhas inseridas/alteradas, {n_q} deteções na quarentena (COMMIT)", t0)
+        resumo = {"reviews": n_reviews, "produtos": len(asins), "raw": n_raw, "raw_produtos_novos": n_raw_produtos,
+                  "stg": n_stg, "facto": n_facto, "quarentena": n_q,
+                  **{f"q_{k}": v for k, v in sorted(regras.items())}, "q_Q08": len(sem_dim)}
         controlo.terminar_execucao(dw, execucao_id, "sucesso", linhas_lidas=n_reviews,
                                    linhas_carregadas=n_facto, linhas_quarentena=n_q, mensagem=str(resumo))
         return resumo

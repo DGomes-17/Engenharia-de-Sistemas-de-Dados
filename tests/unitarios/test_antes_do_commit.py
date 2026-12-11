@@ -32,6 +32,10 @@ def test_testes_so_quando_ha_codigo_sql_ou_configuracao():
     assert not precisa_de_testes(["docs/diario.md", "README.md"]) and not precisa_de_testes([])
     assert all(precisa_de_testes([c]) for c in ("requirements.lock", "requirements.txt", ".github/workflows/ci.yml",
                                                  "docker/docker-compose.yml", ".githooks/pre-commit"))
+    # há testes unitários que leem o .env.example e o modelo do relatório (verificação final, D12-05)
+    assert all(precisa_de_testes([c]) for c in (".env.example", "docs/relatorio/template.typ",
+                                                 "docs/relatorio/cover.typ", "docs/relatorio/fonts/Carlito-Bold.ttf"))
+    assert not precisa_de_testes(["docs/relatorio/capitulos/cap1.typ"])
 
 
 @pytest.mark.parametrize("caminho", [".env", ".env.local", ".env.aulas", "docker/.env", "config/.env.prod"])
