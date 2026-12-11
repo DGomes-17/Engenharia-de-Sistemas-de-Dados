@@ -685,3 +685,22 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
   - RO9 e RO10 (35 requisitos);
   - trazer o `ESD.zip` (fontes Carlito e logótipo).
 
+## 2026-12-11 (fim do dia) — Bloco 5: lâminas e plano B
+
+- **Decisões do utilizador:**
+  - PDF com as etiquetas de acessibilidade e limite de 15 MB na verificação (commit 68ffeaf; o PDF tem 11,3 MB);
+  - RO9 e RO10 aceites: são 35 requisitos em todos os documentos;
+  - lâminas aprovadas.
+- **Lâminas:**
+  - 14, em `.pptx`, com notas do orador, fora do Git (pasta `apresentacao/` ao lado do repositório);
+  - geradas pelo próprio PowerPoint por COM (`gerar_laminas.ps1`), com gráficos nativos;
+  - números conferidos com o relatório. Ficaram de fora dois que o relatório não sustenta: a percentagem sinalizada por corte (o relatório só dá o intervalo 11,5–30%) e o número de testes unitários.
+- **Plano B:** vídeo `ZAZA-plano-B.mp4` (3 min 18 s), gravado com o Edge sem janela e o `ffmpeg`, sem capturar o ambiente de trabalho. Segue os 7 passos do roteiro mais o acesso por perfil.
+  - O lote de 2019-11-04 correu na base de demonstração: 71,3 s, 24 registos do relatório de vendas em quarentena e 6 alertas por atributo.
+  - A base de demonstração ficou em 2019-11-04: na véspera, repor o instantâneo (`roteiro-demo.md`, passo 4).
+  - Roteiro atualizado: plano B com o vídeo, linha «falha geral» e tempo real do lote a frio.
+- **Achado para a verificação final:** o relatório conta 207 testes unitários (execução final de 10/12), mas o *hook* corre hoje 243–244, porque entretanto entraram testes novos (relatório, *hook*, Metabase). Atualizar as contagens.
+- **Testes:** neste bloco não mudou código do repositório, só documentação; o *hook* correu os unitários no commit.
+- **Em falta:** o `ESD.zip`. O browser da extensão está noutro computador, por isso as transferências não chegam a esta máquina.
+- **Seguinte:** ensaios cronometrados; o `ESD.zip`; a verificação final de 18 a 19/12.
+
