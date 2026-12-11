@@ -32,7 +32,7 @@ A cadeia de dados e análise foi reproduzida a partir de bases vazias a 31/10/20
 Os micro-lotes processam uma semana de negócio em cerca de 52 s com as tendências e em 232 s com a deteção precoce, sem tocar no DW principal (#ref(<sec-7-microlotes>)). É velocidade emulada, não um fluxo contínuo. Para as decisões de reposição da ZAZA, que são semanais, esta latência chega.
 
 #heading(level: 2, numbering: none)[Resultados da análise]
-#strong[Resultado positivo principal:] as compras dos clientes fidelizados nos primeiros 14 dias de vida de um produto melhoram a deteção dos produtos com procura forte. O modelo com os talões (M2) melhora o modelo só com informação de lançamento (M0) nos 4 cortes de 2019: a WAPE desce de 0,490 para 0,426, e o intervalo de confiança de 95% da diferença exclui o 0 (−0,064 \[−0,097; −0,041\]). Nos 4 cortes de 2018, a vantagem repetiu-se nas três métricas (WAPE −0,075 \[−0,102; −0,046\]), o que confirma a hipótese H1 (#ref(<sec-7-robustez>)).
+#strong[Resultado positivo principal:] as compras dos clientes fidelizados nos primeiros 14 dias de vida de um produto melhoram a deteção dos produtos com procura forte. O modelo com os talões (M2) melhora o modelo só com informação de lançamento (M0) nos 4 cortes de 2019: a WAPE desce de 0,490 para 0,426, e o intervalo de confiança de 95% da diferença exclui o 0 (−0,064 \[−0,097; −0,041\]). Nos 4 cortes de 2018, a vantagem repetiu-se em média nas três métricas, com o IC a excluir o 0 (WAPE −0,075 \[−0,102; −0,046\]; melhor na WAPE em 3 dos 4 cortes), o que confirma a hipótese H1 (#ref(<sec-7-robustez>)).
 
 Também o #emph[momentum] recente dos talões melhorou a previsão por atributo a uma semana, face ao sazonal ingénuo (categoria +12%, cor +6% e tecido +5%, com o intervalo do tecido a tocar o 0). O indicador de anomalia reagiu a uma rutura real: em março de 2020, sinalizou queda anómala em 8 de 8 cores.
 
@@ -42,7 +42,7 @@ Também o #emph[momentum] recente dos talões melhorou a previsão por atributo 
 - #strong[Reviews da Amazon:] não melhoraram a previsão em nenhuma das 9 combinações de tipo de atributo e horizonte, mesmo depois de corrigidos os falsos negativos do filtro (P-07). Ficam no DW como informação descritiva (#ref(<sec-7-reviews>)).
 - #strong[Regra sem modelo:] nos cortes de 2018, ordenar os produtos só pelos talões dos primeiros 14 dias pôs mais produtos no top-10% real do que o M2 (0,506 contra 0,456). A hipótese H2 foi refutada. O M2 mantém a vantagem a ordenar o sortido todo, mas, para escolher só os 10% de topo, uma regra simples faz quase o mesmo.
 - #strong[Alertas operacionais:] acertam em 33,1% dos casos, contra 10% ao acaso, e marcaram entre 11,5% e 30% dos produtos de cada corte, em vez de 10%, porque o limiar não está calibrado para mudanças de nível.
-- #strong[Horizontes longos:] o ETS foi pior do que o sazonal ingénuo a 4 e 8 semanas, e a previsão a 8 semanas não acrescenta valor claro fora da categoria.
+- #strong[Horizontes longos:] o ETS não superou o sazonal ingénuo a 4 e 8 semanas (estimativas negativas, sem significância), e a previsão a 8 semanas não acrescenta valor claro fora da categoria.
 
 #heading(level: 2, numbering: none)[Validade da avaliação]
 Os sinais, a janela de observação e os modelos foram escolhidos na análise exploratória com as mesmas origens de 2019 usadas na avaliação. Os ganhos medidos em 2019 #strong[não são], por isso, uma validação independente.

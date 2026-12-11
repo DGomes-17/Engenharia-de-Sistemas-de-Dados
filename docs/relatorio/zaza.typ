@@ -92,6 +92,8 @@
     fill: (_, y) => if y == 0 { rgb("e3e8f0") },
   )
   show table: set text(size: 8.6pt)
+  // Uma linha de tabela nunca se parte entre páginas (a continuação ficava sozinha no topo da página seguinte).
+  set table.cell(breakable: false)
   show table: set par(justify: false)
   show table.cell.where(y: 0): set text(weight: "bold")
 

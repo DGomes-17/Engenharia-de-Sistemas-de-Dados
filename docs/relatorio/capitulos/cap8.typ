@@ -16,7 +16,7 @@ O capítulo distingue três estados:
 == Construção por fases e estrutura do repositório
 <sec-8-1>
 === Construção por fases
-O sistema foi construído em onze fases (0 a 10), cada uma com testes de aceitação próprios (@tab-8-fases). Uma fase só foi dada como concluída depois de os seus testes passarem no computador do grupo. O planeamento e o cronograma estão no @cap-3.
+O sistema foi construído em onze fases (0 a 10), cada uma com testes de aceitação próprios (@tab-8-fases). Uma fase só foi dada como concluída depois de os seus testes rápidos passarem no computador do grupo; os testes `completo` e `lento` só correram aí a 10/12/2026 (@sec-8-4). O planeamento e o cronograma estão no @cap-3.
 
 #figure(kind: table, caption: [Fases da construção])[
 
@@ -47,7 +47,7 @@ As decisões ficaram em três registos, com papéis diferentes:
 - #strong[`docs/decisoes/`:] 22 ADR, um por decisão estrutural. Cada um tem as opções consideradas (pelo menos duas e «não fazer»), o #emph[trade-off] que decidiu, as consequências, a validação e as perguntas prováveis do júri;
 - #strong[`docs/ideias.md`:] as propostas (P-01 a P-07) e as decisões da auditoria inicial (D-01 a D-14), com estado e resultado.
 
-Os ADR-0001 a ADR-0018 são retroativos: escritos a 10 e 11/11/2026, para decisões já tomadas durante a implementação. O registo histórico tinha a decisão e a justificação, mas não as alternativas, e a explicação de cada decisão é o que mais pesa num sistema que tem de ser defendido. O ADR-0019 e o ADR-0020 foram decididos antes de implementar. O ADR-0021 e o ADR-0022 saíram da auditoria final.
+Os ADR-0001 a ADR-0018 são retroativos: redigidos como rascunhos na auditoria inicial (07--08/11/2026) e aceites a 10 e 11/11/2026, para decisões já tomadas durante a implementação. O registo histórico tinha a decisão e a justificação, mas não as alternativas, e a explicação de cada decisão é o que mais pesa num sistema que tem de ser defendido. O ADR-0019 e o ADR-0020 foram decididos antes de implementar. O ADR-0021 e o ADR-0022 saíram da auditoria final.
 
 O desenvolvimento recorreu de forma substancial a ferramentas de IA generativa. O papel dessas ferramentas e o do grupo estão descritos na @sec-3-2.
 
@@ -100,10 +100,10 @@ As ferramentas foram escolhidas na decisão D3, antes da implementação, com do
     [#strong[scikit-learn] (Pedregosa et al., 2011)], [modelos de deteção precoce por produto], [implementação madura de #emph[gradient boosting] (`HistGradientBoostingRegressor`); `random_state` fixo para resultados reprodutíveis], [---],
     [#strong[NumPy] (mínimos quadrados)], [regressões com momentum da previsão por atributo], [modelos pequenos, com poucas variáveis, sem necessidade de uma biblioteca adicional], [---],
     [#strong[statsmodels] (Seabold & Perktold, 2010)], [alisamento exponencial (ETS)], [implementação de referência de modelos de séries temporais], [o ETS difere na 3.ª casa decimal entre Windows e Linux (documentado; sem efeito nas conclusões)],
-    [#strong[Metabase] (edição #emph[open source], v0.58.38; Metabase, s.d.-a)], [7 dashboards, um por RSD, e um de demonstração dos micro-lotes, com acesso por perfil], [usado no projeto de referência do ano anterior; liga-se diretamente ao PostgreSQL; tem uma API que permite criar os dashboards por código e controlar permissões], [algumas opções de visualização não tiveram efeito na v0.58 (gráficos de barras com «Outros», B4); os metadados ficam no servidor do DW (RM8)],
+    [#strong[Metabase] (edição #emph[open source], v0.58.38; Metabase, s.d.-a)], [7 dashboards, um por RSD, e um de demonstração dos micro-lotes, com acesso por perfil], [usado no projeto de referência do ano anterior; liga-se diretamente ao PostgreSQL; tem uma API que permite criar os dashboards por código e controlar permissões], [algumas opções de visualização não tiveram efeito na v0.58 (gráficos de barras com «Outros», B4, contornado com barras verticais nas listas longas); os metadados ficam no servidor do DW (RM8)],
     [#strong[Docker Compose] (Docker Inc., s.d.-a)], [arranque das duas bases, do Metabase e do MongoDB], [configuração dos quatro serviços num só ficheiro, com portas próprias e sem nomes de contentor fixos (ADR-0015). As imagens do Metabase (`v0.58.38`) e do MongoDB (`8.0.34`) têm versão exata; as do PostgreSQL fixam só a versão principal (`postgres:16`), e a versão em uso nas duas bases é a 16.15. O computador do grupo (Windows, Docker Desktop) e o ambiente de desenvolvimento (Linux) correram o mesmo código, com as mesmas versões principais (PostgreSQL 16, Python 3.14)], [exige Docker Desktop no Windows (condições de licença no @cap-2); um `docker pull` pode trazer outra versão 16.x do PostgreSQL],
     [#strong[pytest] e #strong[ruff]], [testes e verificação estática], [marcadores para separar os testes por custo e por dependência (@sec-8-3); bases temporárias criadas e apagadas pelos testes; o `ruff` só com regras de erro (E4, E7, E9 e F), para apontar erros sem reescrever o código do grupo], [a bateria por omissão demorou 48 min a 10/12/2026],
-    [#strong[GitHub Actions] e #emph[hook] do Git], [integração contínua e verificação antes de cada commit], [correm sem os dados, que não estão no Git: o `ruff`, a validação do Compose e os testes unitários (ADR-0016)], [o #emph[hook] só atua nos clones onde foi ativado; a CI não corre os testes de integração],
+    [#strong[GitHub Actions] e #emph[hook] do Git], [integração contínua e verificação antes de cada commit], [correm sem os dados, que não estão no Git: a CI corre o `ruff`, a validação do Compose e os testes unitários; o #emph[hook] recusa ficheiros grandes, caminhos de dados e o `.env` e corre os testes unitários (ADR-0016)], [o #emph[hook] só atua nos clones onde foi ativado; a CI não corre os testes de integração],
     [#strong[Typst]], [este relatório, com o modelo do grupo], [uma só fonte versionada, com numeração e remissões automáticas, que compila em segundos (ADR-0022)], [uma conversão inicial do Markdown; sintaxe nova para o grupo],
   )]
 
@@ -246,7 +246,7 @@ Cada fase foi validada no computador do grupo (Windows, Docker Desktop, Python 3
   )]
 
 ] <tab-8-6>
-Até à Fase 7, os números de cada fase são cumulativos: a bateria de cada fase inclui as anteriores. As linhas datadas são baterias completas.
+Até à Fase 7, os números de cada fase são cumulativos: a bateria de cada fase inclui as anteriores. As linhas datadas são execuções da bateria por omissão, exceto a de 11/11/2026 (só os unitários e os testes da Fase 7); a de 10/12/2026 inclui também os testes `completo` e `lento`.
 
 #figure(kind: table, caption: [Estado da validação por grupo de testes e por ambiente])[
 
@@ -255,7 +255,7 @@ Até à Fase 7, os números de cada fase são cumulativos: a bateria de cada fas
     align: (left,left,left,left,),
     table.header([Grupo], [Ambiente de desenvolvimento (Linux, até 31/10/2026)], [Auditoria inicial (Windows, clone limpo, 07--08/11/2026)], [Computador do grupo (10/12/2026)],),
     table.hline(),
-    [Por omissão], [201 aprovados (exceto o teste dos contentores, que não existem nesse ambiente)], [201 aprovados], [#strong[390 aprovados]],
+    [Por omissão], [198 aprovados, 2 ignorados (Metabase) e 1 falhado (o teste dos contentores, que não existem nesse ambiente), de 201], [201 aprovados], [#strong[390 aprovados]],
     [`completo`], [#strong[5 aprovados] (9 min 27 s, depois da correção I75)], [5 aprovados], [#strong[5 aprovados] (22 min)],
     [`lento`], [2 aprovados], [2 aprovados], [#strong[6 aprovados] (8 min)],
   )]
@@ -295,7 +295,7 @@ Não foi encontrado nenhum erro de dados nem de cálculo. Foram encontrados 3 pr
 - #strong[M2:] a partilha pública do Metabase estava ativa;
 - #strong[M3:] faltava a ressalva de validade de 2019 no dashboard 2.
 
-O grupo aprovou as correções de M1--M3, B1--B3, B5 e B6, que foram aplicadas e validadas no computador do grupo (@tab-8-6, Fase 7). B4 (cosmético) e B7 ficaram como estavam.
+Os códigos M1--M3 e B1--B7 são achados desta auditoria (não os modelos de deteção). O grupo aprovou as correções de M1--M3, B1--B3, B5 e B6, que foram aplicadas e validadas no computador do grupo (@tab-8-6, Fase 7). B7 ficou como estava. O B4 (cosmético) ficou adiado e foi contornado a 11/12/2026: as listas longas passaram a barras verticais, com um teste (@sec-7-7).
 
 A auditoria não cobriu a retoma de uma carga inicial interrompida a meio. Esse problema foi encontrado depois, na revisão do @cap-6, e corrigido com a decisão I75 e 3 testes novos.
 
