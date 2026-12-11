@@ -38,7 +38,7 @@ O protótipo usa apenas software de código aberto ou de utilização gratuita n
   )]
 
 ] <tab-2-1>
-As licenças das bibliotecas Python foram lidas dos metadados dos pacotes instalados no ambiente de desenvolvimento. As do PostgreSQL, do MongoDB, do Metabase e do Docker Desktop vêm das páginas oficiais (Docker Inc., s.d.-b; Metabase, s.d.-b; MongoDB Inc., s.d.; PostgreSQL Global Development Group, s.d.-a). A SSPL não pede pagamento. Impõe obrigações próprias a quem disponibilize o MongoDB como serviço a terceiros (cláusula 13 da licença), o que não seria o caso de um uso interno pela ZAZA.
+As licenças das bibliotecas Python foram lidas dos metadados dos pacotes instalados no ambiente de desenvolvimento. As do PostgreSQL, do MongoDB, do Metabase e do Docker Desktop vêm das páginas oficiais (Docker Inc., s.d.-b; Metabase, s.d.-b; MongoDB Inc., s.d.-b; PostgreSQL Global Development Group, s.d.-a). A SSPL não pede pagamento. Impõe obrigações próprias a quem disponibilize o MongoDB como serviço a terceiros (cláusula 13 da licença), o que não seria o caso de um uso interno pela ZAZA.
 
 === Infraestrutura e volume
 O sistema completo corre num #strong[único computador] com Docker, em quatro serviços: duas instâncias de PostgreSQL (origem e DW), o MongoDB das reviews e o Metabase (ADR-0001, ADR-0019). As portas estão ligadas só ao próprio computador (`127.0.0.1`).
