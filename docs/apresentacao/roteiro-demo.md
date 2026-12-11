@@ -31,8 +31,8 @@
    python -m src.main_microlotes --semanas 1 --analise tendencias,deteccao   # 2019-10-28: 14 alertas em 71 produtos (≈ 4 min)
    python -m src.metabase.provisionar --demo                        # dashboard «Micro-lotes» (≈ 2 min)
    ```
-   - O lote ao vivo é o seguinte, a 2019-11-04, só com as tendências (≈ 1 min; os dois lotes de tendências da preparação levaram 52 s cada).
-   - Se a base já estiver mais à frente, mostrar `--estado` e correr o lote seguinte.
+   - O lote ao vivo é o seguinte, a 2019-11-04, só com as tendências (≈ 1 min; os dois lotes de tendências da preparação levaram 52 s cada; a 11/12/2026, com a cache do WSL acabada de libertar, levou 71 s, mais cerca de 15 s a arrancar o Python).
+   - Se a base já estiver mais à frente, mostrar `--estado` e correr o lote seguinte. **A 11/12/2026, a gravação do plano B deixou a base em 2019-11-04:** na véspera, repor o instantâneo (comando abaixo) para o lote ao vivo voltar a ser o de 2019-11-04.
    - Para recomeçar: `--preparar --inicio 2019-10-07 --recriar`, que apaga só a base de demonstração.
    - Depois do lote de 2019-10-28, guardar um instantâneo da base de demonstração (3 s; 1 570 MB), para voltar a esse estado sem repetir a preparação. Fazê-lo antes do `provisionar --demo`, ou com o Metabase parado, porque o PostgreSQL só copia uma base sem ligações abertas:
      ```
@@ -42,7 +42,10 @@
      ```
      docker exec visuelle-postgres_dw-1 psql -U dw -d postgres -c "DROP DATABASE visuelle_dw_demo WITH (FORCE);" -c "CREATE DATABASE visuelle_dw_demo TEMPLATE visuelle_dw_demo_inst STRATEGY FILE_COPY;"
      ```
-5. **Plano B pronto:** capturas `docs/relatorio/figuras/fig7_3_dashboard1_tendencias.png` a `fig7_8_dashboard6_qualidade.png`; capturas do dashboard 7 e da vista da conta de perfil (por fazer: não foram tiradas na execução final); captura do watermark antes e depois; captura de um documento de produto no `mongosh` e da consulta a `dw.vw_opiniao_atributo`; consultas SQL do plano B guardadas no pgAdmin.
+5. **Plano B pronto:**
+   - **vídeo da demonstração** (`ZAZA-plano-B.mp4`, 3 min 18 s, sem som, fora do Git, na pasta `apresentacao/` ao lado do repositório), gravado a 11/12/2026 com a stack local. Segue os 7 passos do roteiro mais o acesso por perfil: Figura 5.2; «Micro-lotes» antes do lote; terminal com `--estado`, o lote de 2019-11-04 e `--estado`; «Micro-lotes» depois; dashboard 6; documento no `mongosh` e o agregado `dw.vw_opiniao_atributo`; dashboards 1 a 4; conta `planeamento@zaza.local`, que só vê os dashboards 1, 2, 3 e 7 e não pode abrir o 6. Os terminais repetem as saídas reais, com as pausas longas encurtadas e o tempo real à vista. Foi gravado com o Edge sem janela e o `ffmpeg`, sem capturar o ambiente de trabalho (`gravar_plano_b.mjs` e `registar.mjs`, na mesma pasta);
+   - capturas dos 7 dashboards de 11/12/2026, `docs/relatorio/figuras/fig7_3_dashboard1_tendencias.jpg` a `fig7_9_dashboard7_loja.jpg` (refazem-se com `node docs/relatorio/figuras/capturar_dashboards.mjs .env <pasta> --micro-lotes`, que acrescenta a dashboard «Micro-lotes»);
+   - consultas SQL do plano B guardadas no pgAdmin.
 6. **Ecrã:** separadores abertos (diagrama da Figura 5.2, pgAdmin no DW com a consulta a `dw.vw_opiniao_atributo` guardada, Metabase nos dashboards 1, 2, 3, 4, 6 e 7 e na dashboard «Micro-lotes»); uma janela privada do browser com a sessão da conta `planeamento@zaza.local` (palavra-passe `METABASE_DEMO_PASSWORD` do `.env`); terminal na raiz do repositório com o `.venv` ativo; letra grande; notificações desligadas.
 
 ## Verificação 5 minutos antes
@@ -79,11 +82,12 @@ db.produtos.findOne({}, {title: 1, features: 1, details: 1})
 
 | Falha | O que fazer |
 |---|---|
-| Metabase não arranca ou falha a meio | mostrar as capturas `fig7_3` a `fig7_8`; consultar no pgAdmin `dw.vw_qualidade_quarentena`, `dw.vw_avaliacao_modelo` e `dw.vw_comparacao_modelos` |
+| Falha geral (stack, rede ou computador) | passar o vídeo `ZAZA-plano-B.mp4` e narrar por cima, pela mesma ordem do roteiro |
+| Metabase não arranca ou falha a meio | mostrar as capturas `fig7_3` a `fig7_9` ou o troço do vídeo; consultar no pgAdmin `dw.vw_qualidade_quarentena`, `dw.vw_avaliacao_modelo` e `dw.vw_comparacao_modelos` |
 | Porta ocupada | parar o contentor que a ocupa (sem apagar volumes) ou mudar a porta no `.env` e voltar a arrancar só o serviço afetado |
 | Micro-lote lento ou com erro | mostrar o resumo de um lote anterior (`--estado` e a tabela de tempos em `docs/fase10_microlotes.md` §4) e a dashboard «Micro-lotes»; explicar o teste de equivalência (`tests/test_fase3_factos.py`) e o da Fase 10 |
 | Base de dados indisponível | mostrar o registo da última bateria de testes e do pipeline (secção 3 do relatório da auditoria) |
-| MongoDB indisponível | captura de um documento e da agregação; o facto no DW continua consultável |
+| MongoDB indisponível | o troço «Reviews» do vídeo (documento e agregado); o facto no DW continua consultável |
 
 Durante as perguntas, não parar contentores: o júri pode pedir para ver outra coisa.
 

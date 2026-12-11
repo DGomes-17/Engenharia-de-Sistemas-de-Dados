@@ -655,3 +655,56 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
   - refazer as capturas dos dashboards (7.3–7.8 e a do dashboard 7), em formato leve;
   - verificação final independente;
   - lâminas (Bloco 5) e higiene (Bloco 6).
+
+## 2026-12-11 (tarde) — Bloco 6 (higiene) e capturas dos dashboards
+
+- **Feito:**
+  - PR #14 aberto (Bloco 4, rascunho) e PR #15 (Bloco 6, ramo `higiene-final`, empilhado sobre o #14):
+    - evidências da auditoria inicial sem o utilizador do Windows nem caminhos locais (TST-21);
+    - `docs/contexto_novo_chat.md` fora do Git (TST-13);
+    - `ruff check .` limpo em todo o repositório, com `docs/auditoria/` excluída por ser evidência histórica;
+    - os ramos `adr-fontes-git-tecnologias` e `d04-zaza-interface`, já integrados, apagados no repositório local e no GitHub.
+  - Capturas dos 7 dashboards refeitas com o DW final (Fig. 7.3–7.9; a 7.9, do dashboard 7, é nova).
+    - Feitas com `docs/relatorio/figuras/capturar_dashboards.mjs`: Edge sem janela, controlado pelo protocolo DevTools com o WebSocket do Node, sem instalar o Playwright.
+- **Defeito encontrado e corrigido (PR #12, levado por *cherry-pick*):**
+  - No Metabase 0.58, as barras horizontais juntam em «Outros» as linhas que não cabem na altura do cartão, mesmo com `graph.max_categories_enabled` desligado. A correção do B4 não pegava.
+  - No dashboard 4, a barra «Outros (2)» somava os ganhos de dois modelos.
+  - Os 3 gráficos com listas longas passaram a barras verticais. Teste novo: `test_barras_horizontais_so_com_listas_curtas`, a vermelho antes da correção e a verde depois.
+  - Metabase provisionado de novo (454 s).
+- **Decisões menores:**
+  - JPEG q85, com o tema claro forçado.
+  - Os PNG do BPMN ficam como estão: reduzi-los só baixava o PDF de 11,3 para 11,0 MB.
+  - A pasta `.git/worktrees/wt_sogt` fica: são marcadores do OneDrive que não se deixam apagar, e o Git já não a regista.
+- **Testes:**
+  - `tests/test_fase7_metabase.py`: 37 passed;
+  - unitários no *hook*: 243 passed, 3 skipped;
+  - `relatorio compilar`: 214 páginas, 0 avisos;
+  - `relatorio verificar`: 6/9.
+- **Por decidir (utilizador):**
+  - tamanho do PDF: 11,0 MB com as etiquetas de acessibilidade do Typst e 6,7 MB sem elas;
+  - RO9 e RO10 (35 requisitos);
+  - trazer o `ESD.zip` (fontes Carlito e logótipo).
+
+## 2026-12-11 (fim do dia) — Bloco 5: lâminas e plano B
+
+- **Decisões do utilizador:**
+  - PDF com as etiquetas de acessibilidade e limite de 15 MB na verificação (commit 68ffeaf; o PDF tem 11,3 MB);
+  - RO9 e RO10 aceites: são 35 requisitos em todos os documentos;
+  - lâminas aprovadas.
+- **Lâminas:**
+  - 14, em `.pptx`, com notas do orador, fora do Git (pasta `apresentacao/` ao lado do repositório);
+  - geradas pelo próprio PowerPoint por COM (`gerar_laminas.ps1`), com gráficos nativos;
+  - números conferidos com o relatório. Ficaram de fora dois que o relatório não sustenta: a percentagem sinalizada por corte (o relatório só dá o intervalo 11,5–30%) e o número de testes unitários.
+- **Plano B:** vídeo `ZAZA-plano-B.mp4` (3 min 18 s), gravado com o Edge sem janela e o `ffmpeg`, sem capturar o ambiente de trabalho. Segue os 7 passos do roteiro mais o acesso por perfil.
+  - O lote de 2019-11-04 correu na base de demonstração: 71,3 s, 24 registos do relatório de vendas em quarentena e 6 alertas por atributo.
+  - A base de demonstração ficou em 2019-11-04: na véspera, repor o instantâneo (`roteiro-demo.md`, passo 4).
+  - Roteiro atualizado: plano B com o vídeo, linha «falha geral» e tempo real do lote a frio.
+- **Achado para a verificação final:** o relatório conta 207 testes unitários (execução final de 10/12), mas o *hook* corre hoje 243–244, porque entretanto entraram testes novos (relatório, *hook*, Metabase). Atualizar as contagens.
+- **Testes:** neste bloco não mudou código do repositório, só documentação; o *hook* correu os unitários no commit.
+- **`ESD.zip`:** o utilizador guardou-o em `TP/`.
+  - Os três `.typ` são iguais byte a byte às cópias de 10/12, e os CRC32 das fontes são os registados.
+  - As fontes Carlito e o `images/uminho.png` entraram em `docs/relatorio/`, com os SHA-256 no ADR-0022.
+  - O `verificar` passou a conferir o CRC32 do logótipo e a não contar o aviso da Calibri que vem do `template.typ` (com teste).
+  - Resultado: `python -m src.utils.relatorio verificar` dá 9/9 (PDF de 11,3 MB, 214 páginas), e a capa já tem o logótipo.
+- **Seguinte:** ensaios cronometrados e a verificação final de 18 a 19/12.
+

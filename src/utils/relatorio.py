@@ -9,7 +9,7 @@ Comandos:
   - citações sem referência;
   - regras de escrita («garantir», «assegurar»);
   - carateres sem glifo na Carlito;
-  - número de páginas e tamanho do PDF (≤ 10 MB);
+  - número de páginas e tamanho do PDF (≤ 15 MB, com as etiquetas de acessibilidade, que ocupam cerca de 4 MB);
   - binários do modelo (fontes e logótipo verdadeiros).
 * `empacotar`: zip para carregar num projeto web **novo** em typst.app (nunca no projeto do colega).
 * `comparar-web`: CRC32 dos ficheiros do modelo face aos registados no ADR-0022.
@@ -51,13 +51,19 @@ FONTES = {
     "fonts/Carlito-BoldItalic.ttf": "c2401a81",
 }
 LOGOTIPO = "images/uminho.png"
+LOGOTIPO_CRC32 = "49a3054e"             # do ESD.zip do projeto web, chegado a 11/12/2026
 MARCA_SUBSTITUTO = b"zaza-substituto-do-logotipo"
-LIMITE_PDF = 10 * 1024 * 1024
+# 15 MB e não 10: o PDF etiquetado (acessível) do Typst tem cerca de 4 MB de estrutura (StructElem); sem etiquetas
+# (--no-pdf-tags) teria cerca de 6,7 MB. Decisão do utilizador a 11/12/2026: manter as etiquetas.
+LIMITE_PDF = 15 * 1024 * 1024
 PASTAS_FONTE = ("capitulos", "anexos")
 # O que o Typst pode ler ao compilar (figuras desenhadas em .typ, dados em .csv, imagens e fontes); a cópia com o
 # logótipo substituto leva tudo isto, de todas as pastas menos as de saída e de trabalho.
 EXTENSOES_LIDAS = (".typ", ".png", ".jpg", ".jpeg", ".svg", ".csv", ".json", ".ttf", ".otf")
 PASTAS_IGNORADAS = ("build", "montagem")
+# Com só as fontes do modelo (como na web), o template.typ do grupo pede a Calibri antes da Carlito e o Typst avisa que
+# a Calibri não existe. O aviso é do modelo, que não se altera, e a Carlito tem as mesmas métricas.
+RE_AVISO_DO_MODELO = re.compile(r"template\.typ:\d+:\d+: warning: unknown font family: calibri$")
 PALAVRAS_PROIBIDAS = re.compile(r"\b(garant|assegur)\w*", re.IGNORECASE)
 CODIGO = "\x00"                         # marca do código em linha, no texto sem código
 # Remissão em texto simples. Não conta a que aponta para outro documento («secção 3 de `docs/…`»).
@@ -107,7 +113,16 @@ def binarios_em_falta(relatorio: Path) -> list[str]:
         falta.append(f"{LOGOTIPO}: em falta")
     elif MARCA_SUBSTITUTO in logo.read_bytes():
         falta.append(f"{LOGOTIPO}: é o substituto, não o do modelo")
+    elif crc32(logo.read_bytes()) != LOGOTIPO_CRC32:
+        falta.append(f"{LOGOTIPO}: CRC32 {crc32(logo.read_bytes())}, esperado {LOGOTIPO_CRC32}")
     return falta
+
+
+def ficheiros_lidos(relatorio: Path) -> list[Path]:
+    """Ficheiros que o Typst pode ler ao compilar, relativos à pasta do relatório (sem as pastas de saída e de trabalho)."""
+    return sorted(p.relative_to(relatorio) for p in relatorio.rglob("*")
+                  if p.is_file() and p.relative_to(relatorio).parts[0] not in PASTAS_IGNORADAS
+                  and p.suffix.lower() in EXTENSOES_LIDAS)
 
 
 def preparar_fonte(relatorio: Path, build: Path) -> Path:
@@ -126,10 +141,8 @@ def preparar_fonte(relatorio: Path, build: Path) -> Path:
         shutil.copy2(origem, destino)
         copiados.add(destino)
 
-    for p in relatorio.rglob("*"):
-        rel = p.relative_to(relatorio)
-        if p.is_file() and rel.parts[0] not in PASTAS_IGNORADAS and p.suffix.lower() in EXTENSOES_LIDAS:
-            copiar(p, copia / rel)
+    for rel in ficheiros_lidos(relatorio):
+        copiar(relatorio / rel, copia / rel)
     (copia / "images").mkdir(parents=True, exist_ok=True)
     (copia / LOGOTIPO).write_bytes(png_substituto())
     copiados.add(copia / LOGOTIPO)
@@ -168,6 +181,11 @@ def compilar(relatorio: Path = RELATORIO, pdf: Path | None = None, *, so_fontes_
     linhas = [x for x in saida.splitlines() if x.strip()]
     return Compilacao(r.returncode, pdf, avisos=[x for x in linhas if ": warning:" in x],
                       erros=[x for x in linhas if ": error:" in x], substituto=fonte != relatorio)
+
+
+def avisos_por_resolver(avisos: list[str], so_fontes_do_modelo: bool) -> list[str]:
+    """Avisos do Typst que contam: sem o da Calibri do template.typ quando se compila só com as fontes do modelo."""
+    return [a for a in avisos if not (so_fontes_do_modelo and RE_AVISO_DO_MODELO.search(a.strip()))]
 
 
 def paginas_pdf(pdf: Path) -> int | None:
@@ -336,8 +354,10 @@ def verificar(relatorio: Path = RELATORIO) -> int:
     resultados = []        # (nome, ok, detalhe)
     falta = binarios_em_falta(relatorio)
     c = compilar(relatorio, so_fontes_do_modelo=not falta)
+    avisos = avisos_por_resolver(c.avisos, so_fontes_do_modelo=not falta)
     resultados.append(("compilação sem erros", c.codigo == 0 and not c.erros, "\n".join(c.erros[:20])))
-    resultados.append(("zero avisos do Typst", not c.avisos, "\n".join(c.avisos[:20])))
+    resultados.append(("zero avisos do Typst" + (" (fora o da Calibri no modelo)" if len(avisos) < len(c.avisos)
+                                                 else ""), not avisos, "\n".join(avisos[:20])))
     fontes = fontes_typ(relatorio)
     texto_relatorio = {k: v for k, v in fontes.items() if k.startswith(("capitulos/", "anexos/"))}
     por_ligar = [f"{k}: {r}" for k, v in texto_relatorio.items() for r in remissoes_por_ligar(v)]
@@ -365,7 +385,7 @@ def verificar(relatorio: Path = RELATORIO) -> int:
         resultados.append(("glifos na Carlito", False, "não verificado: falta fonts/Carlito-Regular.ttf"))
     if c.pdf.exists():
         tamanho = c.pdf.stat().st_size
-        resultados.append(("PDF ≤ 10 MB", tamanho <= LIMITE_PDF, f"{tamanho / 1024 / 1024:.1f} MB"))
+        resultados.append(("PDF ≤ 15 MB", tamanho <= LIMITE_PDF, f"{tamanho / 1024 / 1024:.1f} MB"))
         resultados.append(("páginas", paginas_pdf(c.pdf) is not None, f"{paginas_pdf(c.pdf)} páginas"))
     resultados.append(("binários do modelo verdadeiros", not falta, "\n".join(falta)))
     falhas = 0
@@ -386,13 +406,11 @@ def empacotar(relatorio: Path = RELATORIO, *, incompleto: bool = False) -> int:
         return 1
     destino = relatorio / "build" / "relatorio-typst.zip"
     destino.parent.mkdir(exist_ok=True)
+    # O mesmo que o compilar lê (figuras em .typ, dados em .csv, …): o zip tem de compilar sozinho na web.
     with zipfile.ZipFile(destino, "w", zipfile.ZIP_DEFLATED) as z:
-        for nome in fontes_typ(relatorio):
-            z.write(relatorio / nome, nome)
-        for pasta in ("figuras", "fonts", "images"):
-            for p in sorted((relatorio / pasta).glob("*")) if (relatorio / pasta).exists() else []:
-                if p.suffix.lower() in (".png", ".jpg", ".svg", ".ttf", ".otf") and MARCA_SUBSTITUTO not in p.read_bytes():
-                    z.write(p, f"{pasta}/{p.name}")
+        for rel in ficheiros_lidos(relatorio):
+            if MARCA_SUBSTITUTO not in (relatorio / rel).read_bytes():
+                z.write(relatorio / rel, rel.as_posix())
     print(f"{destino} ({destino.stat().st_size / 1024 / 1024:.1f} MB)")
     print("Carregue-o num projeto NOVO em typst.app (New project → Upload). Não o carregue no projeto do colega.")
     return 0

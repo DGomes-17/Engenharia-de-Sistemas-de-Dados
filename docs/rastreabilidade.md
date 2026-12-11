@@ -6,7 +6,7 @@ Este documento liga cada exigência do enunciado ([`docs/enunciado/`](enunciado/
 - a secção do relatório onde é explicada;
 - o estado.
 
-É mantido segundo o `CLAUDE.md` §3. Os 33 requisitos do sistema (RSD, RO, RC e RM) têm a sua própria rastreabilidade no cap. 4 (Tabelas 4.4 a 4.7 e 4.12); aqui ficam as exigências do enunciado.
+É mantido segundo o `CLAUDE.md` §3. Os 35 requisitos do sistema (RSD, RO, RC e RM; os RO9 e RO10, das Fases 10 e 9, aceites a 11/12/2026) têm a sua própria rastreabilidade no cap. 4 (Tabelas 4.4 a 4.7 e 4.12); aqui ficam as exigências do enunciado.
 
 **Estado a 2026-11-11; evidências atualizadas a 2026-12-10** com a execução final das correções da auditoria final (P-04 a P-07, RM9, MB-16). Atualizar sempre que um componente ou um capítulo mudar.
 
