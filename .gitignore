@@ -34,6 +34,8 @@ docs/relatorio/montagem/corpo*.html
 docs/relatorio/montagem/verif/
 docs/relatorio/*.pdf
 docs/relatorio/*.docx
+# PDF, PNG de verificação e zip do relatório Typst (ADR-0022): gerados por src/utils/relatorio.py
+docs/relatorio/build/
 
 # Modelos treinados
 modelos/*
