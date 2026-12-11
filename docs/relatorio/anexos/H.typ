@@ -50,7 +50,12 @@ Get-NetTCPConnection -State Listen -LocalPort 15434,15433,13000,17017
 netsh int ipv4 show excludedportrange protocol=tcp
 ```
 
-#strong[Contentores.] Chamam-se `visuelle-<serviço>-1` (os nomes do Compose, sem nomes fixos), por isso uma 2.ª instância corre com outro nome de projeto e outras portas, num 2.º ficheiro `.env`: `docker compose -p <nome> --env-file <ficheiro> -f docker/docker-compose.yml up -d postgres_origem postgres_dw`.
+#strong[Contentores.] Chamam-se `visuelle-<serviço>-1` (os nomes do Compose, sem nomes fixos), por isso uma 2.ª instância corre com outro nome de projeto e outras portas, num 2.º ficheiro `.env`, com o comando seguinte:
+
+```
+docker compose -p <nome> --env-file <ficheiro> -f docker/docker-compose.yml `
+  up -d postgres_origem postgres_dw
+```
 
 #strong[Segurança.] As palavras-passe predefinidas de `.env.example` servem só para desenvolvimento local, com as portas ligadas a `127.0.0.1`. Não são adequadas a produção e têm de ser substituídas antes de qualquer disponibilização a terceiros (#ref(<cap-9>)).
 
@@ -92,7 +97,7 @@ A opção `--recriar` apaga e reimporta a origem (H.5).
 
 ==== 5. Data warehouse e dimensões (Fase 2)
 ```powershell
-# estrutura completa: aplica database/dw/01–16 (recusa se o DW já existir)
+# estrutura completa: aplica database/dw/01–17 (recusa se o DW já existir)
 python -m src.bootstrap.criar_dw
 python -m src.main_etl --etapa dimensoes --data-referencia 2020-02-24
 ```

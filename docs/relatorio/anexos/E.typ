@@ -80,7 +80,7 @@ Um teste pode ter mais de um marcador: os do MongoDB, por exemplo, são `integra
       let extra = ("lento", "completo").filter(m => ts.any(com(m))).map(m => [#ts.filter(com(m)).len() #raw(m)])
       (
         if f == "unitários" [#nome] else [#f --- #nome],
-        if f == "unitários" [`tests/unitarios/` (#fs.len() ficheiros)] else { fs.map(x => raw(nome-curto(x))).join([, ]) },
+        if f == "unitários" [`tests/unitarios/` (#fs.len() ficheiros)] else { fs.map(x => raw(nome-curto(x))).join(linebreak()) },
         if extra.len() > 0 [#ts.len() (#extra.join[, ])] else [#ts.len()],
         [#ts.filter(com("unitario")).len()],
         criterio,

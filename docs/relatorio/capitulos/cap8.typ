@@ -63,7 +63,7 @@ O inventário dos ficheiros de código, com função e dimensão, está no #ref(
     table.hline(),
     [`docker/`], [`docker-compose.yml`: quatro serviços, dois PostgreSQL 16 (origem e DW), o Metabase e o MongoDB das reviews, com as portas ligadas só a `127.0.0.1`],
     [`database/sources/`], [esquema e índices da base de origem],
-    [`database/dw/`], [16 ficheiros SQL numerados (`01_esquemas` a `16_robustez_e_correcoes`), aplicados por ordem],
+    [`database/dw/`], [17 ficheiros SQL numerados (`01_esquemas` a `17_comentario_google_trends`), aplicados por ordem],
     [`database/queries/`], [7 ficheiros SQL, um por dashboard (RSD1 a RSD7), com as 47 consultas dos 47 cartões do Metabase; o dashboard de demonstração dos micro-lotes reutiliza consultas destes ficheiros],
     [`src/bootstrap/`], [criação da origem e do DW, configuração do Metabase e do MongoDB e carga das reviews no MongoDB],
     [`src/etl/`], [extratores (origem, CSV do Google Trends e MongoDB), transformações, validações de qualidade e carregador],

@@ -50,7 +50,7 @@ As tabelas não são escritas à mão. São geradas pelo script `docs/relatorio/
 
 === I.1 SQL --- base de origem e #emph[data warehouse]
 <sec-i-1>
-#figure(kind: table, caption: legenda[Ficheiros SQL][\(aplicados por ordem numérica: `importar_origem.py` aplica os da origem; `criar_dw.py` aplica os do DW, de 01 a 16)])[
+#figure(kind: table, caption: legenda[Ficheiros SQL][\(aplicados por ordem numérica: `importar_origem.py` aplica os da origem; `criar_dw.py` aplica os do DW, de 01 a 17)])[
 
 #tabela-ficheiros(sql)
 
