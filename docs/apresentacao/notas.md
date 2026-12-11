@@ -183,7 +183,7 @@ Os ADR-0001 a ADR-0018 começaram como rascunhos retroativos da auditoria inicia
 
 ## 9. Requisitos, perfis e plano de levantamento
 
-- **O que é:** 7 perfis de utilização (Tabela 4.3); 33 requisitos (7 RSD, 8 RO, 9 RC, 9 RM) com prioridade MoSCoW e estado; plano de levantamento em seis etapas para o sistema (Tabela 4.1) e por processo (Tabela 4.2); método efetivamente seguido, sem acesso à empresa (4.2); ligação de cada RSD ao dashboard e aos testes (Tabela 4.13).
+- **O que é:** 7 perfis de utilização (Tabela 4.3); 35 requisitos (7 RSD, 10 RO, 9 RC, 9 RM; os RO9, micro-lotes, e RO10, reviews, formalizados a 11/12/2026) com prioridade MoSCoW e estado; plano de levantamento em seis etapas para o sistema (Tabela 4.1) e por processo (Tabela 4.2); método efetivamente seguido, sem acesso à empresa (4.2); ligação de cada RSD ao dashboard e aos testes (Tabela 4.13).
 - **Porque foi feito assim:** ponto 4 do enunciado; o plano responde ao achado C2a-01.
 - **Limitações:** perfis propostos, sem utilizadores reais; RO, RC e RM formalizados depois da implementação (o capítulo di-lo); RC8 parcial; o RM1 passou a implementado depois da auditoria (C2c-01).
 - **Como demonstrar:** seguir um RSD da Tabela 4.4 até ao dashboard e ao teste (Tabela 4.13).

@@ -9,7 +9,7 @@ Comandos:
   - citações sem referência;
   - regras de escrita («garantir», «assegurar»);
   - carateres sem glifo na Carlito;
-  - número de páginas e tamanho do PDF (≤ 10 MB);
+  - número de páginas e tamanho do PDF (≤ 15 MB, com as etiquetas de acessibilidade, que ocupam cerca de 4 MB);
   - binários do modelo (fontes e logótipo verdadeiros).
 * `empacotar`: zip para carregar num projeto web **novo** em typst.app (nunca no projeto do colega).
 * `comparar-web`: CRC32 dos ficheiros do modelo face aos registados no ADR-0022.
@@ -52,7 +52,9 @@ FONTES = {
 }
 LOGOTIPO = "images/uminho.png"
 MARCA_SUBSTITUTO = b"zaza-substituto-do-logotipo"
-LIMITE_PDF = 10 * 1024 * 1024
+# 15 MB e não 10: o PDF etiquetado (acessível) do Typst tem cerca de 4 MB de estrutura (StructElem); sem etiquetas
+# (--no-pdf-tags) teria cerca de 6,7 MB. Decisão do utilizador a 11/12/2026: manter as etiquetas.
+LIMITE_PDF = 15 * 1024 * 1024
 PASTAS_FONTE = ("capitulos", "anexos")
 # O que o Typst pode ler ao compilar (figuras desenhadas em .typ, dados em .csv, imagens e fontes); a cópia com o
 # logótipo substituto leva tudo isto, de todas as pastas menos as de saída e de trabalho.
@@ -365,7 +367,7 @@ def verificar(relatorio: Path = RELATORIO) -> int:
         resultados.append(("glifos na Carlito", False, "não verificado: falta fonts/Carlito-Regular.ttf"))
     if c.pdf.exists():
         tamanho = c.pdf.stat().st_size
-        resultados.append(("PDF ≤ 10 MB", tamanho <= LIMITE_PDF, f"{tamanho / 1024 / 1024:.1f} MB"))
+        resultados.append(("PDF ≤ 15 MB", tamanho <= LIMITE_PDF, f"{tamanho / 1024 / 1024:.1f} MB"))
         resultados.append(("páginas", paginas_pdf(c.pdf) is not None, f"{paginas_pdf(c.pdf)} páginas"))
     resultados.append(("binários do modelo verdadeiros", not falta, "\n".join(falta)))
     falhas = 0
