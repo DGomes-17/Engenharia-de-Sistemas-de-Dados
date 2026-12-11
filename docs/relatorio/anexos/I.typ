@@ -1,112 +1,101 @@
-// Gerado uma vez por src/utils/relatorio_conversao.py a partir de docs/relatorio/anexos/I_inventario_scripts.md (ADR-0022).
-// A partir da conversão, a fonte é este ficheiro: edita-se aqui, não no Markdown.
+// Anexo I — inventário de scripts e consultas. As tabelas I.1 a I.3 vêm de I_dados.typ, gerado por
+// gerar_anexo_i.py a partir do repositório (git ls-files): não se escrevem contagens de linhas à mão (REL2-08).
 #import "../zaza.typ": *
+#import "I_dados.typ": inventario, lista-codigo
+
+#let codigo = csv(bytes(lista-codigo), row-type: dictionary)
+#let do-grupo(g) = codigo.filter(r => r.grupo == g)
+#let soma(lista, campo) = lista.map(r => int(r.at(campo))).sum()
+#let milhar(n) = {
+  let s = str(n)
+  let partes = ()
+  while s.len() > 3 {
+    partes.insert(0, s.slice(s.len() - 3))
+    s = s.slice(0, s.len() - 3)
+  }
+  partes.insert(0, s)
+  partes.join(sym.space.nobreak)
+}
+#let data-pt(iso) = iso.split("-").rev().join("/")
+#let funcao(r) = eval(r.funcao, mode: "markup")
+#let tabela-ficheiros(lista, cabecalho: [Função], cartoes: false) = {
+  let colunas = if cartoes { (auto, auto, auto, 1fr) } else { (auto, auto, 1fr) }
+  align(center, table(
+    columns: colunas,
+    align: if cartoes { (left, right, right, left) } else { (left, right, left) },
+    table.header(..([Ficheiro], [Linhas]) + if cartoes { ([Cartões],) } else { () } + (cabecalho,)),
+    table.hline(),
+    ..lista.map(r => (raw(r.caminho), r.linhas) + if cartoes { (r.cartoes,) } else { () } + (funcao(r),)).flatten(),
+    table.hline(),
+    ..([*Total (#lista.len() ficheiros)*], [*#milhar(soma(lista, "linhas"))*])
+      + if cartoes { ([*#soma(lista, "cartoes")*],) } else { () } + ([],),
+  ))
+}
+
+#let sql = do-grupo("sql")
+#let consultas = do-grupo("consultas")
+#let python = do-grupo("python")
+#let linhas-sql = soma(sql, "linhas") + soma(consultas, "linhas")
 
 #inicio-anexo("I")
 #attachment(caption: [Inventário de scripts e consultas], numbering: "A")[
 
-Inventário dos ficheiros de código do repositório: caminho, função e número de linhas, verificado a 31/10/2026 na versão final (SHA-256 igual no computador do grupo e no ambiente de desenvolvimento). A função vem do cabeçalho de cada ficheiro. #strong[O código não é reproduzido]: são cerca de 1 700 linhas de SQL e 4 700 de Python, que ficam no repositório.
+Inventário dos ficheiros de código do repositório: caminho, número de linhas e função. #strong[O código não é reproduzido]: são #milhar(linhas-sql) linhas de SQL, em #(sql.len() + consultas.len()) ficheiros, e #milhar(soma(python, "linhas")) linhas de Python, em #python.len() módulos, que ficam no repositório.
+
+As tabelas não são escritas à mão. São geradas pelo script `docs/relatorio/anexos/gerar_anexo_i.py` a partir dos ficheiros que o Git conhece (`git ls-files database src`), à data de #data-pt(inventario.data) (commit #raw(inventario.commit)). A versão anterior deste anexo, escrita à mão a 31/10/2026, ficou desatualizada com as Fases 9 e 10 e com a auditoria final: faltavam ficheiros, e as contagens de linhas já não correspondiam ao código. Gerar o inventário evita que isso se repita: depois de mudar o código, volta-se a correr o script e o anexo acompanha.
+
+- #strong[Linhas]: linhas físicas do ficheiro, incluindo as vazias e os comentários. É a contagem do `wc -l`, mais 1 quando a última linha não termina em mudança de linha. O `Measure-Object -Line` do PowerShell dá menos, porque não conta as linhas vazias.
+- #strong[Função]: escrita a partir do cabeçalho de cada ficheiro (comentário inicial do SQL ou _docstring_ do módulo Python). O script avisa quando aparece um ficheiro sem descrição.
+- Ficam de fora os #inventario.init-vazios ficheiros `__init__.py` vazios, que só marcam os pacotes. Os dois `__init__.py` com código (`src/metabase` e `src/reviews`) entram na I.3.
 
 === I.1 SQL --- base de origem e #emph[data warehouse]
 <sec-i-1>
-#figure(kind: table, caption: legenda[Ficheiros SQL][\(aplicados por ordem numérica: `importar_origem.py` aplica os da origem; `criar_dw.py` aplica os do DW)])[
+#figure(kind: table, caption: legenda[Ficheiros SQL][\(aplicados por ordem numérica: `importar_origem.py` aplica os da origem; `criar_dw.py` aplica os do DW, de 01 a 16)])[
 
-#align(center)[#table(
-    columns: 3,
-    align: (left,left,left,),
-    table.header([Ficheiro], [Linhas], [Função],),
-    table.hline(),
-    [`database/sources/origem_schema.sql`], [113], [esquema da base de origem (sistema operacional simulado): tabelas e chaves primárias],
-    [`database/sources/origem_indices.sql`], [42], [chaves estrangeiras e índices da origem, aplicados depois da carga em massa],
-    [`database/dw/01_esquemas.sql`], [22], [esquemas (camadas) do DW: `raw`, `stg`, `dw`, `ml`, `ctl`],
-    [`database/dw/02_ctl.sql`], [97], [controlo de execuções, #emph[watermarks], quarentena e catálogo das regras de qualidade],
-    [`database/dw/03_raw.sql`], [35], [aterragem (`raw`) das extrações para as dimensões],
-    [`database/dw/04_stg.sql`], [21], [preparação transitória (`stg`) das dimensões],
-    [`database/dw/05_dimensoes.sql`], [121], [as 5 dimensões e os membros especiais],
-    [`database/dw/06_factos_internos.sql`], [308], [factos internos (talões, reposições, relatório de vendas), com `raw` e `stg`],
-    [`database/dw/07_google_trends.sql`], [89], [fonte externa Google Trends (`raw`, `stg`, facto, registo do ficheiro externo)],
-    [`database/dw/08_factos_analiticos.sql`], [92], [factos analíticos: `fact_tendencia_atributo`, `fact_previsao`],
-    [`database/dw/09_ml.sql`], [91], [camada analítica `ml` (tabelas regeneráveis)],
-    [`database/dw/10_vistas.sql`], [99], [vista de avaliação dos modelos e tabela de comparação com IC],
-    [`database/dw/11_vistas_bi.sql`], [118], [vistas para os dashboards (acesso do Metabase)],
-  )]
+#tabela-ficheiros(sql)
 
 ] <tab-i-1>
+Os ficheiros do DW nunca são editados depois de aplicados. Cada mudança à estrutura vai para um ficheiro novo, com o número seguinte: de 12 a 16, a Fase 9, as decisões D-03, D-09 e D-12 e a auditoria final. O `criar_dw.py` guarda o SHA-256 de cada ficheiro aplicado e recusa um ficheiro já aplicado que tenha mudado (ETL-09). Assim, um DW criado numa versão anterior chega ao estado atual com `criar_dw --atualizar`, e o histórico da estrutura fica reprodutível (#ref(<anexo-h>)).
+
 === I.2 SQL --- consultas dos dashboards
 <sec-i-2>
-#figure(kind: table, caption: legenda[Consultas][\(43 consultas no total, que dão os 43 cartões do Metabase)])[
+#figure(kind: table, caption: legenda[Consultas][\(#soma(consultas, "cartoes") consultas no total, que dão os #soma(consultas, "cartoes") cartões dos #consultas.len() dashboards do Metabase)])[
 
-#align(center)[#table(
-    columns: 3,
-    align: (left,left,left,),
-    table.header([Ficheiro], [Linhas], [Dashboard],),
-    table.hline(),
-    [`database/queries/01_tendencias_atributo.sql`], [79], [1 --- tendências por categoria, cor e tecido (RSD1)],
-    [`database/queries/02_deteccao_precoce.sql`], [124], [2 --- deteção precoce: produtos promissores (RSD2)],
-    [`database/queries/03_previsoes_vs_observado.sql`], [66], [3 --- previsões versus valores observados (RSD3)],
-    [`database/queries/04_avaliacao_modelos.sql`], [56], [4 --- avaliação e comparação dos modelos (RSD4)],
-    [`database/queries/05_vendas_google_trends.sql`], [55], [5 --- vendas e interesse de pesquisa, comparação descritiva (RSD5)],
-    [`database/queries/06_qualidade_dados.sql`], [53], [6 --- qualidade dos dados e quarentena (RSD6)],
-  )]
+#tabela-ficheiros(consultas, cabecalho: [Dashboard], cartoes: true)
 
 ] <tab-i-2>
+Cada cartão começa por uma linha `-- [chave] Título` no ficheiro SQL. O provisionamento lê os ficheiros e cria um cartão por bloco (`src/metabase/consultas.py`), e os testes da Fase 7 correm as mesmas consultas fora do Metabase. Por isso, a contagem de cartões usa o mesmo leitor que o provisionamento, e não uma contagem de texto.
+
 === I.3 Python
 <sec-i-3>
-#figure(kind: table, caption: legenda[Módulos Python][\(sem os ficheiros `__init__.py`)])[
+#figure(kind: table, caption: legenda[Módulos Python][\(sem os `__init__.py` vazios)])[
 
-#align(center)[#table(
-    columns: 3,
-    align: (left,left,left,),
-    table.header([Ficheiro], [Linhas], [Função],),
-    table.hline(),
-    [`src/config.py`], [141], [configuração central (`.env` e variáveis de ambiente)],
-    [`src/main_etl.py`], [477], [orquestrador do ETL: etapas, modos, transações por fonte, retoma],
-    [`src/main_analise.py`], [265], [orquestrador da análise: tendências, deteção, sensibilidade, previsão],
-    [`src/bootstrap/importar_origem.py`], [307], [criação e povoamento da origem a partir dos 4 CSV internos],
-    [`src/bootstrap/criar_dw.py`], [176], [criação ou atualização da estrutura do DW],
-    [`src/bootstrap/configurar_metabase.py`], [97], [papel só de leitura e base de metadados do Metabase],
-    [`src/etl/extratores/extract_origem.py`], [128], [extração da origem (só leitura)],
-    [`src/etl/extratores/extract_gtrends.py`], [105], [extração do Google Trends, com cópia datada],
-    [`src/etl/transforms/transform_dimensoes.py`], [123], [transformações das dimensões],
-    [`src/etl/transforms/transform_compras.py`], [55], [transformação dos talões],
-    [`src/etl/transforms/transform_relatorio.py`], [47], [transformação do relatório de vendas],
-    [`src/etl/transforms/transform_reposicoes.py`], [52], [transformação das reposições],
-    [`src/etl/transforms/transform_gtrends.py`], [72], [transformação do Google Trends],
-    [`src/etl/transforms/validacoes.py`], [78], [regras de qualidade (catálogo `ctl.regra_qualidade`)],
-    [`src/etl/loaders/loader.py`], [250], [carga no DW (`COPY`, inserção idempotente)],
-    [`src/analise/extracao.py`], [54], [leitura dos dados de entrada das análises],
-    [`src/analise/painel.py`], [169], [painel par × semana e agregados por atributo],
-    [`src/analise/indicadores.py`], [137], [indicadores de tendência por atributo e semana],
-    [`src/analise/variaveis.py`], [125], [variáveis de deteção precoce conhecidas em D+14],
-    [`src/analise/deteccao_precoce.py`], [110], [modelos de deteção precoce, origem móvel e métricas],
-    [`src/analise/previsao.py`], [167], [previsão da procura por atributo],
-    [`src/analise/avaliacao.py`], [74], [avaliação emparelhada e intervalos de confiança],
-    [`src/analise/catalogo_modelos.py`], [47], [catálogo dos modelos (fonte de `dim_modelo`)],
-    [`src/metabase/dashboards.py`], [223], [especificação dos 6 dashboards],
-    [`src/metabase/provisionar.py`], [315], [provisionamento do Metabase pela API REST],
-    [`src/metabase/consultas.py`], [84], [leitura e execução das consultas fora do Metabase (testes)],
-    [`src/utils/bd.py`], [34], [ligações às bases],
-    [`src/utils/controlo.py`], [87], [controlo das execuções e #emph[watermarks]],
-    [`src/utils/quarentena.py`], [73], [registo na quarentena],
-    [`src/utils/integridade.py`], [78], [integridade dos CSV (manifesto SHA-256)],
-    [`src/utils/verificar_fase4.py` … `verificar_fase7.py`], [178, 130, 116, 110], [verificações só de leitura das Fases 4 a 7],
-  )]
+#tabela-ficheiros(python)
 
 ] <tab-i-3>
 === I.4 Outros ficheiros do repositório
 <sec-i-4>
+Estes ficheiros não entram na contagem de linhas: são configuração, dados de controlo, testes ou documentação.
+
 #align(center)[#table(
     columns: 2,
     align: (left,left,),
     table.header([Caminho], [Conteúdo],),
     table.hline(),
-    [`docker/docker-compose.yml`], [serviços PostgreSQL (origem e DW) e Metabase v0.58.38],
-    [`requirements.txt`, `pytest.ini`], [dependências Python e marcadores dos testes],
-    [`tests/`], [12 ficheiros de testes de aceitação (#ref(<anexo-e>))],
-    [`data/sources/manifesto_sha256.csv`], [manifesto SHA-256 dos 5 CSV originais],
+    [`docker/docker-compose.yml`], [4 serviços: PostgreSQL 16 (origem e DW), Metabase v0.58.38 e MongoDB 8.0.34 (reviews, Fase 9)],
+    [`.env.example`], [modelo do `.env`, com marcadores no lugar dos segredos (#ref(<anexo-h>))],
+    [`requirements.lock`, `requirements.txt`], [versões exatas do ambiente validado; intervalos de versões, só para atualizar (ADR-0015)],
+    [`pytest.ini`], [marcadores dos testes e seleção por omissão (sem `lento` nem `completo`)],
+    [`ruff.toml`], [regras da verificação estática (`ruff`) que a CI corre],
+    [`.github/workflows/ci.yml`], [CI: `ruff`, validação do `docker-compose.yml` e bateria unitária, em cada PR e _push_ para o `main` (ADR-0016)],
+    [`.githooks/pre-commit`], [_hook_ de pré-commit, que chama `src/utils/antes_do_commit.py` (D-08)],
+    [`.gitattributes`], [fins de linha: LF no repositório e sempre LF nos scripts de shell, no _hook_ e na fonte Typst],
+    [`tests/`], [#inventario.ficheiros-teste ficheiros de testes: #(inventario.ficheiros-teste - inventario.ficheiros-teste-unitarios) de aceitação e integração, organizados por fase, e #inventario.ficheiros-teste-unitarios unitários em `tests/unitarios/` (#ref(<anexo-e>))],
+    [`data/sources/manifesto_sha256.csv`, `data/sources/manifesto_reviews_sha256.csv`], [manifestos SHA-256 dos 5 CSV originais do Visuelle 2.0 e dos 2 ficheiros do Amazon Reviews 2023],
     [`notebooks/analise_exploratoria/`], [scripts e resultados da análise exploratória],
-    [`docs/relatorio/figuras/`], [figuras, ficheiros BPMN e scripts de geração],
-    [`docs/auditoria/`], [scripts de auditoria e validação de ponta a ponta (#ref(<anexo-f>))],
+    [`docs/relatorio/`], [fonte Typst deste relatório, figuras, ficheiros BPMN e scripts de geração (ADR-0022)],
+    [`docs/relatorio/anexos/repositorio/`], [CSV completos do #ref(<anexo-e>) e do #ref(<anexo-g>) e dicionário de dados completo],
+    [`docs/auditoria/`], [relatórios e scripts das auditorias e da validação de ponta a ponta (#ref(<anexo-f>))],
   )]
 
 ] <anexo-i>

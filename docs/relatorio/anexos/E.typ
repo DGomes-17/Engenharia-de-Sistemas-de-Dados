@@ -1,73 +1,108 @@
-// Gerado uma vez por src/utils/relatorio_conversao.py a partir de docs/relatorio/anexos/E_testes_aceitacao.md (ADR-0022).
-// A partir da conversão, a fonte é este ficheiro: edita-se aqui, não no Markdown.
+// Anexo E — testes de aceitação. As contagens saem da recolha do pytest (E_dados.typ, gerado por
+// gerar_anexo_e.py); só o texto e os resultados datados se escrevem à mão (TST-06, MB-10, REL2-10, RAST-07).
 #import "../zaza.typ": *
+#import "E_dados.typ": recolha, marcadores, lista-testes
+
+#let testes = csv(bytes(lista-testes), row-type: dictionary)
+#let marcas(t) = t.marcadores.split(" ")
+#let contar(f) = testes.filter(f).len()
+#let com(m) = t => m in marcas(t)
+#let data-pt(iso) = iso.split("-").rev().join("/")
+#let ficheiros(lista) = lista.map(t => t.ficheiro).dedup()
+#let nome-curto(caminho) = caminho.split("/").last().trim(".py", at: end)
 
 #inicio-anexo("E")
 #attachment(caption: [Testes de aceitação: resumo e resultados], numbering: "A")[
 
-Este anexo resume os testes de aceitação e os seus resultados, por fase e por ambiente. A estratégia de testes está no #ref(<cap-8>) (8.3 e 8.4). A #strong[lista completa] dos 208 testes, com o que cada um verifica, fica no repositório:
+Este anexo resume os testes automáticos e os seus resultados. A estratégia de testes está no #ref(<cap-8>). As contagens vêm da recolha do pytest de #data-pt(recolha.data) (commit #raw(recolha.commit)): #strong[#recolha.testes testes], de #recolha.funcoes funções (algumas são parametrizadas). A lista completa vai anexada a este PDF (`E_lista_testes.csv`) e está no repositório (ver E.5).
+#pdf.attach("E_lista_testes.csv", bytes(lista-testes), mime-type: "text/csv",
+  description: "Lista completa dos testes recolhidos pelo pytest")
 
-- `tests/`, o código dos testes;
-- `docs/relatorio/anexos/repositorio/E_lista_testes.md`, exportada da folha \"Testes\" de `acompanhamento_projeto.xlsx`.
+A lista deixou de vir da folha «Testes» de `acompanhamento_projeto.xlsx`. A folha estava congelada a 31/10/2026 e não havia script que a regenerasse: com as Fases 9 e 10, a D-03, a D-08 e a D-12, ficou com testes a menos e com um nome que já não existe. Agora, um script recolhe os testes do próprio código, e as Tabelas #ref(<tab-e-1>, supplement: none) e #ref(<tab-e-2>, supplement: none) contam-nos a partir dessa recolha. Assim, o anexo não diverge do que o pytest executa.
 
 #strong[Ambientes:]
 
 - computador do grupo: Windows, Docker Desktop, Python 3.14;
-- ambiente de desenvolvimento: Linux, PostgreSQL 16, Python 3.14, sem Docker.
+- ambiente de desenvolvimento: Linux, PostgreSQL 16, Python 3.14, sem Docker (até 31/10/2026).
 
-=== E.1 Grupos de testes e marcadores
+=== E.1 Seleções e marcadores
 <sec-e-1>
-#figure(kind: table, caption: [Grupos de testes (208 testes recolhidos pelo pytest)])[
+Os marcadores separam os testes pelo que precisam para correr. É o que permite a pirâmide de testes do #ref(<cap-8>): na base, #contar(com("unitario")) testes `unitario`, funções puras com dados sintéticos, que correm em menos de um minuto na CI e no _hook_ de pré-commit; acima, #contar(com("integracao")) testes `integracao`, sobre as bases e os dados reais. O pytest recusa marcadores que não estejam no `pytest.ini` (`--strict-markers`), para que um erro de escrita não deixe um teste fora de uma seleção.
+
+#figure(kind: table, caption: [Seleções e marcadores (#recolha.testes testes recolhidos pelo pytest)])[
+
+Descrição dos marcadores: texto do `pytest.ini`.
 
 #align(center)[#table(
     columns: 4,
-    align: (left,left,left,left,),
-    table.header([Grupo], [Seleção], [Nº], [O que faz],),
+    align: (left, left, right, left),
+    table.header([Seleção ou marcador], [Comando], [Testes], [O que significa]),
     table.hline(),
-    [Rápidos], [`-m "not lento and not completo"`], [201], [estrutura, reconciliação, qualidade, comportamento do ETL, anti-fuga, resultados e dashboards; incluem os testes que precisam do Docker e do Metabase],
-    [`completo`], [`-m completo`], [5], [carregam todo o histórico em bases temporárias: equivalência entre carga incremental e carga única e reconciliação total (4), e anomalia de março de 2020 (1)],
-    [`lento`], [`-m lento`], [2], [apagam e recriam a base de origem do ambiente em que correm (destrutivos)],
+    [Bateria por omissão], [`python -m pytest`], [#contar(t => t.selecao == "rápida")], [o `pytest.ini` aplica `-m "not lento and not completo"`; inclui os unitários e não escreve na origem],
+    [`completo`], [`-m completo`], [#contar(com("completo"))], [carregam todo o histórico em bases temporárias: equivalência entre carga incremental e carga única e reconciliação total (4) e anomalia de março de 2020 (1)],
+    [`lento`], [`-m lento`], [#contar(com("lento"))], [os 2 da Fase 1 apagam e recriam a base de origem (destrutivos); os 4 da Fase 10 criam e apagam uma base temporária no servidor do DW],
+    [Todos], [`-m ""`], [#testes.len()], [o `-m` da linha de comandos substitui o filtro do `pytest.ini`],
+    table.hline(),
+    ..marcadores.filter(((m, _)) => m not in ("lento", "completo")).map(((m, d)) => (
+      raw(m), raw("-m " + m), [#contar(com(m))], [#d])).flatten(),
   )]
 
 ] <tab-e-1>
-Marcadores auxiliares (`pytest.ini`):
-
-- `integracao`: precisa das bases;
-- `docker`: precisa dos contentores;
-- `metabase`: precisa do serviço; o teste é ignorado se não estiver acessível.
+Um teste pode ter mais de um marcador: os do MongoDB, por exemplo, são `integracao` e `mongo`. Os #contar(t => not ("unitario" in marcas(t) or "integracao" in marcas(t))) que não são `unitario` nem `integracao` são os de `dados`, `docker` e `metabase`.
 
 === E.2 Testes por fase
 <sec-e-2>
+#let fases = (
+  ("0", [Estrutura e ambiente], [configuração válida e inválida; ligação às duas bases; Compose válido, com os 4 serviços e _healthcheck_; as duas bases saudáveis; CSV iguais ao manifesto]),
+  ("1", [Base de origem], [contagens e somas iguais aos CSV; problemas de qualidade preservados; reimportação igual e atómica (`lento`)]),
+  ("2", [DW: esquemas, controlo e dimensões], [96 atributos com correspondência no Google Trends; chaves únicas; membros especiais; sem fuga de informação nas dimensões]),
+  ("3", [ETL dos factos internos], [incremental = carga única; idempotência; nada posterior à referência; reconciliação; falha e retoma]),
+  ("4", [Google Trends], [220 × 96 valores; nulos (−1) distintos dos zeros; só semanas terminadas; ficheiro alterado recusado]),
+  ("5", [Indicadores, deteção precoce e alertas (D-03)], [anti-fuga com dados reais; M2 melhor do que M0; anomalia em março de 2020; antecedência e persistência dos alertas iguais às dos factos]),
+  ("6", [Previsão por atributo], [MAE do sazonal ingénuo reproduzido; anti-fuga; métricas por nível; sMAPE e RMSE iguais em Python e em SQL (D-09)]),
+  ("7", [Metabase], [permissões mínimas do utilizador só de leitura; 7 dashboards com todos os cartões com dados; números e textos iguais aos do DW; cada perfil vê só os seus dashboards (D-12)]),
+  ("9", [Reviews em MongoDB], [carga idempotente e manifesto; incremental = carga única; modos recusados e falha simulada; reconciliação semana a semana entre o MongoDB e o `raw`; regras Q11–Q13]),
+  ("10", [Micro-lotes (D-02)], [os _watermarks_ avançam uma semana por lote sem passar a referência; repetir o último lote não muda os factos; o DW principal fica igual]),
+  ("unitários", [Bateria unitária (D-08)], [transformações, métricas, indicadores, escala do Google Trends, deteção fora da dobra, robustez, nomes do Metabase, _hook_ e ferramentas do relatório]),
+)
 #figure(kind: table, caption: [Testes por fase e critério principal de aceitação])[
 
+Contagens da recolha do pytest. Os testes `unitario` de cada fase estão na coluna própria; a pasta `tests/unitarios/` só tem testes desses.
+
 #align(center)[#table(
-    columns: 4,
-    align: (left,left,left,left,),
-    table.header([Fase], [Ficheiro(s)], [Testes], [Critério principal (#ref(<cap-3>), #ref(<tab-3-2>))],),
+    columns: (1fr, 1.1fr, auto, auto, 2.2fr),
+    align: (left, left, right, right, left),
+    table.header([Fase], [Ficheiro(s)], [Testes], [dos quais `unitario`], [Critério principal (#ref(<cap-3>), #ref(<tab-3-2>))]),
     table.hline(),
-    [0 --- Estrutura e ambiente], [`test_fase0_config`, `_bases`, `_docker`, `_integridade`], [24], [configuração válida e inválida; ligação às duas bases; serviços saudáveis; CSV iguais ao manifesto],
-    [1 --- Base de origem], [`test_fase1_origem`, `test_fase1_reimportacao`], [41 (2 `lento`)], [contagens e somas iguais aos CSV; problemas de qualidade preservados],
-    [2 --- DW: esquemas, controlo e dimensões], [`test_fase2_dw`], [34], [96 atributos com correspondência no Google Trends; chaves únicas; membros especiais; sem fuga de informação nas dimensões],
-    [3 --- ETL dos factos internos], [`test_fase3_factos`], [24: 20 rápidos (17 na aprovação da Fase 3 + 3 de retoma acrescentados com I75) e 4 `completo`], [incremental = carga única; idempotência; nada posterior à referência; reconciliação; falha e retoma],
-    [4 --- Google Trends], [`test_fase4_google_trends`], [23], [220 × 96 valores; nulos (−1) distintos dos zeros; só semanas terminadas; ficheiro alterado recusado],
-    [5 --- Indicadores e deteção precoce], [`test_fase5_analise`], [18 (1 `completo`)], [anti-fuga com dados reais; revalidação M2 \> M0; anomalia em março de 2020],
-    [6 --- Previsão por atributo], [`test_fase6_previsao`], [12], [MAE do sazonal ingénuo reproduzido; anti-fuga; métricas por nível],
-    [7 --- Metabase], [`test_fase7_metabase`], [32], [permissões mínimas; 43 cartões com dados; avisos obrigatórios; acessos indevidos recusados],
+    ..fases.map(((f, nome, criterio)) => {
+      let ts = testes.filter(t => t.fase == f)
+      let fs = ficheiros(ts)
+      let extra = ("lento", "completo").filter(m => ts.any(com(m))).map(m => [#ts.filter(com(m)).len() #raw(m)])
+      (
+        if f == "unitários" [#nome] else [#f --- #nome],
+        if f == "unitários" [`tests/unitarios/` (#fs.len() ficheiros)] else { fs.map(x => raw(nome-curto(x))).join([, ]) },
+        if extra.len() > 0 [#ts.len() (#extra.join[, ])] else [#ts.len()],
+        [#ts.filter(com("unitario")).len()],
+        criterio,
+      )
+    }).flatten(),
+    table.hline(),
+    [Total], [#ficheiros(testes).len() ficheiros], [#testes.len()], [#contar(com("unitario"))], [],
   )]
 
 ] <tab-e-2>
-As Fases 4 a 7 têm também verificações só de leitura sobre o DW principal: `verificar_fase4` a `verificar_fase7`.
+Não há Fase 8 nos testes: é a auditoria e a validação (#ref(<anexo-f>)). As Fases 4 a 7 e 9 têm também verificadores só de leitura sobre o DW principal, `verificar_fase4` a `verificar_fase7` e `verificar_fase9` (E.4).
 
 === E.3 Resultados por fase e por ambiente
 <sec-e-3>
-#figure(kind: table, caption: [Resultados registados por fase])[
+#figure(kind: table, caption: [Resultados registados (registo datado)])[
 
-Os números do computador do grupo são cumulativos: cada bateria inclui as fases anteriores. Cada linha reflete o estado do repositório #strong[no momento da aprovação dessa fase]. Os 3 testes de retoma da Fase 3 (I75) só foram acrescentados a 31/10/2026, depois da Fase 7; por isso, as contagens intermédias não os incluem, e a bateria rápida passou de 198 para 201 testes.
+Cada linha reflete o estado do repositório #strong[na data indicada]: os números de então não se corrigem com os de hoje. Até 31/10/2026, as contagens do computador do grupo são cumulativas (cada bateria inclui as fases anteriores). Os 3 testes de retoma da Fase 3 (I75) só entraram a 31/10/2026, depois da Fase 7.
 
 #align(center)[#table(
     columns: 3,
-    align: (left,left,left,),
-    table.header([Fase], [Computador do grupo], [Ambiente de desenvolvimento],),
+    align: (left, left, left),
+    table.header([Fase ou data], [Computador do grupo], [Ambiente de desenvolvimento]),
     table.hline(),
     [0], [24/24], [aprovados, exceto o teste dos contentores Docker, que não existem nesse ambiente],
     [1], [63 aprovados (Fases 0 e 1), `lento` excluídos], [41/41 da Fase 1, incluindo os 2 `lento`],
@@ -77,41 +112,75 @@ Os números do computador do grupo são cumulativos: cada bateria inclui as fase
     [5], [154 aprovados; `verificar_fase5` 18/18], [17 rápidos + 1 `completo` aprovados],
     [6], [166 aprovados; `verificar_fase6` 13/13], [12 da Fase 6 aprovados],
     [7], [32 testes da Fase 7 aprovados; `verificar_fase7` 12/12; 43 cartões com dados], [testes sem o serviço Metabase aprovados],
-    [Final (31/10/2026, depois da correção I75)], [#strong[201 aprovados, 0 ignorados, 0 falhados], 7 não selecionados; 20 min 38 s], [bateria rápida: #strong[198 aprovados, 2 ignorados, 1 falhado] (= 201); `completo` #strong[5/5] (9 min 27 s). Ver a nota abaixo],
+    [31/10/2026 (depois da correção I75)], [bateria rápida: 201 aprovados, 0 ignorados, 0 falhados; 20 min 38 s], [bateria rápida: 198 aprovados, 2 ignorados, 1 falhado (= 201); `completo` 5/5 (9 min 27 s). Ver a nota abaixo],
+    [09/11/2026 (Fase 9)], [`test_fase9_reviews` 23/23; bateria rápida 224 aprovados, em 32 min; `verificar_fase9` 14/14], [---],
+    [10/11/2026 (D-02, D-03, D-07, D-08, D-09, D-12)], [`test_fase10_microlotes` 16/16; `-m unitario` 101/101; bateria rápida 297 aprovados, em 2 015 s; verificadores 18/18, 13/13, 13/13 e 14/14 (Fases 5, 6, 7 e 9)], [---],
+    [11/11/2026 (D-04)], [`-m unitario` 107/107 (314 testes recolhidos); `test_fase7_metabase` 35/35], [---],
+    [#strong[10/12/2026 (execução final)]], [#strong[401/401]: bateria por omissão 389 aprovados e 1 falhado, em 48 min 08 s; o teste que falhou foi corrigido e repetido (390/390); `completo` 5/5 (21 min 49 s); `lento` 6/6 (7 min 59 s); 207 unitários], [---],
+    [11/12/2026 (relatório em Typst)], [#contar(com("unitario")) testes `unitario` recolhidos: 244 aprovados e 2 ignorados (ferramentas do relatório sem as fontes do modelo nem o pandoc nesta máquina)], [---],
   )]
 
 ] <tab-e-3>
-#strong[Nota sobre a bateria rápida no ambiente de desenvolvimento (31/10/2026).] O registo de progresso guarda o resumo \"198 passed, 2 skipped\" e indica que a única falha é o teste dos contentores Docker, que não existem nesse ambiente: 198 + 2 + 1 = 201. A saída original do pytest com os nomes dos testes ignorados não foi guardada. A folha \"Testes\" identifica como não executáveis nesse ambiente exatamente três testes:
+#strong[A execução final (10/12/2026).] Correu depois das correções da auditoria final, sobre o DW principal e sobre a base de demonstração. O único teste que falhou comparava a precisão dos alertas no Metabase com um número fixo (37,5 %), que mudou com a correção H-02 (33,1 %): `test_precisao_dos_alertas_distinta_da_precisao_de_ordenacao`, da Fase 7. A correção não tocou no sistema: o teste passou a comparar o Metabase com a tabela `ml.antecedencia_deteccao` e com os factos, como os outros testes do Metabase (commit `c66a338`). Depois dessa execução entraram 40 testes: 1 de integração da Fase 7, que compara os textos dos dashboards com o DW (passou no Bloco 3B, a 10/12/2026), e 39 unitários das ferramentas do relatório em Typst (ADR-0022). Daí os #recolha.testes testes recolhidos.
+
+#strong[Nota sobre a bateria rápida no ambiente de desenvolvimento (31/10/2026).] O registo de progresso guarda o resumo «198 passed, 2 skipped» e indica que a única falha é o teste dos contentores Docker, que não existem nesse ambiente: 198 + 2 + 1 = 201. A saída original do pytest com os nomes dos testes ignorados não foi guardada. A folha «Testes» identificava como não executáveis nesse ambiente exatamente três testes:
 
 - `test_fase0_docker::test_servicos_estao_healthy`, a falha (sem contentores);
-- `test_fase7_metabase::test_metabase_ligado_ao_dw_so_de_leitura` e `test_fase7_metabase::test_seis_dashboards_criados_e_todos_os_cartoes_com_dados`, que precisam do serviço Metabase.
+- `test_fase7_metabase::test_metabase_ligado_ao_dw_so_de_leitura` e `test_fase7_metabase::test_seis_dashboards_criados_e_todos_os_cartoes_com_dados` (o nome de então; com a D-12 passou a `test_sete_dashboards_…`), que precisam do serviço Metabase.
 
-Estes dois testes do Metabase dependem de um #emph[fixture] que ignora o teste quando o serviço não está acessível. A atribuição dos 2 ignorados a estes testes é, por isso, uma inferência a partir da folha e do código, não um registo nominal da execução. Os três foram aprovados no computador do grupo.
+Estes dois testes do Metabase dependem de um #emph[fixture] que ignora o teste quando o serviço não está acessível. A atribuição dos 2 ignorados a estes testes é, por isso, uma inferência a partir da folha e do código, não um registo nominal da execução.
 
 #figure(kind: table, caption: [Estado de cada grupo de testes por ambiente])[
 
 #align(center)[#table(
     columns: 3,
-    align: (left,left,left,),
-    table.header([Grupo], [Computador do grupo], [Ambiente de desenvolvimento],),
+    align: (left, left, left),
+    table.header([Grupo], [Computador do grupo], [Ambiente de desenvolvimento (31/10/2026)]),
     table.hline(),
-    [Rápidos (201)], [#strong[201 aprovados]], [198 aprovados, 2 ignorados (Metabase), 1 falhado (contentores Docker)],
-    [`completo` (5)], [#strong[não executados]], [aprovados],
-    [`lento` (2)], [#strong[não executados], por opção (são destrutivos)], [aprovados],
+    [Bateria por omissão], [#strong[390/390] a 10/12/2026 (201/201 a 31/10/2026)], [198 aprovados, 2 ignorados (Metabase), 1 falhado (contentores Docker), de 201],
+    [`completo` (5)], [#strong[5/5] a 10/12/2026; antes, não executados], [5/5],
+    [`lento` (6; 2 a 31/10/2026)], [#strong[6/6] a 10/12/2026; antes, não executados, por serem destrutivos], [2/2],
   )]
 
 ] <tab-e-4>
-Os testes `completo` e `lento` #strong[não foram executados no computador do grupo]. A sua validação vem só do ambiente de desenvolvimento, que usa o mesmo código e os mesmos CSV, verificados por SHA-256.
+Até 31/10/2026, os testes `completo` e `lento` só tinham corrido no ambiente de desenvolvimento, com o mesmo código e os mesmos CSV, verificados por SHA-256. A 10/12/2026 correram também no computador do grupo. Os 2 testes `lento` da Fase 1 apagaram e recriaram a base de origem, e confirmaram que a reimportação dá exatamente o mesmo resultado.
 
 === E.4 Verificações adicionais
 <sec-e-4>
 #align(center)[#table(
     columns: 4,
-    align: (left,left,left,left,),
-    table.header([Verificação], [Ambiente], [Resultado], [Anexo],),
+    align: (left, left, left, left),
+    table.header([Verificação], [Ambiente], [Resultado], [Anexo]),
     table.hline(),
-    [Auditoria técnica interna (scripts `a1`--`a6`\; `a7` acrescentado na revisão do #ref(<cap-7>))], [desenvolvimento, com comparação com o DW do grupo através do Metabase (só os 14 objetos autorizados)], [sem erros de dados nem de cálculo], [F],
+    [Auditoria técnica interna (scripts `a1`--`a6`\; `a7` acrescentado na revisão do #ref(<cap-7>))], [desenvolvimento, com comparação com o DW do grupo através do Metabase (só os 14 objetos autorizados na altura)], [sem erros de dados nem de cálculo], [F],
     [Validação de ponta a ponta da cadeia de dados e análise], [desenvolvimento (Linux), bases temporárias], [igual ao DW de referência nos dados de negócio; `verificar_fase4/5/6` 30/30, 18/18, 13/13], [F],
+    [Verificadores só de leitura depois da execução final (10/12/2026)], [computador do grupo, DW principal], [`verificar_fase4/5/6/7/9`: 30/30, 18/18, 13/13, 13/13 e 14/14], [---],
   )]
+
+=== E.5 Lista completa e como se regenera
+<sec-e-5>
+A lista tem uma linha por teste recolhido, com sete colunas:
+
+- a fase;
+- o ficheiro;
+- a função;
+- o teste, com os parâmetros;
+- os marcadores;
+- a seleção (`rápida`, `lento` ou `completo`);
+- o que verifica: a 1.ª frase da docstring ou, sem docstring, o nome da função em palavras, porque os nomes são frases («porta invalida»).
+
+Fica em três sítios, com o mesmo conteúdo:
+
+- anexada a este PDF, como `E_lista_testes.csv`;
+- no repositório, em `docs/relatorio/anexos/repositorio/E_lista_testes.csv`;
+- formatada em `anexos/repositorio/E_lista_testes.typ`, que se compila à parte.
+
+Para a regenerar depois de mudar os testes, na raiz do repositório:
+
+```powershell
+python docs/relatorio/anexos/gerar_anexo_e.py   # recolhe; não executa nem liga às bases
+```
+
+O script corre `pytest --collect-only -m ""` (o `-m ""` anula o filtro por omissão, para recolher também os `lento` e os `completo`) e escreve o CSV e o `E_dados.typ` que este anexo lê. Recolhe, não executa: os resultados das execuções são os registos datados da #ref(<tab-e-3>).
 
 ] <anexo-e>

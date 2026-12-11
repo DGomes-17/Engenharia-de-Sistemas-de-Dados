@@ -1,276 +1,227 @@
-// Gerado uma vez por src/utils/relatorio_conversao.py a partir de docs/relatorio/anexos/G_resultados_completos.md (ADR-0022).
-// A partir da conversão, a fonte é este ficheiro: edita-se aqui, não no Markdown.
+// Anexo G — resultados completos. As tabelas leem os CSV exportados do DW (G_dados.typ, gerado por gerar_anexo_g.py)
+// com csv() e arredondam-nos aqui; nenhum número é escrito à mão (REL2-07).
 #import "../zaza.typ": *
+#import "G_dados.typ": exportacao, csvs
+
+#let ler(nome) = csv(bytes(csvs.at(nome)), row-type: dictionary)
+#let data-pt(iso) = iso.split("-").rev().join("/")
+
+// Regra de arredondamento do relatório: vírgula decimal, sinal de menos tipográfico e o sinal mantido quando um valor
+// negativo arredonda para zero («−0,000», como na formatação do Python). Célula vazia (IC sem réplicas) → «---».
+#let num(s, casas: 3) = {
+  if s == "" { return [---] }
+  let x = float(s)
+  let k = str(int(calc.round(calc.abs(x) * calc.pow(10, casas))))
+  if casas > 0 {
+    while k.len() <= casas { k = "0" + k }
+    k = k.slice(0, k.len() - casas) + "," + k.slice(k.len() - casas)
+  }
+  if x < 0 { "−" + k } else { k }
+}
+// Texto gerado pelo código (ml.robustez_leitura): vírgula decimal e sinal de menos, sem mexer no resto.
+#let texto-pt(s) = s.replace(regex("(\d)\.(\d)"), m => m.captures.at(0) + "," + m.captures.at(1)).replace(
+  regex("-(\d)"), m => "−" + m.captures.at(0))
+#let metrica-pt = (wape: "WAPE", spearman: "Spearman", prec_top10: "Precisão top-10%")
+
+#let tabela-deteccao(variante) = {
+  let linhas = ler("G_avaliacao_deteccao.csv").filter(r => r.variante == variante)
+  align(center, table(
+    columns: 9,
+    align: (left, left) + (right,) * 7,
+    table.header([Corte], [Modelo], [Treino], [Teste], [WAPE], [Spearman], [Precisão top-10%], [sMAPE], [RMSE]),
+    table.hline(),
+    ..linhas.map(r => (r.data_corte, raw(r.modelo_codigo), r.n_treino, r.n_teste, num(r.wape), num(r.spearman),
+      num(r.prec_top10), num(r.smape), num(r.rmse, casas: 1))).flatten(),
+  ))
+}
+
+#let tabela-comparacao(ficheiro, periodo, tipo) = {
+  let linhas = ler(ficheiro).filter(r => r.periodo == periodo and r.tipo == tipo)
+  align(center, table(
+    columns: 15,
+    align: (left,) + (right,) * 14,
+    table.header([Modelo], [h], [n], [Origens], [MAE], [MAE B0], [Ganho vs B0], [Ganho vs B0 c/ const.],
+      [IC 95% inf.], [IC 95% sup.], [MASE], [WAPE], [Viés], [sMAPE], [RMSE]),
+    table.hline(),
+    ..linhas.map(r => (raw(r.modelo_codigo), r.horizonte, r.n, r.n_origens, num(r.mae), num(r.mae_b0_puro),
+      num(r.ganho_vs_b0_puro), num(r.ganho_vs_b0_const), num(r.ic95_inf), num(r.ic95_sup), num(r.mase),
+      num(r.wape), num(r.vies), num(r.smape), num(r.rmse))).flatten(),
+  ))
+}
+
+#let nota-amostra = [#emph[IC sem valor inferencial: 1 ou 2 blocos de] bootstrap #emph[\(ver a ressalva no início).]]
 
 #inicio-anexo("G", quebra: false)
 #paisagem[
 #attachment(caption: [Resultados completos], numbering: "A")[
 
-Resultados das tabelas `ml.avaliacao_deteccao` (40 linhas) e `ml.comparacao_atributo` (126 linhas), exportados só por leitura do DW de referência do ambiente de desenvolvimento (referência 2020-02-24). Nenhuma linha foi omitida. Os valores estão arredondados a 3 casas decimais; os CSV completos, com precisão total, ficam no repositório (`anexos/repositorio/G_avaliacao_deteccao.csv`, `G_comparacao_atributo.csv`). Não contêm dados individuais de clientes.
+Resultados das tabelas de avaliação do esquema `ml`, exportados só por leitura do DW principal do grupo (#raw(exportacao.base), referência 2020-02-24) a #data-pt(exportacao.data), depois da execução final de 10/12/2026. Cada tabela sai de um CSV com todas as linhas e precisão total, que vai anexado a este PDF e está no repositório (`anexos/repositorio/G_*.csv`). As tabelas arredondam a 3 casas decimais; o RMSE da deteção precoce, em unidades, a 1 casa. Não há dados individuais de clientes: os resultados são agregados por produto, atributo, corte ou origem.
+#for (nome, texto) in csvs.pairs().filter(((n, _)) => n.starts-with("G_")) {
+  pdf.attach(nome, bytes(texto), mime-type: "text/csv", description: "Resultados completos exportados do DW, precisão total")
+}
 
-#strong[Validade (#ref(<cap-7>)):] as origens de 2019 foram usadas na análise exploratória e #strong[não são validação independente].
+#let execucoes = ler("execucoes.csv")
+#let por-tabela(t) = execucoes.filter(e => e.tabela == t).map(e => e.execucao_id + " (" + e.etapa + ")").join(", ")
+#align(center)[#table(
+    columns: 5,
+    align: (left, left, right, left, left),
+    table.header([CSV], [Tabela de origem], [Linhas], [Execução em `ctl.execucao`], [Onde está]),
+    table.hline(),
+    [`G_avaliacao_deteccao.csv`], [`ml.avaliacao_deteccao`], [#ler("G_avaliacao_deteccao.csv").len()], [#por-tabela("ml.avaliacao_deteccao")], [variantes `oficial` e `lancamento_mais_0`: Tabelas #ref(<tab-g-1>, supplement: none) e #ref(<tab-g-2>, supplement: none). As da robustez (`retroativo_2018` e `referencia_2019`, por corte) ficam só no CSV: o resumo está na #ref(<tab-g-9>)],
+    [`G_comparacao_atributo.csv`], [`ml.comparacao_atributo`], [#ler("G_comparacao_atributo.csv").len()], [#por-tabela("ml.comparacao_atributo")], [todas: Tabelas #ref(<tab-g-3>, supplement: none) a #ref(<tab-g-8>, supplement: none)],
+    [`G_robustez_deteccao.csv`], [`ml.robustez_deteccao`], [#ler("G_robustez_deteccao.csv").len()], [#por-tabela("ml.robustez_deteccao")], [todas: #ref(<tab-g-9>)],
+    [`G_robustez_leitura.csv`], [`ml.robustez_leitura`], [#ler("G_robustez_leitura.csv").len()], [#por-tabela("ml.robustez_leitura")], [todas: #ref(<tab-g-10>)],
+    [`G_antecedencia_deteccao.csv`], [`ml.antecedencia_deteccao`], [#ler("G_antecedencia_deteccao.csv").len()], [#por-tabela("ml.antecedencia_deteccao")], [todas: #ref(<tab-g-11>)],
+    [`G_curva_espera_deteccao.csv`], [`ml.curva_espera_deteccao`], [#ler("G_curva_espera_deteccao.csv").len()], [#por-tabela("ml.curva_espera_deteccao")], [todas: #ref(<tab-g-12>)],
+    [`G_persistencia_alertas.csv`], [`ml.persistencia_alertas`], [#ler("G_persistencia_alertas.csv").len()], [#por-tabela("ml.persistencia_alertas")], [todas: #ref(<tab-g-13>)],
+    [`G_comparacao_reviews.csv`], [`ml.comparacao_reviews`], [#ler("G_comparacao_reviews.csv").len()], [#por-tabela("ml.comparacao_reviews")], [origens de 2019: Tabelas #ref(<tab-g-14>, supplement: none) a #ref(<tab-g-16>, supplement: none). As de 2019-12-23 a 2020-02 ficam só no CSV (amostra pequena, como nas Tabelas #ref(<tab-g-6>, supplement: none) a #ref(<tab-g-8>, supplement: none))],
+  )]
 
-#strong[Ressalva sobre o período posterior.] No período 2019-12-23 a 2020-02 (Tabelas #ref(<tab-g-6>, supplement: none) a #ref(<tab-g-8>, supplement: none)) há só 8 origens a 1 semana, 5 a 4 semanas e 1 a 8 semanas, isto é, 1 ou 2 blocos de #emph[bootstrap]. #strong[Os intervalos de confiança destas tabelas não permitem conclusões inferenciais fiáveis.] São apresentados só para que os resultados fiquem completos. Estas tabelas vêm do ambiente de desenvolvimento. A auditoria comparou com o DW do grupo as previsões guardadas em `fact_previsao`: iguais ao nível do produto; as somas do nível atributo diferem em ≤ 0,35, por causa do ETS. As tabelas `ml.avaliacao_deteccao` e `ml.comparacao_atributo` #strong[não] foram comparadas diretamente com o DW do grupo, porque o papel só de leitura do Metabase não acede ao esquema `ml` (#ref(<anexo-f>)).
+As execuções 112 a 114 são da própria bateria de testes de 10/12/2026: os testes de idempotência repetem a análise no DW principal e confirmam que os resultados de negócio não mudam (#ref(<anexo-e>)). O script `docs/relatorio/anexos/gerar_anexo_g.py` repete a exportação (só `SELECT`, com `\copy … TO STDOUT WITH CSV HEADER`); usa o utilizador do DW porque o papel só de leitura do Metabase não vê o esquema `ml`.
+
+#strong[Métricas.] O WAPE, o viés, o sMAPE e o RMSE estão na escala original: unidades fidelizadas de D+14 a D+83 na deteção precoce, intensidade por par ativo na previsão por atributo. O MAE e o MASE da previsão por atributo estão na escala log. O sMAPE vai de 0 a 2, e um termo com valor real e previsto iguais a 0 vale 0. O RMSE só se compara entre modelos nas mesmas linhas (D-09, ADR-0011).
+
+#strong[Validade (#ref(<cap-7>)):] as origens e os cortes de 2019 foram usados na análise exploratória e #strong[não são validação independente]. Os 4 cortes de 2018 da experiência de robustez (G.3) nunca tinham sido usados.
+
+#strong[Ressalva sobre o período posterior.] No período 2019-12-23 a 2020-02 (Tabelas #ref(<tab-g-6>, supplement: none) a #ref(<tab-g-8>, supplement: none)) há só 8 origens a 1 semana, 5 a 4 semanas e 1 a 8 semanas, isto é, 1 ou 2 blocos de #emph[bootstrap]. #strong[Os intervalos de confiança destas tabelas não permitem conclusões inferenciais fiáveis.] São apresentados só para que os resultados fiquem completos.
 
 === G.1 Deteção precoce por produto (`ml.avaliacao_deteccao`)
 <sec-g-1>
-Métricas por corte trimestral da origem móvel. A variante `oficial` (lançamento = 1.ª reposição + 7 dias) é a que alimenta `fact_previsao`\; `lancamento_mais_0` é a sensibilidade C2. Os modelos estão descritos no #ref(<cap-7>) (7.2 e #ref(<tab-7-5>)).
+Métricas por corte trimestral da origem móvel. A variante `oficial` (lançamento = 1.ª reposição + 7 dias) é a que alimenta `fact_previsao`\; `lancamento_mais_0` é a sensibilidade C2. Os modelos estão descritos no #ref(<cap-7>) (#ref(<sec-7-2>) e #ref(<tab-7-5>)).
 
 #figure(kind: table, caption: [Deteção precoce, variante oficial])[
-
-#align(center)[#table(
-    columns: 7,
-    align: (left,left,left,left,left,left,left,),
-    table.header([Corte], [Modelo], [Treino], [Teste], [WAPE], [Spearman], [Precisão top-10%],),
-    table.hline(),
-    [2019-01-01], [`P_INGENUO_CAT`], [3286], [537], [0,692], [0,219], [0,148],
-    [2019-01-01], [`P_M0`], [3286], [537], [0,667], [0,641], [0,222],
-    [2019-01-01], [`P_M1_GT`], [3286], [537], [0,591], [0,645], [0,259],
-    [2019-01-01], [`P_M2_TALOES`], [3286], [537], [0,535], [0,767], [0,444],
-    [2019-01-01], [`P_M3_TALOES_GT`], [3286], [537], [0,556], [0,734], [0,481],
-    [2019-04-01], [`P_INGENUO_CAT`], [3847], [524], [0,629], [0,277], [0,196],
-    [2019-04-01], [`P_M0`], [3847], [524], [0,495], [0,552], [0,453],
-    [2019-04-01], [`P_M1_GT`], [3847], [524], [0,495], [0,502], [0,340],
-    [2019-04-01], [`P_M2_TALOES`], [3847], [524], [0,406], [0,678], [0,642],
-    [2019-04-01], [`P_M3_TALOES_GT`], [3847], [524], [0,412], [0,678], [0,623],
-    [2019-07-01], [`P_INGENUO_CAT`], [4312], [486], [0,532], [0,247], [0,267],
-    [2019-07-01], [`P_M0`], [4312], [486], [0,421], [0,540], [0,490],
-    [2019-07-01], [`P_M1_GT`], [4312], [486], [0,438], [0,541], [0,320],
-    [2019-07-01], [`P_M2_TALOES`], [4312], [486], [0,387], [0,607], [0,592],
-    [2019-07-01], [`P_M3_TALOES_GT`], [4312], [486], [0,398], [0,607], [0,531],
-    [2019-10-01], [`P_INGENUO_CAT`], [4789], [338], [0,555], [0,019], [0,114],
-    [2019-10-01], [`P_M0`], [4789], [338], [0,347], [0,522], [0,412],
-    [2019-10-01], [`P_M1_GT`], [4789], [338], [0,338], [0,510], [0,500],
-    [2019-10-01], [`P_M2_TALOES`], [4789], [338], [0,321], [0,574], [0,441],
-    [2019-10-01], [`P_M3_TALOES_GT`], [4789], [338], [0,301], [0,599], [0,382],
-  )]
-
+#tabela-deteccao("oficial")
 ] <tab-g-1>
 #figure(kind: table, caption: [Deteção precoce, variante de sensibilidade lancamento\_mais\_0])[
-
-#align(center)[#table(
-    columns: 7,
-    align: (left,left,left,left,left,left,left,),
-    table.header([Corte], [Modelo], [Treino], [Teste], [WAPE], [Spearman], [Precisão top-10%],),
-    table.hline(),
-    [2019-01-01], [`P_INGENUO_CAT`], [3306], [426], [0,523], [0,310], [0,136],
-    [2019-01-01], [`P_M0`], [3306], [426], [0,480], [0,536], [0,140],
-    [2019-01-01], [`P_M1_GT`], [3306], [426], [0,509], [0,501], [0,163],
-    [2019-01-01], [`P_M2_TALOES`], [3306], [426], [0,498], [0,557], [0,256],
-    [2019-01-01], [`P_M3_TALOES_GT`], [3306], [426], [0,506], [0,528], [0,279],
-    [2019-04-01], [`P_INGENUO_CAT`], [3877], [491], [0,626], [0,266], [0,246],
-    [2019-04-01], [`P_M0`], [3877], [491], [0,486], [0,540], [0,460],
-    [2019-04-01], [`P_M1_GT`], [3877], [491], [0,495], [0,523], [0,300],
-    [2019-04-01], [`P_M2_TALOES`], [3877], [491], [0,417], [0,678], [0,480],
-    [2019-04-01], [`P_M3_TALOES_GT`], [3877], [491], [0,415], [0,685], [0,460],
-    [2019-07-01], [`P_INGENUO_CAT`], [4346], [534], [0,522], [0,262], [0,279],
-    [2019-07-01], [`P_M0`], [4346], [534], [0,449], [0,524], [0,370],
-    [2019-07-01], [`P_M1_GT`], [4346], [534], [0,449], [0,496], [0,296],
-    [2019-07-01], [`P_M2_TALOES`], [4346], [534], [0,381], [0,639], [0,500],
-    [2019-07-01], [`P_M3_TALOES_GT`], [4346], [534], [0,390], [0,616], [0,426],
-    [2019-10-01], [`P_INGENUO_CAT`], [4802], [285], [0,562], [−0,003], [0,094],
-    [2019-10-01], [`P_M0`], [4802], [285], [0,350], [0,487], [0,310],
-    [2019-10-01], [`P_M1_GT`], [4802], [285], [0,318], [0,444], [0,345],
-    [2019-10-01], [`P_M2_TALOES`], [4802], [285], [0,304], [0,634], [0,379],
-    [2019-10-01], [`P_M3_TALOES_GT`], [4802], [285], [0,278], [0,632], [0,414],
-  )]
-
+#tabela-deteccao("lancamento_mais_0")
 ] <tab-g-2>
 === G.2 Previsão por atributo (`ml.comparacao_atributo`)
 <sec-g-2>
-Comparação emparelhada de cada modelo com o sazonal ingénuo nas mesmas linhas. Ganho = 1 − MAE ÷ MAE do sazonal ingénuo (puro ou com constante); IC 95% por #emph[bootstrap] em blocos de 4 semanas (400 réplicas). MAE na escala log; WAPE e viés na escala da intensidade. A comparação está dividida por período e tipo de atributo; na montagem, estas tabelas usam orientação horizontal.
+Comparação emparelhada de cada modelo com o sazonal ingénuo nas mesmas linhas. Ganho = 1 − MAE ÷ MAE do sazonal ingénuo (puro ou com constante); IC 95% por #emph[bootstrap] em blocos de 4 semanas (400 réplicas). A comparação está dividida por período e tipo de atributo.
 
 #figure(kind: table, caption: [Categoria, origens de 2019 (não independentes)])[
-
-#align(center)[#table(
-    columns: 13,
-    align: (left,left,left,left,left,left,left,left,left,left,left,left,left,),
-    table.header([Modelo], [h], [n], [Origens], [MAE], [MAE B0], [Ganho vs B0], [Ganho vs B0 c/ const.], [IC 95% inf.], [IC 95% sup.], [MASE], [WAPE], [Viés],),
-    table.hline(),
-    [`A_B0_CONST`], [1], [889], [50], [0,430], [0,424], [−0,014], [0,000], [−0,030], [−0,002], [0,916], [0,466], [0,152],
-    [`A_B0_CONST`], [4], [886], [50], [0,427], [0,420], [−0,017], [0,000], [−0,027], [−0,008], [0,914], [0,463], [0,144],
-    [`A_B0_CONST`], [8], [883], [50], [0,425], [0,426], [0,001], [0,000], [−0,006], [0,009], [0,915], [0,444], [0,084],
-    [`A_B0_PURO`], [1], [889], [50], [0,424], [0,424], [0,000], [0,014], [0,000], [0,000], [0,901], [0,455], [0,131],
-    [`A_B0_PURO`], [4], [886], [50], [0,420], [0,420], [0,000], [0,016], [0,000], [0,000], [0,897], [0,448], [0,114],
-    [`A_B0_PURO`], [8], [883], [50], [0,426], [0,426], [0,000], [−0,001], [0,000], [0,000], [0,917], [0,448], [0,099],
-    [`A_ETS`], [1], [476], [50], [0,255], [0,276], [0,076], [0,096], [−0,050], [0,183], [0,707], [0,273], [0,033],
-    [`A_ETS`], [4], [473], [50], [0,307], [0,280], [−0,097], [−0,070], [−0,211], [0,027], [0,844], [0,347], [0,029],
-    [`A_ETS`], [8], [469], [50], [0,324], [0,287], [−0,130], [−0,134], [−0,270], [0,020], [0,917], [0,353], [0,033],
-    [`A_GT`], [1], [889], [50], [0,430], [0,424], [−0,016], [−0,002], [−0,028], [−0,005], [0,918], [0,465], [0,143],
-    [`A_GT`], [4], [886], [50], [0,428], [0,420], [−0,018], [−0,001], [−0,028], [−0,007], [0,915], [0,461], [0,135],
-    [`A_GT`], [8], [883], [50], [0,425], [0,426], [0,002], [0,001], [−0,005], [0,010], [0,915], [0,443], [0,079],
-    [`A_MOMENTUM`], [1], [889], [50], [0,372], [0,424], [0,121], [0,133], [0,065], [0,171], [0,805], [0,399], [0,063],
-    [`A_MOMENTUM`], [4], [886], [50], [0,397], [0,420], [0,055], [0,070], [0,023], [0,089], [0,858], [0,411], [0,052],
-    [`A_MOMENTUM`], [8], [883], [50], [0,412], [0,426], [0,031], [0,030], [0,005], [0,054], [0,895], [0,418], [0,020],
-    [`A_MOMENTUM_ACEL`], [1], [889], [50], [0,371], [0,424], [0,125], [0,137], [0,075], [0,174], [0,802], [0,398], [0,067],
-    [`A_MOMENTUM_ACEL`], [4], [886], [50], [0,397], [0,420], [0,055], [0,070], [0,027], [0,084], [0,857], [0,411], [0,052],
-    [`A_MOMENTUM_ACEL`], [8], [883], [50], [0,412], [0,426], [0,032], [0,031], [0,006], [0,055], [0,895], [0,417], [0,017],
-    [`A_MOMENTUM_GT`], [1], [889], [50], [0,373], [0,424], [0,119], [0,131], [0,070], [0,167], [0,807], [0,399], [0,060],
-    [`A_MOMENTUM_GT`], [4], [886], [50], [0,398], [0,420], [0,054], [0,069], [0,021], [0,091], [0,858], [0,410], [0,046],
-    [`A_MOMENTUM_GT`], [8], [883], [50], [0,413], [0,426], [0,029], [0,028], [0,000], [0,054], [0,898], [0,418], [0,012],
-  )]
-
+#tabela-comparacao("G_comparacao_atributo.csv", "2019", "categoria")
 ] <tab-g-3>
 #figure(kind: table, caption: [Cor, origens de 2019 (não independentes)])[
-
-#align(center)[#table(
-    columns: 13,
-    align: (left,left,left,left,left,left,left,left,left,left,left,left,left,),
-    table.header([Modelo], [h], [n], [Origens], [MAE], [MAE B0], [Ganho vs B0], [Ganho vs B0 c/ const.], [IC 95% inf.], [IC 95% sup.], [MASE], [WAPE], [Viés],),
-    table.hline(),
-    [`A_B0_CONST`], [1], [468], [50], [0,290], [0,285], [−0,018], [0,000], [−0,041], [0,002], [0,883], [0,311], [0,090],
-    [`A_B0_CONST`], [4], [468], [50], [0,292], [0,284], [−0,029], [0,000], [−0,046], [−0,014], [0,899], [0,314], [0,108],
-    [`A_B0_CONST`], [8], [467], [50], [0,290], [0,289], [−0,004], [0,000], [−0,011], [0,004], [0,901], [0,305], [0,067],
-    [`A_B0_PURO`], [1], [468], [50], [0,285], [0,285], [0,000], [0,018], [0,000], [0,000], [0,866], [0,301], [0,046],
-    [`A_B0_PURO`], [4], [468], [50], [0,284], [0,284], [0,000], [0,029], [0,000], [0,000], [0,870], [0,297], [0,042],
-    [`A_B0_PURO`], [8], [467], [50], [0,289], [0,289], [0,000], [0,004], [0,000], [0,000], [0,897], [0,300], [0,038],
-    [`A_ETS`], [1], [450], [50], [0,220], [0,246], [0,108], [0,125], [−0,024], [0,204], [0,759], [0,243], [0,032],
-    [`A_ETS`], [4], [450], [50], [0,255], [0,245], [−0,039], [−0,007], [−0,186], [0,089], [0,889], [0,279], [0,033],
-    [`A_ETS`], [8], [450], [50], [0,293], [0,254], [−0,151], [−0,148], [−0,295], [0,004], [1,016], [0,326], [0,052],
-    [`A_GT`], [1], [468], [50], [0,294], [0,285], [−0,033], [−0,015], [−0,067], [−0,009], [0,898], [0,318], [0,096],
-    [`A_GT`], [4], [468], [50], [0,298], [0,284], [−0,050], [−0,020], [−0,078], [−0,023], [0,919], [0,324], [0,116],
-    [`A_GT`], [8], [467], [50], [0,293], [0,289], [−0,016], [−0,012], [−0,034], [0,003], [0,909], [0,310], [0,077],
-    [`A_MOMENTUM`], [1], [468], [50], [0,267], [0,285], [0,060], [0,077], [0,026], [0,089], [0,823], [0,282], [0,039],
-    [`A_MOMENTUM`], [4], [468], [50], [0,282], [0,284], [0,007], [0,035], [−0,014], [0,026], [0,865], [0,296], [0,056],
-    [`A_MOMENTUM`], [8], [467], [50], [0,289], [0,289], [−0,002], [0,001], [−0,011], [0,009], [0,900], [0,304], [0,063],
-    [`A_MOMENTUM_ACEL`], [1], [468], [50], [0,266], [0,285], [0,066], [0,083], [0,037], [0,102], [0,817], [0,280], [0,038],
-    [`A_MOMENTUM_ACEL`], [4], [468], [50], [0,282], [0,284], [0,005], [0,033], [−0,015], [0,024], [0,868], [0,298], [0,058],
-    [`A_MOMENTUM_ACEL`], [8], [467], [50], [0,290], [0,289], [−0,003], [0,001], [−0,012], [0,007], [0,901], [0,304], [0,061],
-    [`A_MOMENTUM_GT`], [1], [468], [50], [0,272], [0,285], [0,045], [0,062], [0,012], [0,075], [0,838], [0,288], [0,045],
-    [`A_MOMENTUM_GT`], [4], [468], [50], [0,290], [0,284], [−0,021], [0,008], [−0,066], [0,010], [0,892], [0,309], [0,065],
-    [`A_MOMENTUM_GT`], [8], [467], [50], [0,296], [0,289], [−0,024], [−0,020], [−0,053], [−0,004], [0,921], [0,314], [0,072],
-  )]
-
+#tabela-comparacao("G_comparacao_atributo.csv", "2019", "cor")
 ] <tab-g-4>
 #figure(kind: table, caption: [Tecido, origens de 2019 (não independentes)])[
-
-#align(center)[#table(
-    columns: 13,
-    align: (left,left,left,left,left,left,left,left,left,left,left,left,left,),
-    table.header([Modelo], [h], [n], [Origens], [MAE], [MAE B0], [Ganho vs B0], [Ganho vs B0 c/ const.], [IC 95% inf.], [IC 95% sup.], [MASE], [WAPE], [Viés],),
-    table.hline(),
-    [`A_B0_CONST`], [1], [933], [50], [0,434], [0,418], [−0,038], [0,000], [−0,065], [−0,015], [0,993], [0,453], [0,184],
-    [`A_B0_CONST`], [4], [928], [50], [0,438], [0,420], [−0,044], [0,000], [−0,081], [−0,016], [1,018], [0,460], [0,200],
-    [`A_B0_CONST`], [8], [914], [50], [0,437], [0,425], [−0,030], [0,000], [−0,058], [−0,009], [1,018], [0,453], [0,173],
-    [`A_B0_PURO`], [1], [933], [50], [0,418], [0,418], [0,000], [0,037], [0,000], [0,000], [0,957], [0,418], [0,082],
-    [`A_B0_PURO`], [4], [928], [50], [0,420], [0,420], [0,000], [0,043], [0,000], [0,000], [0,975], [0,420], [0,087],
-    [`A_B0_PURO`], [8], [914], [50], [0,425], [0,425], [0,000], [0,029], [0,000], [0,000], [0,989], [0,424], [0,087],
-    [`A_ETS`], [1], [277], [50], [0,284], [0,320], [0,111], [0,138], [−0,042], [0,210], [0,815], [0,305], [0,031],
-    [`A_ETS`], [4], [273], [50], [0,362], [0,320], [−0,129], [−0,096], [−0,348], [0,051], [1,039], [0,399], [0,059],
-    [`A_ETS`], [8], [272], [50], [0,400], [0,328], [−0,218], [−0,185], [−0,521], [0,019], [1,165], [0,439], [0,087],
-    [`A_GT`], [1], [933], [50], [0,435], [0,418], [−0,041], [−0,003], [−0,074], [−0,018], [0,996], [0,452], [0,180],
-    [`A_GT`], [4], [928], [50], [0,440], [0,420], [−0,047], [−0,003], [−0,074], [−0,022], [1,021], [0,456], [0,190],
-    [`A_GT`], [8], [914], [50], [0,439], [0,425], [−0,034], [−0,003], [−0,057], [−0,012], [1,021], [0,451], [0,164],
-    [`A_MOMENTUM`], [1], [933], [50], [0,396], [0,418], [0,052], [0,087], [−0,002], [0,099], [0,912], [0,406], [0,108],
-    [`A_MOMENTUM`], [4], [928], [50], [0,422], [0,420], [−0,006], [0,037], [−0,036], [0,022], [0,983], [0,428], [0,115],
-    [`A_MOMENTUM`], [8], [914], [50], [0,433], [0,425], [−0,019], [0,011], [−0,034], [−0,003], [1,009], [0,436], [0,115],
-    [`A_MOMENTUM_ACEL`], [1], [933], [50], [0,394], [0,418], [0,057], [0,092], [0,005], [0,105], [0,907], [0,403], [0,106],
-    [`A_MOMENTUM_ACEL`], [4], [928], [50], [0,422], [0,420], [−0,006], [0,037], [−0,040], [0,020], [0,982], [0,429], [0,118],
-    [`A_MOMENTUM_ACEL`], [8], [914], [50], [0,432], [0,425], [−0,017], [0,013], [−0,030], [−0,004], [1,008], [0,434], [0,109],
-    [`A_MOMENTUM_GT`], [1], [933], [50], [0,397], [0,418], [0,051], [0,086], [−0,002], [0,093], [0,912], [0,404], [0,104],
-    [`A_MOMENTUM_GT`], [4], [928], [50], [0,422], [0,420], [−0,005], [0,037], [−0,028], [0,021], [0,983], [0,423], [0,106],
-    [`A_MOMENTUM_GT`], [8], [914], [50], [0,434], [0,425], [−0,023], [0,007], [−0,041], [−0,004], [1,014], [0,435], [0,109],
-  )]
-
+#tabela-comparacao("G_comparacao_atributo.csv", "2019", "tecido")
 ] <tab-g-5>
 #figure(kind: table, caption: [Categoria, origens de 2019-12-23 a 2020-02 (amostra pequena)])[
-
-#align(center)[#table(
-    columns: 13,
-    align: (left,left,left,left,left,left,left,left,left,left,left,left,left,),
-    table.header([Modelo], [h], [n], [Origens], [MAE], [MAE B0], [Ganho vs B0], [Ganho vs B0 c/ const.], [IC 95% inf.], [IC 95% sup.], [MASE], [WAPE], [Viés],),
-    table.hline(),
-    [`A_B0_CONST`], [1], [140], [8], [0,398], [0,398], [−0,001], [0,000], [−0,006], [0,002], [0,967], [0,408], [−0,050],
-    [`A_B0_CONST`], [4], [86], [5], [0,450], [0,452], [0,005], [0,000], [0,000], [0,022], [1,091], [0,488], [−0,040],
-    [`A_B0_CONST`], [8], [16], [1], [0,494], [0,520], [0,051], [0,000], [---], [---], [1,288], [0,692], [0,655],
-    [`A_B0_PURO`], [1], [140], [8], [0,398], [0,398], [0,000], [0,001], [0,000], [0,000], [0,965], [0,409], [−0,035],
-    [`A_B0_PURO`], [4], [86], [5], [0,452], [0,452], [0,000], [−0,005], [0,000], [0,000], [1,097], [0,492], [−0,030],
-    [`A_B0_PURO`], [8], [16], [1], [0,520], [0,520], [0,000], [−0,054], [---], [---], [1,362], [0,744], [0,718],
-    [`A_ETS`], [1], [64], [8], [0,397], [0,373], [−0,062], [−0,059], [−0,118], [−0,014], [1,291], [0,470], [−0,013],
-    [`A_ETS`], [4], [40], [5], [0,455], [0,387], [−0,176], [−0,182], [−0,233], [−0,157], [1,499], [0,549], [0,036],
-    [`A_ETS`], [8], [8], [1], [0,392], [0,480], [0,182], [0,122], [---], [---], [1,254], [0,600], [0,563],
-    [`A_GT`], [1], [18], [1], [0,275], [0,270], [−0,018], [−0,011], [---], [---], [0,668], [0,344], [−0,054],
-    [`A_GT`], [4], [18], [1], [0,343], [0,344], [0,003], [0,007], [---], [---], [0,826], [0,353], [−0,230],
-    [`A_GT`], [8], [16], [1], [0,505], [0,520], [0,030], [−0,022], [---], [---], [1,317], [0,711], [0,668],
-    [`A_MOMENTUM`], [1], [140], [8], [0,429], [0,398], [−0,077], [−0,076], [−0,164], [0,046], [1,080], [0,463], [0,092],
-    [`A_MOMENTUM`], [4], [86], [5], [0,488], [0,452], [−0,080], [−0,085], [−0,181], [−0,052], [1,210], [0,539], [−0,002],
-    [`A_MOMENTUM`], [8], [16], [1], [0,459], [0,520], [0,119], [0,071], [---], [---], [1,197], [0,626], [0,578],
-    [`A_MOMENTUM_ACEL`], [1], [140], [8], [0,431], [0,398], [−0,083], [−0,082], [−0,178], [0,051], [1,092], [0,468], [0,107],
-    [`A_MOMENTUM_ACEL`], [4], [86], [5], [0,487], [0,452], [−0,078], [−0,084], [−0,177], [−0,051], [1,209], [0,539], [0,002],
-    [`A_MOMENTUM_ACEL`], [8], [16], [1], [0,456], [0,520], [0,124], [0,076], [---], [---], [1,190], [0,622], [0,573],
-    [`A_MOMENTUM_GT`], [1], [18], [1], [0,250], [0,270], [0,073], [0,080], [---], [---], [0,606], [0,294], [−0,081],
-    [`A_MOMENTUM_GT`], [4], [18], [1], [0,366], [0,344], [−0,064], [−0,060], [---], [---], [0,875], [0,359], [−0,270],
-    [`A_MOMENTUM_GT`], [8], [16], [1], [0,475], [0,520], [0,086], [0,037], [---], [---], [1,239], [0,655], [0,597],
-  )]
-
+#tabela-comparacao("G_comparacao_atributo.csv", "2019-12-23_a_2020-02", "categoria")
 ] <tab-g-6>
-#emph[IC sem valor inferencial: 1 ou 2 blocos de] bootstrap #emph[\(ver a ressalva no início).]
+#nota-amostra
 
 #figure(kind: table, caption: [Cor, origens de 2019-12-23 a 2020-02 (amostra pequena)])[
-
-#align(center)[#table(
-    columns: 13,
-    align: (left,left,left,left,left,left,left,left,left,left,left,left,left,),
-    table.header([Modelo], [h], [n], [Origens], [MAE], [MAE B0], [Ganho vs B0], [Ganho vs B0 c/ const.], [IC 95% inf.], [IC 95% sup.], [MASE], [WAPE], [Viés],),
-    table.hline(),
-    [`A_B0_CONST`], [1], [72], [8], [0,313], [0,312], [−0,004], [0,000], [−0,008], [−0,002], [1,094], [0,335], [0,047],
-    [`A_B0_CONST`], [4], [45], [5], [0,359], [0,360], [0,002], [0,000], [−0,034], [0,018], [1,257], [0,411], [0,050],
-    [`A_B0_CONST`], [8], [9], [1], [0,541], [0,536], [−0,008], [0,000], [---], [---], [1,899], [0,849], [0,849],
-    [`A_B0_PURO`], [1], [72], [8], [0,312], [0,312], [0,000], [0,004], [0,000], [0,000], [1,090], [0,332], [0,037],
-    [`A_B0_PURO`], [4], [45], [5], [0,360], [0,360], [0,000], [−0,002], [0,000], [0,000], [1,261], [0,409], [0,024],
-    [`A_B0_PURO`], [8], [9], [1], [0,536], [0,536], [0,000], [0,008], [---], [---], [1,884], [0,840], [0,840],
-    [`A_ETS`], [1], [72], [8], [0,362], [0,312], [−0,161], [−0,156], [−0,467], [0,020], [1,286], [0,400], [−0,006],
-    [`A_ETS`], [4], [45], [5], [0,438], [0,360], [−0,215], [−0,218], [−0,264], [−0,102], [1,566], [0,520], [0,069],
-    [`A_ETS`], [8], [9], [1], [0,344], [0,536], [0,360], [0,365], [---], [---], [1,210], [0,473], [0,363],
-    [`A_GT`], [1], [9], [1], [0,191], [0,183], [−0,042], [−0,024], [---], [---], [0,647], [0,203], [0,026],
-    [`A_GT`], [4], [9], [1], [0,233], [0,228], [−0,022], [−0,033], [---], [---], [0,831], [0,255], [−0,068],
-    [`A_GT`], [8], [9], [1], [0,570], [0,536], [−0,062], [−0,054], [---], [---], [2,021], [0,921], [0,921],
-    [`A_MOMENTUM`], [1], [72], [8], [0,341], [0,312], [−0,093], [−0,089], [−0,175], [0,045], [1,199], [0,379], [0,128],
-    [`A_MOMENTUM`], [4], [45], [5], [0,386], [0,360], [−0,073], [−0,076], [−0,138], [−0,046], [1,358], [0,444], [0,044],
-    [`A_MOMENTUM`], [8], [9], [1], [0,525], [0,536], [0,022], [0,030], [---], [---], [1,837], [0,815], [0,815],
-    [`A_MOMENTUM_ACEL`], [1], [72], [8], [0,353], [0,312], [−0,131], [−0,126], [−0,197], [−0,018], [1,244], [0,396], [0,147],
-    [`A_MOMENTUM_ACEL`], [4], [45], [5], [0,385], [0,360], [−0,068], [−0,071], [−0,166], [−0,027], [1,350], [0,445], [0,065],
-    [`A_MOMENTUM_ACEL`], [8], [9], [1], [0,520], [0,536], [0,030], [0,038], [---], [---], [1,822], [0,806], [0,806],
-    [`A_MOMENTUM_GT`], [1], [9], [1], [0,151], [0,183], [0,175], [0,189], [---], [---], [0,506], [0,157], [−0,082],
-    [`A_MOMENTUM_GT`], [4], [9], [1], [0,243], [0,228], [−0,063], [−0,075], [---], [---], [0,855], [0,262], [−0,136],
-    [`A_MOMENTUM_GT`], [8], [9], [1], [0,536], [0,536], [0,001], [0,009], [---], [---], [1,884], [0,841], [0,841],
-  )]
-
+#tabela-comparacao("G_comparacao_atributo.csv", "2019-12-23_a_2020-02", "cor")
 ] <tab-g-7>
-#emph[IC sem valor inferencial: 1 ou 2 blocos de] bootstrap #emph[\(ver a ressalva no início).]
+#nota-amostra
 
 #figure(kind: table, caption: [Tecido, origens de 2019-12-23 a 2020-02 (amostra pequena)])[
+#tabela-comparacao("G_comparacao_atributo.csv", "2019-12-23_a_2020-02", "tecido")
+] <tab-g-8>
+#nota-amostra
+
+=== G.3 Robustez da deteção precoce (`ml.robustez_deteccao`, `ml.robustez_leitura`)
+<sec-g-3>
+Experiência isolada do pré-registo P-04 a P-06 (`src/analise/experiencia_robustez.py`). Compara dois modelos de deteção pela média dos 4 cortes: em 2018, cortes nunca usados; em 2019, os cortes oficiais. O IC 95% vem de um #emph[bootstrap] por conglomerado: as semanas de lançamento são sorteadas com reposição dentro de cada corte, com o mesmo sorteio para todos os modelos. A diferença é a − b: na WAPE, negativa favorece a; no Spearman e na precisão no top-10%, positiva favorece a.
+
+#let robustez = ler("G_robustez_deteccao.csv")
+#figure(kind: table, caption: [Robustez: diferenças entre modelos e IC 95%])[
+
+#robustez.first().replicas réplicas, semente #robustez.first().semente, em todas as linhas.
 
 #align(center)[#table(
-    columns: 13,
-    align: (left,left,left,left,left,left,left,left,left,left,left,left,left,),
-    table.header([Modelo], [h], [n], [Origens], [MAE], [MAE B0], [Ganho vs B0], [Ganho vs B0 c/ const.], [IC 95% inf.], [IC 95% sup.], [MASE], [WAPE], [Viés],),
+    columns: 12,
+    align: (left, left, left, left) + (right,) * 8,
+    table.header([Período], [Modelo a], [Modelo b], [Métrica], [Cortes], [Produtos de teste], [Média a], [Média b],
+      [a − b], [IC 95% inf.], [IC 95% sup.], [Cortes com a melhor]),
     table.hline(),
-    [`A_B0_CONST`], [1], [116], [8], [0,394], [0,386], [−0,021], [0,000], [−0,028], [−0,014], [0,977], [0,450], [0,178],
-    [`A_B0_CONST`], [4], [67], [5], [0,411], [0,405], [−0,015], [0,000], [−0,033], [−0,009], [1,035], [0,468], [0,185],
-    [`A_B0_CONST`], [8], [11], [1], [0,693], [0,676], [−0,025], [0,000], [---], [---], [1,861], [1,101], [0,976],
-    [`A_B0_PURO`], [1], [116], [8], [0,386], [0,386], [0,000], [0,021], [0,000], [0,000], [0,954], [0,433], [0,135],
-    [`A_B0_PURO`], [4], [67], [5], [0,405], [0,405], [0,000], [0,015], [0,000], [0,000], [1,016], [0,453], [0,133],
-    [`A_B0_PURO`], [8], [11], [1], [0,676], [0,676], [0,000], [0,025], [---], [---], [1,819], [1,058], [0,917],
-    [`A_ETS`], [1], [66], [8], [0,428], [0,433], [0,012], [0,036], [0,003], [0,019], [1,083], [0,468], [0,054],
-    [`A_ETS`], [4], [38], [5], [0,552], [0,458], [−0,205], [−0,173], [−0,285], [−0,057], [1,406], [0,696], [0,265],
-    [`A_ETS`], [8], [6], [1], [0,747], [0,911], [0,180], [0,196], [---], [---], [2,008], [1,264], [0,781],
-    [`A_GT`], [1], [17], [1], [0,334], [0,315], [−0,060], [−0,022], [---], [---], [0,846], [0,361], [0,081],
-    [`A_GT`], [4], [15], [1], [0,312], [0,298], [−0,047], [−0,045], [---], [---], [0,758], [0,356], [0,125],
-    [`A_GT`], [8], [11], [1], [0,711], [0,676], [−0,052], [−0,026], [---], [---], [1,908], [1,151], [1,037],
-    [`A_MOMENTUM`], [1], [116], [8], [0,467], [0,386], [−0,211], [−0,186], [−0,448], [0,031], [1,183], [0,556], [0,276],
-    [`A_MOMENTUM`], [4], [67], [5], [0,448], [0,405], [−0,106], [−0,089], [−0,121], [−0,066], [1,134], [0,523], [0,157],
-    [`A_MOMENTUM`], [8], [11], [1], [0,682], [0,676], [−0,008], [0,017], [---], [---], [1,804], [1,073], [0,877],
-    [`A_MOMENTUM_ACEL`], [1], [116], [8], [0,486], [0,386], [−0,262], [−0,235], [−0,479], [−0,038], [1,232], [0,591], [0,306],
-    [`A_MOMENTUM_ACEL`], [4], [67], [5], [0,459], [0,405], [−0,134], [−0,117], [−0,155], [−0,081], [1,170], [0,538], [0,169],
-    [`A_MOMENTUM_ACEL`], [8], [11], [1], [0,678], [0,676], [−0,003], [0,022], [---], [---], [1,794], [1,062], [0,860],
-    [`A_MOMENTUM_GT`], [1], [17], [1], [0,303], [0,315], [0,041], [0,075], [---], [---], [0,740], [0,284], [−0,039],
-    [`A_MOMENTUM_GT`], [4], [15], [1], [0,298], [0,298], [−0,000], [0,002], [---], [---], [0,732], [0,336], [0,028],
-    [`A_MOMENTUM_GT`], [8], [11], [1], [0,690], [0,676], [−0,020], [0,005], [---], [---], [1,832], [1,101], [0,927],
+    ..robustez.map(r => (r.periodo, raw(r.modelo_a), raw(r.modelo_b), metrica-pt.at(r.metrica), r.n_cortes, r.n_teste,
+      num(r.media_a), num(r.media_b), num(r.diferenca), num(r.ic95_inf), num(r.ic95_sup), r.cortes_a_melhor)).flatten(),
   )]
 
-] <tab-g-8>
-#emph[IC sem valor inferencial: 1 ou 2 blocos de] bootstrap #emph[\(ver a ressalva no início).]
+] <tab-g-9>
+#figure(kind: table, caption: [Robustez: regras de leitura pré-registadas e resultado])[
+
+Texto escrito pelo código a partir da #ref(<tab-g-9>) (diferenças com 4 casas), seja qual for o resultado. É daqui que saem as leituras do #ref(<cap-7>).
+
+#align(center)[#table(
+    columns: (auto, auto, 1.3fr, auto, 2fr),
+    align: left,
+    table.header([Hipótese], [Período], [Regra pré-registada], [Resultado], [Evidência]),
+    table.hline(),
+    ..ler("G_robustez_leitura.csv").map(r => (r.hipotese, r.periodo, r.regra, strong(r.resultado),
+      r.detalhe.split(" | ").map(texto-pt).join(linebreak()))).flatten(),
+  )]
+
+] <tab-g-10>
+=== G.4 Avaliação dos alertas (D-03)
+<sec-g-4>
+Os alertas `aceleracao_forte` da deteção precoce, nos cortes de 2019 e com o alvo conhecido. A precisão é a fração dos alertas que acertam no top-10% real; a cobertura é a fração do top-10% real que recebe alerta. A antecedência equivalente é o menor número de dias de vendas que a regra sem modelo (ordenar pelos talões desde o lançamento) tem de esperar para igualar a precisão no top-10% do modelo; 0 quer dizer que a regra já o iguala na origem.
+
+#figure(kind: table, caption: [Alertas e antecedência equivalente da deteção precoce])[
+
+#align(center)[#table(
+    columns: 10,
+    align: (left,) + (right,) * 9,
+    table.header([Modelo], [Cortes], [Produtos no top-10%], [Alertas], [Alertas certos], [Precisão dos alertas],
+      [Cobertura], [Precisão top-10% do modelo], [Precisão top-10% da regra D1–14], [Antecedência equivalente (dias)]),
+    table.hline(),
+    ..ler("G_antecedencia_deteccao.csv").map(r => (raw(r.modelo_codigo), r.n_cortes, r.n_top10, r.n_alertas,
+      r.n_verdadeiros, num(r.precisao_alertas), num(r.cobertura_alertas), num(r.prec_top10_modelo),
+      num(r.prec_top10_vendas_d14), r.antecedencia_equivalente_dias)).flatten(),
+  )]
+
+] <tab-g-11>
+#let curva = ler("G_curva_espera_deteccao.csv")
+#let grupos = 7
+#let por-grupo = calc.ceil(curva.len() / grupos)
+#figure(kind: table, caption: [Curva de espera da regra sem modelo])[
+
+Precisão no top-10% (média dos #curva.first().n_cortes cortes de 2019) de uma regra que ordena os produtos pelas unidades vendidas desde o lançamento até à origem + _k_ dias. Em _k_ = 0 só usa os talões de D1 a D14.
+
+#align(center)[#table(
+    columns: grupos * 2,
+    align: right,
+    table.header(..range(grupos).map(g => ([_k_ (dias)], [Precisão])).flatten()),
+    table.hline(),
+    ..range(por-grupo).map(i => range(grupos).map(g => {
+      let j = g * por-grupo + i
+      if j < curva.len() { (curva.at(j).dias_espera, num(curva.at(j).precisao_media)) } else { ([], []) }
+    }).flatten()).flatten(),
+  )]
+
+] <tab-g-12>
+#let direcao-pt = (subida_anomala: "subida anómala", queda_anomala: "queda anómala")
+#figure(kind: table, caption: [Persistência dos alertas por atributo])[
+
+Um alerta (|_z_| ≥ 3) na semana _s_ é persistente se a média do crescimento homólogo nas 4 semanas seguintes fica a pelo menos 1 MAD escalado da linha de base, no mesmo sentido. A taxa base é a mesma medida nas semanas sem alerta, e o _lift_ é a razão entre as duas. Só contam as semanas com as 4 seguintes já terminadas (avaliáveis).
+
+#align(center)[#table(
+    columns: 8,
+    align: (left, left) + (right,) * 6,
+    table.header([Tipo], [Direção], [Alertas], [Avaliáveis], [Persistentes], [Taxa de persistência], [Taxa base], [_Lift_]),
+    table.hline(),
+    ..ler("G_persistencia_alertas.csv").map(r => (r.tipo, direcao-pt.at(r.direcao), r.n_alertas, r.n_avaliaveis,
+      r.n_persistentes, num(r.taxa_persistencia), num(r.taxa_base), num(r.lift, casas: 2))).flatten(),
+  )]
+
+] <tab-g-13>
+=== G.5 Valor preditivo das reviews (`ml.comparacao_reviews`)
+<sec-g-5>
+Experiência isolada da Fase 9 (P-07), construída como a previsão por atributo (G.2): os mesmos termos, origens e horizontes da previsão por atributo. O sinal das reviews é a variação homóloga, em 4 semanas, da quota de reviews do atributo. `A_MOMENTUM_AMOSTRA_REV` é o `A_MOMENTUM` só nas linhas onde o `A_MOMENTUM_REV` tem previsão: é com ele que o `A_MOMENTUM_REV` se compara, na mesma amostra. O resultado é negativo: o sinal das reviews não melhorou a previsão (#ref(<cap-7>)).
+
+#figure(kind: table, caption: [Reviews, categoria, origens de 2019 (não independentes)])[
+#tabela-comparacao("G_comparacao_reviews.csv", "2019", "categoria")
+] <tab-g-14>
+#figure(kind: table, caption: [Reviews, cor, origens de 2019 (não independentes)])[
+#tabela-comparacao("G_comparacao_reviews.csv", "2019", "cor")
+] <tab-g-15>
+#figure(kind: table, caption: [Reviews, tecido, origens de 2019 (não independentes)])[
+#tabela-comparacao("G_comparacao_reviews.csv", "2019", "tecido")
+] <tab-g-16>
 
 #strong[Códigos dos modelos por atributo] (catálogo `dim_modelo`\; #ref(<cap-7>), #ref(<tab-7-8>)):
 
@@ -282,6 +233,12 @@ Comparação emparelhada de cada modelo com o sazonal ingénuo nas mesmas linhas
 - `A_MOMENTUM_ACEL`: Regressão com momentum e aceleração
 - `A_MOMENTUM_GT`: Regressão com momentum e Google Trends
 
+#strong[Modelos da experiência das reviews] (fora do `dim_modelo`: não alimentam `fact_previsao`):
+
+- `A_REV`: sazonal ingénuo + sinal das reviews
+- `A_MOMENTUM_REV`: sazonal ingénuo + momentum dos talões + sinal das reviews
+- `A_MOMENTUM_AMOSTRA_REV`: `A_MOMENTUM` nas mesmas linhas do `A_MOMENTUM_REV`
+
 #strong[Códigos dos modelos por produto:]
 
 - `P_INGENUO_CAT`: Média da categoria (ingénuo)
@@ -289,6 +246,8 @@ Comparação emparelhada de cada modelo com o sazonal ingénuo nas mesmas linhas
 - `P_M1_GT`: M1 --- lançamento + Google Trends
 - `P_M2_TALOES`: M2 --- lançamento + talões dos primeiros 14 dias
 - `P_M3_TALOES_GT`: M3 --- talões + Google Trends
+- `R_LOGLINEAR_D14`: referência log-linear, log1p(alvo) = _a_ + _b_ · log1p(talões D1–14), ajustada no treino de cada corte (só na robustez)
+- `R_REGRA_D14`: regra sem modelo que ordena pelos talões D1–14; não está nas unidades do alvo, por isso não tem WAPE, sMAPE nem RMSE (só na robustez)
 
 ] <anexo-g>
 ]
