@@ -1,5 +1,5 @@
 // Regras próprias do relatório da ZAZA (ADR-0022).
-// O template.typ e o cover.typ do modelo do grupo ficam intactos: tudo o que acrescentamos está aqui.
+// O template.typ e o cover.typ do modelo do docente ficam intactos: tudo o que acrescentamos está aqui.
 // Uso em main.typ, depois da capa: #show: zaza
 #import "template.typ": attachment
 

@@ -29,7 +29,7 @@ Estados: **Proposta** · **Aceite** · **Substituída**.
 | [ADR-0019](ADR-0019-reviews-amazon-mongodb.md) | Reviews da Amazon (fonte semiestruturada) guardadas em MongoDB | 2026-11-09 | Diogo Borges | P-01 e D-01a (`docs/ideias.md`); revê, nesta parte, o ADR-0003 e o ADR-0018; emenda de 2026-12-10 (auditoria final) |
 | [ADR-0020](ADR-0020-vista-loja-e-perfis-metabase.md) | Vista agregada loja × semana e acesso por perfil no Metabase (coleções por dashboard) | 2026-11-10 | Diogo Borges | D-12 (`docs/ideias.md`); completa o RO8 e acrescenta o RSD7; emenda de 2026-12-10 (auditoria final) |
 | [ADR-0021](ADR-0021-escala-do-google-trends.md) | Escala do Google Trends sem informação futura: variáveis do produto reescaladas ao máximo das semanas já terminadas | 2026-12-10 | Diogo Borges | auditoria final (ML-02) e P-04 (`docs/ideias.md`); completa o ADR-0004 e o ADR-0009 |
-| [ADR-0022](ADR-0022-relatorio-em-typst.md) | Relatório em Typst com o modelo do grupo: fonte no repositório, modelo intacto, regras em `zaza.typ`, conversão única do Markdown | 2026-12-10 | Diogo Borges | auditoria final (Bloco 4); substitui a montagem provisória de `docs/relatorio/montagem/` |
+| [ADR-0022](ADR-0022-relatorio-em-typst.md) | Relatório em Typst com o modelo do docente: fonte no repositório, modelo intacto, regras em `zaza.typ`, conversão única do Markdown | 2026-12-10 | Diogo Borges | auditoria final (Bloco 4); substitui a montagem provisória de `docs/relatorio/montagem/` |
 
 ## Rascunhos retroativos (todos aceites)
 

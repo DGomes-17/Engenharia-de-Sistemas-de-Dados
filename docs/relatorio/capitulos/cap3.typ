@@ -162,7 +162,7 @@ O tempo ganho foi usado para auditar o sistema e fechar as lacunas encontradas. 
 + #strong[Auditoria inicial (07--08/11/2026):] encontrou lacunas sobretudo de enquadramento e de explicação, e o grupo aprovou as decisões D-01 a D-14 a 08/11.
 + #strong[Decisões da auditoria (09--11/11/2026):] Fases 9 e 10, vista por loja e perfis no Metabase (D-12), ambiente fixado, testes unitários com CI e os primeiros ADR. Entre 12/11 e 09/12 não houve alterações ao repositório.
 + #strong[Auditoria final e reexecução (10/12/2026):] as correções de código e as correções metodológicas pré-registadas (P-04 a P-07) foram aplicadas no mesmo dia. Depois, o DW e a base de demonstração foram reexecutados com o código final. Essa execução deu os números finais do sistema e dos modelos.
-+ #strong[Relatório e defesa (desde 10/12/2026):] passagem do relatório para Typst, com o modelo do grupo (ADR-0022), e preparação da apresentação.
++ #strong[Relatório e defesa (desde 10/12/2026):] passagem do relatório para Typst, com o modelo do docente (ADR-0022), e preparação da apresentação.
 
 #figure(image("../figuras/fig3_1_cronograma.png", width: 100%), caption: [Cronograma: prazos do plano, conclusão real das fases e trabalho acrescentado até à entrega (estado a 11/12/2026)]) <fig-3-1>
 

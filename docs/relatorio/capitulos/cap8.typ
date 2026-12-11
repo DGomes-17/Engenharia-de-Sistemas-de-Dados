@@ -104,7 +104,7 @@ As ferramentas foram escolhidas na decisão D3, antes da implementação, com do
     [#strong[Docker Compose] (Docker Inc., s.d.-a)], [arranque das duas bases, do Metabase e do MongoDB], [configuração dos quatro serviços num só ficheiro, com portas próprias e sem nomes de contentor fixos (ADR-0015). As imagens do Metabase (`v0.58.38`) e do MongoDB (`8.0.34`) têm versão exata; as do PostgreSQL fixam só a versão principal (`postgres:16`), e a versão em uso nas duas bases é a 16.15. O computador do grupo (Windows, Docker Desktop) e o ambiente de desenvolvimento (Linux) correram o mesmo código, com as mesmas versões principais (PostgreSQL 16, Python 3.14)], [exige Docker Desktop no Windows (condições de licença no @cap-2); um `docker pull` pode trazer outra versão 16.x do PostgreSQL],
     [#strong[pytest] e #strong[ruff]], [testes e verificação estática], [marcadores para separar os testes por custo e por dependência (@sec-8-3); bases temporárias criadas e apagadas pelos testes; o `ruff` só com regras de erro (E4, E7, E9 e F), para apontar erros sem reescrever o código do grupo], [a bateria por omissão demorou 48 min a 10/12/2026],
     [#strong[GitHub Actions] e #emph[hook] do Git], [integração contínua e verificação antes de cada commit], [correm sem os dados, que não estão no Git: a CI corre o `ruff`, a validação do Compose e os testes unitários; o #emph[hook] recusa ficheiros grandes, caminhos de dados e o `.env` e corre os testes unitários (ADR-0016)], [o #emph[hook] só atua nos clones onde foi ativado; a CI não corre os testes de integração],
-    [#strong[Typst]], [este relatório, com o modelo do grupo], [uma só fonte versionada, com numeração e remissões automáticas, que compila em segundos (ADR-0022)], [uma conversão inicial do Markdown; sintaxe nova para o grupo],
+    [#strong[Typst]], [este relatório, com o modelo do docente], [uma só fonte versionada, com numeração e remissões automáticas, que compila em segundos (ADR-0022)], [uma conversão inicial do Markdown; sintaxe nova para o grupo],
   )]
 
 ] <tab-8-2>
@@ -122,7 +122,7 @@ As ferramentas foram escolhidas na decisão D3, antes da implementação, com do
     [Visualização], [Metabase; Streamlit; Superset ou Power BI; pgAdmin 4], [dashboards reprodutíveis por código e acessos por perfil, acima da leveza e da ferramenta das aulas, que fica para inspecionar as bases], [0012],
     [Ambiente], [lock de versões e portas próprias; intervalos de versões; contentor também para o Python], [reprodutibilidade e convivência com os laboratórios da UC, por um lock mantido à mão], [0015],
     [Testes], [pirâmide (unitários, CI e #emph[hook] sobre os testes por fase); só testes de aceitação; só o #emph[hook] local; só verificações manuais], [resposta em segundos e uma CI sem dados, sem perder os testes sobre os dados reais], [0016],
-    [Relatório], [Typst com o modelo do grupo; Markdown montado com pandoc; LaTeX], [uma só fonte, versionada como o código, por uma conversão inicial], [0022],
+    [Relatório], [Typst com o modelo do docente; Markdown montado com pandoc; LaTeX], [uma só fonte, versionada como o código, por uma conversão inicial], [0022],
   )]
 
 ] <tab-8-alternativas>

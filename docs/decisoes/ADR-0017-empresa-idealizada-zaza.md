@@ -2,7 +2,7 @@
 
 **Estado:** Aceite a 2026-11-11 por Diogo Borges (rascunho retroativo da auditoria de 2026-11-08, completado com a decisão D-04: opção A, aplicada à interface) · **Decisores:** o grupo, que decidiu chamar ZAZA à empresa idealizada; a D-04 foi aprovada pelo grupo a 2026-11-08
 
-> **Nota de 2026-11-11:** A D-04 escolheu a opção A. Está aplicada ao README, ao Metabase e à configuração; o relatório muda quando chegar o modelo do docente.
+> **Nota de 2026-11-11:** A D-04 escolheu a opção A. Está aplicada ao README, ao Metabase e à configuração; o relatório muda quando chegar o modelo do docente. **Atualização de 2026-12-11:** aplicada também ao relatório, já no modelo do docente (cap. 1, §1.2; ADR-0022).
 
 ## Contexto
 

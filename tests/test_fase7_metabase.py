@@ -7,7 +7,7 @@ Grupos:
 2. DW com o utilizador SÓ DE LEITURA `metabase_leitura` (depois de `criar_dw --atualizar` e
    `python -m src.bootstrap.configurar_metabase`): permissões mínimas, todas as consultas devolvem dados com as
    combinações dos filtros, e os números mostrados são iguais aos do DW (lidos com o utilizador do DW).
-3. `metabase` — o serviço a correr e provisionado (`python -m src.metabase.provisionar`): os 6 dashboards existem,
+3. `metabase` — o serviço a correr e provisionado (`python -m src.metabase.provisionar`): os 7 dashboards existem,
    ligados ao DW com o utilizador só de leitura, e todos os cartões executam no Metabase e devolvem dados.
    Saltam (skip) se o Metabase não estiver acessível em METABASE_PORT.
 """

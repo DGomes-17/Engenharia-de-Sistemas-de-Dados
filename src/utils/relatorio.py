@@ -37,7 +37,7 @@ RELATORIO = RAIZ / "docs" / "relatorio"
 BUILD = RELATORIO / "build"
 PRINCIPAL = "main.typ"
 
-# Modelo do grupo, tal como veio do projeto web (ADR-0022): SHA-256 e CRC32.
+# Modelo do docente, tal como veio do projeto web (ADR-0022): SHA-256 e CRC32.
 MODELO = {
     "main.typ": ("e2041dea64326ac70b3de6a48ce3e654b5c0695c125c89018746e4ea513b6785", "274af0e9"),
     "cover.typ": ("5cde38216c4dbf7adc2128764691fe6014f31db0723ab28f74eca128124c9ba9", "e9cb87ed"),

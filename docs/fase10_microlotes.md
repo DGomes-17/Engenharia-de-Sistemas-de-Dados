@@ -63,7 +63,7 @@ python -m src.main_microlotes --preparar --inicio 2019-10-07 --recriar    # apag
 
 ## 4. Resultados medidos (2026-11-10)
 
-> **Nota (2026-12-10):** as medições desta secção são anteriores à D-09 e à D-12. Nessa altura o esquema tinha 13 ficheiros SQL (hoje 16), o Metabase 6 dashboards e 43 cartões (hoje 7 e 47) e o `verificar_fase7` 12 verificações (hoje 13).
+> **Nota (2026-12-10):** as medições desta secção são anteriores à D-09 e à D-12. Nessa altura o esquema tinha 13 ficheiros SQL (hoje 17), o Metabase 6 dashboards e 43 cartões (hoje 7 e 47) e o `verificar_fase7` 12 verificações (hoje 13).
 
 Máquina: Windows 11, 31,6 GB de RAM, Docker Desktop, com outros programas abertos.
 

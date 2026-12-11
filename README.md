@@ -17,7 +17,7 @@ marca dos dados (Nuna Lie) e o dataset (Visuelle 2.0).
 - **Fase 8 (documentação e relatório):**
   - as auditorias estão feitas: a [técnica global](docs/auditoria_fase8.md), a [inicial](docs/auditoria/2026-11-08-auditoria-inicial.md) e a [final](docs/auditoria/2026-12-10-auditoria-final.md);
   - as decisões das auditorias estão aplicadas e registadas nos [ADR](docs/decisoes/README.md); as correções da auditoria final estão aplicadas (Blocos 0 a 6);
-  - o relatório está em Typst, com o modelo do grupo, em [`docs/relatorio/`](docs/relatorio/) ([ADR-0022](docs/decisoes/ADR-0022-relatorio-em-typst.md));
+  - o relatório está em Typst, com o modelo do docente, em [`docs/relatorio/`](docs/relatorio/) ([ADR-0022](docs/decisoes/ADR-0022-relatorio-em-typst.md));
   - faltam o envio e a apresentação.
 
 Ver o [diário](docs/diario.md) e o [registo de progresso](docs/registo_progresso.md).

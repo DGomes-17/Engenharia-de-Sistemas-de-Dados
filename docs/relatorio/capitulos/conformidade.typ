@@ -1,10 +1,10 @@
 // Tabela de conformidade com o enunciado (auditoria final, melhoria 8), a seguir ao Resumo e ao Abstract.
-// Fonte: docs/rastreabilidade.md §1–2 e a checklist do CLAUDE.md §3. Criada a 11/12/2026.
+// Fonte: docs/rastreabilidade.md §1–3 (R1) e a checklist do CLAUDE.md §3. Criada a 11/12/2026.
 // É uma tabela simples, não uma figura: fica fora da numeração por capítulo e da lista de tabelas, como a lista de siglas.
 #import "../zaza.typ": *
 
 #heading(level: 1, numbering: none)[Conformidade com o enunciado]
-Esta tabela liga cada exigência técnica do enunciado (Universidade do Minho, 2026a, §1 e §2) à parte do relatório onde é tratada e à evidência principal. «Cumprido» quer dizer que o sistema e o relatório tratam a exigência. Os limites ficam na mesma linha e são discutidos no #ref(<cap-9>). A rastreabilidade dos 35 requisitos do sistema (RSD, RO, RC e RM) está na #ref(<sec-4-9>).
+Esta tabela liga cada exigência do enunciado sobre o sistema e o relatório (Universidade do Minho, 2026a, §1 a §3) à parte do relatório onde é tratada e à evidência principal. «Cumprido» quer dizer que o sistema e o relatório tratam a exigência. Os limites ficam na mesma linha e são discutidos no #ref(<cap-9>). A rastreabilidade dos 35 requisitos do sistema (RSD, RO, RC e RM) está na #ref(<sec-4-9>).
 
 #align(center)[#table(
     columns: (1.25fr, 0.95fr, 1.75fr, 0.95fr),
@@ -33,4 +33,6 @@ Esta tabela liga cada exigência técnica do enunciado (Universidade do Minho, 2
     [7. Visualização e análise, com aprendizagem máquina], [#ref(<cap-7>)], [indicadores, deteção precoce e previsão (#ref(<sec-7-1>, supplement: [secções]) a #ref(<sec-7-3>, supplement: none)); 7 dashboards com 47 cartões e o dashboard dos micro-lotes (#ref(<sec-7-7>))], [cumprido],
     [8. Construção, validação e documentação; justificação das ferramentas], [#ref(<cap-8>)], [justificação das ferramentas (#ref(<sec-8-2>)); testes e verificadores (#ref(<sec-8-3>, supplement: [secções]) e #ref(<sec-8-4>, supplement: none)); reprodutibilidade (#ref(<sec-8-6>)); documentação e ADR (#ref(<sec-8-7>))], [cumprido; falta a reprodução noutra máquina, por outra pessoa],
     [9. Análise crítica, com ações corretivas e de melhoria], [#ref(<cap-9>)], [resultados (#ref(<sec-9-1>)); ações corretivas feitas e melhorias propostas por prioridade (#ref(<sec-9-4>))], [cumprido],
+    table.cell(colspan: 4, fill: luma(238))[#strong[Relatório do trabalho]],
+    [Relatório técnico segundo o modelo fornecido pelo docente, com o sistema projetado e implementado e as principais estratégias de desenvolvimento], [este documento; #ref(<cap-3>), #ref(<cap-8>)], [modelo do docente em Typst, com o `template.typ` e o `cover.typ` sem alterações; compilado com o Typst 0.15.1 (ADR-0022)], [cumprido],
   )]
