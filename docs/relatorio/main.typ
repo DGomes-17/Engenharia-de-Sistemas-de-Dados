@@ -49,6 +49,7 @@ O sistema foi validado com 401 testes automáticos, verificadores só de leitura
 *Palavras-Chave:* #keywords.join(", ").
 
 #include "capitulos/abstract.typ"
+#include "capitulos/conformidade.typ"
 
 
 #show outline: it => {
