@@ -28,9 +28,9 @@ Todos os resultados vêm do DW à data de referência 2020-02-24 e do código em
 A #ref(<fig-7-1>) mostra o fluxo. A análise lê apenas os factos do DW e escreve em dois sítios:
 
 - #strong[esquema `ml`]: tabelas de trabalho regeneráveis (painel, variáveis, tabelas de avaliação e das experiências);
-- #strong[esquema `dw`]: os factos analíticos publicados, `fact_tendencia_atributo` e `fact_previsao`, e a vista `vw_avaliacao_modelo`, que o Metabase lê.
+- #strong[esquema `dw`]: os factos analíticos publicados, `fact_tendencia_atributo` e `fact_previsao`, e as vistas `vw_avaliacao_modelo` e `vw_comparacao_modelos` (esta sobre `ml.comparacao_atributo`), que o Metabase lê.
 
-#figure(image("../figuras/fig7_1_fluxo_analitico.png", width: 100%), caption: legenda(sep: [. ])[Fluxo analítico][As quatro etapas de `src/main_analise.py` escrevem no esquema `dw` (publicado e lido pelo Metabase) e no esquema `ml` (trabalho, fora do Metabase). As duas experiências isoladas só escrevem em `ml`. Os micro-lotes repetem o ETL e as etapas numa base de demonstração (#ref(<sec-7-microlotes>)).]) <fig-7-1>
+#figure(image("../figuras/fig7_1_fluxo_analitico.png", width: 100%), caption: legenda(sep: [. ])[Fluxo analítico][As quatro etapas de `src/main_analise.py` escrevem no esquema `dw` (publicado e lido pelo Metabase) e no esquema `ml` (trabalho; o Metabase só lê `ml.comparacao_atributo`, pela vista `dw.vw_comparacao_modelos`). As duas experiências isoladas só escrevem em `ml`. Os micro-lotes repetem o ETL e as etapas numa base de demonstração (#ref(<sec-7-microlotes>)).]) <fig-7-1>
 
 A análise é orquestrada por `src/main_analise.py`, com as etapas `tendencias`, `deteccao`, `sensibilidade` e `previsao`. Segue o mesmo padrão de controlo do ETL:
 
@@ -161,7 +161,7 @@ O objetivo é identificar, aos #strong[14 dias de vida] de um produto, os que v�
 - #strong[O sMAPE e o RMSE seguem a WAPE:] o M2 é o melhor nas cinco métricas. A exceção é o par M0 e M1, que o RMSE inverte (274,1 contra 270,9): o Google Trends reduz o erro típico, mas aumenta alguns erros grandes.
 - Todos os modelos superam o ingénuo da categoria.
 
-Face à análise exploratória, o M0 perdeu (WAPE 0,449 → 0,490), sobretudo por já não usar o preço, e o M2 ficou próximo (0,396 → 0,426), com a precisão no top-10% até a subir (0,47 → 0,51). Mudaram a data de lançamento, o universo de produtos e a disponibilidade do Google Trends (só semanas terminadas), mas a conclusão manteve-se.
+Face à análise exploratória, o M0 perdeu (WAPE 0,449 → 0,482 na versão de 31/10/2026, 0,490 depois da correção H-02), sobretudo por já não usar o preço, e o M2 ficou próximo (0,396 → 0,426), com a precisão no top-10% até a subir (0,47 → 0,51). Mudaram a data de lançamento, o universo de produtos e a disponibilidade do Google Trends (só semanas terminadas), mas a conclusão manteve-se.
 
 === Correções da auditoria final (P-04 e P-05)
 A auditoria final (10/12/2026) encontrou duas fontes de otimismo nos modelos por produto. As correções e as #strong[regras de leitura] foram registadas em `docs/ideias.md` (P-04 a P-07) #strong[antes] de qualquer reexecução, e a data do commit serve de prova. Assim, a conclusão a escrever ficou decidida antes de se verem os números. Correram duas execuções: uma só com a correção do Google Trends, para isolar o seu efeito, e a final, com todas (#ref(<tab-7-correcoes>)).
@@ -262,7 +262,7 @@ Não há desfasamento face à definição. A diferença está só na leitura: «
 
 - #strong[Regressões:] treino em janela expansiva, reajustado no início de cada mês, só com pares origem-alvo cujo alvo já terminou. Os sinais são os da semana #emph[t] − 7, padronizados com o desvio-padrão das origens anteriores a 2019.
 - #strong[Modelos com Google Trends:] não fazem previsão quando não há índice na origem (depois de 2019-12-16); o valor em falta não é imputado. Como o sinal é padronizado por termo, a correção da escala do Google Trends não muda nenhuma destas previsões (#ref(<sec-7-4>)).
-- #strong[ETS:] só se aplica quando as últimas 104 semanas observadas são contíguas, o que acontece em cerca de metade das linhas de categoria e cor e em 30% das de tecido.
+- #strong[ETS:] só se aplica quando as últimas 104 semanas observadas são contíguas, o que acontece em cerca de metade das linhas de categoria, em quase todas as de cor (≈96%) e em cerca de 30% das de tecido.
 
 As previsões ficam em `dw.fact_previsao` ao nível atributo (`produto_key = −2`). É o mesmo facto das previsões por produto, mas os dois níveis nunca aparecem na mesma consulta (C3).
 
@@ -294,8 +294,8 @@ A comparação válida é #strong[emparelhada]: cada modelo é comparado com o s
 
 + #strong[O momentum dos talões melhora o sazonal ingénuo a 1 semana] nos três tipos (categoria +12%, cor +6%, tecido +5%; no tecido o intervalo toca o 0). Na categoria, o ganho mantém-se, menor, a 4 e 8 semanas; na cor e no tecido desaparece a 4 semanas.
 + #strong[A aceleração acrescenta pouco] ao momentum (no máximo 0,6 pontos), dentro do ruído.
-+ #strong[O ETS é pior a 4 e 8 semanas em todos os tipos.] A 1 semana a estimativa é positiva, mas os intervalos incluem o 0 e o modelo só se aplica a parte dos termos.
-+ #strong[O sazonal ingénuo com constante nunca melhora o puro:] a constante estimada no passado não se transfere para o ano seguinte.
++ #strong[O ETS não melhora o sazonal ingénuo a 4 e 8 semanas:] as estimativas são negativas em todos os tipos, mas os intervalos incluem o 0. A 1 semana, a estimativa é positiva, também com os intervalos a incluir o 0, e o modelo só se aplica a parte dos termos.
++ #strong[O sazonal ingénuo com constante não melhora o puro de forma clara:] é pior em 8 das 9 combinações, e na restante (categoria, 8 semanas) o ganho é +0,001, com o IC a incluir 0. A constante estimada no passado não se transfere para o ano seguinte.
 + #strong[O Google Trends piora o sazonal ingénuo] (#ref(<sec-7-6>)), e o sinal das reviews também (#ref(<sec-7-reviews>)).
 + #strong[O erro relativo cresce com o horizonte.] A 8 semanas, fora da categoria, nenhum modelo supera de forma clara o sazonal ingénuo.
 
@@ -512,7 +512,7 @@ Um alerta (|#emph[z]| ≥ 3) na semana #emph[s] é #strong[persistente] se a mé
 - #strong[As quedas persistem mais do que as subidas] (72% contra 47%).
 - #strong[Nas cores, as subidas quase não persistem] (#emph[lift] 1,2; 2 de 13), o que pede cautela ao usá-las.
 
-#strong[Ressalvas.] As medidas desta secção não têm intervalos de confiança: a antecedência vem de médias dos 4 cortes de 2019, e as diferenças entre modelos com IC estão na #ref(<sec-7-robustez>). A persistência usa todas as semanas com #emph[z]-score (de meados de 2018 a fevereiro de 2020), e um episódio que dura várias semanas gera alertas em semanas seguidas, que não são independentes. Um alerta persistente não prova efeito no negócio. Por fim, o top-10% de cada corte define-se dentro da coorte, como na precisão de ordenação: a antecedência é uma comparação entre ordenações, não uma regra pronta a usar.
+#strong[Ressalvas.] As medidas desta secção não têm intervalos de confiança: a antecedência vem de médias dos 4 cortes de 2019, e as diferenças entre modelos com IC estão na #ref(<sec-7-robustez>). Em #emph[k] = 11 e 12, a regra fica a 0,00004 do M2, menos do que um produto num corte: pelo critério estrito (o menor #emph[k] com precisão igual ou superior à do modelo), a antecedência é de 14 dias, mas na prática o M2 vale 11 a 14 dias de vendas. A persistência usa todas as semanas com #emph[z]-score (de meados de 2018 a fevereiro de 2020), e um episódio que dura várias semanas gera alertas em semanas seguidas, que não são independentes. Um alerta persistente não prova efeito no negócio. Por fim, o top-10% de cada corte define-se dentro da coorte, como na precisão de ordenação: a antecedência é uma comparação entre ordenações, não uma regra pronta a usar.
 
 == Robustez da deteção: cortes de 2018 e referências simples
 <sec-7-robustez>
@@ -575,7 +575,7 @@ Pela regra da P-06, cada hipótese é «confirmada», «não confirmada com sign
 
 === Leitura
 - #strong[O ganho dos talões sobre o modelo base é robusto.] Repete-se em 2018, com o IC a excluir 0 nas três métricas (WAPE, Spearman e top-10%), e em 2019.
-- #strong[No top-10%, a vantagem sobre a regra sem modelo não é robusta.] Em 2018, ordenar pelos talões D1–14 põe mais produtos no top-10% real do que o M2, nos 4 cortes. Em 2019, o M2 fica à frente, sem significância (+0,059 \[−0,022; +0,143\]).
+- #strong[No top-10%, a vantagem sobre a regra sem modelo não é robusta.] Em 2018, ordenar pelos talões D1–14 põe mais produtos no top-10% real do que o M2 em 3 dos 4 cortes e empata no de janeiro; o M2 não fica à frente em nenhum. Em 2019, o M2 fica à frente, sem significância (+0,059 \[−0,022; +0,143\]).
 - #strong[O M2 ordena melhor o sortido todo e prevê melhor a quantidade.] No Spearman, bate a regra nos dois anos com o IC a excluir 0 (2018: +0,067 \[+0,032; +0,091\]; 2019: +0,089 \[+0,041; +0,147\]). Na WAPE, bate a log-linear com os mesmos talões.
 - #strong[O Google Trends continua sem ganho claro.] Em 2018, o M1 − M0 na WAPE dá −0,007 \[−0,023; +0,010\], e o M3 − M2 dá −0,013 \[−0,027; +0,000\], com o IC a tocar o 0.
 - #strong[Consequência para a ZAZA.] A antecedência de 14 dias (#ref(<sec-7-antecedencia>)) é um resultado dos cortes de 2019. O valor do M2 está na quantidade prevista e na ordenação de todo o sortido, que servem o planeamento e a reposição. Para escolher só os 10% de topo, uma regra simples sobre os talões D1–14 é uma alternativa à altura, e mais fácil de explicar.
@@ -604,7 +604,7 @@ As variantes foram avaliadas com as mesmas regras e nas mesmas linhas que os out
     [Deteção precoce (2019)], [M3 vs M2], [pior em média nas três métricas; nenhuma diferença com o IC a excluir 0],
     [Deteção precoce (2018)], [M1 vs M0; M3 vs M2], [WAPE −0,007 \[−0,023; +0,010\] e −0,013 \[−0,027; +0,000\]: sem ganho claro],
     [Previsão por atributo], [Google Trends vs sazonal ingénuo], [pior em 8 dos 9 casos; em 7, o IC exclui o 0],
-    [Previsão por atributo], [momentum + Google Trends vs momentum], [ganho máximo de 0,001; piora a cor a 4 e 8 semanas],
+    [Previsão por atributo], [momentum + Google Trends vs momentum], [pior em 8 das 9 combinações; único ganho de +0,0004 (tecido, 4 semanas); na cor perde nos três horizontes (−0,015, −0,029 e −0,022)],
   )]
 
 ] <tab-7-16>
@@ -656,7 +656,7 @@ O índice mantém-se no sistema #strong[só como informação descritiva]: o das
 ] <tab-7-reviews>
 #strong[Conclusão: as reviews não melhoram a previsão.]
 
-- Pela regra registada, juntar o sinal ao momentum melhora o MAE em #strong[0 das 9] combinações: o ganho desce em todas, entre 0,003 e 0,027.
+- Pela regra registada, juntar o sinal ao momentum melhora o MAE em #strong[0 das 9] combinações: o ganho desce em todas, entre 0,002 e 0,027.
 - Sozinho, o sinal é pior do que o sazonal ingénuo nas 9 combinações, com o intervalo todo abaixo de 0 em 8.
 - A versão anterior, sem a correção do filtro (09/11/2026), dava a mesma conclusão: 9 de 9 piores, entre 0,002 e 0,024.
 
@@ -773,7 +773,7 @@ As Figuras #ref(<fig-7-3>, supplement: none) a #ref(<fig-7-9>, supplement: none)
 
 #strong[Como foram obtidas.] Cada dashboard foi aberto no Microsoft Edge sem janela, com 1~560 px de largura e a altura do dashboard, e gravado numa só imagem depois de terminadas as consultas, à escala 1:1 e em JPEG. O script `docs/relatorio/figuras/capturar_dashboards.mjs` faz isto pelo protocolo DevTools, sem dependências, e inicia sessão com a conta de administração do `.env`. Força o tema claro, porque o Metabase segue o tema do sistema. Não foi alterado nenhum valor.
 
-#strong[Uma limitação de apresentação e uma correção.] O gráfico de intensidade e Google Trends do dashboard 5 usa dois eixos verticais, porque as duas séries têm escalas diferentes (unidades por par e índice de 0 a 100); o título indica-o. As capturas mostraram também um defeito, entretanto corrigido. No Metabase 0.58, as barras horizontais juntam em «Outros» as linhas que não cabem na altura do cartão, mesmo com a opção que desliga esse agrupamento (a correção do achado B4 da auditoria inicial). No dashboard 4, a barra «Outros (2)» somava os ganhos de dois modelos. As listas longas dos dashboards 2, 3 e 4 passaram a barras verticais, e um teste verifica que só as listas curtas (até 13 linhas) usam barras horizontais.
+#strong[Uma limitação de apresentação e uma correção.] O gráfico de intensidade e Google Trends do dashboard 5 usa dois eixos verticais, porque as duas séries têm escalas diferentes (unidades por par e índice de 0 a 100); o título indica-o. As capturas mostraram também um defeito, entretanto corrigido. No Metabase 0.58, as barras horizontais juntam em «Outros» as linhas que não cabem na altura do cartão, mesmo com a opção que desliga esse agrupamento (a correção do achado B4 da auditoria da Fase 8). No dashboard 4, a barra «Outros (2)» somava os ganhos de dois modelos. As listas longas dos dashboards 2, 3 e 4 passaram a barras verticais, e um teste verifica que só as listas curtas (até 13 linhas) usam barras horizontais.
 
 === Verificação
 - Na execução final de 2026-12-10, os 47 cartões executaram no Metabase do grupo e todos devolveram dados, e o `verificar_fase7` passou 13/13 verificações, incluindo a de que cada uma das 7 contas de perfil só vê os seus dashboards.
@@ -793,7 +793,7 @@ As Figuras #ref(<fig-7-3>, supplement: none) a #ref(<fig-7-9>, supplement: none)
 - #strong[resumo de cada lote:] os watermarks antes e depois, as linhas e a duração de cada passo (`ctl.execucao`) e os alertas novos;
 - #strong[sem reviews:] a análise não as usa, e o MongoDB fica desligado para poupar memória.
 
-#figure(kind: table, caption: legenda[Tempos dos micro-lotes com o código final][(2026-12-10; Windows 11, 31,6 GB de RAM, Docker Desktop; `docs/fase10_microlotes.md`, §4.1)])[
+#figure(kind: table, caption: legenda[Tempos dos micro-lotes com o código final][(2026-12-10; Windows 11, 31,6 GB de RAM, Docker Desktop; `docs/fase10_microlotes.md`, §4.1). O total é o tempo de relógio do lote e inclui cerca de 15 s fora dos passos registados em `ctl.execucao` (arranque dos processos e intervalos entre passos).])[
 
 #align(center)[#table(
     columns: 5,
@@ -813,10 +813,10 @@ As Figuras #ref(<fig-7-3>, supplement: none) a #ref(<fig-7-9>, supplement: none)
   )]
 
 ] <tab-7-microlotes>
-- #strong[O ETL de uma semana demora 13 a 14 s.] Lê 62 a 67 mil linhas nas fontes de factos, mais as 5~706 das dimensões, relidas em cada lote.
+- #strong[O ETL de uma semana demora 13 a 14 s nos passos registados.] Lê 62 a 67 mil linhas nas fontes de factos, mais as 5~706 das dimensões, relidas em cada lote.
 - #strong[A análise é a parte cara.] Um lote com as tendências demora cerca de 52 s; com a deteção, cerca de 4 min. A análise recalcula sobre todo o histórico, porque não é incremental. A sensibilidade e a previsão ficam para o fim da semana, fora dos micro-lotes.
 - #strong[A deteção ficou mais lenta] do que a 2026-11-10 (178 s contra 117 s): a H-02 ajusta cada modelo mais 5 vezes por corte.
-- #strong[Uma prova anti-fuga independente.] Na semana de 2019-10-28, 71 produtos chegam ao dia 14 e 14 ficam em alerta do M2. A base de demonstração só tem dados até essa semana, mas deu as mesmas 71 previsões do DW principal, que tem dados até 2020-02-24 (diferença máxima 0). Se o modelo usasse o futuro, as previsões seriam diferentes. Os alertas por atributo dessa semana são #emph[miniskirt] e #emph[frise] (queda) e #emph[satin cotton] (subida).
+- #strong[Uma prova anti-fuga independente.] Na semana de 2019-10-28, 71 produtos chegam ao dia 14 e 14 ficam em alerta do M2. A base de demonstração só tem dados até essa semana, mas deu as mesmas 71 previsões do DW principal, que tem dados até 2020-02-24 (diferença máxima 0). Se o modelo usasse o futuro, as previsões seriam diferentes. No lote de 2019-10-28, os alertas por atributo, que são os da última semana terminada (2019-10-21), são #emph[miniskirt] e #emph[frise] (queda) e #emph[satin cotton] (subida).
 - #strong[Variabilidade.] A 2026-11-10, a mesma preparação demorou 1~661 s, contra 528 s agora. As medições são de uma só máquina, e o estado da máquina pesa.
 
 #strong[Demonstração.] O dashboard «Micro-lotes» (#ref(<tab-7-18>)) fica numa coleção só do administrador e lê a base de demonstração com 8 cartões, todos com consultas que já existiam nos dashboards 1, 2 e 6 (provisionado em 111 s a 2026-12-10). Na apresentação, os lotes anteriores correm antes; ao vivo corre um lote, e o dashboard é atualizado a seguir. Para repetir a demonstração, guarda-se um instantâneo da base depois do lote de 2019-10-28 (3 s, 1~570 MB), que se repõe em 9 s.

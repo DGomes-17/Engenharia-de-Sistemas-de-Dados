@@ -330,7 +330,7 @@ Ganho de MAE face ao sazonal ingénuo puro, origens de 2019, IC 95% (positivo = 
 | | `A_REV` | −0,031 [−0,054; −0,011] | −0,045 [−0,073; −0,022] | −0,032 [−0,051; −0,014] |
 
 **Leitura pela regra registada:** juntar o sinal ao momentum melhora o MAE em **0 das 9** combinações (piora entre
-0,003 e 0,027), por isso a conclusão da §10 mantém-se. Sozinho, o sinal continua pior do que o sazonal ingénuo nas 9,
+0,002 e 0,027), por isso a conclusão da §10 mantém-se. Sozinho, o sinal continua pior do que o sazonal ingénuo nas 9,
 com o intervalo todo abaixo de 0 em 8. O `A_MOMENTUM` e o `A_MOMENTUM_AMOSTRA_REV` não mudam, porque não usam as
 reviews. A precisão de 96 % da §9.2 mede os falsos positivos e não foi refeita.
 

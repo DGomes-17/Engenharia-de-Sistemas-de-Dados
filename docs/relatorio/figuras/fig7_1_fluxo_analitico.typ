@@ -102,7 +102,7 @@
     #nome("papel metabase_leitura: SELECT só em 15 objetos do esquema dw") \ \
     #nome("uma coleção e um grupo por perfil (D-12)")])
   caixa(xd, r5.at(0), wd, r6.at(0) + r6.at(1) - r5.at(0), cor: (fundo: white, traco: luma(120)), tracejado: true,
-    nota("O esquema ml fica fora do Metabase: os resultados das tabelas ml e das experiências estão no relatório."))
+    nota("O Metabase não lê o esquema ml diretamente: os IC de ml.comparacao_atributo chegam-lhe pela vista dw.vw_comparacao_modelos (dashboard 4). As outras tabelas ml e as experiências estão só no relatório."))
 
   // ---------------------------------------------------------------- faixas
   caixa(0cm, 9.55cm, 15cm, 0.66cm, cor: (fundo: rgb("fbf7ee"), traco: cor-fonte.traco),

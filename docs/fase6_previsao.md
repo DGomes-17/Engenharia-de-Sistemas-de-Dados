@@ -91,7 +91,7 @@ Detalhes:
   - sem índice GT na origem (depois de 2019-12-16), os modelos com GT **não fazem previsão** (não se imputa).
 - **ETS:**
   - só se aplica a um termo numa origem se as últimas ≥ 104 semanas observadas forem contíguas;
-  - aplica-se a cerca de metade das linhas de categoria e cor e a 30% das de tecido;
+  - aplica-se a cerca de metade das linhas de categoria, a quase todas as de cor (≈96%) e a cerca de 30% das de tecido;
   - reajustado em cada origem (`corte = origem`), com inicialização `estimated` (predefinição do statsmodels).
 
 ### 4.4 Métricas
@@ -171,7 +171,7 @@ Os valores absolutos (MAE, MASE, WAPE e viés de todos os modelos) estão em `ml
 2. **A aceleração** acrescenta pouco (≤ 0,6 pontos), dentro do ruído.
 3. **Resultados negativos** (registados e não escondidos):
    - O **Google Trends sozinho** é **pior** do que o sazonal ingénuo em 8 dos 9 casos; em 7 deles o IC exclui o 0.
-   - Juntar o GT ao momentum **não melhora** de forma relevante (no máximo +0,001, no tecido a 4 semanas) e piora a cor a 4 e 8 semanas.
+   - Juntar o GT ao momentum **não melhora** de forma relevante (pior em 8 das 9 combinações; único ganho de +0,0004, no tecido a 4 semanas) e na cor perde nos três horizontes (−0,015, −0,029 e −0,022).
    - O **ETS** é **pior** a 4 e 8 semanas em todos os tipos (−4% a −22%). A 1 semana o ganho estimado é positivo, mas os IC incluem o 0 e só existe para o subconjunto de termos com 2 anos contíguos.
    - **B0 + constante** é sempre igual ou pior do que o B0 puro: a constante estimada no passado não se transfere para o ano seguinte.
 4. **Horizonte:** o erro relativo aumenta com *h* para todos os modelos com sinais recentes. A 8 semanas, nenhum modelo bate de forma clara o sazonal ingénuo fora da categoria.

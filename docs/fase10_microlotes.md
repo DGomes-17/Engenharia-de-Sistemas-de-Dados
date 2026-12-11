@@ -110,9 +110,9 @@ A mesma sequência, com as correções da auditoria final (`--preparar --inicio 
 | **Total** | **528 s** | **52,6 s** | **52,2 s** | **231,9 s** |
 
 Leitura:
-- **O ETL de uma semana demorou 13 a 14 s**, e um lote com as tendências cerca de 52 s: menos de metade de 2026-11-10, com as mesmas linhas.
+- **O ETL de uma semana demorou 13 a 14 s nos passos registados** (o total do lote inclui ainda cerca de 15 s fora dos passos: arranque e intervalos), e um lote com as tendências cerca de 52 s: menos de metade de 2026-11-10, com as mesmas linhas.
 - **A deteção ficou mais lenta** (178 s, contra 117 s): a H-02 ajusta cada modelo mais 5 vezes por corte, para a codificação e o limiar fora da dobra.
-- **A prova anti-fuga repete-se com o código final:** na semana de 2019-10-28, 71 produtos chegam ao dia 14 e 14 ficam em alerta do M2, e as 71 previsões são iguais às do DW principal. Os alertas por atributo dessa semana são *miniskirt* (queda), *frise* (queda) e *satin cotton* (subida).
+- **A prova anti-fuga repete-se com o código final:** na semana de 2019-10-28, 71 produtos chegam ao dia 14 e 14 ficam em alerta do M2, e as 71 previsões são iguais às do DW principal. No lote de 2019-10-28, os alertas por atributo, que são os da última semana terminada (2019-10-21), são *miniskirt* (queda), *frise* (queda) e *satin cotton* (subida).
 - **Variabilidade:** as duas medições são de uma só máquina, com cargas diferentes; a diferença na preparação (1 661 s contra 528 s) mostra quanto o estado da máquina pesa.
 
 ## 5. Testes
