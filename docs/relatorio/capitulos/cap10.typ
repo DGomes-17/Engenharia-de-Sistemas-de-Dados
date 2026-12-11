@@ -1,74 +1,94 @@
 // Gerado uma vez por src/utils/relatorio_conversao.py a partir de docs/relatorio/cap10_conclusao.md (ADR-0022).
 // A partir da conversão, a fonte é este ficheiro: edita-se aqui, não no Markdown.
+// Reescrito a 11/12/2026 para o sistema entregue e a execução final de 10/12/2026 (REL2-01, REL2-05, REL2-21, MB-02, RAST-01).
 #import "../zaza.typ": *
 
 = Conclusão
 <cap-10>
 #heading(level: 2, numbering: none)[Objetivo e sistema construído]
-Este trabalho teve como objetivo conceber, implementar e avaliar um sistema de dados que integrasse fontes heterogéneas da Nuna Lie e uma fonte externa, para apoiar a deteção precoce de tendências e a previsão da procura, com resultados verificáveis e limitações declaradas. O caso é académico e assenta no conjunto de dados público Visuelle 2.0. A empresa não foi contactada e o sistema não foi validado por ela.
+Este trabalho teve como objetivo conceber, implementar e avaliar um sistema de dados para a deteção precoce de tendências e a previsão da procura na ZAZA, uma retalhista de moda rápida idealizada, com resultados verificáveis e limitações declaradas. A ZAZA usa os dados reais da cadeia italiana Nuna Lie, do conjunto público Visuelle 2.0 (Skenderi et al., 2022). A Nuna Lie não foi contactada, e o sistema não foi validado por utilizadores reais.
 
-O sistema construído tem quatro partes:
+O sistema entregue corre num só computador, em quatro serviços Docker Compose (PostgreSQL de origem, PostgreSQL do DW, MongoDB e Metabase), e tem cinco partes:
 
-- uma base de origem que simula o sistema operacional, povoada a partir dos ficheiros originais sem os alterar;
-- um #emph[data warehouse] dimensional em camadas, alimentado por um processo de integração com carga incremental simulada, regras de qualidade e quarentena;
+- uma base de origem que simula o sistema operacional da ZAZA, povoada a partir dos ficheiros originais sem os alterar;
+- uma base documental MongoDB com 1~276~674 reviews da Amazon, a fonte semiestruturada (Fase 9);
+- um #emph[data warehouse] em estrela, organizado em camadas, alimentado por um ETL incremental com regras de qualidade, quarentena e regras contra a fuga de informação, que integra também o Google Trends e as reviews, estas ligadas aos produtos só por atributo;
 - uma camada analítica com indicadores de tendência, deteção de situações extraordinárias, deteção precoce por produto e previsão por atributo;
-- sete dashboards no Metabase, um por requisito de suporte à decisão, com acesso só de leitura por perfil e avisos de validade junto dos resultados.
+- sete dashboards no Metabase, um por requisito de suporte à decisão, só de leitura e com uma conta por perfil, e um oitavo para os micro-lotes semanais, que emulam a velocidade numa base de demonstração separada (Fase 10).
 
-O Google Trends foi integrado como fonte de natureza distinta pela origem, pelo canal, pelo grão e pela semântica.
+Dos 35 requisitos do #ref(<cap-4>), 30 estão implementados, 2 estão parciais (RC8 e RM9) e 3 ficam como propostas para produção (RO7, RM7 e RM8). A página «Conformidade com o enunciado», a seguir ao Abstract, liga cada exigência do enunciado à secção onde é tratada.
 
 #heading(level: 2, numbering: none)[Resultados da engenharia de dados]
-O resultado mais sólido do trabalho é a fiabilidade da cadeia de dados:
+O resultado mais sólido do trabalho continua a ser a fiabilidade da cadeia de dados:
 
-- os dados foram reconciliados dos ficheiros até ao #emph[data warehouse], e as únicas diferenças são as explicadas pela quarentena;
+- os dados foram reconciliados dos ficheiros até ao #emph[data warehouse], e as únicas diferenças são as explicadas pela quarentena, com 13 regras de qualidade (Q01--Q13);
 - os indicadores e as métricas foram recalculados de forma independente, com os mesmos resultados;
-- as regras contra a fuga de informação foram testadas com dados reais;
-- as cargas são idempotentes nos dados de negócio, atómicas por fonte e retomáveis após uma falha.
+- as regras contra a fuga de informação foram testadas com dados reais. Uma fuga escapou a esses testes, na escala do Google Trends: a auditoria final encontrou-a, corrigiu-a e mediu o seu efeito (#ref(<sec-9-fuga-gt>));
+- as cargas são idempotentes nos dados de negócio, atómicas por fonte e retomáveis após uma falha, também na passagem das reviews do MongoDB para o DW;
+- na execução final de 10/12/2026, os verificadores só de leitura deram 30/30, 18/18, 13/13, 13/13 e 14/14 (Fases 4, 5, 6, 7 e 9). A bateria de testes automáticos está no #ref(<cap-8>).
 
-A cadeia de dados e análise foi reproduzida de raiz, a partir de bases vazias e com a versão final do código, e deu resultados de negócio iguais aos do #emph[data warehouse] de referência do ambiente de desenvolvimento. O Metabase não foi recriado num ambiente isolado. Por isso, a reprodução do sistema completo, incluindo a interface, fica por demonstrar.
+A cadeia de dados e análise foi reproduzida a partir de bases vazias a 31/10/2026. A 07--08/11/2026, o sistema completo de então, incluindo o Metabase e os dashboards, foi recriado a partir dos scripts, num clone limpo e numa stack Docker Compose isolada. Por isso, o requisito RM1 está implementado (#ref(<sec-8-6>)). Ficam dois limites: as duas reproduções foram feitas pelo próprio projeto, e foram anteriores à entrada do MongoDB e dos micro-lotes. A reexecução de 10/12/2026, com as correções da auditoria final, usou os mesmos scripts sobre o DW principal.
+
+Os micro-lotes processam uma semana de negócio em cerca de 52 s com as tendências e em 232 s com a deteção precoce, sem tocar no DW principal (#ref(<sec-7-microlotes>)). É velocidade emulada, não um fluxo contínuo. Para as decisões de reposição da ZAZA, que são semanais, esta latência chega.
 
 #heading(level: 2, numbering: none)[Resultados da análise]
-#strong[Resultado positivo principal:] as compras dos clientes fidelizados nos primeiros 14 dias de vida de um produto melhoram de forma consistente a deteção dos produtos com procura forte. Também o momentum recente dessas compras melhorou a previsão por atributo a uma semana.
+#strong[Resultado positivo principal:] as compras dos clientes fidelizados nos primeiros 14 dias de vida de um produto melhoram a deteção dos produtos com procura forte. O modelo com os talões (M2) melhora o modelo só com informação de lançamento (M0) nos 4 cortes de 2019: a WAPE desce de 0,490 para 0,426, e o intervalo de confiança de 95% da diferença exclui o 0 (−0,064 \[−0,097; −0,041\]). Nos 4 cortes de 2018, a vantagem repetiu-se nas três métricas (WAPE −0,075 \[−0,102; −0,046\]), o que confirma a hipótese H1 (#ref(<sec-7-robustez>)).
 
-#strong[Resultados negativos:]
+Também o #emph[momentum] recente dos talões melhorou a previsão por atributo a uma semana, face ao sazonal ingénuo (categoria +12%, cor +6% e tecido +5%, com o intervalo do tecido a tocar o 0). O indicador de anomalia reagiu a uma rutura real: em março de 2020, sinalizou queda anómala em 8 de 8 cores.
 
-- o Google Trends não demonstrou utilidade preditiva, nem na deteção nem na previsão, e ficou no sistema só como informação descritiva;
-- o ETS foi pior do que a referência sazonal a 4 e 8 semanas em todos os tipos de atributo. A esses horizontes, o momentum só manteve ganhos na categoria, em 2019; na cor e no tecido, o ganho desapareceu;
-- os alertas operacionais, embora muito acima do acaso, sinalizaram mais produtos do que o previsto e acertaram em pouco mais de um terço dos casos.
+#strong[Resultados negativos,] apresentados com o mesmo destaque:
 
-O indicador de anomalia reagiu a uma rutura real, a queda de procura de março de 2020.
+- #strong[Google Trends:] sem ganho consistente (P-04). No produto, o modelo com Google Trends só bate o M0 numa de três métricas; na previsão por atributo, piorou o sazonal ingénuo em 8 de 9 casos. Fica como informação descritiva (#ref(<sec-7-6>)).
+- #strong[Reviews da Amazon:] não melhoraram a previsão em nenhuma das 9 combinações de tipo de atributo e horizonte, mesmo depois de corrigidos os falsos negativos do filtro (P-07). Ficam no DW como informação descritiva (#ref(<sec-7-reviews>)).
+- #strong[Regra sem modelo:] nos cortes de 2018, ordenar os produtos só pelos talões dos primeiros 14 dias pôs mais produtos no top-10% real do que o M2 (0,506 contra 0,456). A hipótese H2 foi refutada. O M2 mantém a vantagem a ordenar o sortido todo, mas, para escolher só os 10% de topo, uma regra simples faz quase o mesmo.
+- #strong[Alertas operacionais:] acertam em 33,1% dos casos, contra 10% ao acaso, e marcaram entre 11,5% e 30% dos produtos de cada corte, em vez de 10%, porque o limiar não está calibrado para mudanças de nível.
+- #strong[Horizontes longos:] o ETS foi pior do que o sazonal ingénuo a 4 e 8 semanas, e a previsão a 8 semanas não acrescenta valor claro fora da categoria.
 
 #heading(level: 2, numbering: none)[Validade da avaliação]
-Estes resultados têm um limite que condiciona a sua leitura. Os sinais, a janela de observação e os modelos foram escolhidos na análise exploratória com as mesmas origens de 2019 usadas na avaliação. Os ganhos medidos em 2019 não são, por isso, uma validação independente. No único período posterior disponível, curto e atípico, o momentum foi pior do que a referência sazonal.
+Os sinais, a janela de observação e os modelos foram escolhidos na análise exploratória com as mesmas origens de 2019 usadas na avaliação. Os ganhos medidos em 2019 #strong[não são], por isso, uma validação independente.
 
-O trabalho mostra que os dados recentes de compras contêm informação útil sobre a procura de curto prazo. Não demonstra que essa vantagem se mantém em dados novos.
+Os 4 cortes de 2018 são uma #strong[validação independente parcial]. A experiência foi registada antes de correr (P-06), e esses cortes nunca serviram para escolher o desenho. Mas são coortes anteriores do mesmo retalhista: testam se a escolha se transfere para outras coortes, não se se mantém no futuro. A resposta foi dividida (H1 confirmada, H2 refutada). No único período posterior disponível, curto e atípico, o #emph[momentum] foi pior do que o sazonal ingénuo.
+
+As correções da auditoria final, à codificação e ao limiar dentro da amostra (H-02) e à escala do Google Trends, pioraram as métricas da deteção: a WAPE do M2 passou de 0,412 para 0,426, e a precisão dos alertas de 37,5% para 33,1%. Os números deste relatório são os corrigidos.
 
 Os dados também limitam o alcance das conclusões:
 
-- os talões cobrem só clientes fidelizados;
+- os talões cobrem só os clientes fidelizados;
 - o relatório de vendas é um subconjunto selecionado;
-- não há preços absolutos nem custos.
+- não há preços absolutos nem custos;
+- as reviews são de outro mercado e ligam-se aos produtos só por atributo.
 
 Os ganhos medidos são de exatidão estatística. Não foram demonstrados benefícios operacionais nem financeiros.
+
+A conclusão é esta: #strong[os talões recentes têm informação útil sobre a procura de curto prazo, e a vantagem do M2 sobre o M0 repete-se noutras coortes; mas o sistema não demonstra que essa vantagem se mantém em dados novos, e para escolher só os 10% de topo uma regra simples faz quase o mesmo.]
 
 #heading(level: 2, numbering: none)[Contributos]
 Os contributos concretos do trabalho são:
 
-+ #strong[Um sistema de dados funcional e reprodutível] na cadeia de dados e análise, com testes de aceitação por fase, documentação das decisões e evidência verificável.
++ #strong[Um sistema de dados funcional e reprodutível,] com quatro serviços, fontes estruturadas e semiestruturadas, testes de aceitação por fase, decisões registadas em 22 ADR e evidência verificável.
 + #strong[Uma separação explícita entre fontes e níveis de análise:] talões e relatório de vendas nunca são somados, e as previsões por produto e por atributo nunca são misturadas.
-+ #strong[Uma avaliação que declara a sua própria validade.] Usa comparação emparelhada com intervalos de confiança e reporta os resultados negativos com o mesmo destaque que os positivos. Distingue três coisas:
++ #strong[Uma avaliação que declara a sua própria validade.] Usa comparação emparelhada com intervalos de confiança, regista as regras de leitura antes de correr (P-04 a P-07) e reporta os resultados negativos com o mesmo destaque que os positivos. Distingue três coisas:
   - os resultados exploratórios, que orientaram o desenho;
-  - as verificações técnicas, como a reconciliação, o recálculo independente e os testes anti-fuga, que confirmam que o sistema calcula o que diz calcular;
-  - a validação preditiva independente, que não foi possível fazer com os dados disponíveis.
-+ #strong[Um resultado negativo documentado] sobre o valor do Google Trends neste contexto, que evita assumir como sinal o que não o demonstrou ser.
+  - as verificações técnicas, como a reconciliação, o recálculo independente e os testes contra a fuga de informação, que confirmam que o sistema calcula o que diz calcular;
+  - a validação preditiva independente, feita só em parte, com os cortes de 2018.
++ #strong[Resultados negativos documentados] sobre o Google Trends, as reviews e a vantagem do modelo sobre uma regra simples, que evitam assumir como sinal o que não o demonstrou ser.
 
-#heading(level: 2, numbering: none)[Perspetivas futuras]
-O passo mais importante é validar os modelos em dados não usados na sua conceção. Só essa validação permitirá dizer se a vantagem observada em 2019 é real. Seguem-se a recriação do Metabase num ambiente isolado, para completar a reprodução do sistema, e as funções de operação que um sistema em produção exigiria: agendamento, monitorização dos modelos e cópias de segurança.
+#heading(level: 2, numbering: none)[O que falta para produção]
+O passo mais importante é validar os modelos em dados novos, não usados na sua conceção. Só essa validação permitirá dizer se a vantagem do M2 se mantém fora das coortes estudadas. Com ela, o limiar dos alertas deve ser recalibrado quando o nível das vendas muda, e comparado sempre com a regra sem modelo.
+
+Seguem-se as funções de operação que o protótipo não tem (#ref(<sec-9-3>)):
+
+- agendamento das cargas e das análises, com notificação de falhas (RO7);
+- monitorização do desempenho dos modelos e retreino decidido por regra (RM7);
+- cópias de segurança e metadados do Metabase num servidor próprio (RM8);
+- registo de versões de todos os modelos, e não só do M2 operacional (RM9);
+- reprodução do sistema noutra máquina, por outra pessoa;
+- ligação às fontes reais, por CDC ou extração incremental, em vez de ficheiros históricos, e opiniões dos clientes da própria loja online, ligadas ao produto. Um fluxo contínuo só se justifica se a latência semanal deixar de chegar.
 
 Uma eventual adoção pela empresa dependeria ainda de condições que este trabalho identifica, mas não pode cumprir:
 
-- avaliação jurídica e medidas de proteção de dados;
-- ligação aos sistemas reais;
+- avaliação jurídica e medidas de proteção de dados, que são condição prévia (RC8; proposta de retenção P-03);
 - validação com os utilizadores;
-- medição do efeito do sistema nas decisões de reposição.
+- medição do efeito do sistema nas decisões de reposição, com custos e margens.
 
 O desenvolvimento recorreu de forma substancial a ferramentas de IA generativa, como declarado no #ref(<cap-3>). Uma parte substancial da implementação e das verificações foi executada com assistência de IA. O grupo acompanhou o trabalho, aprovou cada etapa e assume a responsabilidade pelo conteúdo do sistema e do relatório.
