@@ -151,10 +151,11 @@ class Compilacao:
     substituto: bool = False
 
 
-def compilar(relatorio: Path = RELATORIO, pdf: Path | None = None, *, so_fontes_do_modelo: bool = False
-             ) -> Compilacao:
-    build = relatorio / "build"
-    build.mkdir(exist_ok=True)
+def compilar(relatorio: Path = RELATORIO, pdf: Path | None = None, *, so_fontes_do_modelo: bool = False,
+             build: Path | None = None) -> Compilacao:
+    """Compila o relatório. `build` dá uma pasta própria (várias compilações em paralelo não se pisam)."""
+    build = build or relatorio / "build"
+    build.mkdir(parents=True, exist_ok=True)
     pdf = pdf or build / "relatorio.pdf"
     fonte = preparar_fonte(relatorio, build)
     cmd = [executavel_typst(), "compile", "--root", str(fonte), "--diagnostic-format", "short"]
@@ -427,14 +428,15 @@ def main(argv: list[str] | None = None) -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = p.add_subparsers(dest="comando", required=True)
-    sub.add_parser("compilar", help="gera build/relatorio.pdf")
+    c = sub.add_parser("compilar", help="gera build/relatorio.pdf")
+    c.add_argument("--build", type=Path, help="pasta de compilação própria (por omissão docs/relatorio/build)")
     sub.add_parser("verificar", help="compila e verifica o relatório")
     e = sub.add_parser("empacotar", help="zip para um projeto web novo")
     e.add_argument("--incompleto", action="store_true", help="empacotar mesmo sem as fontes ou o logótipo")
     sub.add_parser("comparar-web", help="CRC32 do modelo face ao projeto web")
     a = p.parse_args(argv)
     if a.comando == "compilar":
-        c = compilar()
+        c = compilar(build=a.build)
         for linha in c.erros + c.avisos:
             print(linha)
         if c.substituto:
