@@ -17,7 +17,7 @@
   - **Valor:** a deteção poupa 14 dias de vendas (nos cortes de 2019; nos de 2018, a regra sem modelo já fica à frente no dia 14, pergunta 46).
   - **Escala:** o crescimento a 10× e a 100× fica descrito, não demonstrado.
 - **Evidência:** `docs/enquadramento_5v.md` (tabela dos 5 V, com números de 10/11/2026); `docs/fase10_microlotes.md` §4.
-- **Falta:** passar o enquadramento para o cap. 1, quando chegar o modelo do docente (achado C1-01).
+- **Feito:** cap. 1, secção 1.4 (Tabela 1.2).
 
 **2. Onde estão os dados semiestruturados e não estruturados? (bloco 8)**
 - **Resposta:** nas reviews do Amazon Reviews 2023 (Amazon_Fashion): os registos JSON de reviews e produtos são semiestruturados; o texto das reviews é não estruturado. Ficam no MongoDB, e o ETL leva um facto atributo × semana para o DW.
@@ -27,7 +27,7 @@
 **3. O que é real e o que é simulado?**
 - **Resposta:** reais: os dados (Visuelle 2.0 e reviews da Amazon). Simulados: o sistema operacional (origem importada dos CSV), a passagem do tempo (data de referência) e a empresa (ZAZA, idealizada a partir da Nuna Lie).
 - **Evidência:** ADR-0001, ADR-0005, ADR-0017; a tabela «real / emulado» dos 5 V em `docs/enquadramento_5v.md`.
-- **Falta:** levar essa tabela para o cap. 1.
+- **Feito:** cap. 1, secção 1.4 (Tabela 1.2).
 
 **4. Como obtiveram os dados e em que condições os podem usar? (bloco 2)**
 - **Resposta:** pelo formulário oficial do HumaticsLab, antes de 30/10/2026. Os autores não declaram uma licença, por isso o uso é só académico, com citação de Skenderi et al. (2022) e sem redistribuição; os CSV não estão no Git e a integridade é verificada por SHA-256. As reviews da Amazon também não têm licença declarada: mesmas regras, com citação de Hou et al. (2024).
@@ -36,7 +36,7 @@
 **5. Porque é que a empresa é a ZAZA e os dados são da Nuna Lie?**
 - **Resposta:** a ZAZA é a empresa idealizada que o enunciado pede; os dados reais vêm da Nuna Lie, através do Visuelle 2.0. O nome ZAZA entra na narrativa e na interface; os identificadores técnicos (`visuelle_*`) ficam iguais, para não arriscar regressões.
 - **Evidência:** ADR-0017; decisão D-04; `docs/glossario.md`; no Metabase, o site, a coleção e o administrador (`admin@zaza.local`).
-- **Falta:** aplicar a D-04 ao relatório.
+- **Feito:** o relatório usa a ZAZA (cap. 1, secção 1.2).
 
 ## Arquitetura e integração
 
@@ -118,8 +118,8 @@
 
 **18. Que modelo de previsão escolhem e porquê? (bloco 13)**
 - **Resposta:** a 1 semana, o momentum dos talões, que melhora o MAE face ao sazonal ingénuo em 12% na categoria, 6% na cor e 5% no tecido (intervalo a tocar o zero). A 4 e 8 semanas, só a categoria mantém um ganho pequeno com o intervalo acima de zero (+0,055 [+0,023; +0,089] e +0,031 [+0,005; +0,054]); na cor não há ganho e no tecido, a 8 semanas, o momentum é pior (−0,019 [−0,034; −0,003]). Nesses níveis fica o sazonal ingénuo. Tudo isto só nas origens de 2019, que não são independentes; de dezembro de 2019 a fevereiro de 2020, o momentum perde a 1 e 4 semanas.
-- **Evidência:** cap. 7, Tabelas 7.9 e 7.10; `docs/fase6_previsao.md` (5.2); dashboard 4.
-- **Falta:** traduzir em decisão de negócio (C2b-04).
+- **Evidência:** cap. 7, Tabelas 7.10 e 7.11; `docs/fase6_previsao.md` (5.2); dashboard 4.
+- **Feito:** a decisão de negócio está no cap. 1, Tabela 1.4 (cenário S3).
 
 **19. Porque não sMAPE e RMSE? E o que acrescentam? (bloco 13)**
 - **Resposta:**
@@ -130,20 +130,20 @@
 - **Evidência:** `src/analise/deteccao_precoce.py` (`smape`, `rmse`); `database/dw/14_metricas_smape_rmse.sql`; `docs/fase6_previsao.md` §5.4; ADR-0011.
 
 **20. A avaliação de 2019 é independente? (bloco 11)**
-- **Resposta:** não, e o relatório di-lo: o desenho foi afinado com esses dados. Só dezembro de 2019 a fevereiro de 2020 é novo, e a amostra é pequena.
+- **Resposta:** não, e o relatório di-lo: o desenho foi afinado com 2019. Para a deteção por produto há 4 cortes de 2018 nunca usados no desenho (P-06): o M2 volta a bater o M0, mas a regra sem modelo fica à frente no top-10% (perguntas 43 e 46). São anteriores a 2019, por isso a validação é só parcial. Para a previsão por atributo, só as origens de dezembro de 2019 a fevereiro de 2020 são posteriores, e a amostra é pequena.
 - **Evidência:** cap. 2, Tabela 2.5 («não são validação independente»).
 
 **21. Como se comparam com os resultados do artigo do Visuelle 2.0?**
 - **Resposta:** não se comparam: a tarefa, a fonte e o grão são diferentes. O artigo usa o protocolo SO-fore sobre o relatório de vendas por produto; aqui mede-se a procura por atributo com talões. A D-13 decidiu não replicar o protocolo e explicar no cap. 9 porque não é comparável.
 - **Evidência:** decisão D-13; Skenderi et al. (2022).
-- **Falta:** o parágrafo no cap. 9.
+- **Feito:** cap. 9, secção 9.7 (Resultados publicados do Visuelle 2.0).
 
 ## Ferramentas, requisitos e processo
 
 **22. Que alternativas consideraram para cada ferramenta e porque as rejeitaram?**
-- **Resposta:** cada decisão estrutural tem um ADR com opções, prós e contras e o trade-off, e os 21 estão aceites. Os ADR-0001 a ADR-0018 são retroativos, aceites a 10 e 11/11/2026: nessas decisões, as alternativas foram reconstruídas depois, não houve comparação formal na altura, e o relatório di-lo. O ADR-0019 e o ADR-0020 foram decididos antes de implementar, e o ADR-0021 saiu da auditoria final.
+- **Resposta:** cada decisão estrutural tem um ADR com opções, prós e contras e o trade-off, e os 22 estão aceites. Os ADR-0001 a ADR-0018 são retroativos, aceites a 10 e 11/11/2026: nessas decisões, as alternativas foram reconstruídas depois, não houve comparação formal na altura, e o relatório di-lo. O ADR-0019 e o ADR-0020 foram decididos antes de implementar, e o ADR-0021 (escala do Google Trends) e o ADR-0022 (relatório em Typst) saíram da auditoria final.
 - **Evidência:** `docs/decisoes/README.md`; cap. 8.
-- **Falta:** confirmar a integração dos ADR nos cap. 5 a 8 ao passar o relatório para o modelo (C2b-03).
+- **Feito:** os ADR são citados nos cap. 5 a 8 (Tabelas 5.10 e 8.4).
 
 **23. O que vê o responsável de reposição de uma loja? (bloco 14)**
 - **Resposta:**
@@ -151,7 +151,7 @@
   - **De onde vêm os dados:** de uma vista agregada loja × semana, sem identificadores de clientes.
   - **Com que conta:** tem uma conta própria (`planeamento@zaza.local`) que só vê os dashboards 1, 2, 3 e 7, como manda a matriz perfil × requisito. Os outros dashboards são recusados.
   - **Limite:** as lojas só têm código, por isso não há análise por região nem por tipo de loja.
-- **Evidência:** `database/dw/15_vista_loja_semana.sql`; ADR-0020; `tests/test_fase7_metabase.py` (`test_cada_perfil_ve_so_os_seus_dashboards`, `test_vista_loja_semana_reconcilia_com_os_factos`); cap. 4, Tabelas 4.10 e 4.11.
+- **Evidência:** `database/dw/15_vista_loja_semana.sql`; ADR-0020; `tests/test_fase7_metabase.py` (`test_cada_perfil_ve_so_os_seus_dashboards`, `test_vista_loja_semana_reconcilia_com_os_factos`); cap. 4, Tabelas 4.12 e 4.13.
 
 **24. Como fizeram o levantamento de requisitos? (bloco 9)**
 - **Resposta:** o plano tem seis etapas para o sistema (Tabela 4.1) e um plano por processo (Tabela 4.2), segundo o ciclo de vida de Kimball e Ross (2013). Sem acesso à empresa, foi executado por análise documental e dos dados (secção 4.2); as entrevistas e a validação por utilizadores ficaram por fazer, e o capítulo di-lo.
@@ -216,7 +216,7 @@
 
 **38. Que requisitos Must não estão cumpridos?**
 - **Resposta:** um está parcial: RC8 (proteção de dados), porque a política de retenção e os pedidos de eliminação ficam como proposta para produção. A proposta concreta está em `docs/ideias.md` (P-03): uma janela de 13 semanas nos incrementos da `raw` e um procedimento para apagar um cliente. O RM1 (recriar o sistema por scripts) passou a implementado: a auditoria recriou o sistema completo, incluindo o Metabase, num clone limpo em Windows, numa stack Docker Compose isolada.
-- **Evidência:** cap. 4, Tabela 4.12; cap. 8, Tabela 8.9; secção 3 do relatório da auditoria; P-03 em `docs/ideias.md`.
+- **Evidência:** cap. 4, Tabela 4.15; cap. 8, Tabela 8.11; secção 3 do relatório da auditoria; P-03 em `docs/ideias.md`.
 
 **39. Se eu instalar o sistema hoje noutra máquina, obtenho o mesmo ambiente? E corre ao lado dos contentores das aulas? (bloco 15)**
 - **Resposta:**
@@ -228,7 +228,7 @@
 - **Resposta:**
   - O enunciado pede vendas e pelo menos uma fonte de natureza distinta, e já temos fontes de três naturezas: os CSV e o Google Trends (estruturados), as reviews em JSON (semiestruturadas) e o texto livre dos produtos (não estruturado).
   - As imagens exigiam extrair variáveis com uma rede pré-treinada, só com CPU, e testar o seu valor. A experiência das reviews mostrou que uma fonte nova pode não melhorar a previsão, por isso preferimos dar esse tempo ao relatório e à defesa.
-  - O caminho de cada imagem fica no DW, para uma extensão futura.
+  - O caminho de cada imagem fica guardado na base de origem (`origem.produto.caminho_imagem`), para uma extensão futura; o DW não o carrega (D9).
 - **Evidência:** ADR-0003; D-01b em `docs/ideias.md`; `docs/fase9_reviews.md` §10.
 
 ## Correções da auditoria final (2026-12-10)

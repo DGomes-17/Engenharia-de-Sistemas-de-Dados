@@ -43,7 +43,7 @@
      docker exec visuelle-postgres_dw-1 psql -U dw -d postgres -c "DROP DATABASE visuelle_dw_demo WITH (FORCE);" -c "CREATE DATABASE visuelle_dw_demo TEMPLATE visuelle_dw_demo_inst STRATEGY FILE_COPY;"
      ```
 5. **Plano B pronto:**
-   - **vídeo da demonstração** (`ZAZA-plano-B.mp4`, 3 min 18 s, sem som, fora do Git, na pasta `apresentacao/` ao lado do repositório), gravado a 11/12/2026 com a stack local. Segue os 7 passos do roteiro mais o acesso por perfil: Figura 5.2; «Micro-lotes» antes do lote; terminal com `--estado`, o lote de 2019-11-04 e `--estado`; «Micro-lotes» depois; dashboard 6; documento no `mongosh` e o agregado `dw.vw_opiniao_atributo`; dashboards 1 a 4; conta `planeamento@zaza.local`, que só vê os dashboards 1, 2, 3 e 7 e não pode abrir o 6. Os terminais repetem as saídas reais, com as pausas longas encurtadas e o tempo real à vista. Foi gravado com o Edge sem janela e o `ffmpeg`, sem capturar o ambiente de trabalho (`gravar_plano_b.mjs` e `registar.mjs`, na mesma pasta);
+   - **vídeo da demonstração** (`ZAZA-plano-B.mp4`, 3 min 18 s, sem som, fora do Git, na pasta `apresentacao/` ao lado do repositório), gravado a 11/12/2026 com a stack local. Segue os 7 passos do roteiro mais o acesso por perfil: Figura 5.2; «Micro-lotes» antes do lote; terminal com `--estado`, o lote de 2019-11-04 e `--estado`; «Micro-lotes» depois; dashboard 6; documento no `mongosh` e o agregado `dw.vw_opiniao_atributo`; dashboards 1 a 4; conta `planeamento@zaza.local`, que só vê os dashboards 1, 2, 3 e 7 e não pode abrir o 6. Os terminais repetem as saídas reais, com as pausas longas encurtadas e o tempo real à vista. Foi gravado com o Edge sem janela e o `ffmpeg`, sem capturar o ambiente de trabalho (`gravar_plano_b.mjs` e `registar.mjs`, em `apresentacao/plano_b/`);
    - capturas dos 7 dashboards de 11/12/2026, `docs/relatorio/figuras/fig7_3_dashboard1_tendencias.jpg` a `fig7_9_dashboard7_loja.jpg` (refazem-se com `node docs/relatorio/figuras/capturar_dashboards.mjs .env <pasta> --micro-lotes`, que acrescenta a dashboard «Micro-lotes»);
    - consultas SQL do plano B guardadas no pgAdmin.
 6. **Ecrã:** separadores abertos (diagrama da Figura 5.2, pgAdmin no DW com a consulta a `dw.vw_opiniao_atributo` guardada, Metabase nos dashboards 1, 2, 3, 4, 6 e 7 e na dashboard «Micro-lotes»); uma janela privada do browser com a sessão da conta `planeamento@zaza.local` (palavra-passe `METABASE_DEMO_PASSWORD` do `.env`); terminal na raiz do repositório com o `.venv` ativo; letra grande; notificações desligadas.
@@ -62,7 +62,7 @@ Abrir um dashboard no Metabase e confirmar que os cartões têm dados.
 | Min. | O quê | Comando ou ecrã | Frase-chave |
 |---|---|---|---|
 | 0–1 | arquitetura | Figura 5.2 (camadas) | «A origem simula o sistema da empresa e o DW serve a análise; cada camada tem um papel: bruto, limpo, publicado. As reviews ficam num sistema documental.» |
-| 1–3 | carga incremental e velocidade (micro-lote) | `python -m src.main_microlotes --estado` → `python -m src.main_microlotes --semanas 1` (≈ 1 min; enquanto corre, explicar a janela ]watermark, referência[) → dashboard «Micro-lotes» atualizada | «Não é CDC: é a carga incremental por data de referência, em micro-lotes de uma semana de negócio. Este lote trouxe cerca de 23 mil linhas de talões, e o ETL demorou menos de 30 s. Cada fonte carrega numa só transação; repetir dá o mesmo resultado.» |
+| 1–3 | carga incremental e velocidade (micro-lote) | `python -m src.main_microlotes --estado` → `python -m src.main_microlotes --semanas 1` (≈ 1 min; enquanto corre, explicar a janela ]watermark, referência[) → dashboard «Micro-lotes» atualizada | «Não é CDC: é a carga incremental por data de referência, em micro-lotes de uma semana de negócio. Este lote trouxe cerca de 25 mil linhas de talões (os lotes de outubro têm entre 22 e 24 mil), e o ETL demorou menos de 30 s. Cada fonte carrega numa só transação; repetir dá o mesmo resultado.» |
 | 3–4 | qualidade | dashboard 6 (quarentena por regra) | «Nada é apagado: cada problema fica em quarentena, com o registo original, a regra e a fonte.» |
 | 4–5 | reviews (P-01) | um documento de produto no `mongosh` (comandos abaixo), com `details` variável; o agregado `dw.vw_opiniao_atributo` no pgAdmin | «Dados semiestruturados num sistema documental; para o DW vai só o agregado por atributo e semana, com as mesmas regras.» |
 | 5–6 | tendências | dashboard 1 | «A intensidade é por par ativo: separa o que a empresa comprou do que os clientes querem.» |
@@ -86,7 +86,7 @@ db.produtos.findOne({}, {title: 1, features: 1, details: 1})
 | Metabase não arranca ou falha a meio | mostrar as capturas `fig7_3` a `fig7_9` ou o troço do vídeo; consultar no pgAdmin `dw.vw_qualidade_quarentena`, `dw.vw_avaliacao_modelo` e `dw.vw_comparacao_modelos` |
 | Porta ocupada | parar o contentor que a ocupa (sem apagar volumes) ou mudar a porta no `.env` e voltar a arrancar só o serviço afetado |
 | Micro-lote lento ou com erro | mostrar o resumo de um lote anterior (`--estado` e a tabela de tempos em `docs/fase10_microlotes.md` §4) e a dashboard «Micro-lotes»; explicar o teste de equivalência (`tests/test_fase3_factos.py`) e o da Fase 10 |
-| Base de dados indisponível | mostrar o registo da última bateria de testes e do pipeline (secção 3 do relatório da auditoria) |
+| Base de dados indisponível | mostrar o registo da bateria final (relatório, Tabela 8.8) e da reprodução de ponta a ponta (secção 3 de `docs/auditoria/2026-11-08-auditoria-inicial.md`) |
 | MongoDB indisponível | o troço «Reviews» do vídeo (documento e agregado); o facto no DW continua consultável |
 
 Durante as perguntas, não parar contentores: o júri pode pedir para ver outra coisa.
@@ -94,7 +94,7 @@ Durante as perguntas, não parar contentores: o júri pode pedir para ver outra 
 ## Mensagens-chave e armadilhas
 
 **Mensagens-chave:**
-1. o sistema é reproduzível de ponta a ponta e foi verificado num computador limpo;
+1. o sistema é reproduzível de ponta a ponta a partir dos scripts: foi verificado num clone limpo, numa stack Compose isolada, no computador do grupo; a reprodução noutra máquina, por outra pessoa, fica por fazer;
 2. não há fuga de informação, e isso é testado;
 3. a procura é normalizada pelo sortido;
 4. os resultados negativos (Google Trends, horizontes longos) são resultados;

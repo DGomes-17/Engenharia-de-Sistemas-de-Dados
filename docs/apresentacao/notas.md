@@ -7,7 +7,7 @@ Ficheiros desta pasta:
 - `perguntas-dificeis.md`: perguntas de um professor exigente, com resposta curta e evidência;
 - `roteiro-demo.md`: a demonstração de 10 minutos, com verificação prévia e plano B.
 
-Os ADR-0001 a ADR-0018 começaram como rascunhos retroativos da auditoria inicial (ADR-R, em `docs/auditoria/adr-rascunhos/`) e foram todos aceites a 10 e 11/11/2026; hoje os 21 ADR estão aceites (`docs/decisoes/README.md`). Cada um tem as secções «Como explicar ao professor» e «Perguntas prováveis do júri», que também servem para estudar. As alternativas dos ADR retroativos foram reconstruídas pela auditoria: na altura não houve comparação formal (o cap. 8 admite-o). Se o júri perguntar, dizer isso.
+Os ADR-0001 a ADR-0018 começaram como rascunhos retroativos da auditoria inicial (ADR-R, em `docs/auditoria/adr-rascunhos/`) e foram todos aceites a 10 e 11/11/2026; hoje os 22 ADR estão aceites (`docs/decisoes/README.md`). Cada um tem as secções «Como explicar ao professor» e «Perguntas prováveis do júri», que também servem para estudar. As alternativas dos ADR retroativos foram reconstruídas pela auditoria: na altura não houve comparação formal (o cap. 8 admite-o). Se o júri perguntar, dizer isso.
 
 ## Plano de estudo e ensaios
 
@@ -42,7 +42,7 @@ Os ADR-0001 a ADR-0018 começaram como rascunhos retroativos da auditoria inicia
 | 5 | Idempotência | ADR-0002, ADR-0006 | `src/etl/loaders/loader.py` | repetir a carga |
 | 6 | Classificação das fontes | P-02 (`docs/ideias.md`) | — | um CSV e um JSON lado a lado |
 | 7 | Google Trends | ADR-0004 | `src/main_etl.py` (etapa `google_trends`) | dashboard 5 |
-| 8 | Reviews e MongoDB | ADR-0019 | implementado a 09/11 (`docs/fase9_reviews.md`) | `verificar_fase9` 14/14; `tests/test_fase9_reviews.py` 23 passed |
+| 8 | Reviews e MongoDB | ADR-0019 | implementado a 09/11 (`docs/fase9_reviews.md`) | `verificar_fase9` 14/14; `tests/test_fase9_reviews.py`: 25 testes (15 unitários e 10 de integração) |
 | 9 | Requisitos e perfis | — (cap. 4) | `docs/relatorio/capitulos/cap4.typ` | Tabelas 4.1, 4.2 e 4.16 |
 | 10 | Indicadores e normalização | ADR-0007, ADR-0008 | `src/analise/indicadores.py` | dashboard 1 |
 | 11 | Regras anti-fuga | ADR-0009 | `src/analise/`; testes | testes de perturbação |
@@ -178,18 +178,18 @@ Os ADR-0001 a ADR-0018 começaram como rascunhos retroativos da auditoria inicia
 - **Como demonstrar:** um documento de produto no `mongosh`, com `details` variável; a agregação de extração; o facto no DW; a 2.ª carga com 0 alterações.
 - **Para dominar:**
   - ler: `docs/fase9_reviews.md` (sobretudo §4, §6 e §10); `docs/decisoes/ADR-0019-reviews-amazon-mongodb.md` (desenho e perguntas do júri);
-  - correr: `python -m src.utils.verificar_fase9` (14 verificações, ≈ 2,5 min) e `python -m pytest tests/test_fase9_reviews.py -m unitario` (13 testes, segundos);
+  - correr: `python -m src.utils.verificar_fase9` (14 verificações, ≈ 2,5 min) e `python -m pytest tests/test_fase9_reviews.py -m unitario` (15 testes, segundos);
   - autoavaliação: (1) Porque MongoDB e não JSONB? (2) Como é que a carga é idempotente sem transações entre os dois sistemas? (3) Que pressuposto liga as reviews à ZAZA e que limitação traz? (4) Porque é que extrair por blocos de semanas não muda o grão do facto? (5) Porque é que a comparação do `A_MOMENTUM_REV` tem de ser feita na mesma amostra?
 
 ## 9. Requisitos, perfis e plano de levantamento
 
-- **O que é:** 7 perfis de utilização (Tabela 4.3); 35 requisitos (7 RSD, 10 RO, 9 RC, 9 RM; os RO9, micro-lotes, e RO10, reviews, formalizados a 11/12/2026) com prioridade MoSCoW e estado; plano de levantamento em seis etapas para o sistema (Tabela 4.1) e por processo (Tabela 4.2); método efetivamente seguido, sem acesso à empresa (4.2); ligação de cada RSD ao dashboard e aos testes (Tabela 4.13).
+- **O que é:** 7 perfis de utilização (Tabela 4.5); 35 requisitos (7 RSD, 10 RO, 9 RC, 9 RM; os RO9, micro-lotes, e RO10, reviews, formalizados a 11/12/2026) com prioridade MoSCoW e estado; plano de levantamento em seis etapas para o sistema (Tabela 4.1) e por processo (Tabela 4.2); método efetivamente seguido, sem acesso à empresa (4.2); ligação de cada RSD ao dashboard e aos testes (Tabela 4.16).
 - **Porque foi feito assim:** ponto 4 do enunciado; o plano responde ao achado C2a-01.
 - **Limitações:** perfis propostos, sem utilizadores reais; RO, RC e RM formalizados depois da implementação (o capítulo di-lo); RC8 parcial; o RM1 passou a implementado depois da auditoria (C2c-01).
-- **Como demonstrar:** seguir um RSD da Tabela 4.4 até ao dashboard e ao teste (Tabela 4.13).
+- **Como demonstrar:** seguir um RSD da Tabela 4.6 até ao dashboard e ao teste (Tabela 4.16).
 - **Para dominar:**
   - ler: `docs/relatorio/capitulos/cap4.typ` (secções 4.1 e 4.2; Tabelas 4.5, 4.15 e 4.16);
-  - correr: abrir o dashboard de cada perfil principal da Tabela 4.10;
+  - correr: abrir o dashboard de cada perfil principal da Tabela 4.12;
   - autoavaliação: (1) Como levantariam os requisitos numa empresa real, e porque por esta ordem? (2) O que fizeram em vez das entrevistas, e que risco isso traz? (3) Que requisitos Must estão parciais e porquê?
 
 ## 10. Indicadores de tendência e normalização pelo sortido
@@ -213,7 +213,7 @@ Os ADR-0001 a ADR-0018 começaram como rascunhos retroativos da auditoria inicia
 - **Como demonstrar:** correr os testes e explicar um deles.
 - **Para dominar:**
   - ler: as docstrings de `src/analise/indicadores.py` e `src/analise/variaveis.py` (regras anti-fuga e escala do Google Trends, ADR-0021); `src/analise/deteccao_precoce.py` (`treino_e_teste`, `previsoes_fora_da_dobra`: H-02); `src/analise/avaliacao.py` (`escala_mase`: só semanas anteriores); `tests/test_fase3_factos.py` (`test_nenhum_passo_incremental_carrega_informacao_futura`); `tests/test_fase5_analise.py` (`test_variaveis_reais_nao_usam_dados_da_origem_em_diante`); `tests/unitarios/test_escala_gt.py`;
-  - correr: `python -m pytest tests/test_fase3_factos.py tests/test_fase5_analise.py -k futur -q`;
+  - correr: `python -m pytest "tests/test_fase5_analise.py::test_variaveis_reais_nao_usam_dados_da_origem_em_diante" "tests/test_fase5_analise.py::test_origem_movel_nao_usa_alvos_futuros" -q` (de integração: precisam do DW); o teste da Fase 3 é `completo` e demora vários minutos: `python -m pytest "tests/test_fase3_factos.py::test_nenhum_passo_incremental_carrega_informacao_futura" -m completo`;
   - autoavaliação: (1) Dê um exemplo concreto de fuga de informação que o sistema evita. (2) Como é que um teste de perturbação deteta uma fuga? (3) Porque é que a avaliação de 2019 não é independente?
 
 ## 12. Deteção precoce
@@ -234,7 +234,7 @@ Os ADR-0001 a ADR-0018 começaram como rascunhos retroativos da auditoria inicia
 ## 13. Previsão e avaliação
 
 - **O que é:** previsão por atributo × semana a 1, 4 e 8 semanas, com origem móvel. Modelos: sazonal ingénuo (referência), ETS (Holt-Winters) e regressões sobre os resíduos com sinais (momentum dos talões; Google Trends em `A_GT`). Métricas: MAE em escala log, MASE, WAPE, viés e, desde a D-09, sMAPE e RMSE (na escala da intensidade; no nível produto, em unidades). Comparação emparelhada com intervalos de confiança de 95% por *bootstrap* em blocos de 28 dias (400 réplicas, semente fixa).
-- **Resultados (origens de 2019):** a 1 semana, o momentum dos talões melhora o MAE face ao sazonal ingénuo em 12% na categoria, 6% na cor e 5% no tecido, onde o intervalo toca o zero. A 4 e 8 semanas, só a categoria mantém um ganho pequeno com o intervalo acima de zero (+0,055 [+0,023; +0,089] e +0,031 [+0,005; +0,054]); na cor não há ganho e no tecido, a 8 semanas, o momentum é pior (cap. 7, Tabela 7.9). De dezembro de 2019 a fevereiro de 2020, o momentum perde a 1 e 4 semanas (Tabela 7.10).
+- **Resultados (origens de 2019):** a 1 semana, o momentum dos talões melhora o MAE face ao sazonal ingénuo em 12% na categoria, 6% na cor e 5% no tecido, onde o intervalo toca o zero. A 4 e 8 semanas, só a categoria mantém um ganho pequeno com o intervalo acima de zero (+0,055 [+0,023; +0,089] e +0,031 [+0,005; +0,054]); na cor não há ganho e no tecido, a 8 semanas, o momentum é pior (cap. 7, Tabela 7.10). De dezembro de 2019 a fevereiro de 2020, o momentum perde a 1 e 4 semanas (Tabela 7.11).
 - **Porque foi feito assim:** comparar sempre com uma referência simples e com a incerteza explícita (ADR-0011).
 - **sMAPE e RMSE (D-09):**
   - o sMAPE confirma o MAE em todos os casos;
@@ -253,7 +253,7 @@ Os ADR-0001 a ADR-0018 começaram como rascunhos retroativos da auditoria inicia
 - **O que é:** 7 dashboards, um por RSD, com 47 cartões, provisionados por código e de forma idempotente (`src/metabase/provisionar.py`); consultas SQL versionadas em `database/queries/`. O Metabase lê só o esquema `dw`, com o papel `metabase_leitura`; as vistas sobre `ml` e `ctl` devolvem só agregados; portas só em `127.0.0.1`; partilha pública desligada.
 - **Perfis (D-12, ADR-0020):**
   - cada dashboard fica numa coleção própria;
-  - cada perfil da Tabela 4.3 tem um grupo e uma conta de demonstração (`<perfil>@zaza.local`), que só leem as coleções dos seus dashboards (Tabela 4.10);
+  - cada perfil da Tabela 4.5 tem um grupo e uma conta de demonstração (`<perfil>@zaza.local`), que só leem as coleções dos seus dashboards (Tabela 4.12);
   - o grupo «All Users» não lê nenhuma, porque as permissões do Metabase se somam.
 - **Nomes (D-04, ADR-0017):** o site, a coleção e o administrador (`admin@zaza.local`) têm o nome da ZAZA. A ligação «Visuelle DW (só leitura)» guarda o nome do dataset, como as bases.
 - **Dashboard 7:** planeamento e reposição por loja, sobre `dw.vw_loja_semana` (talões, reposições e produtos em alerta ativos na loja, sem identificadores de clientes).
