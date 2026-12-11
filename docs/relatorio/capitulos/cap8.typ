@@ -1,5 +1,6 @@
 // Gerado uma vez por src/utils/relatorio_conversao.py a partir de docs/relatorio/cap8_construcao_validacao.md (ADR-0022).
 // A partir da conversão, a fonte é este ficheiro: edita-se aqui, não no Markdown.
+// Atualizado a 2026-12-11 para o sistema entregue e a execução final de 2026-12-10 (auditoria final, Bloco 4).
 #import "../zaza.typ": *
 
 = Construção, Validação, Documentação e Justificação das Ferramentas
@@ -9,21 +10,46 @@ Este capítulo descreve como o sistema foi construído, com que ferramentas e po
 O capítulo distingue três estados:
 
 - #strong[implementado e validado:] existe no código e foi verificado por testes executados, com resultados registados;
-- #strong[implementado, com validação parcial:] existe no código, mas parte da verificação ainda não foi executada no computador do grupo;
-- #strong[por validar:] previsto, mas ainda não executado. É o caso da recriação do Metabase e dos dashboards num ambiente isolado (8.6).
+- #strong[implementado, com validação parcial:] existe no código, mas parte da verificação não foi feita, ou foi feita só noutro ambiente;
+- #strong[por validar:] previsto, mas ainda não executado. É o caso da reprodução do sistema noutra máquina, por outra pessoa (@sec-8-6), e do uso por utilizadores reais (@sec-9-2).
 
 == Construção por fases e estrutura do repositório
 <sec-8-1>
 === Construção por fases
-O sistema foi construído em oito fases (0 a 7), cada uma com testes de aceitação próprios. Uma fase só foi dada como concluída depois de os seus testes passarem no computador do grupo e de o grupo a aprovar. A Fase 8 (auditoria, documentação e relatório) está em curso. O planeamento e o cronograma estão no #ref(<cap-3>).
+O sistema foi construído em onze fases (0 a 10), cada uma com testes de aceitação próprios (@tab-8-fases). Uma fase só foi dada como concluída depois de os seus testes passarem no computador do grupo. O planeamento e o cronograma estão no @cap-3.
 
-As decisões tomadas durante a construção ficaram registadas em `docs/decisoes.md`:
+#figure(kind: table, caption: [Fases da construção])[
 
-- 10 decisões de arquitetura (D1--D10), aprovadas antes da implementação;
-- 3 cuidados metodológicos (C1--C3), entre eles as regras contra a fuga de informação (C1);
-- 75 decisões de implementação (I1--I75), datadas e justificadas.
+#align(center)[#table(
+    columns: (auto, 1fr, auto),
+    table.header([Fase], [O que acrescentou], [Documento],),
+    table.hline(),
+    [0], [estrutura, ambiente Docker Compose e manifesto SHA-256 dos CSV], [`fase0_ambiente.md`],
+    [1], [base de origem `visuelle_origem`, que simula o sistema operacional], [`fase1_origem.md`],
+    [2], [DW: camadas `raw`, `stg`, `dw`, `ml` e `ctl`, controlo de execuções e dimensões], [`fase2_dw.md`],
+    [3], [ETL dos factos internos (talões, reposições e relatório), quarentena e #emph[watermarks]], [`fase3_factos.md`],
+    [4], [Google Trends como fonte externa], [`fase4_google_trends.md`],
+    [5], [indicadores de tendência e deteção precoce por produto], [`fase5_analise.md`],
+    [6], [previsão por categoria, cor e tecido], [`fase6_previsao.md`],
+    [7], [Metabase: dashboards como código e acessos], [`fase7_metabase.md`],
+    [8], [auditoria técnica interna e documentação (até 31/10/2026)], [`auditoria_fase8.md`],
+    [9], [reviews da Amazon em MongoDB, a fonte semiestruturada (P-01 e D-01a; 09 e 10/11/2026)], [`fase9_reviews.md`],
+    [10], [micro-lotes semanais numa base de demonstração, para a velocidade (D-02; 10/11/2026)], [`fase10_microlotes.md`],
+  )]
 
-O desenvolvimento recorreu de forma substancial a ferramentas de IA generativa. O papel dessas ferramentas e o do grupo estão descritos no #ref(<cap-3>) (3.2).
+] <tab-8-fases>
+As Fases 9 e 10 não estavam no plano inicial. Saíram da auditoria inicial de 07 e 08/11/2026 (@sec-8-5): todas as fontes integradas eram estruturadas, e a velocidade dos 5 V só existia no texto. Depois da Fase 10, o sistema cresceu por decisões pontuais, sem fases novas (D-03, D-04, D-07, D-08, D-09 e D-12, a 10 e 11/11/2026), e mudou com as correções da auditoria final de 10/12/2026.
+
+=== Registo das decisões
+As decisões ficaram em três registos, com papéis diferentes:
+
+- #strong[`docs/decisoes.md`:] o registo histórico da implementação, com 10 decisões de arquitetura (D1--D10), 3 cuidados metodológicos (C1--C3) e 75 decisões de implementação (I1--I75), datadas e justificadas;
+- #strong[`docs/decisoes/`:] 22 ADR, um por decisão estrutural. Cada um tem as opções consideradas (pelo menos duas e «não fazer»), o #emph[trade-off] que decidiu, as consequências, a validação e as perguntas prováveis do júri;
+- #strong[`docs/ideias.md`:] as propostas (P-01 a P-07) e as decisões da auditoria inicial (D-01 a D-14), com estado e resultado.
+
+Os ADR-0001 a ADR-0018 são retroativos: escritos a 10 e 11/11/2026, para decisões já tomadas durante a implementação. O registo histórico tinha a decisão e a justificação, mas não as alternativas, e a explicação de cada decisão é o que mais pesa num sistema que tem de ser defendido. O ADR-0019 e o ADR-0020 foram decididos antes de implementar. O ADR-0021 e o ADR-0022 saíram da auditoria final.
+
+O desenvolvimento recorreu de forma substancial a ferramentas de IA generativa. O papel dessas ferramentas e o do grupo estão descritos na @sec-3-2.
 
 === Estrutura do repositório
 O inventário dos ficheiros de código, com função e dimensão, está no #ref(<anexo-i>).
@@ -31,53 +57,76 @@ O inventário dos ficheiros de código, com função e dimensão, está no #ref(
 #figure(kind: table, caption: [Estrutura do repositório])[
 
 #align(center)[#table(
-    columns: 2,
+    columns: (1fr, 2.2fr),
     align: (left,left,),
     table.header([Pasta], [Conteúdo],),
     table.hline(),
-    [`docker/`], [`docker-compose.yml`: dois PostgreSQL 16 (origem e DW) e o Metabase],
+    [`docker/`], [`docker-compose.yml`: quatro serviços, dois PostgreSQL 16 (origem e DW), o Metabase e o MongoDB das reviews, com as portas ligadas só a `127.0.0.1`],
     [`database/sources/`], [esquema e índices da base de origem],
-    [`database/dw/`], [11 ficheiros SQL numerados (`01_esquemas` a `11_vistas_bi`), aplicados por ordem],
-    [`database/queries/`], [6 ficheiros SQL, um por dashboard (RSD), com as 43 consultas que dão origem aos 43 cartões do Metabase],
-    [`src/bootstrap/`], [criação da origem, do DW e da configuração do Metabase],
-    [`src/etl/`], [extratores, transformações, validações de qualidade e carregador],
-    [`src/analise/`], [painel, indicadores, variáveis, deteção precoce, previsão e avaliação],
-    [`src/metabase/`], [especificação dos 7 dashboards (cartões, filtros, textos) e dos perfis, e provisionamento por API],
-    [`src/utils/`], [ligação às bases, controlo de execuções, quarentena, integridade dos CSV e verificações só de leitura (`verificar_fase4` a `verificar_fase7`)],
-    [`src/main_etl.py`, `src/main_analise.py`], [pontos de entrada do ETL e da análise, por etapa e data de referência],
-    [`tests/`], [12 ficheiros de testes de aceitação, por fase],
+    [`database/dw/`], [16 ficheiros SQL numerados (`01_esquemas` a `16_robustez_e_correcoes`), aplicados por ordem],
+    [`database/queries/`], [7 ficheiros SQL, um por dashboard (RSD1 a RSD7), com as 47 consultas dos 47 cartões do Metabase; o dashboard de demonstração dos micro-lotes reutiliza consultas destes ficheiros],
+    [`src/bootstrap/`], [criação da origem e do DW, configuração do Metabase e do MongoDB e carga das reviews no MongoDB],
+    [`src/etl/`], [extratores (origem, CSV do Google Trends e MongoDB), transformações, validações de qualidade e carregador],
+    [`src/analise/`], [painel, indicadores, variáveis, deteção precoce, previsão, avaliação, experiências das reviews e de robustez, e artefacto do modelo (RM9)],
+    [`src/metabase/`], [especificação dos 7 dashboards e do de demonstração (cartões, filtros, textos), dos perfis, e provisionamento por API],
+    [`src/reviews/`], [configuração partilhada do MongoDB: ligação, papéis de leitura e de escrita e janela],
+    [`src/utils/`], [ligação às bases, controlo de execuções, quarentena, integridade dos ficheiros, verificações só de leitura (`verificar_fase4` a `verificar_fase7` e `verificar_fase9`), verificação antes do commit e ferramentas do relatório],
+    [`src/main_etl.py`, `src/main_analise.py`, `src/main_microlotes.py`], [pontos de entrada do ETL, da análise e dos micro-lotes, por etapa e data de referência],
+    [`tests/`], [15 ficheiros de testes de aceitação por fase e 14 de testes unitários (`tests/unitarios/`)],
+    [`.github/workflows/`, `.githooks/`], [integração contínua e #emph[hook] de pré-commit (ADR-0016)],
     [`notebooks/analise_exploratoria/`], [scripts e resultados da análise exploratória anterior à implementação],
-    [`docs/`], [documentação por fase, decisões, registo de progresso, auditoria e relatório],
-    [`modelos/`], [reservada; os modelos são retreinados em cada execução e não são guardados (RM9)],
+    [`docs/`], [documentação por fase, ADR, propostas, diário, auditorias, materiais da defesa e este relatório, em Typst (@sec-8-7)],
+    [`modelos/`], [fora do Git: o modelo operacional do M2, com metadados e SHA-256 (RM9); os outros modelos são retreinados em cada execução],
   )]
 
 ] <tab-8-1>
-Os CSV originais ficam fora do repositório, numa pasta própria, e nunca são alterados. A sua integridade é verificada por um manifesto SHA-256 (RC3).
+Os CSV originais do Visuelle 2.0 e os ficheiros das reviews ficam fora do repositório, em pastas próprias, e nunca são alterados. A sua integridade é verificada por manifestos SHA-256 (RC3).
 
 == Justificação das ferramentas
 <sec-8-2>
-As ferramentas foram escolhidas na decisão D3, antes da implementação, com dois critérios: usar os componentes mínimos necessários e manter continuidade com as aulas práticas da UC. Não foi feita uma comparação formal com alternativas. As justificações abaixo são as razões dessa escolha e o que a implementação confirmou.
+As ferramentas foram escolhidas na decisão D3, antes da implementação, com dois critérios: usar os componentes mínimos necessários e manter continuidade com as aulas práticas da UC. Na altura não foi feita uma comparação formal com alternativas. Essa comparação foi reconstruída depois, nos ADR aceites a 10 e 11/11/2026, e está resumida na @tab-8-alternativas. A @tab-8-2 dá as razões de cada escolha e o que a implementação confirmou.
 
 #figure(kind: table, caption: [Ferramentas e justificação])[
 
 #align(center)[#table(
-    columns: 4,
+    columns: (1fr, 0.9fr, 1.7fr, 1.2fr),
     align: (left,left,left,left,),
     table.header([Ferramenta], [Uso], [Justificação], [Limitação observada],),
     table.hline(),
-    [#strong[PostgreSQL 16] (PostgreSQL Global Development Group, s.d.-b)], [base de origem e #emph[data warehouse], em dois servidores separados], [base relacional usada nas aulas práticas; suporta transações, chaves e `CHECK`, `INSERT … ON CONFLICT` (cargas idempotentes), bloqueios consultivos (uma carga de cada vez por fonte) e esquemas para separar as camadas; o volume (cerca de 1,8 GB no DW) cabe num único servidor], [o desempenho só foi observado com o volume do Visuelle 2.0; volumes muito maiores exigiriam reavaliar o desempenho e a arquitetura (por exemplo, particionamento ou réplicas de leitura), não necessariamente substituir a tecnologia (#ref(<cap-9>))],
-    [#strong[Python] com #strong[pandas] (McKinney, 2010), #strong[NumPy] e #strong[SciPy]], [ETL, indicadores e variáveis], [linguagem usada nas aulas e na análise exploratória; o pandas trata bem a passagem de formato largo para longo e as agregações semanais], [o tratamento é feito em memória; adequado ao volume atual],
+    [#strong[PostgreSQL 16] (PostgreSQL Global Development Group, s.d.-b)], [base de origem e #emph[data warehouse], em dois servidores separados], [base relacional usada nas aulas práticas; suporta transações, chaves e `CHECK`, `INSERT … ON CONFLICT` (cargas idempotentes), bloqueios consultivos (uma carga de cada vez por fonte) e esquemas para separar as camadas; o volume (cerca de 2,6 GB no DW, a 10/12/2026) cabe num único servidor], [o desempenho só foi observado com o volume do Visuelle 2.0; volumes muito maiores exigiriam reavaliar o desempenho e a arquitetura (por exemplo, particionamento ou réplicas de leitura), não necessariamente substituir a tecnologia (@cap-9)],
+    [#strong[MongoDB 8.0] (MongoDB Inc., s.d.) e #strong[pymongo]], [documentos das reviews e dos produtos da Amazon (Fase 9)], [base documental: guarda cada registo JSON tal como chega, com campos variáveis e aninhados, e os índices e a agregação servem a extração; acrescenta um tipo de sistema de dados à arquitetura (entregável 5; ADR-0019)], [mais um serviço a gerir (cache limitada a 0,5 GB); sem transações com o DW, por isso a idempotência vem de um `_id` determinístico e de escritas por #emph[upsert]],
+    [#strong[Python] com #strong[pandas] (McKinney, 2010), #strong[NumPy] e #strong[SciPy]], [ETL, indicadores e variáveis], [linguagem usada nas aulas e na análise exploratória; o pandas trata bem a passagem de formato largo para longo e as agregações semanais; versões exatas em `requirements.lock` (D-07)], [o tratamento é feito em memória; as reviews são extraídas em blocos de 13 semanas para limitar o pico de memória],
     [#strong[SQLAlchemy] e #strong[psycopg2]], [ligação às bases], [controlo explícito das transações (uma por fonte) e cópia em massa para a carga], [---],
-    [#strong[scikit-learn] (Pedregosa et al., 2011)], [modelos de deteção precoce por produto (`HistGradientBoostingRegressor`)], [implementação madura de #emph[gradient boosting]\; `random_state` fixo para resultados reprodutíveis], [---],
+    [#strong[scikit-learn] (Pedregosa et al., 2011)], [modelos de deteção precoce por produto], [implementação madura de #emph[gradient boosting] (`HistGradientBoostingRegressor`); `random_state` fixo para resultados reprodutíveis], [---],
     [#strong[NumPy] (mínimos quadrados)], [regressões com momentum da previsão por atributo], [modelos pequenos, com poucas variáveis, sem necessidade de uma biblioteca adicional], [---],
     [#strong[statsmodels] (Seabold & Perktold, 2010)], [alisamento exponencial (ETS)], [implementação de referência de modelos de séries temporais], [o ETS difere na 3.ª casa decimal entre Windows e Linux (documentado; sem efeito nas conclusões)],
-    [#strong[Metabase] (edição #emph[open source], v0.58.38; Metabase, s.d.-a)], [7 dashboards, um por RSD, com acesso por perfil], [usado no projeto de referência do ano anterior; liga-se diretamente ao PostgreSQL; tem uma API que permite criar os dashboards por código e controlar permissões], [algumas opções de visualização não tiveram efeito na v0.58 (gráficos de barras com \"Outros\", B4); os metadados ficam no servidor do DW (RM8)],
-    [#strong[Docker Compose] (Docker Inc., s.d.-a)], [arranque das duas bases e do Metabase no computador do grupo], [versões fixas das imagens e configuração num só ficheiro (I4). O computador do grupo (Windows, Docker Desktop) e o ambiente de desenvolvimento (Linux) são ambientes distintos, com o mesmo código, as mesmas versões principais (PostgreSQL 16, Python 3.14) e configurações comparáveis], [exige Docker Desktop no Windows (condições de licença no #ref(<cap-2>))],
-    [#strong[pytest]], [testes de aceitação], [marcadores para separar testes rápidos, lentos, completos, de Docker e de Metabase (8.3); bases temporárias criadas e apagadas pelos testes], [a bateria rápida demora cerca de 20 minutos no computador do grupo],
+    [#strong[Metabase] (edição #emph[open source], v0.58.38; Metabase, s.d.-a)], [7 dashboards, um por RSD, e um de demonstração dos micro-lotes, com acesso por perfil], [usado no projeto de referência do ano anterior; liga-se diretamente ao PostgreSQL; tem uma API que permite criar os dashboards por código e controlar permissões], [algumas opções de visualização não tiveram efeito na v0.58 (gráficos de barras com \"Outros\", B4); os metadados ficam no servidor do DW (RM8)],
+    [#strong[Docker Compose] (Docker Inc., s.d.-a)], [arranque das duas bases, do Metabase e do MongoDB], [configuração dos quatro serviços num só ficheiro, com portas próprias e sem nomes de contentor fixos (ADR-0015). As imagens do Metabase (`v0.58.38`) e do MongoDB (`8.0.34`) têm versão exata; as do PostgreSQL fixam só a versão principal (`postgres:16`), e a versão em uso nas duas bases é a 16.15. O computador do grupo (Windows, Docker Desktop) e o ambiente de desenvolvimento (Linux) correram o mesmo código, com as mesmas versões principais (PostgreSQL 16, Python 3.14)], [exige Docker Desktop no Windows (condições de licença no @cap-2); um `docker pull` pode trazer outra versão 16.x do PostgreSQL],
+    [#strong[pytest] e #strong[ruff]], [testes e verificação estática], [marcadores para separar os testes por custo e por dependência (@sec-8-3); bases temporárias criadas e apagadas pelos testes; o `ruff` só com regras de erro (E4, E7, E9 e F), para apontar erros sem reescrever o código do grupo], [a bateria por omissão demorou 48 min a 10/12/2026],
+    [#strong[GitHub Actions] e #emph[hook] do Git], [integração contínua e verificação antes de cada commit], [correm sem os dados, que não estão no Git: o `ruff`, a validação do Compose e os testes unitários (ADR-0016)], [o #emph[hook] só atua nos clones onde foi ativado; a CI não corre os testes de integração],
+    [#strong[Typst]], [este relatório, com o modelo do grupo], [uma só fonte versionada, com numeração e remissões automáticas, que compila em segundos (ADR-0022)], [uma conversão inicial do Markdown; sintaxe nova para o grupo],
   )]
 
 ] <tab-8-2>
-Foram excluídos de propósito (D3): bases não relacionais, processamento distribuído, filas de mensagens e orquestradores dedicados. Nenhuma das fontes o exigia. O agendamento fica como proposta para produção (RO7).
+#figure(kind: table, caption: [Decisões sobre tecnologias: opções consideradas e #emph[trade-off]])[
+
+#align(center)[#table(
+    columns: (0.8fr, 1.3fr, 1.5fr, auto),
+    align: (left,left,left,left,),
+    table.header([Decisão], [Opções consideradas (a escolhida em primeiro)], [O que decidiu], [ADR],),
+    table.hline(),
+    [Separar o sistema operacional do DW], [dois PostgreSQL; um só PostgreSQL com ELT em SQL; CSV carregados diretamente no DW; não fazer (pandas ou DuckDB sobre os CSV)], [uma extração incremental real e falhas isoladas, por mais disco e mais configuração], [0001],
+    [Onde guardar as reviews], [MongoDB; JSONB no PostgreSQL; ler os JSON Lines no ETL; não fazer], [a variedade de sistemas de dados (entregável 5) pesou mais do que o custo de mais um serviço; o JSONB era a opção mais simples e chegaria para este volume], [0019],
+    [Como mostrar a velocidade], [micro-lotes semanais com o ETL existente; #emph[streaming] e CDC (Redpanda e Debezium); não fazer], [reutiliza o ETL testado e tem tempos medidos; aceita uma velocidade emulada, com lotes de uma semana], [0005, 0018],
+    [Peças típicas de #emph[big data]], [não usar; lake de objetos (MinIO); Spark e um orquestrador (Airflow ou Prefect)], [duplicariam a aterragem e a camada `raw`, e são desproporcionadas para o volume num computador de 8 GB], [0018],
+    [Visualização], [Metabase; Streamlit; Superset ou Power BI; pgAdmin 4], [dashboards reprodutíveis por código e acessos por perfil, acima da leveza e da ferramenta das aulas, que fica para inspecionar as bases], [0012],
+    [Ambiente], [lock de versões e portas próprias; intervalos de versões; contentor também para o Python], [reprodutibilidade e convivência com os laboratórios da UC, por um lock mantido à mão], [0015],
+    [Testes], [pirâmide (unitários, CI e #emph[hook] sobre os testes por fase); só testes de aceitação; só o #emph[hook] local; só verificações manuais], [resposta em segundos e uma CI sem dados, sem perder os testes sobre os dados reais], [0016],
+    [Relatório], [Typst com o modelo do grupo; Markdown montado com pandoc; LaTeX], [uma só fonte, versionada como o código, por uma conversão inicial], [0022],
+  )]
+
+] <tab-8-alternativas>
+Ficaram de fora o lake de objetos, o Spark, o Kafka e um orquestrador dedicado (ADR-0018). O MongoDB entrou só para os documentos das reviews, que são o único dado com forma de documento (ADR-0019). O agendamento fica como proposta para produção (RO7).
 
 == Estratégia de testes
 <sec-8-3>
@@ -85,86 +134,100 @@ Foram excluídos de propósito (D3): bases não relacionais, processamento distr
 #figure(kind: table, caption: [Tipos de testes e o que verificam])[
 
 #align(center)[#table(
-    columns: 3,
+    columns: (auto, 0.8fr, 1.6fr),
     align: (left,left,left,),
     table.header([Tipo], [O que verifica], [Exemplos],),
     table.hline(),
-    [Estrutura], [esquemas, chaves, restrições, permissões], [39 tabelas e 7 vistas no DW; chaves estrangeiras validadas; papel do Metabase com `SELECT` só nos 14 objetos autorizados],
-    [Reconciliação], [os dados não mudam entre camadas], [CSV = origem; origem = DW, com as diferenças explicadas pela quarentena],
-    [Qualidade], [regras Q01--Q10 e quarentena], [contagens de quarentena por regra; nenhuma linha apagada],
-    [Comportamento do ETL], [idempotência, recusas, falhas e retoma], [repetir uma carga não altera os dados de negócio; uma falha não deixa nenhuma fonte parcialmente aplicada; a carga inicial interrompida pode ser retomada (I75)],
-    [Anti-fuga (C1)], [nenhuma variável usa informação posterior à data de previsão], [perturbar com dados reais o período-alvo e confirmar que as variáveis não mudam (#ref(<cap-7>))],
-    [Resultados], [os números publicados são reproduzidos], [MAE do sazonal ingénuo; M2 melhor do que M0 nas três métricas; março de 2020 sinalizado como anomalia],
-    [Dashboards], [consultas, cartões e textos obrigatórios], [todos os cartões com dados; avisos de validade presentes; acessos indevidos recusados],
+    [Estrutura], [esquemas, chaves, restrições, permissões], [esquemas, tabelas e vistas esperados (hoje 50 tabelas e 9 vistas no DW); chaves estrangeiras validadas; papel do Metabase com `SELECT` só nos 15 objetos autorizados],
+    [Reconciliação], [os dados não mudam entre camadas], [CSV = origem; origem = DW, com as diferenças explicadas pela quarentena; documentos do MongoDB = cópia das reviews na `raw`, semana a semana],
+    [Qualidade], [regras Q01--Q13 e quarentena], [contagens de quarentena por regra; nenhuma linha apagada],
+    [Comportamento do ETL], [idempotência, recusas, falhas e retoma], [repetir uma carga não altera os dados de negócio; uma falha não deixa nenhuma fonte parcialmente aplicada; uma interrupção fica registada como falha; a carga inicial interrompida pode ser retomada (I75)],
+    [Anti-fuga (C1)], [nenhuma variável usa informação posterior à data de previsão], [perturbar com dados reais o período-alvo e confirmar que as variáveis não mudam (@sec-7-4); desde a auditoria final, comparar a escala do Google Trends com a de uma descarga feita na origem (@sec-9-fuga-gt)],
+    [Resultados], [os números publicados são reproduzidos], [MAE do sazonal ingénuo; M2 melhor do que M0 nas três métricas; março de 2020 sinalizado como anomalia; os números escritos nos dashboards iguais aos do DW],
+    [Dashboards], [consultas, cartões, textos e acessos], [todos os cartões com dados; avisos de validade presentes; cada perfil só vê os seus dashboards],
+    [Micro-lotes], [velocidade sem fuga de informação], [os #emph[watermarks] avançam uma semana por lote; nenhum facto a partir da referência; o DW principal fica igual],
   )]
 
 ] <tab-8-3>
 === Atomicidade e idempotência
-Os testes verificam duas propriedades com âmbitos precisos:
+Os testes verificam três propriedades com âmbitos precisos:
 
-- #strong[Atomicidade por fonte, não por etapa.] Cada fonte da etapa `factos_internos` (talões, reposições, relatório) é carregada numa transação própria, que inclui `raw`, `stg`, o facto, a quarentena e o #emph[watermark] (I32). Se a 2.ª fonte falhar, a 1.ª já pode estar confirmada, mas a fonte que falhou fica exatamente como estava: nenhuma transação de uma fonte fica parcialmente aplicada. A retoma (I75) carrega só as fontes em falta.
+- #strong[Atomicidade por fonte, não por etapa.] Cada fonte da etapa `factos_internos` (talões, reposições, relatório) é carregada numa transação própria, que inclui `raw`, `stg`, o facto, a quarentena e o #emph[watermark] (I32). Se a 2.ª fonte falhar, a 1.ª já pode estar confirmada, mas a fonte que falhou fica exatamente como estava: nenhuma transação de uma fonte fica parcialmente aplicada. A retoma (I75) carrega só as fontes em falta. A etapa `reviews` segue a mesma regra.
 - #strong[Idempotência dos dados de negócio.] Repetir uma carga com a mesma data de referência não altera as dimensões, os factos nem a quarentena. Os metadados técnicos de execução podem mudar: cada execução fica registada no esquema `ctl` com a sua data e o seu resumo.
+- #strong[Idempotência no MongoDB.] Não há transações entre o MongoDB e o PostgreSQL. Por isso, cada documento tem um `_id` determinístico e é escrito por #emph[upsert]: repetir a carga não duplica nem altera nada. Nos dados reais, a 2.ª carga inseriu e alterou 0 documentos, e repetir o ETL alterou 0 linhas.
 
 === Onde correm os testes
 Os testes que carregam ou alteram dados correm, em regra, em #strong[bases temporárias] no servidor do DW, criadas e apagadas pelos próprios testes. Não tocam no DW principal nem na base de origem do ambiente em que correm.
 
 Há duas exceções:
 
-- #strong[Os 4 testes de idempotência] (Fases 3, 4, 5 e 6): repetem, sobre o DW principal do ambiente, a carga das fontes internas, a do Google Trends, a análise e a previsão, só para confirmar que nada muda nos dados de negócio.
-- #strong[Os 2 testes `lento`] (`test_fase1_reimportacao`): apagam e recriam a base de origem do ambiente em que correm, para verificar que a reimportação produz exatamente o mesmo resultado e que uma falha a meio deixa a base como estava. Por serem destrutivos, #strong[não foram executados no computador do grupo]\; só correram no ambiente de desenvolvimento.
+- #strong[Os 5 testes de idempotência] (Fases 3, 4, 5, 6 e 9): repetem, sobre o DW principal do ambiente, a carga das fontes internas, a do Google Trends, a análise, a previsão e a carga das reviews, só para confirmar que nada muda nos dados de negócio.
+- #strong[Os 2 testes `lento` da Fase 1] (`test_fase1_reimportacao`): apagam e recriam a base de origem do ambiente em que correm, para verificar que a reimportação produz exatamente o mesmo resultado e que uma falha a meio deixa a base como estava. São destrutivos e, até 31/10/2026, só correram no ambiente de desenvolvimento. A 10/12/2026 correram no computador do grupo, e a origem ficou igual.
+
+Os outros 4 testes `lento`, da Fase 10, correm os micro-lotes numa base temporária e verificam no fim que o DW principal ficou igual.
 
 === Marcadores
-#figure(kind: table, caption: [Grupos de testes (208 no total)])[
+#figure(kind: table, caption: [Grupos de testes (441 no total, a 11/12/2026)])[
 
 #align(center)[#table(
-    columns: 3,
+    columns: (auto, auto, 1fr),
     align: (left,left,left,),
     table.header([Grupo], [Nº], [Quando corre],),
     table.hline(),
-    [Rápidos (`not lento and not completo`)], [201], [em cada fase e no fim; incluem os testes de Docker e de Metabase],
-    [`completo`], [5], [carga de todo o histórico em bases temporárias: equivalência entre carga incremental e carga única, reconciliação total (4) e anomalia de março de 2020 (1); vários minutos],
-    [`lento`], [2], [apagam e recriam a base de origem; destrutivos],
+    [Por omissão (`not lento and not completo`, o filtro do `pytest.ini`)], [430], [em cada fase e no fim; incluem os testes de Docker, do Metabase e do MongoDB],
+    [#h(1em)dos quais `unitario`], [246], [sem bases nem serviços, com dados sintéticos; na CI e no #emph[hook] de pré-commit],
+    [`completo`], [5], [carga de todo o histórico em bases temporárias: equivalência entre carga incremental e carga única, reconciliação total (4) e anomalia de março de 2020 (1); cerca de 22 min],
+    [`lento`], [6], [2 apagam e recriam a base de origem (destrutivos); 4 correm os micro-lotes numa base temporária; cerca de 8 min],
   )]
 
 ] <tab-8-4>
-#figure(kind: table, caption: [Testes por fase])[
+Os restantes marcadores dizem de que serviço ou dados o teste precisa e cruzam os grupos acima: `integracao` (187), `mongo` (10), `metabase` (3), `docker` (2) e `dados` (3). O `--strict-markers` recusa marcadores fora da lista do `pytest.ini`. Os números são os de `pytest --collect-only` a 11/12/2026.
+
+#figure(kind: table, caption: [Testes por fase (a 11/12/2026)])[
 
 #align(center)[#table(
-    columns: 3,
-    align: (left,left,left,),
-    table.header([Fase], [Ficheiros], [Testes],),
+    columns: (1fr, 1fr, auto, auto),
+    align: (left,left,right,left,),
+    table.header([Fase], [Ficheiros], [Testes], [Dos quais],),
     table.hline(),
-    [0 --- Estrutura e ambiente], [`test_fase0_*` (4)], [24],
-    [1 --- Base de origem], [`test_fase1_origem`, `test_fase1_reimportacao`], [41 (2 lentos)],
-    [2 --- DW: esquemas, controlo e dimensões], [`test_fase2_dw`], [34],
-    [3 --- ETL dos factos internos], [`test_fase3_factos`], [24 (4 `completo`)],
-    [4 --- Google Trends], [`test_fase4_google_trends`], [23],
-    [5 --- Indicadores e deteção precoce], [`test_fase5_analise`], [18 (1 `completo`)],
-    [6 --- Previsão por atributo], [`test_fase6_previsao`], [12],
-    [7 --- Metabase], [`test_fase7_metabase`], [32],
+    [0 --- Estrutura e ambiente], [`test_fase0_*` (4)], [24], [14 unitários],
+    [1 --- Base de origem], [`test_fase1_origem`, `test_fase1_reimportacao`], [41], [2 `lento`],
+    [2 --- DW: esquemas, controlo e dimensões], [`test_fase2_dw`], [34], [---],
+    [3 --- ETL dos factos internos], [`test_fase3_factos`], [24], [4 `completo`],
+    [4 --- Google Trends], [`test_fase4_google_trends`], [23], [7 unitários],
+    [5 --- Indicadores, deteção precoce e alertas], [`test_fase5_analise`, `test_fase5_alertas`], [27], [11 unitários; 1 `completo`],
+    [6 --- Previsão por atributo], [`test_fase6_previsao`], [12], [---],
+    [7 --- Metabase], [`test_fase7_metabase`], [36], [8 unitários],
+    [9 --- Reviews em MongoDB], [`test_fase9_reviews`], [25], [15 unitários],
+    [10 --- Micro-lotes], [`test_fase10_microlotes`], [16], [12 unitários; 4 `lento`],
+    [Unitários transversais], [`tests/unitarios/` (12)], [140], [todos unitários],
+    [Ferramentas do relatório], [`tests/unitarios/test_relatorio*` (2)], [39], [todos unitários],
+    [#strong[Total]], [29 ficheiros], [#strong[441]], [246 unitários],
   )]
 
 ] <tab-8-5>
-Além dos testes, as Fases 4 a 7 têm verificações só de leitura sobre o DW principal de cada ambiente (`verificar_fase4` a `verificar_fase7`).
+Além dos testes, as Fases 4 a 7 e 9 têm verificações só de leitura sobre o DW principal de cada ambiente (`verificar_fase4` a `verificar_fase7` e `verificar_fase9`).
 
 === Pirâmide de testes, integração contínua e #emph[hook] (decisão D-08, 10/11/2026)
-As Tabelas #ref(<tab-8-4>, supplement: none) e #ref(<tab-8-5>, supplement: none) contam os testes das Fases 0 a 7, a 31/10/2026. A bateria passou depois a 308 testes, com as Fases 9 e 10 e as decisões D-03, D-09, D-12 e D-08. Organiza-se em pirâmide (ADR-0016):
+Até 31/10/2026, quase todos os testes eram de aceitação por fase. Precisavam das bases e dos dados reais, que não estão no Git, e demoravam cerca de 20 minutos. Não serviam, por isso, para uma verificação antes de cada commit nem para uma CI. A decisão D-08 organizou a bateria em pirâmide (ADR-0016):
 
-- #strong[Testes unitários:] 101, marcados `unitario`, em `tests/unitarios/` e nas fases. Usam dados sintéticos e valores calculados à mão, não precisam das bases e correm em ≈ 8 s. Cobrem as transformações e as regras de qualidade, o calendário, os indicadores e as variáveis D+14 (incluindo as regras anti-fuga), as métricas e a avaliação dos alertas.
-- #strong[Integração contínua:] a CI do GitHub (`.github/workflows/ci.yml`) instala o `requirements.lock`, corre a verificação estática (`ruff`) e os testes unitários em cada #emph[pull request].
-- #strong[#emph[Hook] de pré-commit do Git:] recusa ficheiros com mais de 5 MB e dados brutos, e corre os testes unitários antes de cada commit com código.
+- #strong[Testes unitários:] marcados `unitario`, em `tests/unitarios/` e nas fases. Usam dados sintéticos e valores calculados à mão e não precisam das bases. Cobrem as transformações e as regras de qualidade, o calendário, os indicadores e as variáveis D+14 (incluindo as regras anti-fuga), as métricas, a avaliação dos alertas, os micro-lotes e as reviews. Desde a auditoria final, cobrem também a escala do Google Trends, a deteção fora da dobra e a experiência de robustez. Eram 101 a 10/11/2026 (≈ 8 s) e 207 a 10/12/2026 (≈ 42 s).
+- #strong[Integração contínua:] a CI do GitHub (`.github/workflows/ci.yml`) instala o `requirements.lock` e corre o `ruff`, a validação do Docker Compose (sem arrancar contentores) e os testes unitários, em cada #emph[pull request] e em cada #emph[push] para o `main`.
+- #strong[#emph[Hook] de pré-commit do Git:] recusa ficheiros com mais de 5 MB, caminhos de dados e o `.env`, e corre os testes unitários quando o commit tem código, SQL, dependências ou configuração. Só atua nos clones onde foi ativado e pode ser contornado; a barreira comum é a CI.
 - #strong[Testes de integração e de aceitação por fase:] continuam a correr sobre as bases e os dados reais, à mão, porque os dados não estão no Git.
+
+Depois da bateria de 10/12/2026 (@sec-8-4) entraram 40 testes: 39 unitários das ferramentas do relatório (ADR-0022) e 1 de integração, que compara os números escritos nos dashboards 2 e 4 com o DW. A 11/12/2026, `pytest -m unitario` deu 244 aprovados e 2 ignorados, em 72 s: os ignorados precisam do pandoc e de uma fonte do modelo do relatório que ainda não está no repositório.
 
 == Validação no computador do grupo
 <sec-8-4>
-Cada fase foi validada no computador do grupo (Windows, Docker Desktop, Python 3.14), além do ambiente de desenvolvimento. O #ref(<anexo-e>) resume os testes e os resultados por fase e por ambiente.
+Cada fase foi validada no computador do grupo (Windows, Docker Desktop, Python 3.14). Até 31/10/2026, as fases também correram no ambiente de desenvolvimento (Linux). O #ref(<anexo-e>) resume os testes e os resultados por fase e por ambiente.
 
-#figure(kind: table, caption: [Validação por fase no computador do grupo])[
+#figure(kind: table, caption: [Validação no computador do grupo, por fase e na bateria final])[
 
 #align(center)[#table(
-    columns: 3,
+    columns: (0.7fr, 2fr, 1.3fr),
     align: (left,left,left,),
-    table.header([Fase], [Resultado registado], [Observações],),
+    table.header([Fase ou data], [Resultado registado], [Observações],),
     table.hline(),
     [0], [24/24], [---],
     [1], [63 testes aprovados (24 da Fase 0 + 39 da Fase 1)], [os 2 testes lentos não foram executados, por opção, para não recriar a origem],
@@ -173,35 +236,43 @@ Cada fase foi validada no computador do grupo (Windows, Docker Desktop, Python 3
     [4], [`verificar_fase4` 30/30; 137 aprovados], [---],
     [5], [`verificar_fase5` 18/18; 154 aprovados], [---],
     [6], [`verificar_fase6` 13/13; 166 aprovados], [---],
-    [7], [43 cartões com dados; `verificar_fase7` 12/12; 32 testes da Fase 7 aprovados], [depois das correções da auditoria],
-    [Final (31/10/2026)], [bateria rápida: #strong[201 aprovados, 0 ignorados, 0 falhados], 7 não selecionados (os `lento` e `completo`); 20 min 38 s], [com Docker e Metabase ligados, depois da correção I75],
+    [7], [43 cartões com dados; `verificar_fase7` 12/12; 32 testes da Fase 7 aprovados], [depois das correções da auditoria da Fase 8],
+    [31/10/2026], [bateria rápida: #strong[201 aprovados, 0 ignorados, 0 falhados], 7 não selecionados (os `lento` e `completo`); 20 min 38 s], [com Docker e Metabase ligados, depois da correção I75],
+    [9 (09/11/2026)], [25 testes da Fase 9 aprovados (15 unitários e 10 de integração); `verificar_fase9` 14/14; bateria rápida com 224 aprovados, em 32 min], [MongoDB e Metabase ligados],
+    [10 (10/11/2026)], [16 testes da Fase 10 aprovados (12 unitários e 4 de integração), em 545 s], [numa base temporária, apagada no fim],
+    [10/11/2026], [bateria rápida: 297 aprovados, em 2 015 s; `verificar_fase5` 18/18, `verificar_fase6` 13/13, `verificar_fase7` 13/13 e `verificar_fase9` 14/14; CI verde, com 101 unitários], [depois das decisões D-02, D-03, D-07, D-08, D-09 e D-12],
+    [11/11/2026], [107 unitários aprovados; 35 testes da Fase 7 aprovados], [depois da D-04 (a ZAZA na interface)],
+    [#strong[10/12/2026 (final)]], [bateria por omissão: #strong[390 aprovados] em 48 min; `completo`: #strong[5 aprovados] em 22 min; `lento`: #strong[6 aprovados] em 8 min. Ao todo, #strong[401 testes, todos a passar], 207 deles unitários. Verificadores: 30/30, 18/18, 13/13, 13/13 e 14/14 (Fases 4, 5, 6, 7 e 9); 7 dashboards e 47 cartões com dados], [na 1.ª execução, 389 aprovados e 1 falhado: o teste comparava a precisão dos alertas com 37,5% fixos. Passou a compará-la com o cálculo da D-03 e foi repetido com sucesso],
   )]
 
 ] <tab-8-6>
-Os números de cada fase são cumulativos: a bateria de cada fase inclui as anteriores.
+Até à Fase 7, os números de cada fase são cumulativos: a bateria de cada fase inclui as anteriores. As linhas datadas são baterias completas.
 
-#figure(kind: table, caption: [Estado da validação por grupo de testes])[
+#figure(kind: table, caption: [Estado da validação por grupo de testes e por ambiente])[
 
 #align(center)[#table(
-    columns: 3,
-    align: (left,left,left,),
-    table.header([Grupo], [Ambiente de desenvolvimento], [Computador do grupo],),
+    columns: (auto, 1fr, 1fr, 1fr),
+    align: (left,left,left,left,),
+    table.header([Grupo], [Ambiente de desenvolvimento (Linux, até 31/10/2026)], [Auditoria inicial (Windows, clone limpo, 07--08/11/2026)], [Computador do grupo (10/12/2026)],),
     table.hline(),
-    [Rápidos (201)], [aprovados (exceto o teste dos contentores, que não existem nesse ambiente)], [#strong[201 aprovados]],
-    [`completo` (5)], [#strong[5 aprovados] (9 min 27 s, depois da correção I75)], [não executados],
-    [`lento` (2)], [aprovados], [não executados, por opção],
+    [Por omissão], [201 aprovados (exceto o teste dos contentores, que não existem nesse ambiente)], [201 aprovados], [#strong[390 aprovados]],
+    [`completo`], [#strong[5 aprovados] (9 min 27 s, depois da correção I75)], [5 aprovados], [#strong[5 aprovados] (22 min)],
+    [`lento`], [2 aprovados], [2 aprovados], [#strong[6 aprovados] (8 min)],
   )]
 
 ] <tab-8-7>
-Os testes `completo` e `lento` estão, por isso, validados só no ambiente de desenvolvimento. Este ambiente usa o mesmo código e os mesmos CSV (verificados por SHA-256), mas não é o computador do grupo.
+Até 31/10/2026, os testes `completo` e `lento` estavam validados só no ambiente de desenvolvimento, que usa o mesmo código e os mesmos CSV (verificados por SHA-256), mas não é o computador do grupo. Na auditoria inicial passaram num clone limpo em Windows (208/208), e a 10/12/2026 passaram no próprio computador do grupo.
 
-== Auditoria técnica interna
+== Auditorias técnicas internas
 <sec-8-5>
-Depois da Fase 7, foi feita uma auditoria técnica global ao sistema. É uma auditoria #strong[interna]: foi conduzida no âmbito do próprio projeto, com apoio de IA, e não por uma entidade externa. Os scripts de evidência são só de leitura e estão em `docs/auditoria/`\; o relatório está em `docs/auditoria_fase8.md`.
+Houve três auditorias técnicas ao sistema, todas #strong[internas]: foram conduzidas no âmbito do próprio projeto, com apoio de IA, e não por uma entidade externa. As três foram só de leitura; as correções vieram depois, com aprovação.
+
+=== Auditoria da Fase 8 (até 31/10/2026)
+Depois da Fase 7, foi feita uma auditoria técnica global ao sistema. Os scripts de evidência são só de leitura e estão em `docs/auditoria/`\; o relatório está em `docs/auditoria_fase8.md`.
 
 A auditoria recalculou os resultados de forma independente do código das fases, a partir dos CSV ou dos factos de base. As evidências essenciais da auditoria e da validação de ponta a ponta estão no #ref(<anexo-f>):
 
-#figure(kind: table, caption: [Resultados da auditoria])[
+#figure(kind: table, caption: [Resultados da auditoria da Fase 8])[
 
 #align(center)[#table(
     columns: 2,
@@ -220,26 +291,44 @@ A auditoria recalculou os resultados de forma independente do código das fases,
 ] <tab-8-8>
 Não foi encontrado nenhum erro de dados nem de cálculo. Foram encontrados 3 problemas de gravidade média e 7 de gravidade baixa, todos de apresentação, configuração ou documentação. Os principais:
 
-- #strong[M1:] o dashboard 2 não distinguia a precisão dos alertas (37,5%) da precisão de ordenação (0,53);
+- #strong[M1:] o dashboard 2 não distinguia a precisão dos alertas (então 37,5%) da precisão de ordenação (então 0,53);
 - #strong[M2:] a partilha pública do Metabase estava ativa;
 - #strong[M3:] faltava a ressalva de validade de 2019 no dashboard 2.
 
-O grupo aprovou as correções de M1--M3, B1--B3, B5 e B6, que foram aplicadas e validadas no computador do grupo (#ref(<tab-8-6>), Fase 7). B4 (cosmético) e B7 ficaram como estavam.
+O grupo aprovou as correções de M1--M3, B1--B3, B5 e B6, que foram aplicadas e validadas no computador do grupo (@tab-8-6, Fase 7). B4 (cosmético) e B7 ficaram como estavam.
 
-A auditoria não cobriu a retoma de uma carga inicial interrompida a meio. Esse problema foi encontrado depois, na revisão do #ref(<cap-6>), e corrigido com a decisão I75 e 3 testes novos.
+A auditoria não cobriu a retoma de uma carga inicial interrompida a meio. Esse problema foi encontrado depois, na revisão do @cap-6, e corrigido com a decisão I75 e 3 testes novos.
+
+=== Auditoria inicial (07--08/11/2026)
+Auditou o único commit então existente no repositório (`2641f0f`) e reproduziu o sistema completo num clone limpo, em Windows (@sec-8-6). Deixou ao grupo 14 decisões (D-01 a D-14, em `docs/ideias.md`). As aprovadas deram as Fases 9 e 10, os ADR, o lock de versões (D-07), os testes unitários com a CI (D-08), o sMAPE e o RMSE (D-09), a vista por loja e os perfis no Metabase (D-12), a medição da antecedência dos alertas (D-03) e a ZAZA na interface (D-04). A D-13 decidiu não replicar o protocolo de avaliação do artigo do Visuelle 2.0 (@sec-9-5).
+
+=== Auditoria final (10/12/2026)
+Auditou o `main` no commit `6ca6eef`, com 9 revisores independentes, um por dimensão, e um verificador cético por dimensão, que reabriu cada evidência e tentou refutar o achado. Deu 184 achados, nenhum refutado (165 confirmados e 19 parciais): 0 críticos, 25 altos, 67 médios, 61 baixos e 31 cosméticos. O relatório está em `docs/auditoria/2026-12-10-auditoria-final.md`.
+
+O tema mais frequente era este relatório, que ainda descrevia o sistema de 31/10/2026. Os achados que mais pesam são os de rigor metodológico, porque mudam números:
+
+- a fuga de escala do Google Trends nas variáveis do produto (@sec-9-fuga-gt);
+- a codificação dos atributos e o limiar do alerta calculados dentro da amostra (dívida H-02, @sec-9-2);
+- a falta de uma referência simples e de um período independente para avaliar a deteção;
+- falsos negativos no filtro de vestuário das reviews.
+
+As correções destes quatro pontos foram #strong[pré-registadas] antes de correr (P-04 a P-07, em `docs/ideias.md`): o que se corrige, a ordem das execuções e a regra que decide como se lê cada resultado. A data do commit do pré-registo serve de prova. Assim, a leitura não se escolhe depois de ver os números, e os resultados desfavoráveis publicam-se como os outros (@sec-9-1).
+
+Primeiro correu uma execução só com a correção do Google Trends, para isolar o seu efeito; depois, a execução final, com todas (@sec-8-6). A auditoria encontrou também defeitos pequenos no código, corrigidos com testes: por exemplo, execuções interrompidas que ficavam «em_curso», extrações da origem fora de uma transação só de leitura e um `criar_dw --atualizar` que não detetava um script SQL alterado depois de aplicado. A reexecução encontrou mais três, também corrigidos: o modelo operacional não era guardado (RM9), um verificador falhava ao listar as variantes novas, e um teste tinha fixa a precisão antiga dos alertas.
 
 == Reprodutibilidade
 <sec-8-6>
 === O que está implementado
 O sistema pode ser recriado a partir de scripts, sem passos manuais na base de dados:
 
-- #strong[bases:] `importar_origem` cria e povoa a origem a partir dos CSV; `criar_dw` cria o DW e `criar_dw --atualizar` aplica ficheiros SQL novos sem apagar dados (RM2);
-- #strong[cargas e análise:] `main_etl` e `main_analise`, por etapa e data de referência;
+- #strong[bases:] `importar_origem` cria e povoa a origem a partir dos CSV; `criar_dw` cria o DW, e `criar_dw --atualizar` aplica ficheiros SQL novos sem apagar dados e recusa os que mudaram depois de aplicados (RM2);
+- #strong[MongoDB:] `configurar_mongo` cria os papéis de leitura e de escrita, as coleções e os índices; `importar_reviews` carrega os documentos a partir dos ficheiros oficiais, depois de verificar o manifesto SHA-256;
+- #strong[cargas e análise:] `main_etl` (etapas `dimensoes`, `factos_internos`, `google_trends` e `reviews`), `main_analise` e `main_microlotes`, por etapa e data de referência;
 - #strong[dashboards como código:] consultas em `database/queries/`, especificação em `src/metabase/dashboards.py` e provisionamento idempotente por API (RM3);
-- #strong[modelos determinísticos:] `random_state = 0`\; os modelos são retreinados em cada execução (RM6);
-- #strong[ambiente:] imagens com versão fixa no Docker Compose e dependências em `requirements.txt`.
+- #strong[modelos determinísticos:] `random_state = 0`\; os modelos são retreinados em cada execução (RM6), e o modelo operacional do M2 fica guardado em `modelos/`, com SHA-256 (RM9);
+- #strong[ambiente:] `requirements.lock` com as versões exatas do ambiente validado (D-07), testado num ambiente virtual novo; imagens com versão exata para o Metabase e o MongoDB e só com a versão principal para o PostgreSQL (16; em uso, a 16.15).
 
-A sequência completa de comandos está no `README.md` (secção \"Utilização\") e no #ref(<anexo-h>). A 01/11/2026, a secção \"Utilização\" do README foi corrigida (alteração só documental): o Metabase passou a arrancar depois de `configurar_metabase`, e os testes destrutivos ficaram separados da verificação normal. Cada fase foi construída com estes comandos, e a auditoria confirmou que o DW do grupo é igual ao de desenvolvimento.
+A sequência completa de comandos está no `README.md` (secção \"Utilização\") e no #ref(<anexo-h>). A 01/11/2026, a secção \"Utilização\" do README foi corrigida (alteração só documental): o Metabase passou a arrancar depois de `configurar_metabase`, e os testes destrutivos ficaram separados da verificação normal. Cada fase foi construída com estes comandos, e a auditoria da Fase 8 confirmou que o DW do grupo é igual ao de desenvolvimento.
 
 === Dois âmbitos de reprodução
 A reprodução de ponta a ponta tem dois âmbitos diferentes:
@@ -247,10 +336,10 @@ A reprodução de ponta a ponta tem dois âmbitos diferentes:
 - #strong[Cadeia de dados e análise:] origem, DW, ETL, indicadores, modelos e avaliação, a partir de bases vazias.
 - #strong[Sistema completo:] a cadeia anterior mais o Metabase e os dashboards, recriados num Metabase isolado, com a sua própria base de metadados.
 
-Só o primeiro âmbito foi validado (#ref(<tab-8-9>)).
+Os dois âmbitos foram validados, em datas e ambientes diferentes (@tab-8-9).
 
 === Validação da cadeia de dados e análise (31/10/2026)
-Com autorização do grupo, a sequência do README foi executada a partir de bases vazias, com a versão final do código, os CSV originais e a referência 2020-02-24. Detalhes e evidência: `docs/validacao_e2e.md` e `docs/auditoria/e2e/`.
+Com autorização do grupo, a sequência do README foi executada a partir de bases vazias, com a versão final do código de então, os CSV originais e a referência 2020-02-24. Detalhes e evidência: `docs/validacao_e2e.md` e `docs/auditoria/e2e/`.
 
 #strong[Condições.] A execução foi feita no ambiente de desenvolvimento (Linux), sem ligação às bases do computador do grupo:
 
@@ -262,10 +351,10 @@ Com autorização do grupo, a sequência do README foi executada a partir de bas
 
 #strong[Execução.] Todos os passos terminaram sem erros, em cerca de 7 minutos. As verificações só de leitura deram 30/30 (Fase 4), 18/18 (Fase 5) e 13/13 (Fase 6).
 
-#strong[Comparação, só de leitura, com o DW de referência do ambiente de desenvolvimento] (`visuelle_dw`, construído fase a fase nesse ambiente). Esta execução não foi comparada diretamente com o DW do computador do grupo. A equivalência entre o DW de desenvolvimento e o do grupo vem de verificações anteriores: a auditoria da Fase 8 comparou contagens e somas através do Metabase do grupo (8.5).
+#strong[Comparação, só de leitura, com o DW de referência do ambiente de desenvolvimento] (`visuelle_dw`, construído fase a fase nesse ambiente). Esta execução não foi comparada diretamente com o DW do computador do grupo. A equivalência entre o DW de desenvolvimento e o do grupo vem de verificações anteriores: a auditoria da Fase 8 comparou contagens e somas através do Metabase do grupo (@sec-8-5).
 
 - #strong[origem:] as 9 tabelas são iguais em contagens e conteúdo;
-- #strong[DW:] 25 das 39 tabelas são iguais em contagens e conteúdo, incluindo as chaves: as 5 dimensões, os 6 factos, as 5 tabelas de `ml`, 6 tabelas de `raw` com os incrementos extraídos e 3 de controlo (#emph[watermarks], regras de qualidade e registo do ficheiro externo). A quarentena tem o mesmo conteúdo; só o identificador interno difere. As contagens, somas, indicadores, métricas e previsões coincidem;
+- #strong[DW:] 25 das 39 tabelas de então são iguais em contagens e conteúdo, incluindo as chaves: as 5 dimensões, os 6 factos, as 5 tabelas de `ml`, 6 tabelas de `raw` com os incrementos extraídos e 3 de controlo (#emph[watermarks], regras de qualidade e registo do ficheiro externo). A quarentena tem o mesmo conteúdo; só o identificador interno difere. As contagens, somas, indicadores, métricas e previsões coincidem;
 - #strong[ETS:] as previsões são iguais, porque as duas bases foram calculadas em Linux. A diferença na 3.ª casa decimal entre Windows e Linux, já documentada, não foi medida de novo;
 - #strong[14 tabelas diferem, todas técnicas ou de histórico:] o registo de execuções e de deteções da quarentena (o DW de referência foi construído fase a fase, com reexecuções); 4 erros de desenvolvimento já corrigidos; a forma como os ficheiros SQL foram aplicados (`criar` ou `--atualizar`); cópias repetidas de dados mestre da Fase 2, anteriores a I31; e as tabelas transitórias `stg`, esvaziadas no início de cada carga.
 
@@ -275,14 +364,14 @@ Com autorização do grupo, a sequência do README foi executada a partir de bas
 - as contagens e somas de negócio coincidiram com as registadas na Fase 8;
 - repetir a carga à mesma data não alterou os dados de negócio;
 - a bateria completa deu 208/208 testes, incluindo os 5 `completo` e os 2 `lento`\;
-- o Metabase, configurado e provisionado do zero, deu 12/12 em `verificar_fase7`, com os 43 cartões a devolver dados.
+- o Metabase, configurado e provisionado do zero, deu 12/12 em `verificar_fase7`, com os 43 cartões de então a devolver dados.
 
-O detalhe está na secção 3 de `docs/auditoria/2026-11-08-auditoria-inicial.md`.
+O detalhe está na secção 3 de `docs/auditoria/2026-11-08-auditoria-inicial.md`. Nessa data, o sistema ainda não tinha o MongoDB nem os micro-lotes.
 
 #figure(kind: table, caption: [Âmbito da reprodução de ponta a ponta])[
 
 #align(center)[#table(
-    columns: 3,
+    columns: (0.9fr, 1fr, 1fr),
     align: (left,left,left,),
     table.header([Componente], [31/10/2026: Linux, bases temporárias], [07--08/11/2026: auditoria, Windows, clone limpo e stack Compose isolada],),
     table.hline(),
@@ -295,48 +384,69 @@ O detalhe está na secção 3 de `docs/auditoria/2026-11-08-auditoria-inicial.md
   )]
 
 ] <tab-8-9>
-Com as duas reproduções, todo o sistema, incluindo a interface, foi recriado a partir dos scripts. O requisito RM1 passa a #strong[implementado] (#ref(<cap-4>)).
+Com as duas reproduções, todo o sistema de então, incluindo a interface, foi recriado a partir dos scripts. O requisito RM1 passa a #strong[implementado] (@cap-4). O limite é que as duas foram feitas pelo próprio projeto: a reprodução noutra máquina, por outra pessoa, fica por validar.
+
+=== Reexecução com as correções da auditoria final (10/12/2026)
+Não é uma reprodução a partir de bases vazias, mas usa os mesmos scripts sobre o DW principal do computador do grupo. Antes de mudar alguma coisa, guardou-se um instantâneo do DW (`visuelle_dw_antes`, 2,3 GB, 7 s), para poder comparar e voltar atrás. Depois:
+
++ `criar_dw --atualizar` aplicou só o script 16, novo;
++ uma execução só com a correção do Google Trends, num commit próprio (@sec-9-fuga-gt);
++ as reviews foram carregadas de novo, com o filtro corrigido (317 s);
++ todas as etapas da análise correram com todas as correções (470 s), seguidas da experiência de robustez (173 s, com 2 000 réplicas de #emph[bootstrap]);
++ o provisionamento atualizou os 7 dashboards, com os 47 cartões a devolver dados (459 s);
++ a base de demonstração foi recriada do zero a 2019-10-07 (cerca de 9 min) e avançada por micro-lotes até 2019-10-28, com o dashboard dos micro-lotes e os seus 8 cartões com dados.
+
+Os verificadores deram 30/30, 18/18, 13/13, 13/13 e 14/14 (Fases 4, 5, 6, 7 e 9). Os números novos estão no @cap-7 e substituem os antigos em todo o relatório. A comparação entre as três execuções (antes, só com a correção do Google Trends e final) está em `docs/fase5_analise.md` (§7.6).
 
 == Documentação
 <sec-8-7>
 #figure(kind: table, caption: [Documentação do projeto])[
 
 #align(center)[#table(
-    columns: 3,
+    columns: (1.1fr, 1.8fr, 0.8fr),
     align: (left,left,left,),
     table.header([Documento], [Conteúdo], [Público],),
     table.hline(),
-    [`README.md`], [arquitetura, estrutura, comandos de instalação e de execução], [quem instala e opera o sistema],
-    [`docs/fase0_ambiente.md` a `docs/fase7_metabase.md`], [desenho, decisões, testes, resultados e limitações de cada fase], [engenharia e ciência de dados],
-    [`docs/decisoes.md`], [decisões D1--D10, cuidados C1--C3 e decisões de implementação I1--I75, com data e justificação], [todo o grupo; base do relatório],
+    [`README.md`], [arquitetura, estrutura, comandos de instalação e de execução, testes e execuções presas], [quem instala e opera o sistema],
+    [`docs/fase0_ambiente.md` a `docs/fase10_microlotes.md`], [desenho, decisões, testes, resultados e limitações de cada fase, com notas datadas quando os números mudaram], [engenharia e ciência de dados],
+    [`docs/decisoes/`], [22 ADR, com opções, #emph[trade-off], consequências, validação, explicação para o professor e perguntas do júri; índice em `README.md`], [todo o grupo; base da justificação deste relatório],
+    [`docs/decisoes.md`], [registo histórico: decisões D1--D10, cuidados C1--C3 e decisões de implementação I1--I75, com data e justificação], [todo o grupo],
+    [`docs/ideias.md`], [propostas P-01 a P-07 (com o pré-registo das correções da auditoria final) e decisões D-01 a D-14, com estado e resultado], [todo o grupo],
+    [`docs/diario.md`], [registo de cada sessão de trabalho desde 07/11/2026: o que foi feito, decisões menores, testes e resultados], [acompanhamento],
+    [`docs/rastreabilidade.md`], [exigência do enunciado → componente → evidência → secção do relatório → estado], [verificação],
+    [`docs/glossario.md` e `docs/enquadramento_5v.md`], [termos do projeto; os 5 V, com o que é real e o que é emulado], [todo o grupo],
+    [`docs/apresentacao/`], [notas por componente, perguntas difíceis com resposta e evidência, e roteiro da demonstração], [defesa oral],
     [`docs/plano_implementacao.md`], [plano por fases e testes de aceitação], [planeamento],
-    [`docs/registo_progresso.md`], [resultados de cada fase, por ambiente, com data], [acompanhamento],
-    [`docs/acompanhamento_projeto.xlsx`], [plano de fases, testes, decisões e ficheiros], [acompanhamento],
-    [`docs/auditoria_fase8.md` e `docs/auditoria/`], [auditoria técnica interna e scripts de evidência], [verificação],
+    [`docs/registo_progresso.md`], [resultados de cada fase, por ambiente, com data, até 31/10/2026], [acompanhamento],
+    [`docs/acompanhamento_projeto.xlsx`], [plano de fases, testes, decisões e ficheiros; não é atualizada desde 01/11/2026], [acompanhamento],
+    [`docs/auditoria_fase8.md` e `docs/auditoria/`], [as três auditorias técnicas internas e os scripts de evidência], [verificação],
     [`docs/validacao_e2e.md` e `docs/auditoria/e2e/`], [validação de ponta a ponta da cadeia de dados e análise], [verificação],
+    [`docs/relatorio/`], [este relatório, em Typst, compilado e verificado por `src/utils/relatorio.py` (ADR-0022)], [avaliação],
     [`notebooks/analise_exploratoria/README.md`], [testes exploratórios e resultados], [ciência de dados],
-    [textos dos dashboards], [validade e limitações junto dos resultados (RC9)], [utilizadores de negócio],
+    [textos dos dashboards], [validade e limitações junto dos resultados (RC9), com os números verificados por um teste contra o DW], [utilizadores de negócio],
   )]
 
 ] <tab-8-10>
-A documentação também foi corrigida quando se afastava do código. Por exemplo, a auditoria marcou como substituída a proposta técnica inicial (B6) e corrigiu a descrição do momentum (B1, I72).
+A documentação também foi corrigida quando se afastava do código. Por exemplo, a auditoria da Fase 8 marcou como substituída a proposta técnica inicial (B6) e corrigiu a descrição do momentum (B1, I72). Na auditoria final, 12 ADR aceites foram corrigidos no próprio texto, com uma «Emenda de 2026-12-10» no topo de cada um a dizer o que mudou. Os registos datados (as auditorias antigas, `docs/decisoes.md` e `docs/registo_progresso.md`) mantêm os números da altura.
 
 == Síntese
 <sec-8-8>
 #figure(kind: table, caption: [Estado da construção e da validação])[
 
 #align(center)[#table(
-    columns: 2,
+    columns: (1fr, 1.3fr),
     align: (left,left,),
     table.header([Aspeto], [Estado],),
     table.hline(),
-    [Construção por fases, com testes de aceitação], [implementado e validado],
-    [Bateria rápida (201 testes) no computador do grupo], [validada (31/10/2026)],
-    [Testes `completo` e `lento`], [validados no ambiente de desenvolvimento e, na auditoria de 07--08/11/2026, em Windows, sobre bases isoladas],
-    [Auditoria técnica interna e correções aprovadas], [concluída; correções validadas no computador do grupo],
+    [Construção em onze fases (0 a 10), com testes de aceitação], [implementado e validado],
+    [Bateria completa no computador do grupo (401 testes, 207 unitários)], [#strong[validada] a 10/12/2026, incluindo os testes `completo` e `lento`; 441 testes recolhidos a 11/12/2026],
+    [Testes unitários, CI e #emph[hook] de pré-commit (D-08)], [implementado; a CI passou em todos os PR da auditoria final (10/12/2026), em cerca de 1 min],
+    [Três auditorias técnicas internas e as correções aprovadas], [concluídas; as correções da auditoria final foram pré-registadas, aplicadas e reexecutadas a 10/12/2026],
     [Recriação por scripts e dashboards como código], [implementado],
-    [Reprodução de ponta a ponta da cadeia de dados e análise, a partir de bases vazias, com a versão final do código], [#strong[validada] em Linux, no ambiente de desenvolvimento (31/10/2026): igual ao DW de referência desse ambiente nos dados de negócio; sem qualquer alteração ao sistema do computador do grupo],
+    [Reprodução de ponta a ponta da cadeia de dados e análise, a partir de bases vazias], [#strong[validada] em Linux, no ambiente de desenvolvimento (31/10/2026): igual ao DW de referência desse ambiente nos dados de negócio; sem qualquer alteração ao sistema do computador do grupo],
     [Reprodução do sistema completo, com um Metabase isolado], [#strong[validada] na auditoria de 07--08/11/2026 (Windows, stack Compose isolada); RM1 implementado],
+    [Reprodução noutra máquina, por outra pessoa], [#strong[por validar]],
+    [Justificação das ferramentas, com as alternativas], [22 ADR aceites; as alternativas dos ADR-0001 a ADR-0018 foram reconstruídas depois da implementação],
     [Documentação por fase, decisões e registo], [implementado e mantido],
   )]
 
