@@ -76,8 +76,8 @@ Opção A.
   - quem editar o relatório tem de escrever Typst;
   - as tabelas do pandoc ficam com colunas automáticas, e algumas precisam de larguras ajustadas à mão.
 - **Dívida aceite:**
-  - a numeração das secções de nível 3 e dos anexos (por exemplo, «9.2.1» e «A.1») continua escrita no título, sem numeração automática;
-  - o Abstract e a lista de siglas vêm do relatório antigo e têm de ser revistos com o resto do conteúdo (passo 6 do Bloco 4).
+  - as secções de nível 3 dos capítulos não são numeradas, por opção (`zaza.typ`: só os níveis 1 e 2 têm número); só os anexos mantêm a numeração escrita no título (A.1, …);
+  - o Abstract e a lista de siglas, que vinham do relatório antigo, foram revistos a 11/12/2026 (commits 0357c42 e 581c57d).
 
 ## Validação
 

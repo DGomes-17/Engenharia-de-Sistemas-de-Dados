@@ -10,14 +10,15 @@ Data Warehouse em camadas. Calcula indicadores de tendência, deteta precocement
 procura por produto e por categoria, cor e tecido. O [glossário](docs/glossario.md) separa a empresa (ZAZA), a
 marca dos dados (Nuna Lie) e o dataset (Visuelle 2.0).
 
-**Estado (10/12/2026):** o sistema está implementado.
+**Estado (11/12/2026):** o sistema está implementado.
 - **Fases 0 a 7:** origem, Data Warehouse, factos internos com carga incremental simulada, Google Trends, indicadores e deteção precoce, previsão por atributo e Metabase (7 dashboards, com acesso por perfil).
 - **Fase 9:** reviews da Amazon em MongoDB, a fonte semiestruturada ([documentação](docs/fase9_reviews.md)).
 - **Fase 10:** velocidade emulada em micro-lotes semanais, numa base de demonstração ([documentação](docs/fase10_microlotes.md)).
-- **Fase 8 (documentação e relatório), em curso:**
+- **Fase 8 (documentação e relatório):**
   - as auditorias estão feitas: a [técnica global](docs/auditoria_fase8.md), a [inicial](docs/auditoria/2026-11-08-auditoria-inicial.md) e a [final](docs/auditoria/2026-12-10-auditoria-final.md);
-  - as decisões das duas primeiras estão aplicadas e registadas nos [ADR](docs/decisoes/README.md); as correções da auditoria final estão a ser aplicadas por blocos;
-  - o modelo do relatório (Typst) já chegou, e o relatório está a ser passado para ele.
+  - as decisões das auditorias estão aplicadas e registadas nos [ADR](docs/decisoes/README.md); as correções da auditoria final estão aplicadas (Blocos 0 a 6);
+  - o relatório está em Typst, com o modelo do grupo, em [`docs/relatorio/`](docs/relatorio/) ([ADR-0022](docs/decisoes/ADR-0022-relatorio-em-typst.md));
+  - faltam o envio e a apresentação.
 
 Ver o [diário](docs/diario.md) e o [registo de progresso](docs/registo_progresso.md).
 
@@ -46,21 +47,23 @@ Engenharia-de-Sistemas-de-Dados/
 │   └── landing/gtrends/      # cópias datadas do CSV do Google Trends (uma por conteúdo; Fase 4)
 ├── database/
 │   ├── sources/              # origem_schema.sql, origem_indices.sql (Fase 1)
-│   ├── dw/                   # 01–05 (Fase 2), 06 factos internos (3), 07 Google Trends (4), 08 analíticos e 09 ml (5), 10 vistas (6), 11 vistas BI (7), 12 reviews (9), 13 avaliação dos alertas (D-03), 14 sMAPE e RMSE (D-09), 15 vista loja × semana (D-12), 16 robustez e correções (auditoria final)
+│   ├── dw/                   # 01–05 (Fase 2), 06 factos internos (3), 07 Google Trends (4), 08 analíticos e 09 ml (5), 10 vistas (6), 11 vistas BI (7), 12 reviews (9), 13 avaliação dos alertas (D-03), 14 sMAPE e RMSE (D-09), 15 vista loja × semana (D-12), 16 robustez e correções (auditoria final), 17 comentário do Google Trends (verificação final)
 │   └── queries/              # consultas dos 7 dashboards do Metabase (Fase 7; o 7.º da D-12)
 ├── docker/docker-compose.yml # postgres_origem, postgres_dw, metabase (Fase 7), mongo_reviews (Fase 9)
 ├── docs/                     # proposta, plano, decisões, documentação por fase, diagramas, relatório
 ├── notebooks/analise_exploratoria/   # testes exploratórios que fundamentaram as decisões
 ├── src/
 │   ├── config.py             # configuração central (.env)
-│   ├── bootstrap/            # importar_origem.py (Fase 1), criar_dw.py (Fase 2), configurar_mongo.py e importar_reviews.py (Fase 9)
+│   ├── bootstrap/            # importar_origem.py (Fase 1), criar_dw.py (Fase 2), configurar_metabase.py (Fase 7), configurar_mongo.py e importar_reviews.py (Fase 9)
 │   ├── main_etl.py           # orquestrador do ETL (etapas dimensoes, factos_internos, google_trends e reviews)
+│   ├── main_analise.py       # orquestrador da análise: tendências, deteção, sensibilidade e previsão (Fases 5 e 6)
 │   ├── main_microlotes.py    # micro-lotes semanais numa base de demonstração (Fase 10, D-02)
 │   ├── etl/{extratores,transforms,loaders}/
 │   ├── analise/              # painel, indicadores, variáveis D+14, deteção precoce (Fase 5); previsão e avaliação (Fase 6); experiência das reviews (Fase 9); experiência de robustez e artefacto do modelo (auditoria final)
 │   ├── metabase/             # dashboards como código: especificação e provisionamento pela API (Fase 7)
 │   ├── reviews/              # configuração do MongoDB das reviews: ligação, utilizadores, janela (Fase 9)
-│   └── utils/                # bd.py, integridade.py, controlo.py, quarentena.py, verificar_faseN.py
+│   └── utils/                # bd.py, integridade.py, controlo.py, quarentena.py, verificar_faseN.py; antes_do_commit.py (hook, D-08);
+│                             # relatorio.py e relatorio_conversao.py (relatório em Typst, ADR-0022)
 ├── modelos/                  # fora do Git: artefacto do P_M2_TALOES (joblib + metadados com SHA-256), gravado pela etapa
 │                             # deteccao (RM9); os outros modelos são treinados em cada execução (determinísticos) e os
 │                             # resultados ficam no DW (fact_previsao)
@@ -77,7 +80,7 @@ Engenharia-de-Sistemas-de-Dados/
 
 Pré-requisitos: Docker Desktop, Python 3.14 (suportado e testado; o `requirements.lock` exige Python ≥ 3.12, por
 causa do numpy 2.5 e do scipy 1.18) e a pasta com os CSV do Visuelle 2.0 ao lado do repositório (`../visuelle2`;
-se o zip oficial criar uma subpasta, aponte para ela) ou indicada em `DADOS_ORIGEM_DIR`. Para a Fase 9, os dois ficheiros do Amazon Reviews 2023 em `../amazon_reviews_2023` ou em
+se o zip oficial criar uma subpasta, aponte para ela) ou indicada em `DADOS_ORIGEM_DIR`. Para compilar o relatório, o Typst 0.15.1. Para a Fase 9, os dois ficheiros do Amazon Reviews 2023 em `../amazon_reviews_2023` ou em
 `DADOS_REVIEWS_DIR` (ver [fontes de dados](data/sources/README.md)). Espaço em disco medido a 2026-12-10: origem
 863 MB, DW 2,6 GB e MongoDB ≈ 1,1 GB (pasta de dados); para a demonstração dos micro-lotes, mais 1,6 GB da base e 1,6 GB
 do instantâneo.
@@ -158,6 +161,10 @@ docker exec visuelle-postgres_dw-1 psql -U dw -d postgres -c "DROP DATABASE visu
 python -m pytest -m unitario                       # bateria unitária: funções puras, dados sintéticos, sem bases (207 testes, ≈ 42 s; a da CI)
 python -m pytest                                   # bateria de aceitação (precisa das bases; não escreve na origem; 390 testes, ≈ 48 min)
 git config core.hooksPath .githooks                # uma vez por clone: ativa o hook de pré-commit (D-08)
+
+# 13. Relatório (Typst 0.15.1, ADR-0022)
+python -m src.utils.relatorio compilar             # gera docs/relatorio/build/relatorio.pdf (fora do Git)
+python -m src.utils.relatorio verificar            # compila e verifica: avisos, remissões, citações, regras de escrita, glifos, páginas e tamanho
 ```
 
 **Testes, CI e *hook*** (D-08, [ADR-0016](docs/decisoes/ADR-0016-estrategia-de-testes.md)):
@@ -186,8 +193,8 @@ Parar sem remover contentores nem volumes: `docker compose --env-file .env -f do
 
 **Inspeção com o pgAdmin 4 desktop** (opcional; D-05, [ADR-0012](docs/decisoes/ADR-0012-metabase-como-visualizacao.md)). Os dashboards são o Metabase; o pgAdmin serve para inspecionar as bases.
 - Registar dois servidores com host `localhost` e as portas do `.env` (`ORIGEM_PORT` e `DW_PORT`).
-- Para ler só o esquema `dw`, usar o utilizador só de leitura `metabase_leitura`.
-- As outras camadas (`raw`, `stg`, `ml` e `ctl`) pedem o utilizador `dw`, que pode escrever: usar com cuidado.
+- Para ver os 15 objetos agregados do esquema `dw` que o Metabase lê (sem talões, lojas, reposições nem opiniões), usar o utilizador só de leitura `metabase_leitura`.
+- Para o resto do `dw` e para as camadas `raw`, `stg`, `ml` e `ctl`, o utilizador `dw`, que pode escrever: usar com cuidado.
 - Em Windows, se a ligação falhar por GSSAPI, pôr *GSS encryption mode* = `disable` (separador *Parameters*).
 
 **Comandos longos ou destrutivos** (não usar sobre bases que se queiram manter):
@@ -197,6 +204,7 @@ Parar sem remover contentores nem volumes: `docker compose --env-file .env -f do
 | `python -m pytest -m completo` | carrega todo o histórico em bases temporárias (vários minutos) |
 | `python -m pytest -m lento` / `python -m pytest -m ""` (todos) | os 2 testes `lento` da Fase 1 apagam e recriam a base de origem; os da Fase 10 criam e apagam uma base temporária (≈ 9 min) |
 | `python -m src.bootstrap.importar_origem --recriar` | apaga e reimporta a origem |
+| `python -m src.bootstrap.criar_dw --recriar` | apaga os esquemas `raw`, `stg`, `dw`, `ml` e `ctl` do DW principal e recria a estrutura vazia (obriga a repetir o ETL, a análise e o provisionamento do Metabase) |
 | `python -m src.main_microlotes --preparar --inicio AAAA-MM-DD --recriar` | apaga só a base de demonstração `visuelle_dw_demo` e prepara-a de novo |
 | reposição a partir do instantâneo (`DROP DATABASE visuelle_dw_demo WITH (FORCE)` e `CREATE DATABASE … TEMPLATE visuelle_dw_demo_inst`, passo 11) | apaga a base de demonstração, fecha as ligações abertas a ela e recria-a a partir do instantâneo |
 | `docker compose --env-file .env -f docker/docker-compose.yml down -v` | remove os contentores e os volumes de dados |
@@ -248,6 +256,7 @@ WHERE estado = 'em_curso' AND inicio < now() - interval '2 hours';
 - [Fase 7 — Metabase e dashboards](docs/fase7_metabase.md)
 - [Fase 9 — Reviews da Amazon em MongoDB](docs/fase9_reviews.md)
 - [Fase 10 — Velocidade em micro-lotes (D-02)](docs/fase10_microlotes.md)
+- [Relatório em Typst (fonte, anexos e ferramentas)](docs/relatorio/) e [ADR-0022](docs/decisoes/ADR-0022-relatorio-em-typst.md)
 - [Enquadramento de big data: os 5 V, o que é real e o que é emulado](docs/enquadramento_5v.md)
 - [Rastreabilidade: enunciado → sistema → evidência → relatório](docs/rastreabilidade.md)
 - [Glossário: ZAZA, Nuna Lie, Visuelle 2.0 e termos do sistema](docs/glossario.md)

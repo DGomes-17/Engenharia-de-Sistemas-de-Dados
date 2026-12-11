@@ -2,7 +2,8 @@
 
 1. DW (transação READ ONLY com o utilizador do DW): script 11 aplicado, vistas, papel só de leitura e privilégios.
 2. Consultas dos dashboards executadas com o utilizador do Metabase (`metabase_leitura`) e os filtros por omissão.
-3. Metabase (se estiver a correr): ligação ao DW, 6 dashboards e execução de todos os cartões no próprio Metabase.
+3. Metabase (se estiver a correr): ligação ao DW, os 7 dashboards e execução de todos os cartões no próprio Metabase;
+   cada perfil (D-12) vê só os seus dashboards.
 
 Uso (a partir da raiz do projeto, com o ambiente virtual ativo):
     python -m src.utils.verificar_fase7

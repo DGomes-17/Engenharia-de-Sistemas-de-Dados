@@ -20,7 +20,7 @@ A data de referência foi 2020-02-24.
 
 ## 2. Condições de segurança verificadas antes de escrever
 
-| Condição | Como foi garantida |
+| Condição | Como foi obtida |
 |---|---|
 | Não tocar nas bases do grupo (`visuelle_origem`, `visuelle_dw`, `metabase_app`) | a execução decorreu no ambiente de desenvolvimento, que não tem ligação às bases do computador do grupo |
 | Não alterar as bases principais do ambiente de desenvolvimento | impressão digital (nº de linhas e soma de `hashtext` de cada linha, por tabela) antes e depois: **iguais** em `visuelle_origem` (9 tabelas), `visuelle_dw` (39 tabelas) e `metabase_app` |

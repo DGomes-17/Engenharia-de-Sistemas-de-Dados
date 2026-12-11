@@ -4,6 +4,8 @@
 
 > **Nota de 2026-11-11:** O rascunho mantinha os binários do relatório no Git (opção C), sem decisão explícita. A D-06 escolheu a opção D, feita a 2026-11-10: o PDF e o DOCX saíram do índice e estão na *release* `v0.1-relatorio-provisorio`. A D-08 juntou o *hook* de pré-commit, que impede a entrada de dados e de ficheiros grandes.
 
+> **Emenda de 2026-12-11 (verificação final; ADR-0022):** a fonte do relatório passou a Typst, em `docs/relatorio/`. O PDF é gerado em `docs/relatorio/build/` (fora do Git) e vai para a *release* v1.0; já não há DOCX nem a montagem em Markdown. As quatro fontes Carlito (`docs/relatorio/fonts/`) e o logótipo do modelo do grupo (`docs/relatorio/images/uminho.png`) entram no Git como exceção, por serem pequenos e necessários à compilação. As figuras continuam no Git. As referências às «fontes em Markdown» e ao DOCX, na opção D, na decisão, no «Como explicar ao professor» e nas perguntas do júri, leem-se com esta emenda.
+
 > **Emenda de 2026-12-10 (auditoria final; LING-06):** «anonimizados» passa a «pseudonimizados», como no cap. 2 e no Anexo A do relatório: o identificador do cliente é um pseudónimo, não uma anonimização completa (RGPD, considerando 26).
 
 ## Contexto
@@ -17,7 +19,7 @@ O Visuelle 2.0 é distribuído para investigação, através de um formulário, 
 | **A. Dados numa pasta externa (`DADOS_ORIGEM_DIR`, `DADOS_REVIEWS_DIR`), nunca copiados; manifesto SHA-256 versionado e verificado** — *escolhida para os dados* | cumpre os termos e o `CLAUDE.md`; integridade verificável | cada pessoa tem de obter os dados e configurar o caminho |
 | B. Dados no Git LFS | clone completo num passo | redistribui os dados, o que os termos não permitem |
 | C. Binários do relatório no Git (estado inicial) | tudo num sítio | o histórico cresce a cada versão do relatório |
-| **D. Binários do relatório numa *release* do GitHub; no Git ficam as fontes em Markdown e as figuras** — *escolhida para os binários* (D-06) | repositório leve; cada versão entregue fica identificada | um passo extra para obter o PDF |
+| **D. Binários do relatório numa *release* do GitHub; no Git ficam as fontes (Markdown até 11/12/2026, Typst depois) e as figuras** — *escolhida para os binários* (D-06) | repositório leve; cada versão entregue fica identificada | um passo extra para obter o PDF |
 | E. D + reescrever o histórico para retirar os binários antigos | pacote do repositório mais pequeno | obriga a um *push* forçado e a refazer os clones; ganho pequeno (o pacote tem 31,7 MiB) |
 | Não fazer | — | perde-se a verificação de integridade e o histórico continua a crescer |
 
@@ -29,7 +31,7 @@ Duas barreiras evitam que o problema volte:
 - o `.gitignore` ignora:
   - tudo em `data/`, exceto os README, os manifestos e os `.gitkeep`;
   - os arquivos comprimidos e o Parquet;
-  - os PDF e os DOCX da montagem do relatório;
+  - os PDF do relatório (e os DOCX da antiga montagem em Markdown);
 - o *hook* de pré-commit (`.githooks/pre-commit`, que chama `src/utils/antes_do_commit.py`; D-08) recusa ficheiros com mais de 5 MB e caminhos de dados (`data/`, `visuelle2/`, `amazon_reviews_2023/`), mesmo forçados com `git add -f`.
 
 ## Consequências
@@ -52,14 +54,14 @@ Duas barreiras evitam que o problema volte:
 
 ## Como explicar ao professor
 
-Os dados do Visuelle são distribuídos só para investigação e os da Amazon também não são nossos, por isso nenhum entra no repositório. Cada pessoa descarrega-os e o sistema verifica, com uma impressão digital SHA-256 de cada ficheiro, que são exatamente os mesmos; isto também prova que nunca alterámos os originais. O PDF e o DOCX do relatório ficam numa *release* do GitHub. Um *hook* de pré-commit recusa ficheiros grandes e caminhos de dados antes de chegarem ao Git.
+Os dados do Visuelle são distribuídos só para investigação e os da Amazon também não são nossos, por isso nenhum entra no repositório. Cada pessoa descarrega-os e o sistema verifica, com uma impressão digital SHA-256 de cada ficheiro, que são exatamente os mesmos; isto também prova que nunca alterámos os originais. O PDF do relatório fica numa *release* do GitHub; no Git fica a fonte em Typst, com as fontes tipográficas e o logótipo necessários à compilação (ADR-0022). Um *hook* de pré-commit recusa ficheiros grandes e caminhos de dados antes de chegarem ao Git.
 
 ## Perguntas prováveis do júri
 
 - **P:** Como sabem que todos usam os mesmos dados?
   - **R:** O manifesto SHA-256 é verificado antes de cada fase, e os testes falham se um ficheiro mudar.
 - **P:** O PDF do relatório está no Git?
-  - **R:** Não: está numa *release* do GitHub. No Git ficam as fontes em Markdown e as figuras.
+  - **R:** Não: está numa *release* do GitHub. No Git ficam a fonte em Typst, as figuras, as fontes Carlito e o logótipo do modelo.
 - **P:** Porque não apagaram os binários antigos do histórico?
   - **R:** Reescrever o histórico obriga a um *push* forçado e a refazer todos os clones, para ganhar pouco: o pacote tem 31,7 MiB.
 - **P:** Há dados pessoais no repositório?

@@ -12,11 +12,12 @@
 >   - suavização para a média global: reduz o viés mas não o elimina;
 >   - um conjunto de validação separado no tempo: tira ao treino os produtos mais recentes, que são os mais informativos.
 > - **Custo:** 5 treinos extra por modelo e por corte. A variante «lançamento + 0 dias» só calcula métricas, por isso não os faz.
-> - **Testes:** `tests/unitarios/test_deteccao_fora_da_dobra.py`, com 10 testes:
+> - **Testes:** `tests/unitarios/test_deteccao_fora_da_dobra.py`, com 11 testes:
 >   - o próprio alvo não muda a codificação do produto (o código anterior falhava este teste);
 >   - mudar os alvos de uma dobra não muda as previsões fora da dobra dessa dobra;
 >   - as previsões são determinísticas;
->   - o artefacto guardado reproduz as previsões.
+>   - o artefacto guardado reproduz as previsões;
+>   - o modelo operacional fica guardado mesmo sem lançamentos depois do corte (commit 3766747, acrescentado depois desta emenda).
 >
 > **Resultado (execução final de 2026-12-10):** os números desta página são os novos. A regra pré-registada na P-05 mantém-se: o M2 tem WAPE menor do que o M0 nos 4 cortes de 2019, e o IC de 95 % da diferença exclui 0 (−0,064 [−0,097; −0,041]). As métricas descem porque as de antes eram otimistas: no M2, WAPE 0,412 → 0,426, top-10 % 0,530 → 0,506, precisão dos alertas 37,5 % → 33,1 %, antecedência 17 → 14 dias. O título passou a dizer «fora da dobra».
 

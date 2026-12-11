@@ -25,5 +25,5 @@ statsmodels>=0.14,<1
 # Testes
 pytest>=8,<10
 
-# Qualidade do código: verificação estática na CI e no hook de pré-commit (D-08, ADR-0016)
+# Qualidade do código: verificação estática na CI (D-08, ADR-0016)
 ruff>=0.17,<1

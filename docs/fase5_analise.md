@@ -382,7 +382,7 @@ A justificação é **metodológica**, baseada na disponibilidade da informaçã
 | `ml.curva_espera_deteccao` (D-03) | 70 (dias de espera 0 a 69) |
 | `ml.persistencia_alertas` (D-03) | 8 (4 tipos × 2 sentidos) |
 
-## 10. Como se garante que não há informação futura
+## 10. Como se evita a informação futura
 
 | Onde | Regra | Teste |
 |---|---|---|

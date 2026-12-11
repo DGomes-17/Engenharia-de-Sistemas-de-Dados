@@ -232,7 +232,7 @@ Com a regra de seleção exploratória, o B0 puro calculado a partir do DW repro
 
 No tecido, a seleção exploratória incluía um conjunto ligeiramente diferente de termos limítrofes (cobertura perto de 50%). A diferença no MAE é inferior a 0,001.
 
-## 9. Como se garante que não há informação futura
+## 9. Como se evita a informação futura
 
 | Onde | Regra | Teste |
 |---|---|---|

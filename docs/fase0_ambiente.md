@@ -10,7 +10,7 @@
 
 ## 1. Objetivo
 
-Criar o esqueleto do projeto ao estilo da NextByte, configurar os dois serviços PostgreSQL e garantir que
+Criar o esqueleto do projeto ao estilo da NextByte, configurar os dois serviços PostgreSQL e confirmar que
 a configuração, a ligação às bases e a integridade dos CSV originais são verificáveis por testes.
 Nesta fase **não** se criam tabelas nem se importam dados (Fase 1).
 

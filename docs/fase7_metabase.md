@@ -137,7 +137,7 @@ python -m src.utils.verificar_fase7                           # só leitura: esp
 - **Dashboard 7 e perfis (D-12, ADR-0020), a 2026-11-10:**
   - **Dashboard 7:** «Planeamento e reposição por loja» (RSD7), com 4 cartões em `database/queries/07_lojas.sql`, sobre a vista `dw.vw_loja_semana` (`15_vista_loja_semana.sql`, em `OBJETOS_LEITURA`).
   - **Coleções:** cada dashboard passou a ter uma coleção própria, com os seus cartões. O provisionamento encontra os cartões antigos pelo nome, muda-os de coleção e arquiva a subcoleção única de perguntas, que fica vazia.
-  - **Perfis:** um grupo «Perfil · …» e uma conta de demonstração por perfil da Tabela 4.3 (`dashboards.PERFIS`). Cada grupo só lê as coleções dos seus dashboards (Tabela 4.10), e os outros grupos não leem nenhuma.
+  - **Perfis:** um grupo «Perfil · …» e uma conta de demonstração por perfil da Tabela 4.5 do relatório (`dashboards.PERFIS`). Cada grupo só lê as coleções dos seus dashboards (Tabela 4.12), e os outros grupos não leem nenhuma.
   - **Contagens:** 7 dashboards e 47 cartões; `verificar_fase7` com 13 verificações, incluindo a dos perfis.
   - O que este documento diz dos «6 dashboards», dos «14 objetos» e da coleção única é o estado da Fase 7. Desde a D-12, o `metabase_leitura` lê 15 objetos (os 14 e a `dw.vw_loja_semana`).
 - **Portas (D-07), a 2026-11-10:** o Metabase passou a publicar, por omissão, a porta 13000, e o DW a 15433. O diagrama e a tabela B3 deste documento mostram as portas de origem, 3000 e 5433. Os contentores chamam-se `visuelle-<serviço>-1`. A ligação do Metabase ao DW usa o nome do serviço (`postgres_dw`), por isso não mudou.

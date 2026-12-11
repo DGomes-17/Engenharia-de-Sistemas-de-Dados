@@ -5,8 +5,8 @@ para dois sítios:
 
 * `docs/relatorio/anexos/repositorio/G_*.csv`: os CSV com precisão total, no repositório;
 * `docs/relatorio/anexos/G_dados.typ`: os mesmos CSV em blocos de texto, que o Anexo G lê com `csv()` (tabelas
-  arredondadas) e anexa ao PDF. Os `.csv` soltos não chegavam ao compilador: `src.utils.relatorio compilar` só copia
-  os `.typ` e as imagens, e o zip para o typst.app só leva `.typ`.
+  arredondadas) e anexa ao PDF. Os `G_*.csv` ficam no repositório com precisão total; o `compilar` e o `empacotar`
+  de `src.utils.relatorio` também os levam.
 
 Só lê: nenhuma consulta escreve, e o utilizador é o do DW porque o papel do Metabase não vê o esquema `ml`.
 Ficam de fora a coluna técnica `execucao_id` (as execuções de origem vão para `G_dados.typ`) e qualquer dado

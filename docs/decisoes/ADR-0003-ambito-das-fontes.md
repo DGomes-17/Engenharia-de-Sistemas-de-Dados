@@ -66,7 +66,7 @@ Integrámos as fontes que respondem ao problema e que conseguimos ligar com um p
 - **P:** Onde estão os dados semiestruturados e os não estruturados?
   - **R:** Os semiestruturados são as reviews da Amazon, em JSON Lines, guardadas como documentos no MongoDB. Os não estruturados são o texto livre dos produtos, de onde extraímos os atributos por pesquisa de termos. As imagens do Visuelle não foram integradas.
 - **P:** Porque não usaram as imagens, que estão no próprio dataset?
-  - **R:** O enunciado já estava cumprido com três naturezas de dados, e as imagens exigiam extrair variáveis com uma rede pré-treinada, só com CPU, e depois testar o seu valor. A experiência das reviews mostrou que uma fonte nova pode não melhorar a previsão, por isso preferimos dar esse tempo ao relatório e à defesa. O caminho das imagens está no DW.
+  - **R:** O enunciado já estava cumprido com três naturezas de dados, e as imagens exigiam extrair variáveis com uma rede pré-treinada, só com CPU, e depois testar o seu valor. A experiência das reviews mostrou que uma fonte nova pode não melhorar a previsão, por isso preferimos dar esse tempo ao relatório e à defesa. O caminho das imagens fica na base de origem (`origem.produto.caminho_imagem`); o DW não o carrega (D9).
 - **P:** Porque não simularam redes sociais, como o enunciado sugere?
   - **R:** Um sinal simulado mostraria a antecedência que lá puséssemos. Preferimos uma fonte real com uma ligação fraca, mas declarada e medida.
 - **P:** O Google Trends é semiestruturado?
