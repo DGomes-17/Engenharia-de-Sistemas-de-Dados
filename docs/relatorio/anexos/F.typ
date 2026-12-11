@@ -27,12 +27,12 @@ Os relatórios completos, os scripts, os registos de execução e os ficheiros d
     table.header([Verificação], [Script], [Resultado],),
     table.hline(),
     [CSV → origem: SHA-256 dos 5 CSV, contagens, somas, talões por produto × loja × dia], [`a1_csv_origem.py`], [reconciliação completa; 0 diferenças],
-    [Origem → DW: contagens, somas e diferenças explicadas pela quarentena], [`a2_origem_dw.py`], [talões 3 150 685 → 3 150 684 (1 duplicado, Q03); relatório, reposições, produtos, lojas e Google Trends iguais ou explicados (Q01--Q10)],
+    [Origem → DW: contagens, somas e diferenças explicadas pela quarentena], [`a2_origem_dw.py`], [talões 3~150~685 → 3~150~684 (1 duplicado, Q03); relatório, reposições, produtos, lojas e Google Trends iguais ou explicados (Q01--Q10)],
     [Talões linha a linha (produto, loja, cliente, data e hora, unidades, data)], [`a3_linha_a_linha.py`], [0 diferenças; 0 linhas só no DW],
-    [Indicadores: pares ativos, intensidade, crescimento, #emph[z]-score, alertas, momentum], [`a4_indicadores.py`], [diferença 0 (13 685 linhas; momentum numa amostra de 1 250)],
+    [Indicadores: pares ativos, intensidade, crescimento, #emph[z]-score, alertas, momentum], [`a4_indicadores.py`], [diferença 0 (13~685 linhas; momentum numa amostra de 1~250)],
     [Precisão de ordenação (0,530) vs precisão dos alertas (37,5%)], [`a5_top10_vs_alertas.py`], [métricas diferentes, sem erro (#ref(<cap-7>))],
     [Métricas: WAPE e Spearman por produto; MAE, ganho e contagens por atributo], [`a6_metricas.py`], [diferença 0 (produto); ≤ 4,4 × 10#super[−16] (126 comparações por atributo)],
-    [Anti-fuga dentro do período-alvo (verificação posterior)], [`a7_variaveis_vs_alvo.py`], [1 479 072 linhas alteradas: o alvo muda em 5 463 produtos; nenhuma variável muda],
+    [Anti-fuga dentro do período-alvo (verificação posterior)], [`a7_variaveis_vs_alvo.py`], [1~479~072 linhas alteradas: o alvo muda em 5~463 produtos; nenhuma variável muda],
     [Dashboards vs DW], [testes da Fase 7], [iguais],
     [DW do grupo vs DW de desenvolvimento: impressões digitais (contagens e somas), lidas através do Metabase do grupo com o papel só de leitura], [consultas aos #strong[14 objetos autorizados] do esquema `dw`: `fact_tendencia_atributo`, `fact_previsao`, `fact_interesse_pesquisa` e as vistas de talões, relatório, quarentena e #emph[watermarks]], [iguais; só as somas do nível atributo de `fact_previsao` diferem em ≤ 0,35, por causa do ETS (Windows vs Linux)],
     [Segurança do Metabase], [API do Metabase do grupo], [papel de leitura com 14 objetos; problemas de configuração encontrados (#ref(<tab-f-2>))],
@@ -50,9 +50,9 @@ Os relatórios completos, os scripts, os registos de execução e os ficheiros d
     [M2], [média], [Partilha pública do Metabase ativa], [corrigido (I74)],
     [M3], [média], [Falta da ressalva de validade de 2019 no dashboard 2], [corrigido],
     [B1], [baixa], [Descrição imprecisa do momentum], [descrição corrigida, sem mudar cálculos (I72)],
-    [B2], [baixa], [Grupo \"All Users\" com SQL nativo e descargas], [corrigido (I74)],
+    [B2], [baixa], [Grupo «All Users» com SQL nativo e descargas], [corrigido (I74)],
     [B3], [baixa], [Portas publicadas em `0.0.0.0`\; credenciais predefinidas], [portas só em `127.0.0.1` (I74); credenciais registadas como limitação],
-    [B4], [baixa], [Gráficos de barras com \"Outros\"], [mantido (cosmético)],
+    [B4], [baixa], [Gráficos de barras com «Outros»], [mantido (cosmético)],
     [B5, B6], [baixa], [README e proposta técnica desatualizados], [corrigidos],
     [B7], [baixa], [Coluna `por_resolver` não usada], [mantida],
     [I1, I2], [informativo], [ETS entre plataformas; só dados estruturados], [documentados],
@@ -93,18 +93,18 @@ As correções foram validadas no computador do grupo a 31/10/2026: 43 cartões 
     align: (left,left,left,),
     table.header([Passo], [Duração], [Resultado],),
     table.hline(),
-    [Importação da origem], [48 s], [9 tabelas; 3 184 162 talões],
-    [Criação do DW, dimensões, atualização], [cerca de 4 s], [11 ficheiros SQL; 5 577 produtos, 129 lojas, 96 atributos],
-    [Factos internos (carga inicial)], [1 min 52 s], [3 150 684 talões; 939 678 reposições; 1 280 416 semanas do relatório],
-    [Google Trends (carga inicial)], [2 s], [21 120 valores],
-    [Análise (todas as etapas)], [4 min 28 s], [13 685 linhas de tendência; 9 435 previsões por produto; 47 446 por atributo; 126 comparações],
+    [Importação da origem], [48 s], [9 tabelas; 3~184~162 talões],
+    [Criação do DW, dimensões, atualização], [cerca de 4 s], [11 ficheiros SQL; 5~577 produtos, 129 lojas, 96 atributos],
+    [Factos internos (carga inicial)], [1 min 52 s], [3~150~684 talões; 939~678 reposições; 1~280~416 semanas do relatório],
+    [Google Trends (carga inicial)], [2 s], [21~120 valores],
+    [Análise (todas as etapas)], [4 min 28 s], [13~685 linhas de tendência; 9~435 previsões por produto; 47~446 por atributo; 126 comparações],
     [Verificações só de leitura], [---], [`verificar_fase4` 30/30; `verificar_fase5` 18/18; `verificar_fase6` 13/13],
   )]
 
 ] <tab-f-4>
 #figure(kind: table, caption: [Comparação, só de leitura, com o DW de referência do ambiente de desenvolvimento])[
 
-A comparação foi feita com o DW de referência desse ambiente, #strong[não] com o DW do computador do grupo. A equivalência entre os dois vem da auditoria (F.1).
+#nota[A comparação foi feita com o DW de referência desse ambiente, #strong[não] com o DW do computador do grupo. A equivalência entre os dois vem da auditoria (F.1).]
 
 #align(center)[#table(
     columns: 2,
@@ -192,7 +192,7 @@ Evidência completa: `docs/auditoria/2026-12-10-auditoria-final.md` (os 184 acha
 
 === F.5 Validação da reexecução final (10/12/2026)
 <sec-f-5>
-#strong[Âmbito.] O DW do grupo (`visuelle_dw`, Windows com Docker Desktop), com a data de referência 2020-02-24 e o código com as correções do bloco 1. Antes de qualquer mudança, ficou um instantâneo do DW no mesmo servidor, `visuelle_dw_antes` (2 311 MB), como ponto de regresso e base da comparação «antes e depois».
+#strong[Âmbito.] O DW do grupo (`visuelle_dw`, Windows com Docker Desktop), com a data de referência 2020-02-24 e o código com as correções do bloco 1. Antes de qualquer mudança, ficou um instantâneo do DW no mesmo servidor, `visuelle_dw_antes` (2~311 MB), como ponto de regresso e base da comparação «antes e depois».
 
 #figure(kind: table, caption: [Passos da reexecução, por ordem])[
 
@@ -204,13 +204,13 @@ Evidência completa: `docs/auditoria/2026-12-10-auditoria-final.md` (os 184 acha
     [`criar_dw --atualizar`], [aplicou o `16_robustez_e_correcoes.sql`, com as tabelas da robustez e os comentários corrigidos],
     [Etapa `dimensoes`], [`dim_modelo` com o alvo «D+14 a D+83» (ML-07)],
     [Execução «só GT», no commit da escala do Google Trends], [efeito isolado da correção do Google Trends (#ref(<tab-f-10>))],
-    [Recarga das reviews (facto e #emph[watermark] limpos, carga inicial), 317 s], [1 276 674 reviews e 448 080 produtos lidos do MongoDB; facto com 6 433 linhas],
+    [Recarga das reviews (facto e #emph[watermark] limpos, carga inicial), 317 s], [1~276~674 reviews e 448~080 produtos lidos do MongoDB; facto com 6~433 linhas],
     [Experiência das reviews], [as reviews melhoram 0 das 9 combinações tipo × horizonte],
     [Análise completa (`main_analise --etapa todas`), 470 s], [tendências, deteção, sensibilidade e previsão],
     [Deteção repetida, depois da correção do RM9], [modelo operacional guardado fora do Git, com o SHA-256],
-    [Experiência de robustez], [2 000 réplicas #emph[bootstrap]\; 7 leituras pré-registadas em `ml.robustez_leitura`],
+    [Experiência de robustez], [2~000 réplicas #emph[bootstrap]\; 7 leituras pré-registadas em `ml.robustez_leitura`],
     [Provisionamento do Metabase, 459 s], [7 dashboards e 47 cartões, todos com dados; nada arquivado],
-    [Base de demonstração dos micro-lotes, ≈ 9 min a preparar], [instantâneo `visuelle_dw_demo_inst` (1 570 MB), reposto em 9 s; dashboard dos micro-lotes com 8 cartões com dados],
+    [Base de demonstração dos micro-lotes, ≈ 9 min a preparar], [instantâneo `visuelle_dw_demo_inst` (1~570 MB), reposto em 9 s; dashboard dos micro-lotes com 8 cartões com dados],
   )]
 
 ] <tab-f-9>
@@ -226,7 +226,7 @@ Evidência completa: `docs/auditoria/2026-12-10-auditoria-final.md` (os 184 acha
     [`verificar_fase6` (previsão por atributo), só de leitura], [13/13],
     [`verificar_fase7` (Metabase e dashboards), só de leitura], [13/13],
     [`verificar_fase9` (reviews em MongoDB), só de leitura], [14/14],
-    [Invariância «só GT»], [M0, M2 e ingénuo da categoria: previsões, percentis e classes iguais bit a bit (1 887 produtos cada); previsão por atributo: as 126 comparações iguais, com diferença máxima 0],
+    [Invariância «só GT»], [M0, M2 e ingénuo da categoria: previsões, percentis e classes iguais bit a bit (1~887 produtos cada); previsão por atributo: as 126 comparações iguais, com diferença máxima 0],
     [Bateria rápida (`pytest`, sem `lento` nem `completo`)], [389 passaram e 1 falhou, em 48 min. O teste que falhou tinha fixa a precisão antiga dos alertas (37,5%). Passou a compará-la com o DW, foi repetido e passa: 390/390],
     [`pytest -m completo` (histórico completo dos ficheiros)], [5 passaram, em ≈ 22 min],
     [`pytest -m lento` (reimportação da origem e micro-lotes numa base de teste)], [6 passaram, em 8 min],

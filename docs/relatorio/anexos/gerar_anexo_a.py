@@ -197,7 +197,7 @@ def esc(texto: str) -> str:
 
 
 def milhares(n: int) -> str:
-    return f"{n:,}".replace(",", " ")
+    return f"{n:,}".replace(",", "~")             # espaço inseparável do Typst: o número nunca se parte
 
 
 RE_TOKEN = re.compile(r"\{((cap|tab)-([0-9a-z]+(?:-[0-9]+)?))\}")

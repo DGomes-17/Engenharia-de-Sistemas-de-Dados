@@ -3,7 +3,7 @@
 #import "../zaza.typ": *
 
 #heading(level: 1, numbering: none)[Anexos]
-#heading(level: 2, numbering: none)[Anexos do relatório]
+#heading(level: 2, numbering: none, outlined: false)[Anexos do relatório]
 #align(center)[#table(
     columns: 3,
     align: (left,left,left,),
@@ -22,7 +22,7 @@
 
 A #ref(<sec-1-6>) enumera os nove anexos.
 
-#heading(level: 2, numbering: none)[Material que fica só no repositório]
+#heading(level: 2, numbering: none, outlined: false)[Material que fica só no repositório]
 #align(center)[#table(
     columns: 2,
     align: (left,left,),
@@ -40,7 +40,7 @@ A #ref(<sec-1-6>) enumera os nove anexos.
 
 Os caminhos das quatro primeiras linhas são relativos a `docs/relatorio/`.
 
-#heading(level: 2, numbering: none)[Privacidade e condições de utilização]
+#heading(level: 2, numbering: none, outlined: false)[Privacidade e condições de utilização]
 - Os anexos não contêm valores de identificadores de clientes nem de utilizadores da Amazon, palavras-passe, segredos ou extratos dos ficheiros originais. Os resultados exportados (G) são agregados por produto, atributo, corte ou origem, e as reviews chegam ao DW só agregadas por atributo e semana (#ref(<anexo-b>)).
-- Os três clientes com volume anómalo são referidos só como \"três clientes com volume anómalo, identificados por uma lista fechada no código (I37)\". Os identificadores continuam no código (`src/etl/transforms/validacoes.py`) e em documentação técnica interna (por exemplo, `docs/decisoes.md`, `docs/fase1_origem.md` e `docs/fase3_factos.md`), porque fazem parte da regra implementada.
+- Os três clientes com volume anómalo são referidos só como «três clientes com volume anómalo, identificados por uma lista fechada no código (I37)». Os identificadores continuam no código (`src/etl/transforms/validacoes.py`) e em documentação técnica interna (por exemplo, `docs/decisoes.md`, `docs/fase1_origem.md` e `docs/fase3_factos.md`), porque fazem parte da regra implementada.
 - #strong[O repositório deve manter-se com acesso controlado.] Não deve ser publicado abertamente sem uma revisão de privacidade (identificadores pseudonimizados no código e na documentação interna) e sem confirmar as condições de utilização do Visuelle 2.0 (#ref(<cap-2>)). Os CSV originais e o ficheiro `.env` não fazem parte do repositório.

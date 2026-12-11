@@ -26,7 +26,7 @@ O sistema usa sete ficheiros de duas origens públicas:
 - #strong[cinco ficheiros do Visuelle 2.0] (Skenderi et al., 2022), com dados reais da retalhista italiana de moda Nuna Lie. Neste trabalho, esses dados fazem de dados da ZAZA, a empresa idealizada do caso (#ref(<cap-1>)). Não houve contacto com a Nuna Lie: os processos e os perfis de utilização descritos ao longo do relatório são inferidos a partir dos dados;
 - #strong[dois ficheiros do Amazon Reviews 2023], categoria Amazon_Fashion (Hou et al., 2024): as reviews de clientes da Amazon e os metadados dos produtos revistos.
 
-Os restantes ficheiros do Visuelle 2.0 ficaram fora do âmbito: as imagens dos produtos (D9; decisão D-01b, fechada como \"não fazer\") e as partições de treino e teste do #emph[benchmark] publicado (`stfore_train.csv`, `stfore_test.csv`\; D8), que derivam do subconjunto selecionado.
+Os restantes ficheiros do Visuelle 2.0 ficaram fora do âmbito: as imagens dos produtos (D9; decisão D-01b, fechada como «não fazer») e as partições de treino e teste do #emph[benchmark] publicado (`stfore_train.csv`, `stfore_test.csv`\; D8), que derivam do subconjunto selecionado.
 
 Quatro ficheiros do Visuelle 2.0 representam o sistema operacional da ZAZA:
 
@@ -77,11 +77,13 @@ Duas ressalvas sustentam esta classificação:
 === Heterogeneidade
 Além da forma, a heterogeneidade está em quatro dimensões, que condicionam o modelo:
 
+#block(breakable: false)[
 + #strong[Origem e canal:]
   - quatro ficheiros são dados internos de sistemas transacionais e de reporte;
   - o Google Trends é um índice externo, publicado por um terceiro e com outra semântica;
   - as reviews vêm de outro retalhista e de outro mercado (Estados Unidos) e chegam como documentos.
-+ #strong[Grão:]
+]
+2. #strong[Grão:]
   - linha de talão com data e hora (talões);
   - semana do ciclo de vida de um par (relatório, descontos);
   - semana ISO (reposições);
@@ -114,7 +116,7 @@ A importação muda apenas a #strong[forma] dos dados, nunca o conteúdo:
 - calcula a segunda-feira de cada semana;
 - converte tipos.
 
-Os problemas de qualidade das fontes são #strong[preservados], para que o processo de integração os detete e trate, tal como na base \"suja\" da aula PL04. Alguns exemplos:
+Os problemas de qualidade das fontes são #strong[preservados], para que o processo de integração os detete e trate, tal como na base «suja» da aula PL04. Alguns exemplos:
 
 - unidades negativas no relatório;
 - um desconto em falta;
@@ -122,7 +124,7 @@ Os problemas de qualidade das fontes são #strong[preservados], para que o proce
 - uma chave de reposição repetida;
 - clientes com volumes anómalos.
 
-#figure(image("../figuras/fig5_1_modelo_origem.png", width: 100%), caption: legenda[Modelo relacional de `visuelle_origem`][Mostra as 8 tabelas de negócio e as 9 chaves estrangeiras. A tabela de controlo `importacao` não tem relações e foi omitida.]) <fig-5-1>
+#figure(image("../figuras/fig5_1_modelo_origem.png", width: 100%), caption: legenda(sep: [. ])[Modelo relacional de `visuelle_origem`][Mostra as 8 tabelas de negócio e as 9 chaves estrangeiras. A tabela de controlo `importacao` não tem relações e foi omitida.]) <fig-5-1>
 
 #figure(kind: table, caption: [Tabelas da origem])[
 
@@ -222,7 +224,7 @@ O Google Trends não passa pela origem: é lido diretamente pelo processo de int
 <sec-5-4>
 O DW está organizado em cinco esquemas, cada um com uma responsabilidade (#ref(<fig-5-2>), #ref(<tab-5-3>)).
 
-#figure(image("../figuras/fig5_2_camadas.svg", width: 100%), caption: legenda[Sistemas de dados e camadas do #emph[data warehouse]][A verde, a fonte semiestruturada e a base documental acrescentadas na Fase 9. As setas entre `ml` e `dw` representam a leitura dos factos pela análise e a publicação dos indicadores e das previsões. O `ctl` regista as execuções de todas as camadas. Tamanhos medidos a 2026-12-11.]) <fig-5-2>
+#figure(image("../figuras/fig5_2_camadas.svg", width: 100%), caption: legenda(sep: [. ])[Sistemas de dados e camadas do #emph[data warehouse]][A verde, a fonte semiestruturada e a base documental acrescentadas na Fase 9. As setas entre `ml` e `dw` representam a leitura dos factos pela análise e a publicação dos indicadores e das previsões. O `ctl` regista as execuções de todas as camadas. Tamanhos medidos a 2026-12-11.]) <fig-5-2>
 
 #figure(kind: table, caption: [Camadas de `visuelle_dw` (2026-12-11)])[
 
@@ -280,12 +282,12 @@ O esquema `dw` segue a metodologia de modelação dimensional de Kimball nos seu
 
 - #strong[Dimensões conformadas], partilhadas por todos os factos que as usam: data, produto, atributo, loja e modelo.
 - #strong[Membros especiais] em vez de chaves nulas (I20):
-  - −1 \"desconhecido\", para os 222 produtos sem atributos;
-  - −2 \"não aplicável\", nas previsões em que não há produto ou atributo.
+  - −1 «desconhecido», para os 222 produtos sem atributos;
+  - −2 «não aplicável», nas previsões em que não há produto ou atributo.
 
 #strong[\4. Factos e medidas.] As medidas têm nomes inequívocos, que identificam a fonte (I35). Os indicadores de qualidade ficam no facto como sinalizadores, em vez de os registos serem eliminados (#ref(<cap-6>)).
 
-#figure(image("../figuras/fig5_3_modelo_dimensional.svg", width: 100%), placement: auto, caption: legenda[Modelo dimensional de `visuelle_dw` (5 dimensões e 7 factos)][Representa as 25 chaves estrangeiras entre tabelas do esquema `dw`. Cada chave liga-se à dimensão por um barramento, e os pontos marcam as ligações. Os quatro papéis de `dim_data` em `fact_previsao` aparecem numa só ligação; as 7 ligações dos factos a `ctl.execucao` (linhagem) estão omitidas. A verde, o facto das reviews (Fase 9). Cada tabela mostra apenas as colunas principais; a lista completa está no #ref(<anexo-a>).]) <fig-5-3>
+#figure(image("../figuras/fig5_3_modelo_dimensional.svg", width: 100%), placement: auto, caption: legenda(sep: [. ])[Modelo dimensional de `visuelle_dw` (5 dimensões e 7 factos)][Representa as 25 chaves estrangeiras entre tabelas do esquema `dw`. Cada chave liga-se à dimensão por um barramento, e os pontos marcam as ligações. Os quatro papéis de `dim_data` em `fact_previsao` aparecem numa só ligação; as 7 ligações dos factos a `ctl.execucao` (linhagem) estão omitidas. A verde, o facto das reviews (Fase 9). Cada tabela mostra apenas as colunas principais; a lista completa está no #ref(<anexo-a>).]) <fig-5-3>
 
 #figure(kind: table, caption: [Matriz de barramento (dimensões × factos)])[
 
@@ -327,7 +329,7 @@ O esquema `dw` segue a metodologia de modelação dimensional de Kimball nos seu
 - é a primeira reposição observada + 7 dias, para 5~346 produtos; para os 231 sem reposições, que incluem os 222 sem atributos, é a primeira compra;
 - calcula-se apenas com dados anteriores à data de referência (I22, I52, RC2).
 
-#strong[A dimensão atributo desempenha três papéis.] `dim_produto` referencia `dim_atributo` três vezes: categoria, cor e tecido. Isto é um #emph[outrigger], um pequeno floco de neve deliberado. A mesma dimensão é também usada diretamente pelos factos agregados por atributo (interesse de pesquisa, opinião online, tendência e previsão). Assim, \"categoria · #emph[long dress]\" tem o mesmo significado em todos os factos, e as reviews e o Google Trends ligam-se ao catálogo pelos mesmos termos.
+#strong[A dimensão atributo desempenha três papéis.] `dim_produto` referencia `dim_atributo` três vezes: categoria, cor e tecido. Isto é um #emph[outrigger], um pequeno floco de neve deliberado. A mesma dimensão é também usada diretamente pelos factos agregados por atributo (interesse de pesquisa, opinião online, tendência e previsão). Assim, «categoria · #emph[long dress]» tem o mesmo significado em todos os factos, e as reviews e o Google Trends ligam-se ao catálogo pelos mesmos termos.
 
 #strong[Anotações só descritivas.] `periodo_extraordinario` (por exemplo, o confinamento de março de 2020) e `qualidade_gt` são anotações calculadas #emph[a posteriori] ou sobre a série completa. São só descritivas e nunca são usadas como variáveis de modelos (I23).
 
@@ -367,7 +369,7 @@ As duas fontes de vendas ficam em #strong[factos separados, com medidas de nomes
 - `unidades_fidelizadas` em `fact_compra`\;
 - `unidades_reportadas` e `unidades_reportadas_validas` em `fact_relatorio_vendas`.
 
-Não existe uma medida genérica \"unidades\", nem nenhuma vista que combine as duas (I35, RC7). Um teste automático verifica que nenhuma vista do esquema `dw` lê as duas tabelas ou as duas medidas em simultâneo.
+Não existe uma medida genérica «unidades», nem nenhuma vista que combine as duas (I35, RC7). Um teste automático verifica que nenhuma vista do esquema `dw` lê as duas tabelas ou as duas medidas em simultâneo.
 
 Esta separação justifica-se por três razões:
 
@@ -387,7 +389,9 @@ O porquê: uma agregação por mês ou por período tem de somar as medidas e s�
 À data de referência, o facto tem 6~433 linhas: 67 dos 88 termos não ambíguos, ao longo das 173 semanas da janela, com 605~837 correspondências review × termo. As reviews não entram nos dashboards: o seu valor preditivo foi testado e não se confirmou (#ref(<cap-7>)), e um cartão no dashboard de decisão sugeriria um uso que não têm.
 
 === Previsões por produto e por atributo no mesmo facto
-`fact_previsao` guarda os dois níveis de previsão do sistema (C3):
+`fact_previsao` guarda os dois níveis de previsão do sistema (C3), resumidos na #ref(<tab-5-niveis-previsao>).
+
+#figure(kind: table, caption: [Níveis de previsão em `fact_previsao`])[
 
 #align(center)[#table(
     columns: 4,
@@ -398,7 +402,9 @@ O porquê: uma agregação por mês ou por período tem de somar as medidas e s�
     [Categoria, cor ou tecido], [`produto_key = −2`], [`log_intensidade` da semana-alvo], [1, 4 ou 8 semanas],
   )]
 
-Uma restrição `CHECK` obriga a que exatamente uma das duas chaves seja \"não aplicável\". `dim_modelo.nivel` identifica o nível, e as vistas de avaliação nunca misturam os dois níveis (RC7).
+] <tab-5-niveis-previsao>
+
+Uma restrição `CHECK` obriga a que exatamente uma das duas chaves seja «não aplicável». `dim_modelo.nivel` identifica o nível, e as vistas de avaliação nunca misturam os dois níveis (RC7).
 
 `dim_data` desempenha quatro papéis neste facto: data de origem, corte do treino, início do alvo e fim do alvo. Assim, a disponibilidade da informação em cada previsão fica explícita no próprio facto.
 

@@ -54,16 +54,16 @@ Ficaram fora do sistema:
 - os ficheiros de treino e teste do #emph[benchmark]\;
 - os dados meteorológicos. Foram testados na análise exploratória sem ganho e não foram integrados (D10).
 
-#strong[Ordem de grandeza dos dados.] O artigo descreve 5 355 produtos, 110 lojas e seis estações, de 2017 a 2019 (Skenderi et al., 2022). As contagens feitas pelo projeto nos ficheiros utilizados (#ref(<cap-5>)) são:
+#strong[Ordem de grandeza dos dados.] O artigo descreve 5~355 produtos, 110 lojas e seis estações, de 2017 a 2019 (Skenderi et al., 2022). As contagens feitas pelo projeto nos ficheiros utilizados (#ref(<cap-5>)) são:
 
-- 5 577 produtos e 129 lojas;
+- 5~577 produtos e 129 lojas;
 - cerca de 3,2 milhões de linhas de talão, de dezembro de 2016 a junho de 2021;
 - cerca de 950 mil reposições semanais;
-- 106 850 pares produto × loja no relatório de vendas;
+- 106~850 pares produto × loja no relatório de vendas;
 - 96 séries semanais do Google Trends, de outubro de 2015 a dezembro de 2019;
-- 1 276 674 reviews da Amazon, de 448 080 produtos, na janela do Visuelle (31/10/2016 a 23/02/2020).
+- 1~276~674 reviews da Amazon, de 448~080 produtos, na janela do Visuelle (31/10/2016 a 23/02/2020).
 
-Nos ficheiros, os números do artigo coincidem com os do relatório de vendas: 110 lojas e 5 355 produtos com atributos. As 129 lojas e os 5 577 produtos resultam da união com os talões, que incluem mais 19 lojas e 222 produtos sem atributos.
+Nos ficheiros, os números do artigo coincidem com os do relatório de vendas: 110 lojas e 5~355 produtos com atributos. As 129 lojas e os 5~577 produtos resultam da união com os talões, que incluem mais 19 lojas e 222 produtos sem atributos.
 
 Há duas características dos dados que condicionam todo o trabalho:
 
@@ -138,10 +138,10 @@ A #strong[velocidade] é emulada e medida em micro-lotes semanais (decisão D-02
     align: (left,left,left,),
     table.header([V], [O que é real], [O que é emulado ou fica fora],),
     table.hline(),
-    [#strong[Volume]], [#strong[Origem:] 863 MB, com 3 184 162 linhas de talões, 949 766 reposições, 1 282 200 linhas do relatório de vendas e outras tantas de descontos; 5 577 produtos, 129 lojas e 665 285 clientes. #strong[DW:] 2,6 GB, dos quais 1,4 GB na camada `raw`. #strong[Reviews:] 1 276 674, de 448 080 produtos, no MongoDB (890 MB em disco, medido a 09/11/2026). #strong[Google Trends:] 220 semanas × 96 termos.], [Não são #emph[terabytes]. O crescimento a 10× e a 100× fica descrito, não demonstrado (#ref(<tab-1-4>)).],
+    [#strong[Volume]], [#strong[Origem:] 863 MB, com 3~184~162 linhas de talões, 949~766 reposições, 1~282~200 linhas do relatório de vendas e outras tantas de descontos; 5~577 produtos, 129 lojas e 665~285 clientes. #strong[DW:] 2,6 GB, dos quais 1,4 GB na camada `raw`. #strong[Reviews:] 1~276~674, de 448~080 produtos, no MongoDB (890 MB em disco, medido a 09/11/2026). #strong[Google Trends:] 220 semanas × 96 termos.], [Não são #emph[terabytes]. O crescimento a 10× e a 100× fica descrito, não demonstrado (#ref(<tab-1-4>)).],
     [#strong[Velocidade]], [#strong[Incrementos reais:] cada carga traz só a janela entre o #emph[watermark] e a data de referência. #strong[Micro-lote de uma semana de negócio:] lê 62 a 67 mil linhas nas fontes de factos (cerca de 23 mil de talões). O ETL demora 13 a 14 s; com as tendências, cerca de 52 s; com a deteção precoce, 232 s.], [#strong[O fluxo é emulado:] a data de referência avança semana a semana, numa base de demonstração separada; não há #emph[streaming] nem captura de alterações (CDC). O CDC com Debezium e Kafka fica descrito como evolução para produção.],
     [#strong[Variedade]], [#strong[Estruturados:] quatro CSV internos com esquema fixo. #strong[Série temporal externa:] o Google Trends, num CSV largo convertido para longo. #strong[Semiestruturados:] as reviews em JSON Lines, com campos aninhados e variáveis. #strong[Não estruturado:] o texto livre dos produtos da Amazon, tratado por pesquisa de termos. #strong[Dois modelos de dados:] relacional (PostgreSQL) e documental (MongoDB).], [O texto das reviews fica guardado no MongoDB, mas não é analisado (nem sentimento, nem modelos de linguagem). As imagens do Visuelle ficaram fora (D-01b).],
-    [#strong[Veracidade]], [#strong[Quarentena:] 13 regras de qualidade (Q01 a Q13), com 14 631 registos. Os maiores grupos são 11 013 reviews repetidas (Q11), 3 381 unidades negativas no relatório (Q01) e 222 produtos sem atributos (Q07). #strong[Clientes anómalos:] 3, por lista fechada. #strong[Ligação das reviews por atributo:] 96% de precisão, IC de 95% [90,2; 98,4], numa amostra de 100. #strong[Regras anti-fuga:] a base de demonstração, só com dados até 28/10/2019, reproduz exatamente as 71 previsões do M2 dessa semana feitas no DW principal.], [A ligação por atributo é um pressuposto. As reviews medem a opinião online, não a procura dos clientes da ZAZA.],
+    [#strong[Veracidade]], [#strong[Quarentena:] 13 regras de qualidade (Q01 a Q13), com 14~631 registos. Os maiores grupos são 11~013 reviews repetidas (Q11), 3~381 unidades negativas no relatório (Q01) e 222 produtos sem atributos (Q07). #strong[Clientes anómalos:] 3, por lista fechada. #strong[Ligação das reviews por atributo:] 96% de precisão, IC de 95% [90,2; 98,4], numa amostra de 100. #strong[Regras anti-fuga:] a base de demonstração, só com dados até 28/10/2019, reproduz exatamente as 71 previsões do M2 dessa semana feitas no DW principal.], [A ligação por atributo é um pressuposto. As reviews medem a opinião online, não a procura dos clientes da ZAZA.],
     [#strong[Valor]], [#strong[Deteção precoce:] ao dia 14, nos cortes de 2019, o M2 ordena os produtos como a regra sem modelo depois de mais 14 dias de vendas. Os alertas acertam no top-10% em 33,1% dos casos, contra 10% ao acaso. #strong[Previsão:] a 1 semana, o momentum dos talões melhora o MAE da categoria em 12% face ao sazonal ingénuo. #strong[Alertas por atributo:] persistem 3,7 a 4 vezes mais do que a taxa de base.], [#strong[Resultados negativos, com o mesmo destaque:] o Google Trends e as reviews não melhoram a previsão. Nos cortes de 2018, nunca usados no desenho, a regra sem modelo fica à frente do M2 no top-10%. #strong[Sem efeito no negócio medido:] não há margens nem decisões tomadas com o sistema.],
   )]
 
@@ -191,10 +191,10 @@ Os cenários seguem o ciclo semanal proposto para a ZAZA (#ref(<sec-2-3>)). À s
 Cada cenário apoia-se em métricas medidas e tem limites que o utilizador precisa de conhecer (números da execução final, #ref(<cap-7>)):
 
 - #strong[S1.] Nos quatro cortes de 2019, houve 387 alertas avaliáveis e 128 acertaram no top-10% real: precisão de 33,1%, contra 10% ao acaso. Os alertas apanharam 128 dos 190 produtos do top-10% (cobertura de 67,4%, cerca de 2/3). A antecedência equivalente é de 14 dias: ao dia 14, o M2 ordena os produtos tão bem como a regra sem modelo (ordenar pelos talões desde o lançamento) ao dia 28. #strong[Limites:] dois em cada três alertas são falsos positivos, por isso o alerta prioriza a atenção e não decide sozinho. Nos cortes de 2018, a regra sem modelo fica à frente do M2 no top-10%. E os talões só veem os clientes fidelizados.
-- #strong[S2.] Houve 192 alertas em 3 775 semanas de atributo avaliadas (5,1%): 77 subidas e 115 quedas. Nas 4 semanas seguintes, o desvio mantém-se com uma frequência 3,7 vezes (subidas) e 4,0 vezes (quedas) maior do que nas semanas sem alerta. #strong[Limites:] na cor, as subidas quase não persistem (1,2 vezes a taxa de base, com 13 alertas avaliáveis). A utilidade dos alertas para decisões não foi medida.
+- #strong[S2.] Houve 192 alertas em 3~775 semanas de atributo avaliadas (5,1%): 77 subidas e 115 quedas. Nas 4 semanas seguintes, o desvio mantém-se com uma frequência 3,7 vezes (subidas) e 4,0 vezes (quedas) maior do que nas semanas sem alerta. #strong[Limites:] na cor, as subidas quase não persistem (1,2 vezes a taxa de base, com 13 alertas avaliáveis). A utilidade dos alertas para decisões não foi medida.
 - #strong[S3.] A 1 semana, o momentum melhora o MAE face ao sazonal ingénuo em 12,1% na categoria, IC de 95% [6,5; 17,1], 6,0% na cor e 5,2% no tecido, onde o intervalo toca o zero. #strong[Limites:] as origens de 2019 orientaram o desenho. Nas origens de 23/12/2019 a fevereiro de 2020, poucas e nunca usadas antes, o momentum fica atrás do sazonal ingénuo (categoria a 1 semana: −7,7%, com o intervalo a incluir o zero). A previsão é de intensidade (unidades por par ativo), não de unidades.
 - #strong[S4.] O Google Trends não dá ganho consistente na deteção nem na previsão. As reviews, juntas ao momentum, melhoram o MAE em 0 das 9 combinações de atributo e horizonte. #strong[Limites:] por isso, o dashboard 5 é só descritivo, e as reviews ficam fora dos dashboards (#ref(<cap-7>)).
-- #strong[S5.] As 13 regras puseram 14 631 registos em quarentena, sem parar as cargas. Um micro-lote de uma semana entra em cerca de 52 s com as tendências. #strong[Limites:] não há agendamento nem notificação de falhas: são propostas para produção (RO7, #ref(<cap-4>)).
+- #strong[S5.] As 13 regras puseram 14~631 registos em quarentena, sem parar as cargas. Um micro-lote de uma semana entra em cerca de 52 s com as tendências. #strong[Limites:] não há agendamento nem notificação de falhas: são propostas para produção (RO7, #ref(<cap-4>)).
 
 === Um acerto e um falso positivo, de ponta a ponta
 // Números das duas tabelas seguintes: docs/relatorio/figuras/cap1-2_casos_alerta.sql, sobre o DW da execução final.
@@ -213,8 +213,8 @@ Para mostrar o que significa uma precisão de 33,1%, seguem-se dois produtos de 
     [Talões nos dias 1 a 14], [95 + 137 = 232 (8.º da coorte)], [191 + 116 = 307 (22.º da coorte)],
     [Previsão do M2 ao dia 14], [11/03/2019: 762,7 unidades para os dias 14 a 83; percentil 0,974 → #strong[alerta]], [13/05/2019: 758,0 unidades; percentil 0,976 → #strong[alerta]],
     [Previsão do M0 (sem talões)], [360,0 unidades; sem alerta], [390,0 unidades; sem alerta],
-    [Reposições depois do dia 14], [4 192 unidades, em 9 das 10 semanas], [1 unidade, na 10.ª semana],
-    [Observado nos dias 14 a 83], [1 966 unidades: #strong[1.º de 537]], [119 unidades: #strong[494.º de 524]],
+    [Reposições depois do dia 14], [4~192 unidades, em 9 das 10 semanas], [1 unidade, na 10.ª semana],
+    [Observado nos dias 14 a 83], [1~966 unidades: #strong[1.º de 537]], [119 unidades: #strong[494.º de 524]],
     [Limiar do top-10% da coorte], [530,2 unidades], [948,7 unidades],
   )]
 
@@ -236,7 +236,7 @@ Para mostrar o que significa uma precisão de 33,1%, seguem-se dois produtos de 
 Como se leem os números:
 
 - #strong[O percentil] compara a previsão com as previsões feitas, fora da dobra, para os produtos do treino. O alerta dispara a partir de 0,90. A #strong[posição na coorte] ordena as unidades observadas entre os produtos lançados no mesmo trimestre. O top-10% começa no percentil 90 dessas unidades.
-- #strong[O acerto.] O produto 3929 já acelerava na 2.ª semana (137 unidades, contra 95). O M2 pô-lo acima de 97,4% das previsões de referência e alertou ao dia 14. O M0, que só conhece a informação de lançamento, previa 360 unidades e não alertava. A empresa continuou a repor quase todas as semanas, e o produto acabou em 1.º da coorte. O M2 subestimou a quantidade (762,7 contra 1 966), mas acertou na ordem, que é o que o alerta precisa.
+- #strong[O acerto.] O produto 3929 já acelerava na 2.ª semana (137 unidades, contra 95). O M2 pô-lo acima de 97,4% das previsões de referência e alertou ao dia 14. O M0, que só conhece a informação de lançamento, previa 360 unidades e não alertava. A empresa continuou a repor quase todas as semanas, e o produto acabou em 1.º da coorte. O M2 subestimou a quantidade (762,7 contra 1~966), mas acertou na ordem, que é o que o alerta precisa.
 - #strong[O falso positivo.] O produto 5116 teve um arranque mais forte (307 unidades em 14 dias), mas a 2.ª semana já vendeu menos do que a 1.ª. O volume dos 14 dias pô-lo acima do limiar, e o alerta disparou. Depois, as vendas caíram para menos de 10 unidades por semana, e a empresa não voltou a repor. O produto acabou em 494.º de 524.
 - #strong[O que o falso positivo ensina.] Ao dia 14, o único aviso era a 2.ª semana mais fraca do que a 1.ª. Nas semanas seguintes, a queda vê-se lote a lote. Por isso, o alerta abre uma revisão semanal e não uma encomenda automática: é aí que um alerta destes deve ser travado. Os dados não separam a falta de procura de uma rutura: os talões só veem os clientes fidelizados, e não se sabe quantas unidades ficaram nas lojas.
 - #strong[O que vale a regra sem modelo.] Nos dois casos, ordenar pelos talões dos primeiros 14 dias daria a mesma decisão: os dois produtos estavam no top-10% da coorte nos talões. O M2 acerta e erra com a regra simples. Face ao M0, ganha o acerto e perde no falso positivo. É coerente com os resultados globais: o M2 bate o M0 com folga e ordena o sortido todo melhor do que a regra (Spearman, com o intervalo de confiança a excluir o zero nos dois anos); para escolher o top-10%, a vantagem sobre a regra não é clara (em 2019, o intervalo de confiança inclui o zero; em 2018, a regra fica à frente) (#ref(<cap-7>)).

@@ -49,7 +49,7 @@ Seabold, S., & Perktold, J. (2010). Statsmodels: Econometric and statistical mod
 
 Skenderi, G., Joppi, C., Denitto, M., Scarpa, B., & Cristani, M. (2022). The multi-modal universe of fast-fashion: The Visuelle 2.0 benchmark. Em #emph[2022 IEEE/CVF Conference on Computer Vision and Pattern Recognition Workshops (CVPRW)] (pp. 2240--2245). IEEE. #link("https://doi.org/10.1109/CVPRW56347.2022.00245")
 
-Universidade do Minho. (s.d.). #emph[Ficha prática de modelação conceptual e lógica relacional: caso \"Som+\"] \[Material de outra unidade curricular (CIAD, MEI), usado como aula PL05\]. Material letivo não publicado.
+Universidade do Minho. (s.d.). #emph[Ficha prática de modelação conceptual e lógica relacional: caso «Som+»] \[Material de outra unidade curricular (CIAD, MEI), usado como aula PL05\]. Material letivo não publicado.
 
 Universidade do Minho. (2026a). #emph[Enunciado do trabalho prático: Conceção e implementação de um sistema de análise de dados] \[Unidade curricular de Engenharia de Sistemas de Dados, Mestrado em Inteligência Artificial, ano letivo 2026/2027, 1.º semestre\]. Documento não publicado.
 

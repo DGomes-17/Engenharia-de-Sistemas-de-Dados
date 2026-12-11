@@ -254,7 +254,7 @@ Registo das correções de 01/11/2026 à secção «Utilização» (alteração 
 <sec-h-6>
 #figure(kind: table, caption: [Tempos registados])[
 
-Registos datados: dependem da máquina e da carga do momento.
+#nota[Registos datados: dependem da máquina e da carga do momento.]
 
 #align(center)[#table(
     columns: 3,
@@ -266,7 +266,7 @@ Registos datados: dependem da máquina e da carga do momento.
     [Sequência do README de então (Fases 0 a 7)], [cerca de 24,5 min], [auditoria de 07--08/11/2026, num clone limpo],
     [Carga inicial das reviews (etapa `reviews`)], [317 s], [computador do grupo, 10/12/2026],
     [Análise completa (`--etapa todas`)], [4 min 28 s; 470 s (tendências 34 s, deteção 168 s, sensibilidade 133 s, previsão 131 s)], [desenvolvimento (validação de ponta a ponta); computador do grupo, 10/12/2026],
-    [Experiência de robustez (2 000 réplicas)], [173 s], [computador do grupo, 10/12/2026],
+    [Experiência de robustez (2~000 réplicas)], [173 s], [computador do grupo, 10/12/2026],
     [`provisionar` (7 dashboards, 47 cartões)], [459 s], [computador do grupo, 10/12/2026],
     [Preparação da base de demonstração], [cerca de 9 min], [computador do grupo, 10/12/2026],
     [Um micro-lote com deteção precoce], [232 s por semana], [computador do grupo, 10/12/2026],

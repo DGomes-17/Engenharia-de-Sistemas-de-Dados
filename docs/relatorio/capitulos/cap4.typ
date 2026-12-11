@@ -58,7 +58,7 @@ Os processos são os da #ref(<tab-3-6>) (#ref(<cap-3>)). Para cada um, o plano i
   )]
 
 ] <tab-4-2>
-#strong[Ligação ao resto do capítulo.] Os artefactos do plano correspondem às secções seguintes: as necessidades por perfil, à #ref(<tab-4-3>)\; o documento de requisitos, às Tabelas #ref(<tab-4-4>, supplement: none) a #ref(<tab-4-8>, supplement: none)\; as matrizes, às Tabelas #ref(<tab-4-9>, supplement: none) e #ref(<tab-4-10>, supplement: none)\; o catálogo de fontes e os acordos de integração, à #ref(<sec-4-integracao-si>)\; a matriz de rastreabilidade, à #ref(<sec-4-9>). Os critérios de aceitação são verificados pelos testes de cada fase do projeto (#ref(<cap-8>)).
+#strong[Ligação ao resto do capítulo.] Os artefactos do plano correspondem às secções seguintes: as necessidades por perfil, à #ref(<tab-4-3>)\; o documento de requisitos, às Tabelas #ref(<tab-4-4>, supplement: none) a #ref(<tab-4-8>, supplement: none)\; as matrizes, às Tabelas #ref(<tab-4-9>, supplement: none) e #ref(<tab-4-10>, supplement: none)\; o catálogo de fontes, às Tabelas #ref(<tab-5-1>, supplement: none) e #ref(<tab-5-classificacao>, supplement: none), com as condições de uso na #ref(<sec-2-4>)\; os acordos de integração (carga incremental, idempotência e tratamento de falhas), às secções #ref(<sec-6-2>, supplement: none) e #ref(<sec-6-7>, supplement: none)\; os modos e as frequências dos fluxos, à #ref(<tab-4-fluxos-si>)\; a matriz de rastreabilidade, à #ref(<sec-4-9>). Os critérios de aceitação são verificados pelos testes de cada fase do projeto (#ref(<cap-8>)).
 
 #strong[Riscos do levantamento e mitigação:]
 
@@ -132,7 +132,7 @@ O sistema segue a metodologia e as ferramentas das aulas práticas. Fora delas, 
     [Modelação relacional], [PL05 (Universidade do Minho, s.d.)], [modelo relacional da origem simulada], [#ref(<cap-5>, supplement: [Cap.])],
     [Modelação dimensional], [Kimball e Ross (2013)], [DW em estrela, com 5 dimensões e 7 factos e o grão de cada facto definido (ADR-0002, ADR-0006)], [#ref(<cap-5>, supplement: [Cap.])],
     [ETL e mapeamento fonte-destino (STM)], [PL01 a PL04 (Universidade do Minho, 2026b)], [ETL em Python, com extratores, transformações e carregadores separados e um STM por facto], [#ref(<cap-6>, supplement: [Cap.])],
-    [Classificação dos fluxos: lote ou fluxo contínuo, #emph[pull] ou #emph[push]], [PL02], [todos os fluxos implementados são lotes semanais por #emph[pull]\; a velocidade é emulada com micro-lotes (ADR-0005)], [#ref(<tab-4-fluxos-si>)],
+    [Classificação dos fluxos: lote ou fluxo contínuo, #emph[pull] ou #emph[push]], [PL02], [os fluxos que alimentam o DW são lotes semanais por #emph[pull]\; a velocidade é emulada com micro-lotes (ADR-0005)], [#ref(<tab-4-fluxos-si>)],
     [Idempotência e repetição das cargas], [PL03], [`ON CONFLICT` no DW e `_id` determinístico no MongoDB; testes de repetição (RO2)], [#ref(<cap-6>, supplement: [Cap.])],
     [Qualidade de dados, quarentena e #emph[watermarks]], [PL04], [regras Q01--Q13 com quarentena; um #emph[watermark] por fonte (RC1, RC5)], [#ref(<cap-6>, supplement: [Cap.])],
     [CDC], [PL04], [não usado: a origem é estática e a janela por data de referência chega; fica como alternativa para produção (ADR-0005)], [#ref(<cap-6>, supplement: [Cap.])],
@@ -197,7 +197,7 @@ Cada RSD corresponde a um dashboard (#ref(<sec-7-7>)). Os RSD1 a RSD6 foram defi
 
 == Requisitos operacionais, de controlo e de manutenção
 <sec-4-5>
-As colunas \"Estado\" e \"Evidência\" ligam cada requisito ao que existe no repositório. A #ref(<sec-4-9>) resume esta rastreabilidade.
+As colunas «Estado» e «Evidência» ligam cada requisito ao que existe no repositório. A #ref(<sec-4-9>) resume esta rastreabilidade.
 
 #figure(kind: table, caption: [Requisitos operacionais (RO)])[
 
@@ -208,7 +208,7 @@ As colunas \"Estado\" e \"Evidência\" ligam cada requisito ao que existe no rep
     table.hline(),
     [RO1], [Carregar os dados de forma incremental, por data de referência], [Must], [implementado; execução manual], [`main_etl.py --modo incremental`\; testes de equivalência, também na etapa das reviews (#ref(<cap-6>, supplement: [Cap.]))],
     [RO2], [Permitir repetir e retomar cargas sem duplicar dados], [Must], [implementado], [idempotência por `ON CONFLICT` no DW e por `_id` determinístico no MongoDB; retoma da carga inicial (I75); testes de idempotência e retoma],
-    [RO3], [O ETL não escreve nos sistemas de origem], [Must], [implementado], [extração em transação só de leitura; teste \"origem intacta\"\; no MongoDB, o ETL usa o utilizador `reviews_leitura`, só com permissão de leitura. A restrição aplica-se ao ETL: as importações iniciais (#emph[bootstrap]) escrevem necessariamente em `visuelle_origem` e no MongoDB, antes de qualquer carga],
+    [RO3], [O ETL não escreve nos sistemas de origem], [Must], [implementado], [extração em transação só de leitura; teste «origem intacta»\; no MongoDB, o ETL usa o utilizador `reviews_leitura`, só com permissão de leitura. A restrição aplica-se ao ETL: as importações iniciais (#emph[bootstrap]) escrevem necessariamente em `visuelle_origem` e no MongoDB, antes de qualquer carga],
     [RO4], [Executar a análise depois da carga, à mesma data de referência, e recusar datas inconsistentes], [Must], [implementado], [`main_analise.py`\; testes de recusas (Fases 5 e 6)],
     [RO5], [Disponibilizar os dashboards com os dados do DW à data de referência], [Should], [implementado], [os 47 cartões executam no Metabase do grupo e devolvem dados. #strong[Não houve avaliação formal de desempenho:] existe apenas um limite de 120 s por consulta, como salvaguarda, e duas medições pontuais: o cartão dos talões passou de cerca de 10 s para 0,4 s, e a `dw.vw_loja_semana` responde em 5 a 7 s, por isso não foi materializada (ADR-0020)],
     [RO6], [Correr num único computador, com os serviços acessíveis só localmente], [Must], [implementado], [Docker Compose; portas em `127.0.0.1` (I74)],
@@ -279,9 +279,11 @@ O enunciado pede requisitos para cada processo de manipulação de dados. A #ref
 ] <tab-4-8>
 == Matrizes de perfis
 <sec-4-7>
-#figure(kind: table, caption: [Matriz perfil × processo])[
+A matriz perfil × processo descreve os papéis na operação de cada processo do sistema. A participação dos perfis no levantamento dos requisitos é outra coisa e está na #ref(<tab-4-2>).
 
-Legenda: #strong[R], responsável (executa e mantém); #strong[U], utiliza os resultados; #strong[C], colabora (dá informação ou valida).
+#block(breakable: false)[#figure(kind: table, caption: [Matriz perfil × processo])[
+
+#nota[Legenda: #strong[R], responsável (executa e mantém); #strong[U], utiliza os resultados; #strong[C], colabora (dá informação ou valida).]
 
 #align(center)[#table(
     columns: 6,
@@ -297,12 +299,12 @@ Legenda: #strong[R], responsável (executa e mantém); #strong[U], utiliza os re
     [Analista de BI], [], [], [C], [U], [R],
   )]
 
-] <tab-4-9>
+] <tab-4-9>]
 Na análise, a colaboração dos perfis de negócio é #strong[proposta]: num sistema real, a validação dos alertas e das previsões pelos gestores permitiria afinar os limiares. Neste projeto não houve essa validação.
 
-#figure(kind: table, caption: [Matriz perfil × requisito de suporte à decisão])[
+#block(breakable: false)[#figure(kind: table, caption: [Matriz perfil × requisito de suporte à decisão])[
 
-Legenda: #strong[●], utilizador principal; #strong[○], utilizador secundário.
+#nota[Legenda: #strong[●], utilizador principal; #strong[○], utilizador secundário.]
 
 #align(center)[#table(
     columns: 8,
@@ -318,7 +320,7 @@ Legenda: #strong[●], utilizador principal; #strong[○], utilizador secundári
     [Analista de BI], [○], [○], [○], [○], [○], [●], [○],
   )]
 
-] <tab-4-10>
+] <tab-4-10>]
 Desde a D-12 (10/11/2026), esta matriz define também o acesso no Metabase: cada perfil tem um grupo e uma conta de demonstração, que só leem os dashboards marcados na sua linha (● ou ○). A regra está em `src/metabase/dashboards.py` (`PERFIS`) e é testada entrando com cada conta.
 
 == Áreas operacionais
@@ -329,7 +331,7 @@ O enunciado pede que se avalie o que cada área operacional envolve em recursos,
 - as reposições semanais por loja indicam um processo de logística e reposição;
 - os códigos de 129 lojas indicam uma rede de lojas físicas.
 
-A loja online vem do cenário da ZAZA (ADR-0017), não dos dados. Os recursos indicados são #strong[estimativas qualitativas de um cenário plausível], não dados da empresa. A coluna \"Integração\" distingue o que o sistema já fornece do que seria necessário acrescentar.
+A loja online vem do cenário da ZAZA (ADR-0017), não dos dados. Os recursos indicados são #strong[estimativas qualitativas de um cenário plausível], não dados da empresa. A coluna «Integração» distingue o que o sistema já fornece do que seria necessário acrescentar.
 
 #figure(kind: table, caption: [Áreas operacionais])[
 
@@ -352,7 +354,7 @@ Em todas as áreas, a informação de vendas vem dos talões de clientes fideliz
 
 == Integração no sistema de informação da ZAZA
 <sec-4-integracao-si>
-O enunciado pede também a integração do sistema no sistema de informação (SI) da organização, ao lado das áreas operacionais (#ref(<sec-4-8>)). A #ref(<fig-4-si-zaza>) situa o sistema de dados entre os sistemas operacionais da ZAZA e os perfis que o usam. Cada caixa tem um de três estados: dados reais, papel simulado com os dados reais da Nuna Lie, ou em falta.
+O enunciado pede também a integração do sistema no sistema de informação (SI) da organização, ao lado das áreas operacionais (#ref(<sec-4-8>)). A #ref(<fig-4-si-zaza>) situa o sistema de dados entre os sistemas operacionais da ZAZA e os perfis que o usam. Cada sistema da ZAZA tem um de três estados: dados reais, papel simulado com os dados reais da Nuna Lie, ou em falta. Os fluxos de retorno para o planeamento e para o CRM são só propostos.
 
 #figure(include "../figuras/fig4_1_si_zaza.typ", kind: image, caption: [O sistema de dados no sistema de informação da ZAZA: sistemas reais, simulados e em falta]) <fig-4-si-zaza>
 
@@ -362,7 +364,7 @@ Três pontos explicam a figura:
 - #strong[Sistemas em falta.] A loja online e o stock, com os prazos dos fornecedores, fazem parte do cenário, mas não há dados deles. Ficam fora do âmbito desta versão, e a #ref(<tab-4-11>) mostra o que a ZAZA perde com isso.
 - #strong[Fluxos de retorno.] O sistema só lê os sistemas da ZAZA. Num sistema em produção, os alertas e as previsões voltariam ao planeamento das reposições, e os atributos em alta ao CRM. Esses fluxos são propostos, não implementados.
 
-A #ref(<tab-4-fluxos-si>) classifica cada fluxo pelo modo (lote ou fluxo contínuo; #emph[pull] ou #emph[push]) e pela frequência, como nas aulas práticas (Universidade do Minho, 2026b). Todos os fluxos implementados são lotes por #emph[pull]. A razão é que as decisões que o sistema apoia são semanais, e a velocidade é emulada com micro-lotes (ADR-0005).
+A #ref(<tab-4-fluxos-si>) classifica cada fluxo pelo modo (lote ou fluxo contínuo; #emph[pull] ou #emph[push]) e pela frequência, como nas aulas práticas (Universidade do Minho, 2026b). Todos os fluxos implementados que alimentam o DW são lotes semanais por #emph[pull] do ETL; as importações iniciais são cargas únicas, e a consulta dos dashboards é interativa. A razão é que as decisões que o sistema apoia são semanais, e a velocidade é emulada com micro-lotes (ADR-0005).
 
 #figure(kind: table, caption: [Fluxos entre os sistemas da ZAZA e o sistema de dados])[
 
@@ -413,7 +415,7 @@ Os requisitos não implementados têm todos prioridade Could e fazem sentido ape
 
 #figure(kind: table, caption: [Ligação entre os RSD, a implementação e os testes])[
 
-O Metabase só lê objetos do esquema `dw` (papel `metabase_leitura`). A coluna \"Origem dos cálculos\" indica onde os resultados são produzidos, e a coluna \"Publicação no Metabase\" indica o que o dashboard lê.
+#nota[O Metabase só lê objetos do esquema `dw` (papel `metabase_leitura`). A coluna «Origem dos cálculos» indica onde os resultados são produzidos, e a coluna «Publicação no Metabase» indica o que o dashboard lê.]
 
 #align(center)[#table(
     columns: 5,
@@ -421,7 +423,7 @@ O Metabase só lê objetos do esquema `dw` (papel `metabase_leitura`). A coluna 
     table.header([RSD], [Dashboard], [Origem dos cálculos], [Publicação no Metabase], [Testes],),
     table.hline(),
     [RSD1], [1 (8 cartões)], [`src/analise/indicadores.py`], [`dw.fact_tendencia_atributo`], [consistência com o DW (77 subidas, 115 quedas); recálculo independente dos indicadores],
-    [RSD2], [2 (10 cartões)], [`src/analise/deteccao_precoce.py` (tabelas de trabalho em `ml`)], [`dw.fact_previsao` (nível produto), `dw.vw_avaliacao_modelo`], [1 887 produtos; métricas iguais a `ml.avaliacao_deteccao`\; precisão dos alertas ≠ precisão de ordenação],
+    [RSD2], [2 (10 cartões)], [`src/analise/deteccao_precoce.py` (tabelas de trabalho em `ml`)], [`dw.fact_previsao` (nível produto), `dw.vw_avaliacao_modelo`], [1~887 produtos; métricas iguais a `ml.avaliacao_deteccao`\; precisão dos alertas ≠ precisão de ordenação],
     [RSD3], [3 (6 cartões)], [`src/analise/previsao.py` e `deteccao_precoce.py`], [`dw.fact_previsao` (níveis atributo e produto, em consultas separadas)], [valor observado = intensidade do DW; níveis nunca misturados],
     [RSD4], [4 (5 cartões)], [`src/analise/avaliacao.py` → `ml.comparacao_atributo` (IC por #emph[bootstrap])], [`dw.vw_comparacao_modelos` (vista sobre `ml.comparacao_atributo`, com rótulos de validade), `dw.vw_avaliacao_modelo`], [tabela publicada igual à comparação da Fase 6; vista de avaliação igual ao Python],
     [RSD5], [5 (5 cartões)], [ETL (#ref(<cap-6>)) e `indicadores.py`], [`dw.fact_interesse_pesquisa`, `dw.fact_tendencia_atributo`, `dw.vw_taloes_semanais_atributo`, `dw.vw_relatorio_semanal_atributo`], [talões e relatório iguais aos factos e em consultas separadas; aviso de utilidade não demonstrada],

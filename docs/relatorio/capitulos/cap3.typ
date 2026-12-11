@@ -118,7 +118,7 @@ A partir de 09/11/2026, o trabalho restante ficou a cargo de um só membro, Diog
 === Utilização de inteligência artificial
 O projeto recorreu de forma #strong[substancial] a ferramentas de inteligência artificial generativa:
 
-- #strong[Claude (Anthropic):] proposta de arquitetura e de plano, escrita do código do ETL, dos modelos e dos dashboards, escrita dos testes, execução das análises, das auditorias e da reexecução final, e redação da documentação e do relatório. O \"ambiente de desenvolvimento\" referido neste relatório é o ambiente de execução usado pelo Claude.
+- #strong[Claude (Anthropic):] proposta de arquitetura e de plano, escrita do código do ETL, dos modelos e dos dashboards, escrita dos testes, execução das análises, das auditorias e da reexecução final, e redação da documentação e do relatório. O «ambiente de desenvolvimento» referido neste relatório é o ambiente de execução usado pelo Claude.
 - #strong[ChatGPT (OpenAI):] revisão crítica de propostas e resultados e apoio à tomada de decisões.
 
 O papel do grupo foi definir e acompanhar o âmbito, analisar as propostas, decidir (cada fase e cada decisão só avançou com aprovação explícita) e validar o sistema no seu próprio computador, onde correu as cargas, os testes e as verificações. A implementação não foi, portanto, inteiramente manual. Esta declaração descreve a utilização efetiva das ferramentas; a responsabilidade pelas decisões e pelo conteúdo entregue é do grupo.
@@ -257,7 +257,7 @@ Ficaram de fora, por não haver necessidade concreta:
 
 O MongoDB, que o plano de 30/10/2026 também deixava de fora, entrou com a D-01a, para guardar a fonte semiestruturada (ADR-0019).
 
-A 11/12/2026, a base de origem ocupa cerca de 863 MB e o DW principal (`visuelle_dw`, à data de referência 2020-02-24) cerca de 2,6 GB. A base de demonstração ocupa 1,6 GB. O MongoDB guarda 1 276 674 reviews de 448 080 produtos.
+A 11/12/2026, a base de origem ocupa cerca de 863 MB e o DW principal (`visuelle_dw`, à data de referência 2020-02-24) cerca de 2,6 GB. A base de demonstração ocupa 1,6 GB. O MongoDB guarda 1~276~674 reviews de 448~080 produtos.
 
 == Processos principais
 <sec-3-5>
@@ -280,7 +280,7 @@ O enunciado pede que o plano considere os processos de angariação, transforma�
   )]
 
 ] <tab-3-6>
-A coluna \"proposta num sistema em produção\" descreve um funcionamento que #strong[não foi implementado]. No projeto, as cargas e as análises são executadas manualmente, com uma data de referência que simula o dia da execução (#ref(<cap-6>)). Não há agendamento automático. Os micro-lotes da Fase 10 mostram como seria a execução semanal: cada lote avança uma semana de negócio, com o mesmo ETL e a mesma análise. Medem a latência de uma semana, mas não substituem um agendador (RO7).
+A coluna «proposta num sistema em produção» descreve um funcionamento que #strong[não foi implementado]. No projeto, as cargas e as análises são executadas manualmente, com uma data de referência que simula o dia da execução (#ref(<cap-6>)). Não há agendamento automático. Os micro-lotes da Fase 10 mostram como seria a execução semanal: cada lote avança uma semana de negócio, com o mesmo ETL e a mesma análise. Medem a latência de uma semana, mas não substituem um agendador (RO7).
 
 == Objetivos mensuráveis
 <sec-3-6>

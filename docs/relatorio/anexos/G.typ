@@ -130,7 +130,7 @@ Experiência isolada do pré-registo P-04 a P-06 (`src/analise/experiencia_robus
 #let robustez = ler("G_robustez_deteccao.csv")
 #figure(kind: table, caption: [Robustez: diferenças entre modelos e IC 95%])[
 
-#robustez.first().replicas réplicas, semente #robustez.first().semente, em todas as linhas.
+#nota[#robustez.first().replicas réplicas, semente #robustez.first().semente, em todas as linhas.]
 
 #align(center)[#table(
     columns: 12,
@@ -145,7 +145,7 @@ Experiência isolada do pré-registo P-04 a P-06 (`src/analise/experiencia_robus
 ] <tab-g-9>
 #figure(kind: table, caption: [Robustez: regras de leitura pré-registadas e resultado])[
 
-Texto escrito pelo código a partir da #ref(<tab-g-9>) (diferenças com 4 casas), seja qual for o resultado. É daqui que saem as leituras do #ref(<cap-7>).
+#nota[Texto escrito pelo código a partir da #ref(<tab-g-9>) (diferenças com 4 casas), seja qual for o resultado. É daqui que saem as leituras do #ref(<cap-7>).]
 
 #align(center)[#table(
     columns: (auto, auto, 1.3fr, auto, 2fr),
@@ -180,7 +180,7 @@ Os alertas `aceleracao_forte` da deteção precoce, nos cortes de 2019 e com o a
 #let por-grupo = calc.ceil(curva.len() / grupos)
 #figure(kind: table, caption: [Curva de espera da regra sem modelo])[
 
-Precisão no top-10% (média dos #curva.first().n_cortes cortes de 2019) de uma regra que ordena os produtos pelas unidades vendidas desde o lançamento até à origem + _k_ dias. Em _k_ = 0 só usa os talões de D1 a D14.
+#nota[Precisão no top-10% (média dos #curva.first().n_cortes cortes de 2019) de uma regra que ordena os produtos pelas unidades vendidas desde o lançamento até à origem + _k_ dias. Em _k_ = 0 só usa os talões de D1 a D14.]
 
 #align(center)[#table(
     columns: grupos * 2,
@@ -197,7 +197,7 @@ Precisão no top-10% (média dos #curva.first().n_cortes cortes de 2019) de uma 
 #let direcao-pt = (subida_anomala: "subida anómala", queda_anomala: "queda anómala")
 #figure(kind: table, caption: [Persistência dos alertas por atributo])[
 
-Um alerta (|_z_| ≥ 3) na semana _s_ é persistente se a média do crescimento homólogo nas 4 semanas seguintes fica a pelo menos 1 MAD escalado da linha de base, no mesmo sentido. A taxa base é a mesma medida nas semanas sem alerta, e o _lift_ é a razão entre as duas. Só contam as semanas com as 4 seguintes já terminadas (avaliáveis).
+#nota[Um alerta (|_z_| ≥ 3) na semana _s_ é persistente se a média do crescimento homólogo nas 4 semanas seguintes fica a pelo menos 1 MAD escalado da linha de base, no mesmo sentido. A taxa base é a mesma medida nas semanas sem alerta, e o _lift_ é a razão entre as duas. Só contam as semanas com as 4 seguintes já terminadas (avaliáveis).]
 
 #align(center)[#table(
     columns: 8,

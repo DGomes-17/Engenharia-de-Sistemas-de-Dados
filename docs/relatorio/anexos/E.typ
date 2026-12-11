@@ -31,7 +31,7 @@ Os marcadores separam os testes pelo que precisam para correr. É o que permite 
 
 #figure(kind: table, caption: [Seleções e marcadores (#recolha.testes testes recolhidos pelo pytest)])[
 
-Descrição dos marcadores: texto do `pytest.ini`.
+#nota[Descrição dos marcadores: texto do `pytest.ini`.]
 
 #align(center)[#table(
     columns: 4,
@@ -67,7 +67,7 @@ Um teste pode ter mais de um marcador: os do MongoDB, por exemplo, são `integra
 )
 #figure(kind: table, caption: [Testes por fase e critério principal de aceitação])[
 
-Contagens da recolha do pytest. Os testes `unitario` de cada fase estão na coluna própria; a pasta `tests/unitarios/` só tem testes desses.
+#nota[Contagens da recolha do pytest. Os testes `unitario` de cada fase estão na coluna própria; a pasta `tests/unitarios/` só tem testes desses.]
 
 #align(center)[#table(
     columns: (1fr, 1.1fr, auto, auto, 2.2fr),
@@ -97,7 +97,7 @@ Não há Fase 8 nos testes: é a auditoria e a validação (#ref(<anexo-f>)). As
 <sec-e-3>
 #figure(kind: table, caption: [Resultados registados (registo datado)])[
 
-Cada linha reflete o estado do repositório #strong[na data indicada]: os números de então não se corrigem com os de hoje. Até 31/10/2026, as contagens do computador do grupo são cumulativas (cada bateria inclui as fases anteriores). Os 3 testes de retoma da Fase 3 (I75) só entraram a 31/10/2026, depois da Fase 7.
+#nota[Cada linha reflete o estado do repositório #strong[na data indicada]: os números de então não se corrigem com os de hoje. Até 31/10/2026, as contagens do computador do grupo são cumulativas (cada bateria inclui as fases anteriores). Os 3 testes de retoma da Fase 3 (I75) só entraram a 31/10/2026, depois da Fase 7.]
 
 #align(center)[#table(
     columns: 3,
@@ -114,7 +114,7 @@ Cada linha reflete o estado do repositório #strong[na data indicada]: os númer
     [7], [32 testes da Fase 7 aprovados; `verificar_fase7` 12/12; 43 cartões com dados], [testes sem o serviço Metabase aprovados],
     [31/10/2026 (depois da correção I75)], [bateria rápida: 201 aprovados, 0 ignorados, 0 falhados; 20 min 38 s], [bateria rápida: 198 aprovados, 2 ignorados, 1 falhado (= 201); `completo` 5/5 (9 min 27 s). Ver a nota abaixo],
     [09/11/2026 (Fase 9)], [`test_fase9_reviews` 23/23; bateria rápida 224 aprovados, em 32 min; `verificar_fase9` 14/14], [---],
-    [10/11/2026 (D-02, D-03, D-07, D-08, D-09, D-12)], [`test_fase10_microlotes` 16/16; `-m unitario` 101/101; bateria rápida 297 aprovados, em 2 015 s; verificadores 18/18, 13/13, 13/13 e 14/14 (Fases 5, 6, 7 e 9)], [---],
+    [10/11/2026 (D-02, D-03, D-07, D-08, D-09, D-12)], [`test_fase10_microlotes` 16/16; `-m unitario` 101/101; bateria rápida 297 aprovados, em 2~015 s; verificadores 18/18, 13/13, 13/13 e 14/14 (Fases 5, 6, 7 e 9)], [---],
     [11/11/2026 (D-04)], [`-m unitario` 107/107 (314 testes recolhidos); `test_fase7_metabase` 35/35], [---],
     [#strong[10/12/2026 (execução final)]], [#strong[401/401]: bateria por omissão 389 aprovados e 1 falhado, em 48 min 08 s; o teste que falhou foi corrigido e repetido (390/390); `completo` 5/5 (21 min 49 s); `lento` 6/6 (7 min 59 s); 207 unitários], [---],
     [11/12/2026 (relatório em Typst)], [#contar(com("unitario")) testes `unitario` recolhidos: 244 aprovados e 2 ignorados (ferramentas do relatório sem as fontes do modelo nem o pandoc nesta máquina)], [---],

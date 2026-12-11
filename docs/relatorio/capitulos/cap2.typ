@@ -47,7 +47,7 @@ O volume de dados é compatível com esta infraestrutura (#ref(<sec-1-5v>)):
 
 - `visuelle_origem`: 9 tabelas, cerca de 863 MB;
 - `visuelle_dw`: 50 tabelas e 9 vistas, cerca de 2,6 GB, dos quais 1,4 GB na camada `raw`; o maior facto tem cerca de 3,15 milhões de linhas;
-- MongoDB: 1 276 674 reviews e os metadados de 448 080 produtos, com 890 MB em disco (09/11/2026);
+- MongoDB: 1~276~674 reviews e os metadados de 448~080 produtos, com 890 MB em disco (09/11/2026);
 - base de demonstração dos micro-lotes (`visuelle_dw_demo`), quando existe: cerca de 1,6 GB.
 
 Tempos medidos no projeto, cada um numa só máquina:
@@ -71,9 +71,9 @@ Estes números indicam que o volume do Visuelle 2.0 não exige infraestrutura di
     [Vendas totais da empresa], [#strong[não]: os talões cobrem só clientes com cartão; o relatório de vendas é um subconjunto de pares produto × loja], [as duas fontes são tratadas como medidas distintas e nunca somadas (RC7)],
     [Preços e custos absolutos], [#strong[não]: preços normalizados; não há custos], [sem análise financeira rigorosa (#ref(<sec-2-2>))],
     [Atributos das lojas (região, tipo)], [#strong[não]], [sem comparações por região ou tipo de loja; o dashboard 7 identifica cada loja só pelo código],
-    [Atributos dos produtos], [parcial: dos 5 577 produtos dos ficheiros, 222 só aparecem nos talões e não têm atributos; restam 5 355, o mesmo número do artigo (#ref(<sec-1-2>))], [produtos sem atributos ficam fora das análises por atributo],
+    [Atributos dos produtos], [parcial: dos 5~577 produtos dos ficheiros, 222 só aparecem nos talões e não têm atributos; restam 5~355, o mesmo número do artigo (#ref(<sec-1-2>))], [produtos sem atributos ficam fora das análises por atributo],
     [Interesse de pesquisa], [sim, mas só 96 séries do Google Trends, até 16/12/2019, relativas (0 a 100) e entregues como ficheiro], [integrado como fonte distinta; sem ganho consistente na deteção nem na previsão (#ref(<cap-7>))],
-    [Opinião online], [sim, mas de outro mercado: 1 276 674 reviews da Amazon (EUA), sem chaves comuns com o catálogo], [ligação só por atributo (pressuposto documentado); sem valor preditivo; fora dos dashboards (#ref(<cap-7>))],
+    [Opinião online], [sim, mas de outro mercado: 1~276~674 reviews da Amazon (EUA), sem chaves comuns com o catálogo], [ligação só por atributo (pressuposto documentado); sem valor preditivo; fora dos dashboards (#ref(<cap-7>))],
     [Dados recentes], [não: o histórico útil termina em fevereiro de 2020], [a carga incremental é simulada sobre datas de referência, e a velocidade é emulada em micro-lotes (#ref(<sec-1-5v>))],
   )]
 
@@ -167,8 +167,8 @@ Por isso, o tratamento dos talões deve ser considerado, por prudência, um trat
 #strong[Os autores das reviews.] Cada review da Amazon traz o identificador do utilizador na Amazon (`user_id`). Também é persistente: liga todas as reviews da mesma pessoa, com o produto e a data. O texto e a data de uma review pública podem permitir encontrá-la na loja de origem. Por isso, o projeto aplica-lhe o mesmo critério: é um dado pseudonimizado de terceiros, não um dado anónimo. Os autores são clientes de uma loja dos EUA, mas o responsável pelo tratamento está estabelecido na União Europeia (o projeto decorre numa universidade portuguesa), o que basta para aplicar o RGPD, independentemente do local onde os dados são tratados (artigo 3.º, n.º 1). O `user_id` fica:
 
 - no MongoDB, dentro da chave de cada review (`_id` = `user_id|parent_asin|timestamp`), que torna a carga idempotente (ADR-0019);
-- na camada `raw` do DW, dentro do `review_id` de `raw.reviews_amazon`, uma vez por extração: hoje há duas, com 2 553 348 linhas (569 MB, 11/12/2026);
-- nos 11 013 registos de quarentena das reviews repetidas (regra Q11).
+- na camada `raw` do DW, dentro do `review_id` de `raw.reviews_amazon`, uma vez por extração: hoje há duas, com 2~553~348 linhas (569 MB, 11/12/2026);
+- nos 11~013 registos de quarentena das reviews repetidas (regra Q11).
 
 O `user_id` não chega ao esquema `dw` nem ao Metabase: o facto das reviews tem uma linha por atributo e semana, só com contagens e somas de notas. A análise não o usa.
 
@@ -219,7 +219,7 @@ Os ganhos operacionais esperados resultam dos requisitos de suporte à decisão 
     table.hline(),
     [Identificar cedo os produtos com procura forte (RSD2)], [M2 com talões dos primeiros 14 dias, nos 4 cortes de 2019: WAPE 0,490 → 0,426 face ao M0; precisão no top-10% 0,386 → 0,506; alertas com precisão de 33,1% e cobertura de 67,4%; vale 14 dias de vendas face à regra sem modelo. Nos 4 cortes de 2018: o M2 volta a bater o M0 na WAPE, em média (melhor em 3 de 4), mas a regra sem modelo fica à frente no top-10%], [#strong[medido]\; 2019 não é validação independente; 2018 confirma o ganho face ao M0; face à regra, só no Spearman, não no top-10%],
     [Prever a procura de curto prazo por atributo (RSD3)], [momentum dos talões melhora o sazonal ingénuo a 1 semana (categoria +12%, cor +6%, tecido +5%; no tecido o intervalo toca o 0)], [#strong[medido], só nas origens de 2019; a 4 e 8 semanas só se mantém na categoria; nas origens de 23/12/2019 a fevereiro de 2020, sem ganho],
-    [Detetar subidas e quedas anómalas por atributo (RSD1)], [192 alertas em 3 775 semanas de atributo (5,1%); persistem 3,7 a 4 vezes mais do que a taxa de base; março de 2020 sinalizado como queda anómala], [#strong[medido] como persistência; a utilidade dos alertas para decisões não foi avaliada],
+    [Detetar subidas e quedas anómalas por atributo (RSD1)], [192 alertas em 3~775 semanas de atributo (5,1%); persistem 3,7 a 4 vezes mais do que a taxa de base; março de 2020 sinalizado como queda anómala], [#strong[medido] como persistência; a utilidade dos alertas para decisões não foi avaliada],
     [Usar o interesse de pesquisa para antecipar a procura (RSD5)], [sem ganho consistente na deteção nem na previsão, também depois de corrigida a escala do Google Trends], [#strong[não demonstrado]: o Google Trends fica só descritivo],
     [Usar a opinião online para antecipar a procura (decisão D-01a)], [juntas ao momentum, as reviews melhoram o MAE em 0 das 9 combinações de atributo e horizonte], [#strong[não demonstrado]: as reviews ficam fora dos dashboards],
     [Planear a reposição por loja (RSD7)], [dashboard 7: talões, reposições e produtos em alerta por loja e semana], [#strong[implementado] como funcionalidade; o efeito nas decisões não foi medido],

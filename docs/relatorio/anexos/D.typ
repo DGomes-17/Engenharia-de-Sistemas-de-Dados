@@ -25,26 +25,32 @@ Os diagramas são ficheiros BPMN 2.0 (XML), gerados por `figuras/gerar_bpmn.py` 
 
 #horizontalrule
 
+#block(breakable: false)[
 === D.1 --- Carga das fontes internas (reprodução ampliada da #ref(<fig-6-2>))
 <sec-d-1>
 Ficheiro de imagem: `docs/relatorio/figuras/fig6_2_bpmn_fonte_interna.png` · fonte BPMN: `docs/relatorio/figuras/fig6_2_bpmn_fonte_interna.bpmn`
 
 #align(center, image("../figuras/fig6_2_bpmn_fonte_interna.png", width: 100%))
+]
 
 #horizontalrule
 
+#block(breakable: false)[
 === D.2 --- Carga do Google Trends (reprodução ampliada da #ref(<fig-6-3>))
 <sec-d-2>
 Ficheiro de imagem: `docs/relatorio/figuras/fig6_3_bpmn_google_trends.png` · fonte BPMN: `docs/relatorio/figuras/fig6_3_bpmn_google_trends.bpmn`
 
 #align(center, image("../figuras/fig6_3_bpmn_google_trends.png", width: 100%))
+]
 
 #horizontalrule
 
+#block(breakable: false)[
 === D.3 --- Carga das dimensões (reprodução ampliada da #ref(<fig-6-4>))
 <sec-d-3>
 Ficheiro de imagem: `docs/relatorio/figuras/fig6_4_bpmn_dimensoes.png` · fonte BPMN: `docs/relatorio/figuras/fig6_4_bpmn_dimensoes.bpmn`
 
 #align(center, image("../figuras/fig6_4_bpmn_dimensoes.png", width: 100%))
+]
 ] <anexo-d>
 ]

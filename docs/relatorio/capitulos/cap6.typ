@@ -25,7 +25,7 @@ Tudo o que aqui se descreve corresponde ao código do repositório (`src/main_et
 === Componentes
 O ETL é um programa em Python (pandas, SQLAlchemy, psycopg2 e pymongo) organizado pelas três fases clássicas, mais duas componentes transversais de controlo e de qualidade (#ref(<fig-6-1>), #ref(<tab-6-1>)). Segue a estrutura usada nas aulas práticas (PL03 e PL04) e no projeto NextByte: extratores, transformações e carregadores separados, com um orquestrador único.
 
-#figure(image("../figuras/fig6_1_arquitetura_etl.svg", width: 100%), placement: auto, caption: legenda[Arquitetura do ETL][As setas contínuas representam o fluxo dos dados e as tracejadas o registo de problemas e de execuções. A verde, a etapa das reviews (Fase 9).]) <fig-6-1>
+#figure(image("../figuras/fig6_1_arquitetura_etl.svg", width: 100%), placement: auto, caption: legenda(sep: [. ])[Arquitetura do ETL][As setas contínuas representam o fluxo dos dados e as tracejadas o registo de problemas e de execuções. A verde, a etapa das reviews (Fase 9).]) <fig-6-1>
 
 #figure(kind: table, caption: [Componentes do ETL])[
 
@@ -119,7 +119,7 @@ O modo é indicado explicitamente e validado antes de qualquer escrita (#ref(<ta
     align: (left,left,left,),
     table.header([Modo], [Aceite quando], [Recusado quando],),
     table.hline(),
-    [`inicial`], [nenhuma fonte da etapa tem watermark e os factos estão vazios], [já existe uma carga (\"use `--modo incremental`\")],
+    [`inicial`], [nenhuma fonte da etapa tem watermark e os factos estão vazios], [já existe uma carga («use `--modo incremental`»)],
     [`incremental`], [todas as fontes da etapa têm watermark e a referência é igual ou posterior à última], [não existe carga inicial, ou a referência recua],
     [`inicial`, como retoma], [uma carga inicial anterior foi interrompida: as fontes concluídas têm watermark à #strong[mesma] data de referência e as restantes estão vazias e sem watermark], [as três fontes já estão concluídas; uma fonte tem dados sem watermark; uma fonte foi carregada com outra data de referência],
   )]
@@ -385,7 +385,7 @@ Separar os dois passos permite repetir o ETL sem reler os 290 MB de ficheiros co
 
 ] <tab-6-reviews>
 === Recarga de 2026-12-10
-A auditoria final encontrou falsos negativos no filtro e na correspondência. Títulos como \"Dress with Belt\" ou \"Boot Cut Jeans\" eram excluídos por uma palavra de acessório, e \"long-sleeve\", com hífen, não correspondia ao termo #emph[long sleeve]. A correção acrescentou exceções às exclusões e tratou o hífen entre letras como um espaço, sem partir #emph[t-shirt], com testes unitários para esses títulos.
+A auditoria final encontrou falsos negativos no filtro e na correspondência. Títulos como «Dress with Belt» ou «Boot Cut Jeans» eram excluídos por uma palavra de acessório, e «long-sleeve», com hífen, não correspondia ao termo #emph[long sleeve]. A correção acrescentou exceções às exclusões e tratou o hífen entre letras como um espaço, sem partir #emph[t-shirt], com testes unitários para esses títulos.
 
 O facto e o watermark das reviews foram limpos, e a carga inicial correu de novo (317 s). O resultado:
 
@@ -429,7 +429,8 @@ As Figuras #ref(<fig-6-2>, supplement: none) a #ref(<fig-6-4>, supplement: none)
 ] <tab-6-12>
 As três fontes internas seguem exatamente a mesma sequência de passos no código (a mesma função `carregar_fonte`). Por isso, são representadas num único processo multi-instância, com as diferenças identificadas numa anotação, em vez de três diagramas quase iguais. As dimensões e o Google Trends têm fluxos diferentes e têm diagramas próprios. A etapa das reviews não tem diagrama próprio. Tem a mesma estrutura das outras: verificações prévias sem escrita, registo da execução e uma só transação no DW. Os seus passos estão descritos na #ref(<sec-6-reviews>).
 
-#figure(image("../figuras/fig6_2_bpmn_fonte_interna.png", width: 100%), caption: legenda[Carga das fontes internas: talões, reposições e relatório][O orquestrador verifica o modo para as três fontes; se for incompatível, a carga termina sem escrita. Caso contrário, chama a carga das dimensões e executa o subprocesso multi-instância, uma vez por fonte. Em cada instância:]) <fig-6-2>
+#figure(image("../figuras/fig6_2_bpmn_fonte_interna.png", width: 100%), caption: legenda(sep: [. ])[Carga das fontes internas: talões, reposições e relatório][O orquestrador verifica o modo para as três fontes; se for incompatível, a carga termina sem escrita. Caso contrário, chama a carga das dimensões e executa o subprocesso multi-instância, uma vez por fonte.]) <fig-6-2>
+Em cada instância:
 
 - a execução é registada numa transação própria (`ctl`);
 - a transação no DW executa os oito passos, do bloqueio ao avanço do watermark;
@@ -441,9 +442,9 @@ A anotação identifica as diferenças entre fontes:
 - reposições: semana ISO, Q04 e Q06;
 - relatório: junção de vendas, descontos e preço, Q01 e Q02.
 
-#figure(image("../figuras/fig6_3_bpmn_google_trends.png", width: 100%), caption: legenda[Carga do Google Trends][Fora da transação: leitura única do ficheiro, verificação do SHA-256 (com fim de erro se não coincidir), cópia de aterragem e conversão de largo para longo. Dentro da transação: registo do ficheiro, janela, Q09, quarentena, facto e, só se chegaram semanas novas, recálculo da qualidade das séries e Q10.]) <fig-6-3>
+#figure(image("../figuras/fig6_3_bpmn_google_trends.png", width: 100%), caption: legenda(sep: [. ])[Carga do Google Trends][Fora da transação: leitura única do ficheiro, verificação do SHA-256 (com fim de erro se não coincidir), cópia de aterragem e conversão de largo para longo. Dentro da transação: registo do ficheiro, janela, Q09, quarentena, facto e, só se chegaram semanas novas, recálculo da qualidade das séries e Q10.]) <fig-6-3>
 
-#figure(image("../figuras/fig6_4_bpmn_dimensoes.png", width: 100%), caption: legenda[Carga das dimensões][Extração dos produtos, lojas e marcos de lançamento disponíveis à data, transformação (incluindo o calendário e o catálogo de modelos), versões novas em `raw`, `stg`, as cinco dimensões e Q07, numa só transação.]) <fig-6-4>
+#figure(image("../figuras/fig6_4_bpmn_dimensoes.png", width: 100%), caption: legenda(sep: [. ])[Carga das dimensões][Extração dos produtos, lojas e marcos de lançamento disponíveis à data, transformação (incluindo o calendário e o catálogo de modelos), versões novas em `raw`, `stg`, as cinco dimensões e Q07, numa só transação.]) <fig-6-4>
 
 O #ref(<anexo-d>) reproduz as Figuras #ref(<fig-6-2>, supplement: none) a #ref(<fig-6-4>, supplement: none) em página inteira.
 

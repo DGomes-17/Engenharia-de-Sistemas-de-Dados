@@ -35,7 +35,7 @@ Os números são os da execução final de 10/12/2026, com as correções da aud
 - #strong[O ETS foi pior do que o sazonal ingénuo a 4 e 8 semanas] em todos os tipos, e só se aplica a parte dos termos (@sec-7-3).
 - #strong[O sazonal ingénuo com constante nunca melhorou o puro:] o nível estimado num ano não se transfere para o seguinte.
 - #strong[A previsão a 8 semanas não acrescenta valor claro.] Fora da categoria, nenhum modelo supera de forma clara o sazonal ingénuo a esse horizonte.
-- #strong[Os alertas operacionais acertam pouco em termos absolutos.] A precisão dos alertas de aceleração do M2 foi de 33,1%, contra 10% ao acaso: é um sinal útil para priorizar, mas dois em cada três produtos sinalizados não ficaram no top-10% real. O limiar vem das previsões fora da dobra do treino, e as coortes de 2019 venderam mais do que o histórico. Por isso, o alerta marcou entre 11,5% e 30,0% dos produtos de cada corte (388 de 1 887, 20,6%), em vez de 10%. O limiar não está calibrado para mudanças de nível.
+- #strong[Os alertas operacionais acertam pouco em termos absolutos.] A precisão dos alertas de aceleração do M2 foi de 33,1%, contra 10% ao acaso: é um sinal útil para priorizar, mas dois em cada três produtos sinalizados não ficaram no top-10% real. O limiar vem das previsões fora da dobra do treino, e as coortes de 2019 venderam mais do que o histórico. Por isso, o alerta marcou entre 11,5% e 30,0% dos produtos de cada corte (388 de 1~887, 20,6%), em vez de 10%. O limiar não está calibrado para mudanças de nível.
 
 === O resultado que mais condiciona as conclusões
 Os ganhos de 2019 #strong[não são uma validação independente]. Os sinais (momentum, aceleração), a janela D+14, a referência e o conjunto de modelos foram escolhidos na análise exploratória com essas mesmas origens. A janela D+14 foi escolhida depois de se ver, nos mesmos cortes, que 7 dias não davam ganho.
@@ -79,7 +79,7 @@ Os resultados dependem de pressupostos que os dados não deixam verificar por co
     align: (left,left,),
     table.header([Limitação], [Efeito nos resultados],),
     table.hline(),
-    [#strong[Os talões cobrem só clientes fidelizados]], [as tendências medem a procura dos clientes com cartão e não o total da empresa. Nas mesmas semanas e nos mesmos 106 850 pares produto × loja do relatório de vendas, as unidades dos talões, sem os 3 clientes anómalos (Q05), correspondem a #strong[82,6%] das unidades válidas reportadas (1 323 817 em 1 602 091), como no @cap-5. Com esses clientes, o valor seria 84,4%. É uma razão entre duas fontes parciais em pares e semanas comparáveis; #strong[não] é a cobertura das vendas totais da empresa pelos talões, que é desconhecida. Se o comportamento destes clientes diferir dos restantes, as tendências podem estar enviesadas, e não há forma de o verificar com estes dados],
+    [#strong[Os talões cobrem só clientes fidelizados]], [as tendências medem a procura dos clientes com cartão e não o total da empresa. Nas mesmas semanas e nos mesmos 106~850 pares produto × loja do relatório de vendas, as unidades dos talões, sem os 3 clientes anómalos (Q05), correspondem a #strong[82,6%] das unidades válidas reportadas (1~323~817 em 1~602~091), como no @cap-5. Com esses clientes, o valor seria 84,4%. É uma razão entre duas fontes parciais em pares e semanas comparáveis; #strong[não] é a cobertura das vendas totais da empresa pelos talões, que é desconhecida. Se o comportamento destes clientes diferir dos restantes, as tendências podem estar enviesadas, e não há forma de o verificar com estes dados],
     [#strong[O relatório de vendas é um subconjunto selecionado]], [cobre cerca de 28% dos pares abastecidos, e a seleção pode depender do próprio desempenho. Por isso, não entra nos modelos (C1), e o preço e a data de lançamento oficial (`release_date`), que só existem para esses pares, também não. Esta regra protege contra a fuga de informação, mas custou desempenho ao M0 (WAPE 0,449 na análise exploratória e 0,490 na execução final)],
     [#strong[Sem preços absolutos nem custos]], [não é possível medir o valor económico das previsões (@cap-2)],
     [#strong[Lojas sem atributos]], [não há análise por região ou tipo de loja],
@@ -120,7 +120,7 @@ Os resultados dependem de pressupostos que os dados não deixam verificar por co
 - #strong[Diferença numérica entre plataformas.] O ETS difere na 3.ª casa decimal entre Windows e Linux. Não muda conclusões, mas mostra que a reprodução bit a bit depende da plataforma.
 - #strong[Versão do PostgreSQL não fixada por inteiro.] A imagem `postgres:16` fixa só a versão principal; a versão em uso e validada é a 16.15, e um `docker pull` pode trazer outra 16.x.
 - #strong[Testes demorados.] A 10/12/2026, a bateria por omissão demorou 48 min e os testes `completo` e `lento` mais 30 min. Desde a D-08, a bateria unitária corre em cerca de um minuto, na CI e no #emph[hook] de pré-commit, mas cobre só as funções puras: uma regressão na integração só aparece quando alguém corre a bateria completa, à mão.
-- #strong[Limitações cosméticas conhecidas] do Metabase v0.58 (gráficos de barras com \"Outros\", B4).
+- #strong[Limitações cosméticas conhecidas] do Metabase v0.58 (gráficos de barras com «Outros», B4).
 
 === Funcionalidades não implementadas
 <sec-9-2-4>
@@ -141,7 +141,7 @@ As contas por utilizador de negócio (RO8) deixaram de ser parciais com a decis�
 As reviews da Amazon (Amazon Reviews 2023; Hou et al., 2024) são a fonte semiestruturada do sistema (Fase 9). O seu resultado foi negativo (@sec-9-1), e quatro limitações condicionam a leitura desse resultado:
 
 - #strong[Ligação só por atributo.] As reviews não falam dos produtos da ZAZA: ligam-se ao catálogo pela categoria, pela cor e pelo tecido, a partir do texto em inglês de um #emph[marketplace] dos EUA (@tab-9-pressupostos).
-- #strong[Falsos negativos do filtro, corrigidos em parte.] Títulos como «Dress with Belt», «Boot Cut Jeans» ou «Scarf Neck Blouse» eram excluídos por uma palavra de acessório, e «long-sleeve», com hífen, não correspondia ao termo «long sleeve». A correção (P-07) recuperou 9 379 correspondências (+1,6%), e o facto passou de 6 402 para 6 433 linhas. Os filtros continuam a ser listas fixas, em inglês: 21 dos 88 termos não aparecem nas reviews de vestuário, e no tecido só 2 séries têm volume suficiente. Não se mediu quantos falsos negativos restam.
+- #strong[Falsos negativos do filtro, corrigidos em parte.] Títulos como «Dress with Belt», «Boot Cut Jeans» ou «Scarf Neck Blouse» eram excluídos por uma palavra de acessório, e «long-sleeve», com hífen, não correspondia ao termo «long sleeve». A correção (P-07) recuperou 9~379 correspondências (+1,6%), e o facto passou de 6~402 para 6~433 linhas. Os filtros continuam a ser listas fixas, em inglês: 21 dos 88 termos não aparecem nas reviews de vestuário, e no tecido só 2 séries têm volume suficiente. Não se mediu quantos falsos negativos restam.
 - #strong[Unidade da amostra.] A precisão de 96% \[90,2%; 98,4%\] é medida em correspondências produto × termo, não em reviews. Mede só os falsos positivos, não as correspondências que faltam, e não resolve as variantes: um anúncio pode juntar várias cores, e uma review contada numa cor pode ser de outra variante.
 - #strong[Etiquetagem.] A amostra teve validação manual ou assistida: um membro do grupo marcou 23 itens, e um modelo de linguagem marcou os outros 77, com uma justificação por item. Os dois conjuntos não se sobrepõem, por isso não há medida de concordância entre eles. Os 4 erros encontrados estão todos nos itens marcados pelo modelo.
 
@@ -200,9 +200,9 @@ Antes da execução final, correu uma execução só com esta correção, num co
   )]
 
 ] <tab-9-fuga-gt>
-- O M0, o M2 e o ingénuo deram previsões, percentis e classes de alerta iguais bit a bit, nos 1 887 produtos.
+- O M0, o M2 e o ingénuo deram previsões, percentis e classes de alerta iguais bit a bit, nos 1~887 produtos.
 - A previsão por atributo também: 126 comparações, com diferença máxima 0. É a invariância prevista, agora confirmada nos dados.
-- Mudaram as 1 887 previsões do M1 e do M3, e a classe de alerta mudou em 168 e em 66 produtos.
+- Mudaram as 1~887 previsões do M1 e do M3, e a classe de alerta mudou em 168 e em 66 produtos.
 
 === Efeito
 A escala com o futuro favorecia o M3, sobretudo no top-10% (0,504 → 0,459). Pela regra registada antes de correr (P-04), a conclusão não mudou: o Google Trends não dá um ganho consistente no produto. Na execução final, com todas as correções, o M1 só bate o M0 na WAPE e o M3 não bate o M2 em nenhuma métrica (@sec-9-1).
@@ -272,7 +272,7 @@ As propostas 1 a 5 aumentam a confiança nos resultados. As 6 a 9 são condiçõ
 
 #strong[A proteção de dados não é uma melhoria opcional.] O RC8 é um requisito Must, hoje parcial (@cap-4). A sua posição na tabela reflete só a ordem de trabalho dentro do projeto académico. Para uma adoção em produção, a avaliação jurídica, a determinação e documentação da base jurídica e as medidas de proteção de dados (retenção, direitos dos titulares, controlo de acessos) são #strong[condições prévias obrigatórias], a cumprir antes de qualquer tratamento de dados reais de clientes (@cap-2).
 
-#strong[Proposta de retenção e de eliminação (P-03).] A camada `raw` guarda uma cópia de cada extração, sem prazo. A 11/11/2026 ocupava 1 179 MB dos 2 311 MB do DW (51%), e duas das maiores tabelas têm identificadores pseudónimos de pessoas: o cliente nos talões e o utilizador da Amazon nas reviews. A proposta é manter nos incrementos da `raw` só as últimas 13 semanas, as 12 de vida de cada série mais uma de margem, e seguir um procedimento escrito para apagar um cliente da origem, do DW e da lista dos clientes anómalos. Não foi implementada, por duas razões: mudaria o que os testes e os verificadores reconciliam, que hoje é o histórico completo; e os prazos de conservação são uma decisão da organização e da sua base jurídica, que o projeto não avalia.
+#strong[Proposta de retenção e de eliminação (P-03).] A camada `raw` guarda uma cópia de cada extração, sem prazo. A 11/11/2026 ocupava 1~179 MB dos 2~311 MB do DW (51%), e duas das maiores tabelas têm identificadores pseudónimos de pessoas: o cliente nos talões e o utilizador da Amazon nas reviews. A proposta é manter nos incrementos da `raw` só as últimas 13 semanas, as 12 de vida de cada série mais uma de margem, e seguir um procedimento escrito para apagar um cliente da origem, do DW e da lista dos clientes anómalos. Não foi implementada, por duas razões: mudaria o que os testes e os verificadores reconciliam, que hoje é o histórico completo; e os prazos de conservação são uma decisão da organização e da sua base jurídica, que o projeto não avalia.
 
 == Comparação com trabalhos de referência
 <sec-9-5>

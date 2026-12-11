@@ -10,7 +10,12 @@
 #let nas-listas = state("zaza-nas-listas", false)
 
 // Legenda com título e texto complementar: no corpo aparecem os dois; nas listas, só o título.
-#let legenda(titulo, resto) = context if nas-listas.get() { titulo } else { [#titulo #resto] }
+// Quando o complemento é uma frase, chama-se com legenda(sep: [. ])[título][frase] (o ponto não vai para o título:
+// as listas de figuras e de tabelas ficariam com entradas acabadas em ponto).
+#let legenda(titulo, resto, sep: [ ]) = context if nas-listas.get() { titulo } else { [#titulo#sep#resto] }
+
+// Nota entre a legenda e a tabela («Legenda: …»): fica presa à tabela, como a legenda (nunca sozinha no fim da página).
+#let nota(corpo) = block(sticky: true, width: 100%, corpo)
 
 // Separador horizontal (o pandoc escreve #horizontalrule para «---» no Markdown).
 #let horizontalrule = align(center, line(length: 40%, stroke: 0.5pt + gray))
@@ -62,13 +67,17 @@
     show figure.caption: c => block(sticky: true, width: 100%, align(center, c))
     it
   }
-  // Nomes longos em código (dw.vw_taloes_semanais_atributo) quebram depois de «_», «.» e «/» em vez de saírem da célula.
-  show raw.where(block: false): it => {
-    show regex("[_./]"): c => c + sym.zws
-    it
-  }
-  // Os anexos são figuras do modelo (kind: "attachment"): o texto alinha à esquerda, não ao centro como nas figuras.
+  // Código em linha: fundo cinzento como no modelo, mas sem a caixa indivisível (box) do template.typ, que nas células
+  // estreitas punha o texto seguinte ao lado da 1.ª linha do código. Nomes longos (dw.vw_taloes_semanais_atributo)
+  // quebram depois de «_», «.» e «/», e a pontuação que se segue fica junto do fim do código.
+  show raw.where(block: false): it => highlight(
+    fill: luma(240), top-edge: "ascender", bottom-edge: "descender", extent: 1.5pt, radius: 2pt,
+    text(font: "DejaVu Sans Mono", size: 0.8em, it.text.replace(regex("[_./]"), m => m.text + "\u{200B}")),
+  )
+  // Os anexos são figuras do modelo (kind: "attachment"): o texto alinha à esquerda, não ao centro como nas figuras,
+  // e as tabelas longas continuam na página seguinte (com o cabeçalho repetido) em vez de deixarem meia página vazia.
   show figure.where(kind: "attachment"): set align(left)
+  show figure.where(kind: "attachment"): set block(breakable: true)
   show outline: it => {
     nas-listas.update(true)
     it

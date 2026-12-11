@@ -14,28 +14,28 @@ Contagens de linhas lidas no DW do grupo a 11/12/2026, depois da execução fina
 #figure(kind: table, caption: [Percurso de cada fonte])[
 
 #align(center)[#table(
-    columns: 8,
+    columns: (1.25fr, 1.4fr, 1.4fr, 0.95fr, 1.3fr, 0.95fr, 0.7fr, 0.95fr),
     align: (left,left,left,left,left,left,left,left,),
     table.header([Fonte (ficheiro)], [Origem (`visuelle_origem` ou MongoDB)], [`raw`], [`stg`], [Destino (`dw`)], [Grão do destino], [Regras], [Coluna a coluna],),
     table.hline(),
-    [`customer_data.csv`], [`compra_cliente` (3 184 162); `cliente` (665 285)], [`compra_cliente` (3 150 685)], [`compra_cliente`], [`fact_compra` (3 150 684)], [linha de talão], [Q03, Q05, Q06, Q08], [#ref(<tab-6-5>)],
-    [`sales.csv` + `price_discount_series.csv`], [`venda_semanal_relatorio` (1 282 200); `desconto_semanal` (1 282 200); `lancamento_produto_loja` (106 850)], [`venda_semanal_relatorio` (1 280 416); `desconto_semanal` (1 280 416); `lancamento_produto_loja` (106 850)], [`relatorio_vendas`], [`fact_relatorio_vendas` (1 280 416)], [produto × loja × semana do ciclo], [Q01, Q02, Q08], [#ref(<tab-6-6>)],
-    [`restocks.csv`], [`reposicao` (949 766)], [`reposicao` (939 679)], [`reposicao`], [`fact_reposicao` (939 678)], [produto × loja × semana ISO], [Q04, Q06, Q08], [#ref(<tab-6-7>)],
-    [`sales.csv` (atributos) e os 4 ficheiros internos (identificadores)], [`produto` (5 577); `loja` (129)], [`produto`, `produto_marco`, `loja` (só versões novas ou alteradas, I31)], [`produto`, `loja`], [`dim_produto` (5 577 + 2 membros especiais); `dim_loja` (129); `dim_atributo` (96 + 2)], [produto; loja; valor de atributo], [Q07], [#ref(<tab-6-8>)],
-    [`vis2_gtrends_data.csv` (lido diretamente, com cópia datada em `data/landing/gtrends/`)], [--- (fonte externa, não passa pela origem)], [`gtrends_interesse` (21 120)], [`interesse_pesquisa`], [`fact_interesse_pesquisa` (21 120); `dim_atributo.tem_serie_gt` e `qualidade_gt`], [atributo × semana], [Q09, Q10], [#ref(<tab-6-9>)],
-    [Amazon Reviews 2023, categoria Amazon_Fashion (2 ficheiros JSONL)], [MongoDB: `reviews` (1 276 674); `produtos` (448 080)], [`reviews_amazon` (2 553 348, duas extrações); `produtos_amazon` (448 080)], [`produtos_amazon`, `opiniao_atributo`], [`fact_opiniao_atributo` (6 433)], [atributo × semana], [Q08, Q11 a Q13], [#ref(<tab-b-2>)],
+    [`customer_data.csv`], [`compra_cliente` (3~184~162); `cliente` (665~285)], [`compra_cliente` (3~150~685)], [`compra_cliente`], [`fact_compra` (3~150~684)], [linha de talão], [Q03, Q05, Q06, Q08], [#ref(<tab-6-5>)],
+    [`sales.csv` + `price_discount_series.csv`], [`venda_semanal_relatorio` (1~282~200); `desconto_semanal` (1~282~200); `lancamento_produto_loja` (106~850)], [`venda_semanal_relatorio` (1~280~416); `desconto_semanal` (1~280~416); `lancamento_produto_loja` (106~850)], [`relatorio_vendas`], [`fact_relatorio_vendas` (1~280~416)], [produto × loja × semana do ciclo], [Q01, Q02, Q08], [#ref(<tab-6-6>)],
+    [`restocks.csv`], [`reposicao` (949~766)], [`reposicao` (939~679)], [`reposicao`], [`fact_reposicao` (939~678)], [produto × loja × semana ISO], [Q04, Q06, Q08], [#ref(<tab-6-7>)],
+    [`sales.csv` (atributos) e os 4 ficheiros internos (identificadores)], [`produto` (5~577); `loja` (129)], [`produto`, `produto_marco`, `loja` (só versões novas ou alteradas, I31)], [`produto`, `loja`], [`dim_produto` (5~577 + 2 membros especiais); `dim_loja` (129); `dim_atributo` (96 + 2)], [produto; loja; valor de atributo], [Q07], [#ref(<tab-6-8>)],
+    [`vis2_gtrends_data.csv` (lido diretamente, com cópia datada em `data/landing/gtrends/`)], [--- (fonte externa, não passa pela origem)], [`gtrends_interesse` (21~120)], [`interesse_pesquisa`], [`fact_interesse_pesquisa` (21~120); `dim_atributo.tem_serie_gt` e `qualidade_gt`], [atributo × semana], [Q09, Q10], [#ref(<tab-6-9>)],
+    [Amazon Reviews 2023, categoria `Amazon_Fashion` (2 ficheiros JSONL)], [MongoDB: `reviews` (1~276~674); `produtos` (448~080)], [`reviews_amazon` (2~553~348, duas extrações); `produtos_amazon` (448~080)], [`produtos_amazon`, `opiniao_atributo`], [`fact_opiniao_atributo` (6~433)], [atributo × semana], [Q08, Q11 a Q13], [#ref(<tab-b-2>)],
   )]
 
 ] <tab-b-1>
 #strong[Outras dimensões, que não vêm das fontes:]
 
-- `dim_data`: calendário gerado pelo ETL (2 922 dias, de 2015 a 2022);
+- `dim_data`: calendário gerado pelo ETL (2~922 dias, de 2015 a 2022);
 - `dim_modelo`: catálogo dos modelos (26), definido no código da análise.
 
 #strong[Camada analítica], gerada a partir dos factos do `dw`, sem nova extração das fontes (#ref(<cap-7>)):
 
-- `ml.painel_par_semana` (4 521 954) e `ml.variaveis_produto_d14` (5 577);
-- `dw.fact_tendencia_atributo` (13 685) e `dw.fact_previsao` (56 881);
+- `ml.painel_par_semana` (4~521~954) e `ml.variaveis_produto_d14` (5~577);
+- `dw.fact_tendencia_atributo` (13~685) e `dw.fact_previsao` (56~881);
 - avaliação: `ml.avaliacao_deteccao` (76), `ml.comparacao_atributo` (126), `ml.sensibilidade_par_ativo` (9), `ml.antecedencia_deteccao` (5), `ml.curva_espera_deteccao` (70) e `ml.persistencia_alertas` (8);
 - experiências isoladas, que não alimentam `fact_previsao`: `ml.comparacao_reviews` (108), `ml.robustez_deteccao` (28) e `ml.robustez_leitura` (7).
 
@@ -77,7 +77,7 @@ As reviews da categoria Amazon_Fashion (Hou et al., 2024) são documentos JSON c
 - #strong[Texto do produto:] título, categorias, características e detalhes (chave e valor), em minúsculas. As chaves estruturadas de `details` são raras no vestuário (Material em 0,7% dos produtos), por isso a correspondência usa o texto e não um campo próprio.
 - #strong[Filtro de vestuário,] pelo título: uma lista de peças (#emph[dress], #emph[blouse], #emph[jeans]…) e uma lista de exclusões (calçado, joalharia, malas, roupa interior, fatos de banho…). O campo `main_category` não serve, porque tem um só valor.
 - #strong[Termos:] os 88 termos não ambíguos de `dw.dim_atributo`, com limites de palavra (#emph[lace] não apanha #emph[necklace]). Os mais longos são procurados primeiro, para #emph[long sleeve] não contar também como #emph[long]. Um produto pode ter vários termos. Os 8 termos ambíguos ficam de fora, como no Google Trends.
-- #strong[Correção de 2026-12-10 (P-07, achado MB-11):] as expressões de vestuário com uma palavra de acessório (#emph[with belt], #emph[boot cut], #emph[paper bag], #emph[scarf neck], #emph[o-ring], #emph[bra friendly]) deixaram de excluir o produto. O hífen entre duas palavras de duas ou mais letras passou a contar como espaço (#emph[long-sleeve] → #emph[long sleeve]), sem partir #emph[t-shirt]. A carga correu de novo: as reviews de vestuário passaram de 460 218 para 465 957, as correspondências review × termo de 596 458 para 605 837 (+1,6%) e as linhas do facto de 6 402 para 6 433. A Q11 e a conclusão da experiência não mudaram (#ref(<cap-7>)).
+- #strong[Correção de 2026-12-10 (P-07, achado MB-11):] as expressões de vestuário com uma palavra de acessório (#emph[with belt], #emph[boot cut], #emph[paper bag], #emph[scarf neck], #emph[o-ring], #emph[bra friendly]) deixaram de excluir o produto. O hífen entre duas palavras de duas ou mais letras passou a contar como espaço (#emph[long-sleeve] → #emph[long sleeve]), sem partir #emph[t-shirt]. A carga correu de novo: as reviews de vestuário passaram de 460~218 para 465~957, as correspondências review × termo de 596~458 para 605~837 (+1,6%) e as linhas do facto de 6~402 para 6~433. A Q11 e a conclusão da experiência não mudaram (#ref(<cap-7>)).
 
 #figure(kind: table, caption: [Correspondência por tipo de atributo (execução final de 2026-12-10)])[
 
@@ -86,10 +86,10 @@ As reviews da categoria Amazon_Fashion (Hou et al., 2024) são documentos JSON c
     align: (left,right,right,right,left,),
     table.header([Tipo], [Termos no catálogo (ambíguos)], [Termos com reviews], [Correspondências review × termo], [Precisão na amostra de 100 (IC 95% de Wilson)],),
     table.hline(),
-    [categoria], [27 (0)], [24], [210 464], [90,9% em 33 itens (76,4%--96,9%)],
-    [cor], [10 (0)], [10], [293 209], [100% em 48 itens (92,6%--100%)],
-    [tecido], [59 (8)], [33], [102 164], [94,7% em 19 itens (75,4%--99,1%)],
-    [#strong[Total]], [96 (8)], [67], [605 837], [96,0% em 100 itens (90,2%--98,4%)],
+    [categoria], [27 (0)], [24], [210~464], [90,9% em 33 itens (76,4%--96,9%)],
+    [cor], [10 (0)], [10], [293~209], [100% em 48 itens (92,6%--100%)],
+    [tecido], [59 (8)], [33], [102~164], [94,7% em 19 itens (75,4%--99,1%)],
+    [#strong[Total]], [96 (8)], [67], [605~837], [96,0% em 100 itens (90,2%--98,4%)],
   )]
 
 ] <tab-b-3>
