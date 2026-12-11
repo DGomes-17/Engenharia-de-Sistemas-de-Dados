@@ -625,3 +625,33 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
 - **Próximos passos:**
   - Bloco 4 (relatório em Typst): falta o logótipo e as fontes do modelo;
   - capturas dos dashboards.
+
+## 2026-12-11 — Bloco 4: relatório em Typst com o modelo do grupo
+
+- **Feito (ramo `relatorio-typst`):**
+  - ADR-0022.
+  - Modelo do grupo copiado byte a byte; `template.typ` e `cover.typ` ficam iguais ao projeto web (`comparar-web`).
+  - Regras próprias em `zaza.typ`: numeração por capítulo e por anexo, tabelas que quebram, legendas presas à tabela e código em linha que quebra nas células.
+  - Conversão única do Markdown (`src/utils/relatorio_conversao.py`) e script permanente `src/utils/relatorio.py`, com os comandos `compilar [--build]`, `verificar`, `empacotar` e `comparar-web`.
+  - **Conteúdo, fase 1:** 7 agentes em paralelo, cada um no seu *worktree* e com os seus ficheiros, integrados por `cherry-pick`:
+    - cap. 1–2: ZAZA, 5 V, cenários com um acerto e um falso positivo reais de 2019, e análise legal das reviews;
+    - cap. 3–4: cronograma até 20/12, decisões D-01 a D-14, mapa do SI da ZAZA e técnicas das aulas;
+    - cap. 5–6: MongoDB, etapa das reviews e Q01–Q13;
+    - cap. 7: números finais, H-02, escala do GT, antecedência, robustez de 2018 com IC, reviews e micro-lotes;
+    - cap. 8–9: pressupostos, fuga do GT e D-13;
+    - anexos A, E, G e I gerados por scripts a partir do DW, do `pytest` e do repositório.
+  - **Conteúdo, fase 2:** Resumo e Abstract, tabela de conformidade com o enunciado, cap. 10, siglas e 25 referências confirmadas (Skenderi et al. com DOI; Hou et al., v1).
+  - **Limpeza:** saíram a montagem provisória, os `.md` convertidos e as figuras substituídas; ficam no histórico do Git.
+- **Decisões menores:**
+  - As figuras de arquitetura desatualizadas foram redesenhadas em Typst nativo, porque não há Mermaid nem Graphviz e não se descarregou nada.
+  - O RM9 fica **parcial**: só o M2 operacional fica guardado.
+  - Os RO9 (micro-lotes) e RO10 (reviews) foram formalizados no cap. 4, passando de 33 para 35 requisitos. **Falta a confirmação do utilizador.**
+- **Testes e resultado:**
+  - `pytest -m unitario`: 243 passed, 3 skipped (os 3 precisam do pandoc, do Typst ou da Carlito);
+  - `relatorio verificar` 6/9: 213 páginas, 0 avisos, remissões ligadas, citações com referência e sem palavras proibidas;
+  - falham só os binários do modelo (fontes Carlito e logótipo), os glifos (dependem das fontes) e o tamanho do PDF (15,6 MB, por causa das capturas antigas).
+- **Próximos passos:**
+  - trazer o logótipo e as fontes do `ESD.zip`;
+  - refazer as capturas dos dashboards (7.3–7.8 e a do dashboard 7), em formato leve;
+  - verificação final independente;
+  - lâminas (Bloco 5) e higiene (Bloco 6).
