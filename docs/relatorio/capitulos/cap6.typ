@@ -395,7 +395,7 @@ O facto e o watermark das reviews foram limpos, e a carga inicial correu de novo
 - maiores ganhos: #emph[long sleeve] (+1~397), #emph[maxi] (+1~367) e #emph[black] (+1~130); só o #emph[nylon] perde (−28);
 - a Q11 não muda (11~013).
 
-A regra de leitura foi registada antes da recarga (proposta P-07): as reviews passariam a melhorar a previsão se, juntas ao #emph[momentum], melhorassem o erro em pelo menos 5 das 9 combinações tipo de atributo × horizonte. Melhoraram em 0 das 9. A conclusão negativa mantém-se e é apresentada no #ref(<cap-7>).
+A regra de leitura foi registada antes da recarga (proposta P-07): as reviews passariam a melhorar a previsão se, juntas ao #emph[momentum], melhorassem o erro em pelo menos 5 das 9 combinações tipo de atributo × horizonte. Melhoraram em 0 das 9. A conclusão negativa mantém-se e é apresentada na #ref(<sec-7-reviews>).
 
 A recarga deixou na `raw` uma segunda extração das reviews, com outro `execucao_id` (cerca de 269 MB), para não apagar histórico.
 

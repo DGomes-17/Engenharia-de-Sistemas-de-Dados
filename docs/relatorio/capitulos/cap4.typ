@@ -168,7 +168,7 @@ No Metabase, o acesso de cada perfil segue a #ref(<tab-4-10>), como utilizador p
 
 == Requisitos de suporte à decisão (RSD)
 <sec-4-4>
-Cada RSD corresponde a um dashboard (#ref(<cap-7>), 7.7). Os RSD1 a RSD6 foram definidos a 31/10/2026, na Fase 7, e o RSD7 a 10/11/2026 (decisão D-12).
+Cada RSD corresponde a um dashboard (#ref(<sec-7-7>)). Os RSD1 a RSD6 foram definidos a 31/10/2026, na Fase 7, e o RSD7 a 10/11/2026 (decisão D-12).
 
 #figure(kind: table, caption: [Requisitos de suporte à decisão])[
 
@@ -253,7 +253,7 @@ As colunas \"Estado\" e \"Evidência\" ligam cada requisito ao que existe no rep
     [RM6], [Treinar os modelos de forma determinística e identificar a configuração usada em cada previsão], [Should], [implementado], [`random_state = 0`\; os modelos são retreinados em cada execução; catálogo `dim_modelo` (código, versão da configuração, variáveis, alvo); cada previsão liga ao modelo e à execução],
     [RM7], [Monitorizar o desempenho dos modelos ao longo do tempo e decidir retreinos], [Could], [#strong[não implementado] (proposta para produção)], [---],
     [RM8], [Ter cópias de segurança e separar os metadados do Metabase num servidor próprio], [Could], [#strong[não implementado] (proposta para produção)], [limitação registada na Fase 7. Os dois instantâneos da reexecução (`visuelle_dw_antes` e `visuelle_dw_demo_inst`) estão no mesmo servidor do DW: servem para comparar antes e depois, não são cópias de segurança],
-    [RM9], [Guardar e versionar os modelos treinados (artefactos)], [Could], [#strong[implementado] (auditoria final, 10/12/2026)], [`src/analise/artefactos.py`: o M2 do corte operacional fica em `modelos/` (fora do Git), com o SHA-256 e os metadados, identificado pela base e pela data de referência; um produto novo é pontuado sem retreinar; `test_artefacto_guardado_reproduz_as_previsoes`, `test_artefacto_alterado_e_recusado`],
+    [RM9], [Guardar e versionar os modelos treinados (artefactos)], [Could], [#strong[parcial] (auditoria final, 10/12/2026): só o M2 operacional fica guardado], [`src/analise/artefactos.py`: o M2 do corte operacional fica em `modelos/` (fora do Git), com o SHA-256 e os metadados, identificado pela base e pela data de referência; um produto novo é pontuado sem retreinar; `test_artefacto_guardado_reproduz_as_previsoes`, `test_artefacto_alterado_e_recusado`],
   )]
 
 ] <tab-4-7>
@@ -398,14 +398,16 @@ A #ref(<tab-4-12>) resume o estado dos 35 requisitos. São os 33 que existiam a 
     [RSD], [7], [7], [0], [0],
     [RO], [10], [9], [0], [1 (RO7)],
     [RC], [9], [8], [1 (RC8)], [0],
-    [RM], [9], [7], [0], [2 (RM7, RM8)],
-    [#strong[Total]], [#strong[35]], [#strong[31]], [#strong[1]], [#strong[3]],
+    [RM], [9], [6], [1 (RM9)], [2 (RM7, RM8)],
+    [#strong[Total]], [#strong[35]], [#strong[30]], [#strong[2]], [#strong[3]],
   )]
 
 ] <tab-4-12>
 Todos os requisitos #strong[Must] estão implementados, exceto um, que está parcial:
 
 - #strong[RC8:] a retenção e os pedidos de eliminação ficam como proposta para produção (P-03).
+
+O outro requisito parcial é o #strong[RM9] (Could): o modelo operacional do M2 fica guardado, com SHA-256, mas os outros modelos são retreinados em cada execução e não há registo de versões (limitações técnicas, #ref(<sec-9-2>)).
 
 Os requisitos não implementados têm todos prioridade Could e fazem sentido apenas num sistema em produção.
 
