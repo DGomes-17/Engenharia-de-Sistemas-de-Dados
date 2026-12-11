@@ -655,3 +655,33 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
   - refazer as capturas dos dashboards (7.3–7.8 e a do dashboard 7), em formato leve;
   - verificação final independente;
   - lâminas (Bloco 5) e higiene (Bloco 6).
+
+## 2026-12-11 (tarde) — Bloco 6 (higiene) e capturas dos dashboards
+
+- **Feito:**
+  - PR #14 aberto (Bloco 4, rascunho) e PR #15 (Bloco 6, ramo `higiene-final`, empilhado sobre o #14):
+    - evidências da auditoria inicial sem o utilizador do Windows nem caminhos locais (TST-21);
+    - `docs/contexto_novo_chat.md` fora do Git (TST-13);
+    - `ruff check .` limpo em todo o repositório, com `docs/auditoria/` excluída por ser evidência histórica;
+    - os ramos `adr-fontes-git-tecnologias` e `d04-zaza-interface`, já integrados, apagados no repositório local e no GitHub.
+  - Capturas dos 7 dashboards refeitas com o DW final (Fig. 7.3–7.9; a 7.9, do dashboard 7, é nova).
+    - Feitas com `docs/relatorio/figuras/capturar_dashboards.mjs`: Edge sem janela, controlado pelo protocolo DevTools com o WebSocket do Node, sem instalar o Playwright.
+- **Defeito encontrado e corrigido (PR #12, levado por *cherry-pick*):**
+  - No Metabase 0.58, as barras horizontais juntam em «Outros» as linhas que não cabem na altura do cartão, mesmo com `graph.max_categories_enabled` desligado. A correção do B4 não pegava.
+  - No dashboard 4, a barra «Outros (2)» somava os ganhos de dois modelos.
+  - Os 3 gráficos com listas longas passaram a barras verticais. Teste novo: `test_barras_horizontais_so_com_listas_curtas`, a vermelho antes da correção e a verde depois.
+  - Metabase provisionado de novo (454 s).
+- **Decisões menores:**
+  - JPEG q85, com o tema claro forçado.
+  - Os PNG do BPMN ficam como estão: reduzi-los só baixava o PDF de 11,3 para 11,0 MB.
+  - A pasta `.git/worktrees/wt_sogt` fica: são marcadores do OneDrive que não se deixam apagar, e o Git já não a regista.
+- **Testes:**
+  - `tests/test_fase7_metabase.py`: 37 passed;
+  - unitários no *hook*: 243 passed, 3 skipped;
+  - `relatorio compilar`: 214 páginas, 0 avisos;
+  - `relatorio verificar`: 6/9.
+- **Por decidir (utilizador):**
+  - tamanho do PDF: 11,0 MB com as etiquetas de acessibilidade do Typst e 6,7 MB sem elas;
+  - RO9 e RO10 (35 requisitos);
+  - trazer o `ESD.zip` (fontes Carlito e logótipo).
+
