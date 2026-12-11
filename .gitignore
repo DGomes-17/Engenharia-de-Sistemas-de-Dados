@@ -47,6 +47,8 @@ venv/
 
 # IDE / sistema (~$*: ficheiros de bloqueio do Office)
 ~$*
+# Notas de passagem de contexto entre sessões de trabalho: não são documentação do projeto (TST-13)
+docs/contexto_novo_chat.md
 node_modules/
 .vscode/
 .idea/

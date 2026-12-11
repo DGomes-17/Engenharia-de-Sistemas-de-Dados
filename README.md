@@ -252,6 +252,5 @@ WHERE estado = 'em_curso' AND inicio < now() - interval '2 hours';
 - [Rastreabilidade: enunciado → sistema → evidência → relatório](docs/rastreabilidade.md)
 - [Glossário: ZAZA, Nuna Lie, Visuelle 2.0 e termos do sistema](docs/glossario.md)
 - [Registo de progresso](docs/registo_progresso.md)
-- [Passagem de contexto para um novo chat](docs/contexto_novo_chat.md)
 - [Fontes de dados](data/sources/README.md)
 - [Análise exploratória](notebooks/analise_exploratoria/README.md)

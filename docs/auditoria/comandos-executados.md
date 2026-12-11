@@ -17,7 +17,7 @@ Desvios face ao README, todos documentados: `.env` copiado de `.env.example` e a
 | etiqueta | início | duração | código | comando |
 |---|---|---|---|---|
 | clone-limpo | 2026-11-07 20:56:58 | 5s | rc=0 | `git clone --no-hardlinks <clone principal> <scratchpad>/zaza_clean` |
-| venv | 2026-11-07 20:57:16 | 0.0s | rc=0 | `/c/Users/al80884/AppData/Local/Programs/Python/Python314/python.exe -m venv .venv` |
+| venv | 2026-11-07 20:57:16 | 0.0s | rc=0 | `/c/Users/<utilizador>/AppData/Local/Programs/Python/Python314/python.exe -m venv .venv` |
 | pip-install | 2026-11-07 20:57:53 | 0.0s | rc=0 | `.venv/Scripts/python.exe -m pip install -r requirements.txt` |
 | config | 2026-11-07 21:06:27 | 2.6s | rc=0 | `.venv/Scripts/python.exe -m src.config` |
 | pytest-fase0-config | 2026-11-07 21:06:30 | 4.2s | rc=1 | `.venv/Scripts/python.exe -m pytest tests/test_fase0_config.py -ra -q` |
@@ -25,7 +25,7 @@ Desvios face ao README, todos documentados: `.env` copiado de `.env.example` e a
 | integridade | 2026-11-07 21:07:30 | 2.3s | rc=0 | `.venv/Scripts/python.exe -m src.utils.integridade verificar` |
 | bd | 2026-11-07 21:07:33 | 6.7s | rc=1 | `.venv/Scripts/python.exe -m src.utils.bd` |
 | pytest-fase0 | 2026-11-07 21:07:40 | 28.3s | rc=1 | `.venv/Scripts/python.exe -m pytest tests/test_fase0_bases.py tests/test_fase0_docker.py tests/test_fase0_integ` |
-| up-bases | 2026-11-07 21:08:31 | 19.2s | rc=0 | `/c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-43841b3f0ab6/scratchpad/dc` |
+| up-bases | 2026-11-07 21:08:31 | 19.2s | rc=0 | `<scratchpad>/dc` |
 | bd | 2026-11-07 21:09:08 | 10.4s | rc=0 | `.venv/Scripts/python.exe -m src.utils.bd` |
 | pytest-fase0 | 2026-11-07 21:09:19 | 25.3s | rc=0 | `.venv/Scripts/python.exe -m pytest tests/test_fase0_bases.py tests/test_fase0_docker.py tests/test_fase0_integ` |
 | criar-ro | 2026-11-07 21:11:16 | - | rc=0 | `docker exec psql < criar_ro.sql (papel auditoria_ro, so leitura, nas bases isoladas origem e dw)` |
@@ -38,14 +38,14 @@ Desvios face ao README, todos documentados: `.env` copiado de `.env.example` e a
 | p7-analise-todas | 2026-11-07 21:22:10 | 742.0s | rc=0 | `.venv/Scripts/python.exe -m src.main_analise --etapa todas --data-referencia 2020-02-24` |
 | p8-verificar-fase5 | 2026-11-07 21:34:32 | 7.7s | rc=0 | `.venv/Scripts/python.exe -m src.utils.verificar_fase5` |
 | p9-verificar-fase6 | 2026-11-07 21:34:40 | 29.5s | rc=0 | `.venv/Scripts/python.exe -m src.utils.verificar_fase6` |
-| impressao-antes | 2026-11-08 00:51:09 | 34.3s | rc=0 | `.venv/Scripts/python.exe -X utf8 /c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465` |
-| reconciliar-fase8 | 2026-11-08 00:51:44 | 0.2s | rc=0 | `.venv/Scripts/python.exe -X utf8 /c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465` |
+| impressao-antes | 2026-11-08 00:51:09 | 34.3s | rc=0 | `.venv/Scripts/python.exe -X utf8 /c/Users/<utilizador>/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465` |
+| reconciliar-fase8 | 2026-11-08 00:51:44 | 0.2s | rc=0 | `.venv/Scripts/python.exe -X utf8 /c/Users/<utilizador>/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465` |
 | i1-etl-dimensoes-2 | 2026-11-08 00:52:00 | 14.3s | rc=0 | `.venv/Scripts/python.exe -m src.main_etl --etapa dimensoes --data-referencia 2020-02-24` |
 | i2-etl-factos-incremental-2 | 2026-11-08 00:52:15 | 27.9s | rc=0 | `.venv/Scripts/python.exe -m src.main_etl --etapa factos_internos --modo incremental --data-referencia 2020-02-` |
 | i3-etl-gtrends-incremental-2 | 2026-11-08 00:52:43 | 5.4s | rc=0 | `.venv/Scripts/python.exe -m src.main_etl --etapa google_trends --modo incremental --data-referencia 2020-02-24` |
 | i4-analise-todas-2 | 2026-11-08 00:52:49 | 834.5s | rc=0 | `.venv/Scripts/python.exe -m src.main_analise --etapa todas --data-referencia 2020-02-24` |
-| i5-impressao-depois | 2026-11-08 01:06:44 | 35.6s | rc=0 | `.venv/Scripts/python.exe /c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-4` |
-| i6-comparar-impressoes | 2026-11-08 01:07:21 | 0.3s | rc=0 | `.venv/Scripts/python.exe /c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-4` |
+| i5-impressao-depois | 2026-11-08 01:06:44 | 35.6s | rc=0 | `.venv/Scripts/python.exe /c/Users/<utilizador>/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-4` |
+| i6-comparar-impressoes | 2026-11-08 01:07:21 | 0.3s | rc=0 | `.venv/Scripts/python.exe /c/Users/<utilizador>/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-4` |
 | i7-git-status-clone-limpo | 2026-11-08 01:07:21 | 2.0s | rc=0 | `git status --short --ignored` |
 | i8-pytest-idempotente | 2026-11-08 01:07:24 | 450.9s | rc=0 | `.venv/Scripts/python.exe -m pytest -k idempotente -m not lento and not completo -ra -q --durations=10` |
 | t1-idempotente-f3 | 2026-11-08 13:14:27 | 83.1s | rc=0 | `.venv/Scripts/python.exe -m pytest -q -ra tests/test_fase3_factos.py::test_reexecucao_a_mesma_data_e_idempoten` |
@@ -58,17 +58,17 @@ Desvios face ao README, todos documentados: `.env` copiado de `.env.example` e a
 | t8-rapida-f5 | 2026-11-08 14:22:00 | 162.4s | rc=0 | `.venv/Scripts/python.exe -m pytest -q -ra --durations=5 -m not lento and not completo -k not idempotente tests` |
 | t9-rapida-f6 | 2026-11-08 14:24:43 | 76.9s | rc=0 | `.venv/Scripts/python.exe -m pytest -q -ra --durations=5 -m not lento and not completo -k not idempotente tests` |
 | m1-configurar-metabase | 2026-11-08 14:26:17 | 3.8s | rc=0 | `.venv/Scripts/python.exe -m src.bootstrap.configurar_metabase` |
-| m2-up-metabase | 2026-11-08 14:26:21 | 3.4s | rc=0 | `/c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-43841b3f0ab6/scratchpad/dc` |
+| m2-up-metabase | 2026-11-08 14:26:21 | 3.4s | rc=0 | `<scratchpad>/dc` |
 | m3-espera-health | 2026-11-08 14:28:28 | 123s | rc=0 | `curl /api/health ate 200 (maximo 600 s)` |
 | m4-provisionar | 2026-11-08 14:28:32 | 307.2s | rc=0 | `.venv/Scripts/python.exe -m src.metabase.provisionar` |
 | m5-verificar-fase7 | 2026-11-08 14:33:39 | 155.5s | rc=0 | `.venv/Scripts/python.exe -m src.utils.verificar_fase7` |
 | m6-provisionar-verificar | 2026-11-08 14:36:15 | 123.7s | rc=0 | `.venv/Scripts/python.exe -m src.metabase.provisionar --verificar` |
-| m7-metabase-api | 2026-11-08 14:38:54 | 0.6s | rc=1 | `.venv/Scripts/python.exe -X utf8 /c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465` |
-| m8-query-execution | 2026-11-08 14:38:54 | 2.5s | rc=1 | `.venv/Scripts/python.exe -X utf8 /c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465` |
+| m7-metabase-api | 2026-11-08 14:38:54 | 0.6s | rc=1 | `.venv/Scripts/python.exe -X utf8 /c/Users/<utilizador>/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465` |
+| m8-query-execution | 2026-11-08 14:38:54 | 2.5s | rc=1 | `.venv/Scripts/python.exe -X utf8 /c/Users/<utilizador>/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465` |
 | t10-rapida-f7 | 2026-11-08 14:38:57 | 223.2s | rc=0 | `.venv/Scripts/python.exe -m pytest -q -ra --durations=5 -m not lento and not completo tests/test_fase7_metabas` |
-| m7-metabase-api | 2026-11-08 14:43:05 | 82.1s | rc=0 | `env PYTHONPATH=. .venv/Scripts/python.exe -X utf8 /c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/` |
+| m7-metabase-api | 2026-11-08 14:43:05 | 82.1s | rc=0 | `env PYTHONPATH=. .venv/Scripts/python.exe -X utf8 /c/Users/<utilizador>/AppData/Local/Temp/claude/812d9f5035d7d2d6/` |
 | m8a-grant-connect | 2026-11-08 14:44:28 | - | rc=0 | `docker exec psql: GRANT CONNECT ON DATABASE [redigido] TO auditoria_ro (base isolada)` |
-| m8-query-execution | 2026-11-08 14:44:28 | 2.7s | rc=0 | `.venv/Scripts/python.exe -X utf8 /c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465` |
+| m8-query-execution | 2026-11-08 14:44:28 | 2.7s | rc=0 | `.venv/Scripts/python.exe -X utf8 /c/Users/<utilizador>/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465` |
 | c1-completo | 2026-11-08 14:50:10 | 258.0s | rc=0 | `.venv/Scripts/python.exe -m pytest -q -ra --durations=5 tests/test_fase3_factos.py::test_carga_completa_reconc` |
 | c2-completo | 2026-11-08 14:54:41 | 287.1s | rc=0 | `.venv/Scripts/python.exe -m pytest -q -ra --durations=3 tests/test_fase3_factos.py::test_carga_completa_quaren` |
 | c3-completo | 2026-11-08 14:59:29 | 769.3s | rc=0 | `.venv/Scripts/python.exe -m pytest -q -ra --durations=3 tests/test_fase3_factos.py::test_nenhum_passo_incremen` |
@@ -89,7 +89,7 @@ Comando: `git clone --no-hardlinks <clone principal> <scratchpad>/zaza_clean`
 
 ### `venv` — 2026-11-07 20:57:16 · 0.0s · rc=0
 
-Comando: `/c/Users/al80884/AppData/Local/Programs/Python/Python314/python.exe -m venv .venv`
+Comando: `/c/Users/<utilizador>/AppData/Local/Programs/Python/Python314/python.exe -m venv .venv`
 
 ### `pip-install` — 2026-11-07 20:57:53 · 0.0s · rc=0
 
@@ -101,7 +101,7 @@ Using cached tzdata-2026.6-py2.py3-none-any.whl (348 kB)
 Installing collected packages: wrapt, tzdata, typing-extensions, threadpoolctl, python-dotenv, pygments, psycopg2-binary, pluggy, packaging, numpy, narwhals, in
 Successfully installed SQLAlchemy-2.1.8 cloudpickle-3.1.2 colorama-0.4.6 formulaic-1.2.2 iniconfig-2.3.1 interface-meta-2.0.1 joblib-1.6.0 narwhals-2.28.0 numpy
 [notice] A new release of pip is available: 26.2.1 -> 26.3
-[notice] To update, run: C:\Users\al80884\AppData\Local\Temp\claude\812d9f5035d7d2d6\9f964c33-4653-465d-8c37-43841b3f0ab6\scratchpad\zaza_clean\.venv\Scripts\py
+[notice] To update, run: <scratchpad>\zaza_clean\.venv\Scripts\py
 ```
 
 ### `config` — 2026-11-07 21:06:27 · 2.6s · rc=0
@@ -109,7 +109,7 @@ Successfully installed SQLAlchemy-2.1.8 cloudpickle-3.1.2 colorama-0.4.6 formula
 Comando: `.venv/Scripts/python.exe -m src.config`
 
 ```text
-Pasta dos dados:  C:\Users\al80884\OneDrive - UTAD\Documentos\MESTRADO\minho\1�ANO\1�Semestre\ESD\TP\visuelle2
+Pasta dos dados:  <pasta-local>\visuelle2
   ok  sales.csv                      13,067,793 bytes
   ok  customer_data.csv             116,379,833 bytes
   ok  price_discount_series.csv       8,081,940 bytes
@@ -151,7 +151,7 @@ Comando: `./dcz.sh up -d --wait --wait-timeout 180 postgres_origem postgres_dw`
 
 ### `up-bases` — 2026-11-07 21:08:31 · 19.2s · rc=0
 
-Comando: `/c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-43841b3f0ab6/scratchpad/dcz.sh up -d --wait --wait-timeout 180 postgres_origem postgres_dw`
+Comando: `<scratchpad>/dcz.sh up -d --wait --wait-timeout 180 postgres_origem postgres_dw`
 
 ```text
  Container zaza_auditoria_dw Started
@@ -324,7 +324,7 @@ Comando: `.venv/Scripts/python.exe -m src.utils.verificar_fase6`
 
 ### `impressao-antes` — 2026-11-08 00:51:09 · 34.3s · rc=0
 
-Comando: `.venv/Scripts/python.exe -X utf8 /c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-43841b3f0ab6/scratchpad/impressao_dw.py /c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-43841b3f0ab6/scratchpad/evidencias/impressao-antes.json`
+Comando: `.venv/Scripts/python.exe -X utf8 <scratchpad>/impressao_dw.py <scratchpad>/evidencias/impressao-antes.json`
 
 ```text
 ctl.quarentena: (3618, 'Q01,Q02,Q03,Q04,Q05,Q07,Q09,Q10')
@@ -337,7 +337,7 @@ dims: [('dim_produto', 5579), ('dim_loja', 129), ('dim_atributo', 98), ('dim_dat
 
 ### `reconciliar-fase8` — 2026-11-08 00:51:44 · 0.2s · rc=0
 
-Comando: `.venv/Scripts/python.exe -X utf8 /c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-43841b3f0ab6/scratchpad/reconciliar_fase8.py /c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-43841b3f0ab6/scratchpad/evidencias/impressao-antes.json /c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-43841b3f0ab6/scratchpad/zaza_clean /c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-43841b3f0ab6/scratchpad/evidencias/reconciliacao-fase8.md`
+Comando: `.venv/Scripts/python.exe -X utf8 <scratchpad>/reconciliar_fase8.py <scratchpad>/evidencias/impressao-antes.json <scratchpad>/zaza_clean <scratchpad>/evidencias/reconciliacao-fase8.md`
 
 ```text
 | origem.importacao | 4 | 4 | igual |
@@ -404,7 +404,7 @@ Resumo: {'tendencias': {'painel': 4521954, 'linhas': 13685, 'facto': 0, 'alerta_
 
 ### `i5-impressao-depois` — 2026-11-08 01:06:44 · 35.6s · rc=0
 
-Comando: `.venv/Scripts/python.exe /c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-43841b3f0ab6/scratchpad/impressao_dw.py /c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-43841b3f0ab6/scratchpad/evidencias/impressao-depois.json`
+Comando: `.venv/Scripts/python.exe <scratchpad>/impressao_dw.py <scratchpad>/evidencias/impressao-depois.json`
 
 ```text
 ctl.quarentena: (3618, 'Q01,Q02,Q03,Q04,Q05,Q07,Q09,Q10')
@@ -417,7 +417,7 @@ dims: [('dim_produto', 5579), ('dim_loja', 129), ('dim_atributo', 98), ('dim_dat
 
 ### `i6-comparar-impressoes` — 2026-11-08 01:07:21 · 0.3s · rc=0
 
-Comando: `.venv/Scripts/python.exe /c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-43841b3f0ab6/scratchpad/comparar_impressoes.py /c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-43841b3f0ab6/scratchpad/evidencias/impressao-antes.json /c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-43841b3f0ab6/scratchpad/evidencias/impressao-depois.json`
+Comando: `.venv/Scripts/python.exe <scratchpad>/comparar_impressoes.py <scratchpad>/evidencias/impressao-antes.json <scratchpad>/evidencias/impressao-depois.json`
 
 ```text
   dw:stg.reposicao                              linhas 939678 -> 0  conteudo_igual=False
@@ -696,7 +696,7 @@ Seguinte: docker compose --env-file .env -f docker/docker-compose.yml up -d meta
 
 ### `m2-up-metabase` — 2026-11-08 14:26:21 · 3.4s · rc=0
 
-Comando: `/c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-43841b3f0ab6/scratchpad/dcz.sh up -d metabase`
+Comando: `<scratchpad>/dcz.sh up -d metabase`
 
 ```text
  Container zaza_auditoria_metabase Creating
@@ -756,7 +756,7 @@ Abrir: http://localhost:13000  (utilizador admin@nunalie.local)
 
 ### `m7-metabase-api` — 2026-11-08 14:38:54 · 0.6s · rc=1
 
-Comando: `.venv/Scripts/python.exe -X utf8 /c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-43841b3f0ab6/scratchpad/metabase_api.py /c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-43841b3f0ab6/scratchpad/evidencias/metabase-api.md`
+Comando: `.venv/Scripts/python.exe -X utf8 <scratchpad>/metabase_api.py <scratchpad>/evidencias/metabase-api.md`
 
 ```text
 | 1 · Intensidade semanal (unidades por par ativo) | 2178 | 2166 | 1005 | completed |
@@ -769,7 +769,7 @@ Resumo 2.ª execução: mín 2120 ms · mediana 2168 ms · máx 2236 ms · total
 
 ### `m7-metabase-api` — 2026-11-08 14:43:05 · 82.1s · rc=0
 
-Comando: `env PYTHONPATH=. .venv/Scripts/python.exe -X utf8 /c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-43841b3f0ab6/scratchpad/metabase_api.py /c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-43841b3f0ab6/scratchpad/evidencias/metabase-api.md`
+Comando: `env PYTHONPATH=. .venv/Scripts/python.exe -X utf8 <scratchpad>/metabase_api.py <scratchpad>/evidencias/metabase-api.md`
 
 ```text
 | 1 · Intensidade semanal (unidades por par ativo) | 2178 | 2166 | 1005 | completed |
@@ -808,7 +808,7 @@ Comando: `docker compose -p zaza_auditoria stop (contentores parados; volumes ma
 
 ### `m8-query-execution` — 2026-11-08 14:38:54 · 2.5s · rc=1
 
-Comando: `.venv/Scripts/python.exe -X utf8 /c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-43841b3f0ab6/scratchpad/consulta_ro.py [redigido] -q select c.name as cartao, count(*) as n, round(percentile_cont(0.5) within group (order by q.running_time)) as p50_ms, round(percentile_cont(0.95) within group (order by q.running_time)) as p95_ms, max(q.running_time) as max_ms, max(q.result_rows) as linhas from query_execution q left join report_card c on c.id = q.card_id group by c.name order by p95_ms desc nulls last --max 60`
+Comando: `.venv/Scripts/python.exe -X utf8 <scratchpad>/consulta_ro.py [redigido] -q select c.name as cartao, count(*) as n, round(percentile_cont(0.5) within group (order by q.running_time)) as p50_ms, round(percentile_cont(0.95) within group (order by q.running_time)) as p95_ms, max(q.running_time) as max_ms, max(q.result_rows) as linhas from query_execution q left join report_card c on c.id = q.card_id group by c.name order by p95_ms desc nulls last --max 60`
 
 ```text
 5 · Termo de pesquisa e qualidade da série	4	20.0	32.0	34	1
@@ -821,7 +821,7 @@ Comando: `.venv/Scripts/python.exe -X utf8 /c/Users/al80884/AppData/Local/Temp/c
 
 ### `m8-query-execution` — 2026-11-08 14:44:28 · 2.7s · rc=0
 
-Comando: `.venv/Scripts/python.exe -X utf8 /c/Users/al80884/AppData/Local/Temp/claude/812d9f5035d7d2d6/9f964c33-4653-465d-8c37-43841b3f0ab6/scratchpad/consulta_ro.py [redigido] -q select coalesce(c.name,'(ad hoc)') as cartao, count(*) as n, round(percentile_cont(0.5) within group (order by q.running_time)) as p50_ms, round(percentile_cont(0.95) within group (order by q.running_time)) as p95_ms, max(q.running_time) as max_ms, max(q.result_rows) as linhas from query_execution q left join report_card c on c.id = q.card_id group by c.name order by p95_ms desc nulls last --max 60`
+Comando: `.venv/Scripts/python.exe -X utf8 <scratchpad>/consulta_ro.py [redigido] -q select coalesce(c.name,'(ad hoc)') as cartao, count(*) as n, round(percentile_cont(0.5) within group (order by q.running_time)) as p50_ms, round(percentile_cont(0.95) within group (order by q.running_time)) as p95_ms, max(q.running_time) as max_ms, max(q.result_rows) as linhas from query_execution q left join report_card c on c.id = q.card_id group by c.name order by p95_ms desc nulls last --max 60`
 
 ```text
 5 · Termo de pesquisa e qualidade da série	4	20.0	32.0	34	1

@@ -25,13 +25,25 @@ class D:
         return i
 
     # pontos de ancoragem
-    def r(self, i): e = self.el[i]; return (e["x"] + e["w"], e["y"] + e["h"] / 2)
-    def l(self, i): e = self.el[i]; return (e["x"], e["y"] + e["h"] / 2)
-    def t(self, i): e = self.el[i]; return (e["x"] + e["w"] / 2, e["y"])
-    def b(self, i): e = self.el[i]; return (e["x"] + e["w"] / 2, e["y"] + e["h"])
+    def r(self, i):
+        e = self.el[i]
+        return (e["x"] + e["w"], e["y"] + e["h"] / 2)
+
+    def l(self, i):  # noqa: E743 (âncora esquerda; r/l/t/b = direita, esquerda, topo, base)
+        e = self.el[i]
+        return (e["x"], e["y"] + e["h"] / 2)
+
+    def t(self, i):
+        e = self.el[i]
+        return (e["x"] + e["w"] / 2, e["y"])
+
+    def b(self, i):
+        e = self.el[i]
+        return (e["x"] + e["w"] / 2, e["y"] + e["h"])
 
     def flow(self, i, s, t, nome="", pts=None, lab=None):
-        if lab: self.flab[i] = lab
+        if lab:
+            self.flab[i] = lab
         if pts is None:
             (x1, y1), (x2, y2) = self.r(s), self.l(t)
             pts = [(x1, y1), (x2, y2)] if abs(y1 - y2) < 1 else [(x1, y1), ((x1 + x2) / 2, y1), ((x1 + x2) / 2, y2), (x2, y2)]
