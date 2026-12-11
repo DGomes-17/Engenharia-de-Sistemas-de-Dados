@@ -35,6 +35,7 @@ MODELOS_PRODUTO = FILTROS["modelo_produto"]["valores"]
 OMISSAO = {"tipo": "categoria", "atributo": None, "desde": None, "ate": None, "categoria": None,
            "modelo_produto": "P_M2_TALOES", "horizonte": 1, "modelo": "A_MOMENTUM", "periodo": "2019",
            "loja": None, "semana": date(2019, 10, 28)}                            # D-12 (dashboard 7)
+MAX_LINHAS_BARRAS_HORIZONTAIS = 13
 
 
 def _cartoes():
@@ -225,6 +226,23 @@ def test_filtros_opcionais_restringem(leitura):
 
 
 # ------------------------------------------------------------------ consistência com o DW
+@pytest.mark.integracao
+def test_barras_horizontais_so_com_listas_curtas(leitura):
+    """No Metabase 0.58, as barras horizontais (display "row") juntam em «Outros» as linhas que não cabem na altura do
+    cartão, mesmo com `graph.max_categories_enabled` desligado; com uma série por horizonte, a barra «Outros» soma
+    valores de modelos diferentes. Por isso, só listas curtas (no máximo as 13 regras de qualidade) usam barras
+    horizontais; as listas longas usam barras verticais."""
+    longas = []
+    for d, c in _cartoes():
+        if c["vis"].get("display") != "row":
+            continue
+        _, linhas = correr(leitura, c["chave"])
+        categorias = {linha[0] for linha in linhas}
+        if len(categorias) > MAX_LINHAS_BARRAS_HORIZONTAIS:
+            longas.append((d["nome"][:1], c["chave"], len(categorias)))
+    assert longas == []
+
+
 @pytest.mark.integracao
 def test_tendencias_iguais_ao_dw(leitura, dw):
     total = {"subida_anomala": 0, "queda_anomala": 0}
