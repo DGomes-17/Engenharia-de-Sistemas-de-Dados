@@ -1,11 +1,17 @@
-// Gerado uma vez por src/utils/relatorio_conversao.py a partir de docs/relatorio/anexos/F_auditoria_validacao.md (ADR-0022).
-// A partir da conversão, a fonte é este ficheiro: edita-se aqui, não no Markdown.
+// Convertido de docs/relatorio/anexos/F_auditoria_validacao.md (ADR-0022); F.4 e F.5 acrescentados a 11/12/2026
+// (auditoria final e reexecução de 2026-12-10). A partir da conversão, a fonte é este ficheiro.
 #import "../zaza.typ": *
 
 #inicio-anexo("F")
-#attachment(caption: [Evidências essenciais da auditoria interna e da validação de ponta a ponta], numbering: "A")[
+#attachment(caption: [Evidências essenciais das auditorias e das validações], numbering: "A")[
 
-Este anexo reúne só as evidências essenciais. Os relatórios completos, os scripts, os registos de execução e os ficheiros de comparação ficam no repositório (#ref(<tab-f-6>)).
+Este anexo reúne só as evidências essenciais de quatro verificações, por ordem de data:
+
+- F.1 a F.3: a auditoria interna da Fase 8 e a validação de ponta a ponta, ambas de 31/10/2026, e o material de ambas no repositório (#ref(<tab-f-6>)). Verificaram o sistema dessa data, ainda sem as reviews em MongoDB (Fase 9) nem os micro-lotes (Fase 10).
+- F.4: a auditoria final de 10/12/2026, a todo o repositório, e o modo como os 184 achados foram tratados.
+- F.5: a validação da reexecução final de 10/12/2026, que produziu os números deste relatório e verifica o sistema entregue.
+
+Os relatórios completos, os scripts, os registos de execução e os ficheiros de comparação ficam no repositório.
 
 === F.1 Auditoria técnica interna (Fase 8, 31/10/2026)
 <sec-f-1>
@@ -114,9 +120,9 @@ A comparação foi feita com o DW de referência desse ambiente, #strong[não] c
 ] <tab-f-5>
 #strong[Conclusão:] a cadeia de dados e análise foi reproduzida de raiz, com resultados de negócio iguais. O Metabase não foi recriado nesta validação, mas foi-o depois, na auditoria de 07--08/11/2026: num clone limpo em Windows, numa stack Docker Compose isolada (#ref(<cap-8>)). O requisito RM1 passou a implementado.
 
-=== F.3 Material no repositório
+=== F.3 Material no repositório (F.1 e F.2)
 <sec-f-3>
-#figure(kind: table, caption: [Evidências completas])[
+#figure(kind: table, caption: [Evidências completas das verificações de 31/10/2026])[
 
 #align(center)[#table(
     columns: 2,
@@ -130,4 +136,118 @@ A comparação foi feita com o DW de referência desse ambiente, #strong[não] c
   )]
 
 ] <tab-f-6>
+
+=== F.4 Auditoria final (10/12/2026)
+<sec-f-4>
+#strong[Âmbito.] Todo o repositório no commit `6ca6eef` (o `main` com os PR #1 a #10): código, SQL, testes, CI, documentação, ADR, materiais da defesa e relatório. Os dados brutos não foram alterados.
+
+#strong[Método.] A auditoria correu só de leitura, com assistência de IA (#ref(<cap-3>)), e nenhum ficheiro do repositório mudou durante ela. Nove revisores independentes viram uma dimensão cada. Um verificador cético por dimensão reabriu cada evidência, tentou refutar o achado e reviu a severidade e a correção proposta. O verificador existe porque um revisor sozinho tende a exagerar: só fica o achado que resiste a uma segunda leitura da evidência. O Docker estava em pausa, por isso os testes de integração não correram. Os 107 testes unitários passaram, e o `ruff check src tests` não deu erros. No relatório da auditoria, os nomes de pessoas foram substituídos pelo papel.
+
+#figure(kind: table, caption: legenda[Achados por dimensão e severidade][\(depois da verificação)])[
+
+#align(center)[#table(
+    columns: 7,
+    align: (left,right,right,right,right,right,right,),
+    table.header([Dimensão], [Achados], [Crítico], [Alto], [Médio], [Baixo], [Cosmético],),
+    table.hline(),
+    [ETL, origem, DW e infraestrutura], [14], [0], [1], [3], [5], [5],
+    [Análise, previsão, deteção precoce e micro-lotes], [14], [0], [0], [1], [10], [3],
+    [Metabase, reviews e MongoDB], [19], [0], [3], [6], [7], [3],
+    [Testes, CI, ferramentas, segurança e higiene], [21], [0], [0], [5], [11], [5],
+    [Relatório, capítulos 1 a 5 e enunciado], [23], [0], [7], [7], [7], [2],
+    [Relatório, capítulos 6 a 10, anexos e montagem], [29], [0], [4], [16], [4], [5],
+    [Documentação fora do relatório], [18], [0], [2], [7], [7], [2],
+    [Língua, estilo e referências], [22], [0], [2], [7], [8], [5],
+    [Requisitos, rastreabilidade e auditoria inicial], [24], [0], [6], [15], [2], [1],
+    [#strong[Total]], [#strong[184]], [#strong[0]], [#strong[25]], [#strong[67]], [#strong[61]], [#strong[31]],
+  )]
+
+] <tab-f-7>
+O verificador confirmou os 184 achados, 19 deles só em parte, e não refutou nenhum. Os achados agrupam-se em quatro temas:
+
++ #strong[O relatório descrevia o sistema de 31/10/2026:] faltavam as reviews em MongoDB, os micro-lotes e várias decisões posteriores, e as contagens e sete dos nove anexos estavam desatualizados.
++ #strong[Os materiais da defesa estavam desatualizados.]
++ #strong[Bugs pequenos no código,] por exemplo execuções interrompidas que ficavam «em curso» e um script SQL alterado depois de aplicado que não era detetado.
++ #strong[Rigor metodológico:] a escala do Google Trends usava o máximo de toda a janela, incluindo semanas futuras face à origem; a codificação dos atributos e o limiar dos alertas saíam da própria amostra de treino (H-02); faltavam uma referência simples e um período independente; o filtro das reviews tinha falsos negativos.
+
+#figure(kind: table, caption: legenda[Tratamento dos achados][\(um bloco por ramo e por PR)])[
+
+#align(center)[#table(
+    columns: 3,
+    align: (left,left,left,),
+    table.header([Bloco], [O que fez], [Achados e propostas],),
+    table.hline(),
+    [0 --- registo e pré-registo], [relatório da auditoria, com evidência e correção de cada achado; regras de leitura das correções metodológicas escritas em `docs/ideias.md` antes de qualquer reexecução], [P-04 a P-07],
+    [1 --- código], [correção dos bugs, com testes escritos primeiro; escala do Google Trends reconstituída em cada origem (ADR-0021); codificação e limiar fora da dobra (H-02); experiência de robustez com 4 cortes de 2018; modelo operacional guardado (RM9); falsos negativos das reviews], [ETL-03 a ETL-05, ETL-07, ETL-09, ETL-12, ML-01, ML-07, ML-09, MB-05, MB-11, MB-15, MB-16, TST-01 a TST-03, TST-08, TST-09, TST-11, TST-12, TST-15, LING-04],
+    [2 --- reexecução], [instantâneo do DW, script 16, execução «só GT», recarga das reviews, execução final, robustez, Metabase e base de demonstração (F.5)], [números novos para todos os documentos],
+    [3 --- documentação e defesa], [README, glossário, 12 ADR com uma emenda datada, documentos das fases, rastreabilidade e materiais da defesa], [DOC e parte de RAST],
+    [4 --- relatório], [este relatório em Typst (ADR-0022), com os números da execução final], [REL1, REL2, RAST, LING, ETL-01, ETL-02, MB-02],
+    [5 e 6], [lâminas da apresentação e higiene do repositório], [fora do relatório],
+  )]
+
+] <tab-f-8>
+A ordem dos blocos tem uma razão. O código foi corrigido antes da reexecução, para todos os números do relatório saírem de uma única execução final. As regras de leitura foram escritas antes de correr, para o resultado não poder escolher a regra. Por isso, os resultados negativos ficam publicados como saíram (F.5).
+
+Evidência completa: `docs/auditoria/2026-12-10-auditoria-final.md` (os 184 achados, com evidência, correção e verificação; o que ficou por verificar; as melhorias aceites), `docs/ideias.md` (pré-registo e resultados) e as entradas de 2026-12-10 em `docs/diario.md`.
+
+=== F.5 Validação da reexecução final (10/12/2026)
+<sec-f-5>
+#strong[Âmbito.] O DW do grupo (`visuelle_dw`, Windows com Docker Desktop), com a data de referência 2020-02-24 e o código com as correções do bloco 1. Antes de qualquer mudança, ficou um instantâneo do DW no mesmo servidor, `visuelle_dw_antes` (2 311 MB), como ponto de regresso e base da comparação «antes e depois».
+
+#figure(kind: table, caption: [Passos da reexecução, por ordem])[
+
+#align(center)[#table(
+    columns: 2,
+    align: (left,left,),
+    table.header([Passo], [Resultado],),
+    table.hline(),
+    [`criar_dw --atualizar`], [aplicou o `16_robustez_e_correcoes.sql`, com as tabelas da robustez e os comentários corrigidos],
+    [Etapa `dimensoes`], [`dim_modelo` com o alvo «D+14 a D+83» (ML-07)],
+    [Execução «só GT», no commit da escala do Google Trends], [efeito isolado da correção do Google Trends (#ref(<tab-f-10>))],
+    [Recarga das reviews (facto e #emph[watermark] limpos, carga inicial), 317 s], [1 276 674 reviews e 448 080 produtos lidos do MongoDB; facto com 6 433 linhas],
+    [Experiência das reviews], [as reviews melhoram 0 das 9 combinações tipo × horizonte],
+    [Análise completa (`main_analise --etapa todas`), 470 s], [tendências, deteção, sensibilidade e previsão],
+    [Deteção repetida, depois da correção do RM9], [modelo operacional guardado fora do Git, com o SHA-256],
+    [Experiência de robustez], [2 000 réplicas #emph[bootstrap]\; 7 leituras pré-registadas em `ml.robustez_leitura`],
+    [Provisionamento do Metabase, 459 s], [7 dashboards e 47 cartões, todos com dados; nada arquivado],
+    [Base de demonstração dos micro-lotes, ≈ 9 min a preparar], [instantâneo `visuelle_dw_demo_inst` (1 570 MB), reposto em 9 s; dashboard dos micro-lotes com 8 cartões com dados],
+  )]
+
+] <tab-f-9>
+#figure(kind: table, caption: [Verificações e testes depois da reexecução])[
+
+#align(center)[#table(
+    columns: 2,
+    align: (left,left,),
+    table.header([Verificação], [Resultado],),
+    table.hline(),
+    [`verificar_fase4` (DW depois do Google Trends), só de leitura], [30/30],
+    [`verificar_fase5` (indicadores e deteção precoce), só de leitura], [18/18],
+    [`verificar_fase6` (previsão por atributo), só de leitura], [13/13],
+    [`verificar_fase7` (Metabase e dashboards), só de leitura], [13/13],
+    [`verificar_fase9` (reviews em MongoDB), só de leitura], [14/14],
+    [Invariância «só GT»], [M0, M2 e ingénuo da categoria: previsões, percentis e classes iguais bit a bit (1 887 produtos cada); previsão por atributo: as 126 comparações iguais, com diferença máxima 0],
+    [Bateria rápida (`pytest`, sem `lento` nem `completo`)], [389 passaram e 1 falhou, em 48 min. O teste que falhou tinha fixa a precisão antiga dos alertas (37,5%). Passou a compará-la com o DW, foi repetido e passa: 390/390],
+    [`pytest -m completo` (histórico completo dos ficheiros)], [5 passaram, em ≈ 22 min],
+    [`pytest -m lento` (reimportação da origem e micro-lotes numa base de teste)], [6 passaram, em 8 min],
+    [#strong[Total]], [#strong[401 testes recolhidos, todos a passar, 207 deles unitários]],
+  )]
+
+] <tab-f-10>
+#strong[Defeitos encontrados pela reexecução e corrigidos antes destes números:]
+
+- o modelo operacional não era guardado, porque o corte de 2020-01-01 não tem lançamentos (os do Visuelle acabam a 2019-12-23), e o teste escondia o caso (RM9);
+- o `verificar_fase5` falhava ao listar as variantes da experiência de robustez;
+- o teste do Metabase com a precisão antiga fixa (acima).
+
+#strong[Leituras pré-registadas, calculadas pelo código e publicadas como saíram] (detalhe no #ref(<cap-7>)):
+
+- H1, nos cortes de 2018: confirmada. O M2 tem WAPE menor do que o M0 em 3 dos 4 cortes, e o IC 95% da diferença exclui 0.
+- H2, nos cortes de 2018: #strong[refutada]. A regra sem modelo (talões D1--14) tem mais precisão no top-10% do que o M2 (0,506 contra 0,456). O M2 não a supera em nenhum dos 4 cortes, e o IC 95% da diferença (−0,117 a +0,022) inclui 0.
+- P-04: o Google Trends #strong[não dá ganho consistente] (M1 contra M0 e M3 contra M2, em 2019).
+- P-05: a vantagem do M2 sobre o M0 mantém-se depois da correção H-02 (WAPE 0,426 contra 0,490; melhor nos 4 cortes; IC que exclui 0).
+- P-06: o M2 bate a referência log-linear em 3 dos 4 cortes, em 2018 e em 2019. Em 2019, o IC da diferença inclui 0.
+- P-07: as reviews continuam a #strong[não] melhorar a previsão (0 de 9 combinações).
+
+Evidência: as entradas de 2026-12-10 em `docs/diario.md`, as tabelas `ml.robustez_deteccao` e `ml.robustez_leitura` no DW e as saídas dos verificadores (`src/utils/verificar_fase*.py`).
 ] <anexo-f>
