@@ -708,3 +708,46 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
   - Resultado: `python -m src.utils.relatorio verificar` dá 9/9 (PDF de 11,3 MB, 214 páginas), e a capa já tem o logótipo.
 - **Seguinte:** ensaios cronometrados e a verificação final de 18 a 19/12.
 
+
+## 2026-12-11 (noite) — Verificação final, antecipada de 18–19/12
+
+- **Pedido do utilizador:** repor a base de demonstração e fazer já a verificação final. Plano aprovado: verificar o topo da pilha de PR, correr a bateria completa (com os `lento`) e fazer uma auditoria independente.
+- **Preparação:**
+  - merge do `relatorio-typst` no `higiene-final` (`13b14d5`);
+  - stack arrancada;
+  - base de demonstração reposta a partir do instantâneo (data de referência 2019-10-28).
+- **Auditoria independente, só de leitura:**
+  - 12 revisores e 12 verificadores, um par por dimensão, mais um crítico de completude;
+  - 132 achados mantidos: 0 altos, 20 médios, 84 baixos e 28 cosméticos (97 confirmados, 35 em parte); 4 rejeitados;
+  - registo: `docs/auditoria/2026-12-11-verificacao-final.md`.
+- **Correções:** todas aplicadas, em 14 commits por tema (`34c5f03` a `c046c64`).
+  - Código: D12-01 a D12-05, cada uma com o teste visto primeiro a falhar e depois a passar.
+  - Script SQL 17 para o comentário do Google Trends. Pela regra ETL-09, nenhum script aplicado foi editado.
+- **Decisões do utilizador:**
+  - o modelo do relatório é o do docente (CRI-04). O ADR-0022 tem uma emenda e a tabela de conformidade cobre o §3 do enunciado;
+  - voltar a gravar o plano B.
+- **Testes (computador do grupo):**
+  - `pytest`: 433 aprovados e 1 ignorado, em 30 min 19 s;
+  - `-m completo`: 5/5, em 16 min 45 s;
+  - `-m lento`: 6/6, em 6 min 04 s;
+  - `-m unitario`: 248 aprovados e 1 ignorado, em 59 s;
+  - `ruff`: sem erros;
+  - verificadores: 30/30, 18/18, 13/13, 13/13 e 14/14;
+  - total: 445 testes, 444 aprovados. O ignorado precisa do pandoc, que só serviu a conversão inicial do relatório.
+- **Relatório:**
+  - `relatorio verificar` dá 9/9 (209 páginas, 11,4 MB);
+  - o zip para o typst.app, extraído numa pasta nova, compila sozinho com 209 páginas;
+  - contagens finais no relatório e nos documentos; Anexos E e I gerados de novo.
+- **Fora do Git:**
+  - lâminas geradas de novo, com as contagens finais (lâminas 4 e 7);
+  - plano B com o segmento do acesso por perfil gravado de novo (texto corrigido do dashboard 7), sempre com 3 min 18 s;
+  - os ficheiros anteriores ficaram guardados.
+- **Decisões menores:**
+  - a descrição do script 17 entrou no dicionário do `gerar_anexo_i.py`;
+  - na Tabela 8.8, a linha de 10/12/2026 deixou de estar a negrito: a de 11/12/2026 é a final.
+- **Estado no fim:** base de demonstração em 2019-10-28; contentores parados, volumes mantidos.
+- **Seguinte (grupo):**
+  - número do grupo na Tabela 3.1;
+  - ensaios cronometrados;
+  - *merges* dos PR #11 a #15 e etiquetas `v0.9` e `v1.0`, a pedido;
+  - envio do e-mail até 20/12/2026, 24h00.
