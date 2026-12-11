@@ -266,7 +266,7 @@
 - **Resposta:**
   - **Deixava algum.** Títulos como «Dress with Belt», «Boot Cut Jeans» ou «Scarf Neck Blouse» eram excluídos por uma palavra de acessório, e «long-sleeve», com hífen, não correspondia ao termo «long sleeve».
   - **Correção:** exceções às exclusões e o hífen entre palavras tratado como espaço, sem partir «t-shirt», com testes unitários com esses títulos. As reviews são reprocessadas e a experiência da Fase 9 corre de novo.
-  - **Regra de leitura, fixada antes:** as reviews só passam a melhorar a previsão se, juntas ao momentum, melhorarem o MAE em pelo menos 5 das 9 combinações tipo × horizonte. A precisão de 96 % mede os falsos positivos e não muda.
+  - **Regra de leitura, fixada antes:** as reviews só passam a melhorar a previsão se, juntas ao momentum, melhorarem o MAE em pelo menos 5 das 9 combinações tipo × horizonte. A precisão de 96 % mede os falsos positivos e não foi refeita depois da recarga.
   - **Resultados (2026-12-10):** as reviews com correspondência passam de 596 458 para 605 837 (+9 379, +1,6%) e o facto de 6 402 para 6 433 linhas. Os maiores ganhos são «long sleeve» (+1 397), «maxi» (+1 367) e «black» (+1 130); só o «nylon» perde (−28). Juntas ao momentum, as reviews melhoram o MAE em 0 das 9 combinações, por isso a conclusão da Fase 9 mantém-se. A quarentena Q11 não mudou (11 013) e o `verificar_fase9` passa 14/14.
 - **Evidência:** P-07 em `docs/ideias.md`; `src/etl/transforms/transform_reviews.py` (`EXCECOES`, `HIFEN_ENTRE_PALAVRAS`); `tests/unitarios/test_reviews_falsos_negativos.py`.
 

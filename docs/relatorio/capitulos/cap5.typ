@@ -97,7 +97,7 @@ Além da forma, a heterogeneidade está em quatro dimensões, que condicionam o 
   - #strong[O Google Trends] é um índice relativo de 0 a 100 em cada termo. Não é comparável entre termos, tem o valor −1 para ausência de série e termina em 16/12/2019. Cada termo está normalizado ao máximo da janela descarregada (2015 a 2019), por isso o valor de uma semana de 2017 já depende do máximo do termo, que pode estar em 2019. O #emph[data warehouse] guarda o índice tal como veio, e só as variáveis do produto que o usam são reescaladas, em cada origem de previsão, ao máximo das semanas já terminadas (ADR-0021; #ref(<cap-7>)).
   - #strong[As reviews] são de clientes da Amazon, não da ZAZA: medem a opinião online sobre um atributo (categoria, cor ou tecido), não a procura da empresa. A ligação ao catálogo faz-se só por atributo, através do texto do produto. É um #strong[pressuposto documentado] (ADR-0019), e as reviews usam-se como sinal relativo (variação no tempo), nunca em totais.
 
-#strong[Sobreposição entre talões e relatório.] As duas fontes de vendas medem fenómenos sobrepostos, mas diferentes. Nas mesmas semanas e pares do relatório, as unidades dos talões correspondem a #strong[82,6%] das unidades reportadas (1~323~817 em 1~602~091, valor calculado no #emph[data warehouse]). Por isso, o modelo de dados nunca as soma (#ref(<sec-5-7>)).
+#strong[Sobreposição entre talões e relatório.] As duas fontes de vendas medem fenómenos sobrepostos, mas diferentes. Nas mesmas semanas e pares do relatório, as unidades dos talões, sem os três clientes anómalos (Q05), correspondem a #strong[82,6%] das unidades reportadas válidas (1~323~817 em 1~602~091, valor calculado no #emph[data warehouse]; 84,4% com todos os talões). Por isso, o modelo de dados nunca as soma (#ref(<sec-5-7>)).
 
 #strong[Integridade das fontes (RC3).] Os ficheiros originais são #strong[preservados sem alterações] e lidos a partir da sua pasta (D5). Antes de cada leitura, o SHA-256 de cada ficheiro é comparado com um manifesto: `data/sources/manifesto_sha256.csv` para o Visuelle 2.0 e `data/sources/manifesto_reviews_sha256.csv` para as reviews. Se não coincidir, a leitura é recusada. O processo de integração só aceita uma carga do MongoDB cujos SHA-256 coincidam com o manifesto.
 
@@ -181,7 +181,7 @@ A escolha está registada no ADR-0019 e responde a três necessidades:
 As alternativas foram:
 
 - #strong[JSONB no PostgreSQL do DW:] era a opção mais simples de operar e funcionaria para este volume, sem serviço novo e com uma só linguagem de consulta. Foi rejeitada porque a arquitetura continuaria com um só tipo de base de dados. A diversidade de sistemas pedida pelo entregável 5 pesou mais do que o custo de mais um serviço.
-- #strong[Ler os ficheiros JSON Lines diretamente no ETL:] os documentos nunca ficariam num sistema consultável, e cada execução teria de reler 290 MB comprimidos.
+- #strong[Ler os ficheiros JSON Lines diretamente no ETL:] os documentos nunca ficariam num sistema consultável, e cada execução teria de reler os dois ficheiros, cerca de 517 MB comprimidos.
 - #strong[Não fazer:] os semiestruturados ficariam em falta face ao enunciado.
 
 O custo de mais um serviço foi limitado por desenho (#ref(<tab-5-mongodb>)): cache de 0,5 GB, porta só local (RO6), versão fixa e carga idempotente. A esta escala, o PostgreSQL também chegaria; a escolha é sobre o tipo de sistema adequado à forma dos dados, e a escalabilidade horizontal do MongoDB fica descrita, não demonstrada (um só nó, sem réplicas).
@@ -195,11 +195,11 @@ O custo de mais um serviço foi limitado por desenho (#ref(<tab-5-mongodb>)): ca
     table.hline(),
     [Coleções], [`reviews`, uma review por documento; `produtos`, um produto por documento, só os que têm reviews na janela; `cargas`, um documento por carga, com as contagens, os SHA-256 dos ficheiros e a duração],
     [Chaves], [`_id` determinístico: `user_id|parent_asin|timestamp` nas reviews e `parent_asin` nos produtos. Uma linha repetida no ficheiro fica uma vez, com `_ocorrencias` = número de cópias (regra Q11). Repetir a carga não duplica nada (RO2)],
-    [Índices], [`timestamp` e `parent_asin` na coleção `reviews`: a extração filtra por semanas e junta as reviews aos produtos],
+    [Índices], [`timestamp` e `parent_asin` na coleção `reviews`: a extração filtra por semanas com o índice `timestamp` e junta as reviews aos produtos pelo `_id` da coleção `produtos`\; o índice `parent_asin` serve consultas por produto e não é usado pela extração do ETL],
     [Carga (#emph[bootstrap])], [`src/bootstrap/importar_reviews.py`: verifica o manifesto; para se um pressuposto falhar (JSON inválido, campo obrigatório em falta, chave repetida com conteúdo diferente; 0 casos medidos); filtra a janela antes de carregar; insere em lote numa base vazia e só depois cria os índices; nas cargas seguintes, escreve com #emph[upsert] e `$setOnInsert`, sem alterar o que já existe],
     [Janela], [31/10/2016 a 23/02/2020, 173 semanas completas em UTC, alinhadas às segundas-feiras: só este período é comparável com as vendas],
     [Acesso], [`reviews_carga` (escrita), usado só pelo carregador; `reviews_leitura` (só leitura), usado pelo ETL e pelo verificador (RO3)],
-    [Serviço], [imagem `mongo:8.0.34`; cache do WiredTiger limitada a 0,5 GB; porta 17017 publicada só em `127.0.0.1` (RO6); volume próprio; credenciais só no `.env`],
+    [Serviço], [imagem `mongo:8.0.34`; cache do WiredTiger limitada a 0,5 GB; porta 17017 publicada só em `127.0.0.1` (RO6); volume próprio; credenciais no `.env` (o Compose e o código têm valores de exemplo por omissão, só para desenvolvimento local, e o sistema avisa quando estão em uso)],
     [Volume], [1~276~674 reviews e 448~080 produtos; 890 MB em disco (medido a 09/11/2026)],
   )]
 
@@ -233,7 +233,7 @@ O DW está organizado em cinco esquemas, cada um com uma responsabilidade (#ref(
     align: (left,left,left,left,),
     table.header([Camada], [Função], [Conteúdo implementado], [Persistência],),
     table.hline(),
-    [`raw` (aterragem)], [Cópia fiel do que foi extraído em cada execução, com `execucao_id`\; os dados mestre só ganham uma linha quando mudam (I31)], [11 tabelas: incrementos de talões, relatório, descontos, reposições e lançamentos; versões de produto, loja e marcos de lançamento; Google Trends em formato longo (com o −1 original); projeção das reviews extraídas e metadados dos produtos da Amazon, uma linha por conteúdo], [persistente (1,4 GB; cresce a cada execução)],
+    [`raw` (aterragem)], [Cópia fiel do que foi extraído em cada execução, com `execucao_id`\; os dados mestre só ganham uma linha quando mudam (I31)], [11 tabelas: incrementos de talões, relatório, descontos e reposições; versões de produto, loja, marcos de lançamento e pares produto × loja do relatório (lançamentos); Google Trends em formato longo (com o −1 original); projeção das reviews extraídas e metadados dos produtos da Amazon, uma linha por conteúdo], [persistente (1,4 GB; cresce a cada execução)],
     [`stg` (preparação)], [Dados limpos, tipados e validados antes da carga], [8 tabelas (produto, loja, compras, relatório, reposições, interesse de pesquisa, produtos da Amazon, opinião por atributo)], [transitória, `UNLOGGED` (I16)],
     [`dw` (apresentação)], [Modelo dimensional consultado pelas análises e pelos dashboards], [5 dimensões, 7 factos, 9 vistas], [persistente],
     [`ml` (analítica)], [Estruturas derivadas e regeneráveis usadas pelos modelos e pela avaliação], [11 tabelas: `painel_par_semana` (4~521~954 linhas), `variaveis_produto_d14` (5~577), avaliação da deteção, antecedência, curva de espera e persistência dos alertas, comparações por atributo e com as reviews, sensibilidade do par ativo e robustez], [regenerável],
@@ -243,7 +243,7 @@ O DW está organizado em cinco esquemas, cada um com uma responsabilidade (#ref(
 ] <tab-5-3>
 A cópia do Google Trends é ainda guardada na zona de aterragem em ficheiro, `data/landing/gtrends/`, com a data e o #emph[hash] no nome (I41). Para as reviews, o MongoDB faz de zona de aterragem: guarda os documentos completos, e a `raw` só guarda a projeção extraída.
 
-#strong[Porquê guardar cada incremento na `raw`.] Permite reconciliar o DW com o que foi extraído e reprocessar sem voltar à origem (RC4). O custo é o crescimento: a `raw` passou de cerca de 680 MB, antes das reviews, para 1,4 GB, metade do DW. A recarga das reviews de 2026-12-10 acrescentou uma segunda extração (cerca de 269 MB), mantida para não apagar histórico. Um prazo de conservação de 13 semanas e o tratamento dos pedidos de eliminação ficam como proposta para produção (P-03, RC8).
+#strong[Porquê guardar cada incremento na `raw`.] Permite reconciliar o DW com o que foi extraído e reprocessar sem voltar à origem (RC4). O custo é o crescimento: a `raw` passou de cerca de 680 MB, antes das reviews, para 1,4 GB, metade do DW. A recarga das reviews de 2026-12-10 acrescentou uma segunda extração (cerca de 300 MB; a tabela passou de 269 MB para 569 MB), mantida para não apagar histórico. Um prazo de conservação de 13 semanas e o tratamento dos pedidos de eliminação ficam como proposta para produção (P-03, RC8).
 
 #strong[Critério de separação entre `dw` e `ml`:]
 
@@ -317,7 +317,7 @@ O esquema `dw` segue a metodologia de modelação dimensional de Kimball nos seu
     table.hline(),
     [`dim_data`], [2~922], [`data_key` (AAAAMMDD)], [dia de 2015-01-01 a 2022-12-31; semana e ano ISO; segunda-feira da semana; mês, trimestre; 96 feriados nacionais (12 por ano); saldos; período extraordinário], [Uma só dimensão de tempo. Os factos semanais referenciam a segunda-feira (I19). O intervalo cobre o Google Trends, desde 2015, e as reposições até 2022],
     [`dim_produto`], [5~577 + 2], [`produto_key`], [estação (tipo e ano); categoria, cor e tecido; `atributos_conhecidos`\; data de lançamento de referência e a sua origem], [SCD tipo 1 (atributos estáticos). #strong[Sem preço nem agregados de vendas] (I21)],
-    [`dim_atributo`], [96 + 2], [`atributo_key`], [27 categorias, 10 cores, 59 tecidos; termo de pesquisa (correspondência 1:1 com o Google Trends); termo ambíguo (8); série disponível (93); qualidade da série], [Também é a tabela de correspondência atributo → termo (padrão da PL04), usada no Google Trends e na pesquisa de termos no texto das reviews],
+    [`dim_atributo`], [96 + 2], [`atributo_key`], [27 categorias, 10 cores, 59 tecidos; termo de pesquisa (correspondência 1:1 com o Google Trends); termo ambíguo (8); série disponível (93); qualidade da série], [Também é a tabela de correspondência atributo → termo (padrão da PL04), usada no Google Trends e na pesquisa de termos no texto dos produtos da Amazon],
     [`dim_loja`], [129], [`loja_key`], [identificador], [As fontes não trazem atributos de loja (região, tipo)],
     [`dim_modelo`], [26], [`modelo_key`], [código, nível (produto, categoria, cor, tecido), família (ingénuo, ETS, regressão, #emph[gradient boosting]), alvo, variáveis, uso de Google Trends e de talões], [Catálogo único, definido em código (I24): 5 modelos ao nível do produto e 7 por cada tipo de atributo],
   )]
@@ -467,7 +467,7 @@ A correção dos sistemas de dados foi verificada de quatro formas:
 - A única diferença é um talão duplicado rejeitado, e as restantes estão explicadas pelas regras de qualidade.
 - Todas as tabelas têm chave primária e não há chaves estrangeiras por validar.
 
-#strong[\3. Verificação das reviews (Fase 9).] `verificar_fase9` passou 14/14 na execução final. Confirma que o MongoDB coincide com o registo da última carga e que a `raw` coincide com o MongoDB, semana a semana. Também reconta o facto a partir dos ficheiros originais, sem passar pelo MongoDB nem pela extração do ETL, em 3 semanas sorteadas com semente fixa: as 109 combinações termo × semana coincidem.
+#strong[\3. Verificação das reviews (Fase 9).] `verificar_fase9` passou 14/14 na execução final. Confirma que o MongoDB coincide com o registo da última carga e que o número de reviews distintas na `raw` coincide com o do MongoDB; a igualdade semana a semana é verificada pelo teste de integração `test_raw_reconcilia_com_o_mongo_semana_a_semana`. Também reconta o facto a partir dos ficheiros originais, sem passar pelo MongoDB nem pela extração do ETL, em 3 semanas sorteadas com semente fixa: as 109 combinações termo × semana coincidem.
 
 #strong[\4. Comparação entre ambientes.] Comparou-se o DW do computador do grupo com o do ambiente de desenvolvimento, através de contagens e somas obtidas pelo Metabase. São iguais.
 

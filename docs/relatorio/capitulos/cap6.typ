@@ -38,7 +38,7 @@ O ETL é um programa em Python (pandas, SQLAlchemy, psycopg2 e pymongo) organiza
     [Extração (fontes internas)], [`src/etl/extratores/extract_origem.py`], [Lê `visuelle_origem` por janela temporal, em transações só de leitura; os factos com `COPY … TO STDOUT`],
     [Extração (Google Trends)], [`src/etl/extratores/extract_gtrends.py`], [Lê o CSV do Google Trends, verifica a integridade (SHA-256), faz a cópia de aterragem e converte de largo para longo],
     [Extração (reviews)], [`src/etl/extratores/extract_reviews.py`], [Confirma que a última carga do MongoDB veio dos ficheiros do manifesto; lê com o utilizador só de leitura, por #emph[pipeline] de agregação e em blocos de 13 semanas, só os campos usados],
-    [Transformação], [`src/etl/transforms/transform_*.py`, `validacoes.py`], [Funções puras sobre #emph[DataFrames], sem acesso a bases de dados: conversão de grão, chaves de data, correspondência de termos e regras Q01--Q13],
+    [Transformação], [`src/etl/transforms/transform_*.py`, `validacoes.py`], [Funções puras sobre #emph[DataFrames], sem acesso a bases de dados: conversão de grão, chaves de data, correspondência de termos e regras de qualidade Q01--Q06 e Q09--Q13 (a Q07 é selecionada no orquestrador e a Q08 detetada na carga)],
     [Carga], [`src/etl/loaders/loader.py`], [`COPY` para `raw` e `stg`\; inserção idempotente nos factos; deteção de registos sem dimensão (Q08)],
     [Controlo], [`src/utils/controlo.py`], [Execuções (`ctl.execucao`), erros (`ctl.erro`) e watermarks (`ctl.watermark`) (RC5)],
     [Quarentena], [`src/utils/quarentena.py`], [Registo dos problemas de qualidade com identidade estável e histórico de deteções (RC1)],
@@ -47,7 +47,7 @@ O ETL é um programa em Python (pandas, SQLAlchemy, psycopg2 e pymongo) organiza
 ] <tab-6-1>
 Duas escolhas de arquitetura merecem destaque:
 
-+ #strong[As transformações não acedem a bases de dados.] Recebem #emph[DataFrames] e devolvem o conteúdo para `stg` e a lista de problemas encontrados. Isto permite testá-las isoladamente (testes de funções puras) e concentra toda a escrita no DW no carregador, dentro da transação da fonte.
++ #strong[As transformações não acedem a bases de dados.] Recebem #emph[DataFrames] e devolvem o conteúdo para `stg` e a lista de problemas encontrados. Isto permite testá-las isoladamente (testes de funções puras) e deixa a escrita no DW fora das transformações: carregador, orquestrador, controlo e quarentena, dentro da transação da fonte.
 + #strong[O ETL só lê as fontes (RO3).] Cada extração da origem abre uma transação `SET TRANSACTION READ ONLY`, e o MongoDB é lido com o utilizador `reviews_leitura`, que só tem permissão de leitura. A origem, o MongoDB e o DW são servidores diferentes (#ref(<sec-5-3>)), e a transferência é feita pelo programa, sem ligações diretas entre bases (`dblink` ou `postgres_fdw`). Na origem relacional, a proteção é a transação e não o utilizador: o ETL liga-se com o mesmo utilizador que criou a base. O código só faz leituras, mas um papel só de leitura na origem, como o do MongoDB, fica como melhoria.
 
 A arquitetura usa o mínimo de tecnologias que resolve o problema com o volume do projeto (ADR-0018). Um orquestrador (Airflow, Prefect) e o Spark foram rejeitados por serem desproporcionados para cerca de 3 milhões de linhas e pesados numa máquina de 8 GB. O ETL em blocos limita o pico de memória.
@@ -127,7 +127,7 @@ O modo é indicado explicitamente e validado antes de qualquer escrita (#ref(<ta
 ] <tab-6-3>
 A retoma da carga inicial (decisão I75) é descrita na #ref(<sec-6-7>).
 
-Uma carga recusada não escreve nada, nem sequer em `ctl.execucao`, e o processo termina com o código 2. Isto distingue uma recusa (proteção, sem efeitos) de uma falha (erro durante a carga, registado; #ref(<sec-6-7>)).
+Uma carga recusada não escreve nada, nem sequer em `ctl.execucao`, e o processo termina com o código 2. Isto distingue uma recusa (proteção, sem efeitos) de uma falha (erro durante a carga, registado; #ref(<sec-6-7>)). A exceção é o ficheiro do Google Trends diferente do manifesto: a execução fica registada como falha (`ctl.execucao` e `ctl.erro`), mas o processo também termina com o código 2 (#ref(<tab-6-14>)).
 
 === Diferença em relação a um CDC real
 A carga incremental implementada #strong[não é captura de alterações (CDC)]. Um CDC deteta inserções, atualizações e eliminações no sistema de origem. Aqui, as fontes são históricas e só crescem: não há alterações nem eliminações para capturar. A #ref(<tab-6-4>) compara as duas abordagens.
@@ -345,7 +345,7 @@ A cópia de aterragem é feita #strong[antes] da transação do DW. Se a carga f
 
 #strong[Escala do índice (ADR-0021).] Cada termo vem normalizado ao máximo da janela descarregada, de 2015 a 2019. Para uma origem de previsão em 2017, esse máximo pode estar no futuro. O facto guarda o índice tal como veio, porque assim reconcilia valor a valor com a fonte. A reescala ao máximo das semanas já terminadas faz-se só nas variáveis dos modelos do produto, em cada origem (#ref(<cap-7>)).
 
-A integração #strong[não afirma que o índice antecipa a procura]. O índice é relativo a cada série: não é comparável entre termos nem é uma medida de vendas. A sua utilidade foi avaliada no #ref(<sec-7-6>), e o resultado é discutido no #ref(<sec-9-2>): o ganho preditivo não foi demonstrado.
+A integração #strong[não afirma que o índice antecipa a procura]. O índice é relativo a cada série: não é comparável entre termos nem é uma medida de vendas. A sua utilidade foi avaliada na #ref(<sec-7-6>), e o resultado é discutido na #ref(<sec-9-2>): o ganho preditivo não foi demonstrado.
 
 == Integração das reviews: do MongoDB para o DW
 <sec-6-reviews>
@@ -354,7 +354,7 @@ As reviews da Amazon são a fonte semiestruturada do projeto (#ref(<sec-5-1>)). 
 + #strong[Carga no MongoDB] (`src/bootstrap/importar_reviews.py`). É um processo de arranque, como a importação da origem relacional, e não faz parte do ETL. Verifica os ficheiros contra o manifesto, filtra a janela de 31/10/2016 a 23/02/2020 e guarda os documentos tal como chegam (#ref(<sec-5-mongodb>)).
 + #strong[Etapa `reviews` do ETL.] Extrai do MongoDB só os campos de que precisa, aplica as regras de qualidade, procura os termos dos atributos no texto dos produtos e carrega o facto `dw.fact_opiniao_atributo`.
 
-Separar os dois passos permite repetir o ETL sem reler os 290 MB de ficheiros comprimidos. O MongoDB guarda os documentos completos, e o DW só guarda o que a análise usa.
+Separar os dois passos permite repetir o ETL sem reler os cerca de 517 MB de ficheiros comprimidos (292 MB de reviews e 224 MB de metadados dos produtos). O MongoDB guarda os documentos completos, e o DW só guarda o que a análise usa.
 
 === Passos da etapa
 + #strong[Verificações prévias, só de leitura.] O modo pedido tem de ser coerente com o watermark, `dim_atributo` tem de ter termos e a última carga do MongoDB tem de ter vindo dos ficheiros do manifesto (RC3). Se alguma falhar, ou se o MongoDB estiver inacessível, a carga é recusada sem escrita, nem em `ctl.execucao`, com o código 2.
@@ -362,7 +362,7 @@ Separar os dois passos permite repetir o ETL sem reler os 290 MB de ficheiros co
 + #strong[Blocos de 13 semanas.] A janela é extraída por blocos alinhados às segundas-feiras, para limitar a memória. Nenhuma semana fica repartida entre blocos, por isso o grão não muda. Os blocos baixaram o pico de memória do processo de 2,7 GB para 0,6 GB, uma diferença importante em máquinas de 8 GB (RO6).
 + #strong[Extração.] Em cada bloco, um #emph[pipeline] de agregação filtra as reviews das semanas, junta-lhes os produtos (`$lookup` na coleção `produtos`) e projeta só os campos usados. Essa projeção é o contrato entre o MongoDB e o DW.
 + #strong[Filtro de vestuário,] pelo título do produto. Uma lista de peças (#emph[dress], #emph[blouse], #emph[jeans]…) inclui o produto, e uma lista de exclusões (calçado, joalharia, malas, roupa interior, fatos de banho…) retira-o. A categoria Amazon_Fashion mistura vestuário com acessórios, e só o vestuário é comparável com o catálogo da ZAZA.
-+ #strong[Correspondência de termos.] Os 88 termos não ambíguos de `dim_atributo` são procurados no título, nas categorias, nas características e nos detalhes do produto, com limites de palavra (#emph[lace] não apanha #emph[necklace]). Os termos mais longos são procurados primeiro, para que #emph[long sleeve] não conte também como #emph[long]. Os 8 termos ambíguos ficam de fora, como no Google Trends.
++ #strong[Correspondência de termos.] Os 88 termos não ambíguos de `dim_atributo` são procurados no título, nas categorias, nas características e nos detalhes do produto, com limites de palavra (#emph[lace] não apanha #emph[necklace]). Os termos mais longos são procurados primeiro, para que #emph[long sleeve] não conte também como #emph[long]. Os 8 termos ambíguos ficam de fora. No Google Trends não são excluídos: ficam só sinalizados em `dim_atributo.termo_ambiguo`, carregados no facto e usados nos modelos.
 + #strong[Uma só transação no DW.] Um bloqueio consultivo da fonte, `raw`, `stg`, quarentena (Q11--Q13 e Q08), facto e watermark são escritos na mesma transação, como nas outras fontes. Como o MongoDB e o PostgreSQL não partilham transações, a extração é só de leitura e a consistência entre os dois apoia-se na idempotência das duas cargas.
 
 #figure(kind: table, caption: legenda[Reviews: MongoDB `reviews_amazon` → `dw.fact_opiniao_atributo`][\(grão: atributo × semana, só as combinações com reviews)])[
@@ -397,12 +397,12 @@ O facto e o watermark das reviews foram limpos, e a carga inicial correu de novo
 
 A regra de leitura foi registada antes da recarga (proposta P-07): as reviews passariam a melhorar a previsão se, juntas ao #emph[momentum], melhorassem o erro em pelo menos 5 das 9 combinações tipo de atributo × horizonte. Melhoraram em 0 das 9. A conclusão negativa mantém-se e é apresentada na #ref(<sec-7-reviews>).
 
-A recarga deixou na `raw` uma segunda extração das reviews, com outro `execucao_id` (cerca de 269 MB), para não apagar histórico.
+A recarga deixou na `raw` uma segunda extração das reviews, com outro `execucao_id` (cerca de 300 MB; a tabela passou de 269 MB para 569 MB), para não apagar histórico.
 
 === Validação
-- `verificar_fase9`, só de leitura, passou 14/14 na execução final: os ficheiros coincidem com o manifesto, o MongoDB coincide com o registo da última carga, a `raw` coincide com o MongoDB semana a semana, e a Q11 coincide com as reviews repetidas no MongoDB.
+- `verificar_fase9`, só de leitura, passou 14/14 na execução final: os ficheiros coincidem com o manifesto, o MongoDB coincide com o registo da última carga, o número de reviews distintas na `raw` coincide com o do MongoDB, e a Q11 coincide com as reviews repetidas no MongoDB. A igualdade semana a semana é verificada pelo teste de integração `test_raw_reconcilia_com_o_mongo_semana_a_semana`.
 - A recontagem a partir dos ficheiros originais, sem passar pelo MongoDB nem pela extração do ETL, coincide com o facto nas 109 combinações termo × semana de 3 semanas sorteadas com semente fixa. Esta recontagem usa as mesmas regras de filtro e de correspondência, por isso não mede a sua validade.
-- A validade da correspondência foi medida à parte, numa amostra de 100 correspondências produto × termo: precisão de 96% (IC 95% de Wilson: 90,2% a 98,4%). Diogo Borges marcou 23 itens e um modelo de linguagem marcou os outros 77. A amostra mede só os falsos positivos. Os falsos negativos encontrados na auditoria foram corrigidos pela recarga acima, mas a sua taxa não foi medida.
+- A validade da correspondência foi medida à parte, numa amostra de 100 correspondências produto × termo, sorteada e marcada a 10/11/2026, antes da recarga: precisão de 96% (IC 95% de Wilson: 90,2% a 98,4%). Diogo Borges marcou 23 itens e um modelo de linguagem marcou os outros 77. A amostra mede só os falsos positivos. Os falsos negativos encontrados na auditoria foram corrigidos pela recarga acima, mas a sua taxa não foi medida, e a amostra não foi refeita com o filtro corrigido: as correspondências acrescentadas pela recarga (+9~379 review × termo) não foram avaliadas.
 
 == Fluxos de cada carga (BPMN 2.0)
 <sec-6-6>
@@ -552,7 +552,7 @@ A correção da integração foi verificada em três níveis, que respondem ao R
 ] <tab-6-15>
 #strong[Nas verificações feitas não ficaram perdas nem duplicações por explicar.] Todas as diferenças encontradas correspondem a uma regra de qualidade documentada.
 
-A auditoria confirmou também a etapa anterior, CSV → `visuelle_origem`: o SHA-256 dos cinco ficheiros coincide com o manifesto, e as contagens, somas e chaves coincidem com os CSV (por exemplo, 3~184~162 linhas e 3~232~399 unidades nos talões, com 0 diferenças por produto × loja × dia). Foi ainda verificado que nenhum facto posterior à data de referência entrou no DW (0 talões com data ≥ 2020-02-24; 0 semanas com `semana + 7 > ref`) e que nenhuma execução do DW do grupo terminou em falha.
+A auditoria confirmou também a etapa anterior, CSV → `visuelle_origem`: o SHA-256 dos cinco ficheiros coincide com o manifesto, e as contagens, somas e chaves coincidem com os CSV (por exemplo, 3~184~162 linhas e 3~232~399 unidades nos talões, com 0 diferenças por produto × loja × dia). Foi ainda verificado que nenhum facto posterior à data de referência entrou no DW (0 talões com data ≥ 2020-02-24; 0 semanas com `semana + 7 > ref`) e que nenhuma execução do ETL terminou em falha. A única falha registada no DW do grupo é uma execução da análise de sensibilidade, interrompida por falta de memória a 09/11/2026 e repetida depois com sucesso.
 
 === Equivalência incremental
 Uma carga incremental só está correta se produzir o mesmo resultado que uma carga única. A #ref(<tab-6-16>) resume os testes que o verificam.
@@ -566,7 +566,7 @@ Uma carga incremental só está correta se produzir o mesmo resultado que uma ca
     table.hline(),
     [Equivalência, fontes internas (rápido)], [inicial + 10 incrementais, incluindo uma referência a meio da semana = carga única até 2017-06-05], [igual; nada futuro em cada passo],
     [Equivalência, Google Trends], [inicial + 13 incrementais (incluindo 2019-12-22 e 2019-12-23) = carga única a 2020-02-24], [igual],
-    [Equivalência, reviews], [4 cargas incrementais = 1 carga única, em blocos de 1 semana; a mesma carga em blocos de 1 e de 13 semanas], [igual],
+    [Equivalência, reviews], [inicial + 3 incrementais (blocos de 13 semanas) = carga única em blocos de 1 semana; a mesma carga em blocos de 1 e de 13 semanas], [igual],
     [Equivalência completa (`completo`)], [inicial + 18 incrementais até 2022-03-07, passando por 2020-02-24 = carga única até 2022-03-07], [igual],
     [Reconciliação total (`completo`)], [carga única até 2022-03-07 comparada com toda a origem], [talões 3~232~399 − 1 unidades; reposições 4~943~230; relatório 1~599~100; Q01 = 3~386; Q05 = 55~909 linhas; Q06 = 33~477 talões e 10~087 linhas de reposição],
   )]

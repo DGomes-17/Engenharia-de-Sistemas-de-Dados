@@ -7,7 +7,7 @@
 
 #desenho(150, 114, {
   // ---------------------------------------------------------------- orquestração
-  caixa(0, 0, 150, 11, [*Orquestração* · `src/main_etl.py` · etapas `dimensoes`, `factos_internos` (talões, reposições, relatório), `google_trends` e #text(fill: borda-novo)[`reviews`] · validação do modo antes de escrever · uma transação por fonte], tam: 6.4pt)
+  caixa(0, 0, 150, 11, [*Orquestração* · `src/main_etl.py` · etapas `dimensoes`, `factos_internos` (talões, reposições, relatório), `google_trends` e #text(fill: borda-novo)[`reviews`] · validação do modo antes de escrever · Q07 (produtos sem atributos) · uma transação por fonte], tam: 6.4pt)
 
   // ---------------------------------------------------------------- fontes
   caixa(0, 21, 24, 20, [*`visuelle_origem`* \ PostgreSQL \ (só leitura)], fill: cinza)
@@ -26,7 +26,7 @@
   // ---------------------------------------------------------------- transformação
   grupo(64, 14, 39, 79, [Transformação · `transforms/`], fill: white, stroke: 0.4pt + borda-grupo)
   let ts = (
-    (21, [`transform_dimensoes` · Q07], false),
+    (21, [`transform_dimensoes`], false),
     (31, [`transform_compras` · Q03 Q05 Q06], false),
     (41, [`transform_reposicoes` · Q04 Q06], false),
     (51, [`transform_relatorio` · Q01 Q02], false),
