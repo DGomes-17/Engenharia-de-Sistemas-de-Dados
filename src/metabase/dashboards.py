@@ -39,7 +39,8 @@ FILTROS = {
     "modelo": dict(nome="Modelo (nível atributo)", tipo="text", omissao="A_MOMENTUM",
                    valores=["A_MOMENTUM", "A_MOMENTUM_ACEL", "A_MOMENTUM_GT", "A_GT", "A_ETS", "A_B0_CONST", "A_B0_PURO"]),
     "periodo": dict(nome="Período de origens", tipo="text", omissao="2019", valores=["2019", "2019-12-23_a_2020-02"]),
-    # D-12 (dashboard 7): a semana por omissão é a de 2019-10-28, a de mais alertas de produtos em 2019
+    # D-12 (dashboard 7): a semana por omissão é a de 2019-10-28, a do último lote da demonstração dos micro-lotes
+    # (verificação final, D05-03: antes da correção H-02 era também a de mais alertas; hoje já não é)
     "loja": dict(nome="Loja", tipo="number", valores="lojas"),
     "semana": dict(nome="Semana (segunda-feira)", tipo="date", omissao="2019-10-28"),
 }
@@ -132,7 +133,7 @@ TEXTO_LIMITACOES = """### Limitações dos dados
 
 TEXTO_LOJAS = f"""## Planeamento e reposição por loja
 Uma linha por loja e semana (`dw.vw_loja_semana`, D-12), sem identificadores de clientes: unidades vendidas nos **talões**, unidades **repostas** e **produtos em alerta** (alerta do M2 aos 14 dias, contado nas semanas a que se refere, quando a loja vendeu ou repôs o produto).
-* A semana por omissão é a de 28/10/2019, com mais alertas; escolha outra segunda-feira no filtro.
+* A semana por omissão é a de 28/10/2019, a mesma da demonstração dos micro-lotes; escolha outra segunda-feira no filtro.
 * A variação compara a semana com a média das 4 anteriores da mesma loja.
 {AVISO_FONTES}"""
 
@@ -258,9 +259,10 @@ DASHBOARDS = [
 ]
 
 # ------------------------------------------------------------------------------------------- perfis (D-12)
-# Um grupo e um utilizador de demonstração por perfil da Tabela 4.3 do cap. 4. Cada grupo vê as coleções dos
-# dashboards em que o perfil é utilizador principal ou secundário (Tabela 4.10, com a coluna RSD7). A palavra-passe
-# dos utilizadores de demonstração vem de METABASE_DEMO_PASSWORD (.env; só para desenvolvimento local).
+# Um grupo e um utilizador de demonstração por perfil (secção 4.3 do relatório). Cada grupo vê as coleções dos
+# dashboards em que o perfil é utilizador principal ou secundário (matriz perfil × RSD da secção 4.7, com o RSD7).
+# A palavra-passe dos utilizadores de demonstração vem de METABASE_DEMO_PASSWORD (.env; só para desenvolvimento
+# local).
 PREFIXO_GRUPO = "Perfil · "
 PERFIS = [
     dict(nome="Direção", email="direcao@zaza.local", requisitos=["RSD1", "RSD4"]),

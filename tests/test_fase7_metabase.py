@@ -454,7 +454,7 @@ def test_sete_dashboards_criados_e_todos_os_cartoes_com_dados(api):
 
 @pytest.mark.metabase
 def test_cada_perfil_ve_so_os_seus_dashboards(api):
-    """D-12: cada utilizador de demonstração entra, vê só os dashboards do seu perfil (Tabela 4.10) e corre os
+    """D-12: cada utilizador de demonstração entra, vê só os dashboards do seu perfil (matriz perfil × RSD, secção 4.7) e corre os
     cartões deles; um dashboard de fora do perfil é recusado."""
     from src.metabase.dashboards import PERFIS
     from src.metabase.provisionar import Api, ErroMetabase

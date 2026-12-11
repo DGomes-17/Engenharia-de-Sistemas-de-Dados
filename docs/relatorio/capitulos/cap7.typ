@@ -724,7 +724,7 @@ Há um dashboard por requisito de suporte à decisão (RSD), como no projeto Nex
 - as lojas com maior variação das vendas face à média das 4 semanas anteriores;
 - a tabela loja × semana.
 
-Um produto em alerta conta numa loja só nas semanas a que o alerta se refere (do dia 14 ao dia 83 de vida) e quando a loja o vendeu ou repôs. A semana por omissão é 2019-10-28, a de mais alertas de produtos em 2019. A vista não é materializada: cada consulta demora 5 a 7 s, o que chega para uma decisão semanal e evita mais uma tabela para manter. Talões e reposições podem estar na mesma vista; o relatório de vendas nunca entra com os talões.
+Um produto em alerta conta numa loja só nas semanas a que o alerta se refere (do dia 14 ao dia 83 de vida) e quando a loja o vendeu ou repôs. A semana por omissão é 2019-10-28, a do último lote da demonstração dos micro-lotes (#ref(<sec-7-microlotes>)). A vista não é materializada: cada consulta demora 5 a 7 s, o que chega para uma decisão semanal e evita mais uma tabela para manter. Talões e reposições podem estar na mesma vista; o relatório de vendas nunca entra com os talões.
 
 Cada dashboard começa por um texto que explica para que serve e os avisos que lhe dizem respeito:
 

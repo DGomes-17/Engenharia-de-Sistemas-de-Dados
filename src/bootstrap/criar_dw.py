@@ -28,7 +28,8 @@ PASTA_SQL = RAIZ_PROJETO / "database" / "dw"
 FICHEIROS_SQL = ("01_esquemas.sql", "02_ctl.sql", "03_raw.sql", "04_stg.sql", "05_dimensoes.sql",
                  "06_factos_internos.sql", "07_google_trends.sql", "08_factos_analiticos.sql", "09_ml.sql",
                  "10_vistas.sql", "11_vistas_bi.sql", "12_reviews.sql", "13_avaliacao_alertas.sql",
-                 "14_metricas_smape_rmse.sql", "15_vista_loja_semana.sql", "16_robustez_e_correcoes.sql")
+                 "14_metricas_smape_rmse.sql", "15_vista_loja_semana.sql", "16_robustez_e_correcoes.sql",
+                 "17_comentario_google_trends.sql")
 FICHEIROS_FASE2 = FICHEIROS_SQL[:5]
 ESQUEMAS_DW = ("raw", "stg", "dw", "ml", "ctl")
 
