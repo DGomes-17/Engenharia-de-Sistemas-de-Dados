@@ -250,7 +250,7 @@ A cópia do Google Trends é ainda guardada na zona de aterragem em ficheiro, `d
 
 #strong[Acesso do Metabase (RC6).] O Metabase acede apenas a `dw` e só a 15 objetos (I68): quatro dimensões, três factos e as oito vistas dos dashboards. Ficam de fora os factos ao nível do talão, do relatório, da reposição e das reviews, a dimensão loja e a vista das reviews. As camadas `raw`, `stg`, `ml` e `ctl` não são visíveis para os utilizadores dos dashboards.
 
-#strong[Evolução do esquema (RM2).] A estrutura é criada por 16 scripts SQL numerados (`database/dw/01` a `16`), aplicados por ordem por `src/bootstrap/criar_dw.py`. Num DW existente, `criar_dw --atualizar` aplica só os scripts novos e regista em `ctl.script_sql` o nome e o SHA-256 de cada um. Se um script já aplicado tiver mudado, a atualização é recusada: um script aplicado não volta a correr, e uma alteração aceite em silêncio deixaria o DW diferente do repositório sem aviso. As correções vão para um script novo: o 16, por exemplo, corrige comentários de scripts já aplicados (ETL-09).
+#strong[Evolução do esquema (RM2).] A estrutura é criada por 16 scripts SQL numerados (`database/dw/01` a `16`), aplicados por ordem por `src/bootstrap/criar_dw.py`. Num DW existente, `criar_dw --atualizar` aplica só os scripts novos e regista em `ctl.script_sql` o nome e o SHA-256 de cada um. Se um script já aplicado tiver mudado, a atualização é recusada: um script aplicado não volta a correr, e uma alteração aceite em silêncio deixaria o DW diferente do repositório sem aviso. As correções vão para um script novo: o 16, por exemplo, corrige comentários de scripts já aplicados.
 
 == Modelação dimensional
 <sec-5-5>
