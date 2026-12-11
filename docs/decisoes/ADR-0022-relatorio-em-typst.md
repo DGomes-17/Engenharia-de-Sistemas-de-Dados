@@ -49,13 +49,19 @@ Opção A.
 | `main.typ` | `e2041dea64326ac70b3de6a48ce3e654b5c0695c125c89018746e4ea513b6785` | `274af0e9` |
 | `cover.typ` | `5cde38216c4dbf7adc2128764691fe6014f31db0723ab28f74eca128124c9ba9` | `e9cb87ed` |
 | `template.typ` | `189030ec58a457ba1b8cc8aff839571262c431f614569c35ab16e675c4f37304` | `c3c1843f` |
-| `fonts/Carlito-Regular.ttf` | por registar quando o ficheiro chegar | `b2f923b3` |
-| `fonts/Carlito-Bold.ttf` | idem | `05e45174` |
-| `fonts/Carlito-Italic.ttf` | idem | `0b3f17de` |
-| `fonts/Carlito-BoldItalic.ttf` | idem | `c2401a81` |
-| `images/uminho.png` | idem | idem |
+| `fonts/Carlito-Regular.ttf` | `f6418f708baede9789daef5d458c0f53d2a888af9820e8062934e504fedc6595` | `b2f923b3` |
+| `fonts/Carlito-Bold.ttf` | `bb5d20f79b82599ec72983597437373a80f2d2085fa91fc144fd74e876a594db` | `05e45174` |
+| `fonts/Carlito-Italic.ttf` | `0b019225e58d702bfedcbd35c21696769f8ee115cb6343f84c2f240312450d1c` | `0b3f17de` |
+| `fonts/Carlito-BoldItalic.ttf` | `b32928186c119599e03ca6a1ffc680fdcb7fac95772f4b95d989cf6cd3861517` | `c2401a81` |
+| `images/uminho.png` | `a7aa28e1dd229b49c01fb1e415bedd452f665bca230fa32f009aa76d0ed8e9b1` | `49a3054e` |
 
-  Os CRC32 das fontes vêm da listagem do zip do projeto web. Os binários entram no repositório quando o zip chegar a esta máquina. Até lá, o `compilar` usa um logótipo substituto, só na pasta `build/` (fora do Git), e o `verificar` falha.
+  Os CRC32 das fontes vêm da listagem do zip do projeto web. O zip (`ESD.zip`) chegou a esta máquina a 11/12/2026:
+  - os CRC32 das quatro fontes coincidem com os da listagem;
+  - os três `.typ` coincidem byte a byte com as cópias de 10/12.
+
+  Nessa data, as fontes e o logótipo entraram no repositório, e o `verificar` passou a conferir também o CRC32 do logótipo. Antes disso, o `compilar` usava um logótipo substituto, só na pasta `build/` (fora do Git).
+
+  Com os binários presentes, o `verificar` compila só com as fontes do modelo (`--ignore-system-fonts`), como na web. O `template.typ` pede a Calibri antes da Carlito, e o Typst avisa que a Calibri não existe. O aviso é do modelo, que não se altera, e a Carlito tem as mesmas métricas da Calibri. Por isso, o `verificar` não conta esse aviso, e só esse: o do `template.typ` sobre a Calibri, numa compilação só com as fontes do modelo. Há um teste unitário para esta regra.
 
 **Trade-off:** pagamos uma conversão inicial e uma sintaxe nova para ter uma só fonte com numeração automática. As remissões passam a ser verificadas pelo compilador, que falha se uma apontar para um rótulo que não existe.
 

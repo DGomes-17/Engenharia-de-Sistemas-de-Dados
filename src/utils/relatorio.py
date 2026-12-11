@@ -51,6 +51,7 @@ FONTES = {
     "fonts/Carlito-BoldItalic.ttf": "c2401a81",
 }
 LOGOTIPO = "images/uminho.png"
+LOGOTIPO_CRC32 = "49a3054e"             # do ESD.zip do projeto web, chegado a 11/12/2026
 MARCA_SUBSTITUTO = b"zaza-substituto-do-logotipo"
 # 15 MB e não 10: o PDF etiquetado (acessível) do Typst tem cerca de 4 MB de estrutura (StructElem); sem etiquetas
 # (--no-pdf-tags) teria cerca de 6,7 MB. Decisão do utilizador a 11/12/2026: manter as etiquetas.
@@ -60,6 +61,9 @@ PASTAS_FONTE = ("capitulos", "anexos")
 # logótipo substituto leva tudo isto, de todas as pastas menos as de saída e de trabalho.
 EXTENSOES_LIDAS = (".typ", ".png", ".jpg", ".jpeg", ".svg", ".csv", ".json", ".ttf", ".otf")
 PASTAS_IGNORADAS = ("build", "montagem")
+# Com só as fontes do modelo (como na web), o template.typ do grupo pede a Calibri antes da Carlito e o Typst avisa que
+# a Calibri não existe. O aviso é do modelo, que não se altera, e a Carlito tem as mesmas métricas.
+RE_AVISO_DO_MODELO = re.compile(r"template\.typ:\d+:\d+: warning: unknown font family: calibri$")
 PALAVRAS_PROIBIDAS = re.compile(r"\b(garant|assegur)\w*", re.IGNORECASE)
 CODIGO = "\x00"                         # marca do código em linha, no texto sem código
 # Remissão em texto simples. Não conta a que aponta para outro documento («secção 3 de `docs/…`»).
@@ -109,6 +113,8 @@ def binarios_em_falta(relatorio: Path) -> list[str]:
         falta.append(f"{LOGOTIPO}: em falta")
     elif MARCA_SUBSTITUTO in logo.read_bytes():
         falta.append(f"{LOGOTIPO}: é o substituto, não o do modelo")
+    elif crc32(logo.read_bytes()) != LOGOTIPO_CRC32:
+        falta.append(f"{LOGOTIPO}: CRC32 {crc32(logo.read_bytes())}, esperado {LOGOTIPO_CRC32}")
     return falta
 
 
@@ -170,6 +176,11 @@ def compilar(relatorio: Path = RELATORIO, pdf: Path | None = None, *, so_fontes_
     linhas = [x for x in saida.splitlines() if x.strip()]
     return Compilacao(r.returncode, pdf, avisos=[x for x in linhas if ": warning:" in x],
                       erros=[x for x in linhas if ": error:" in x], substituto=fonte != relatorio)
+
+
+def avisos_por_resolver(avisos: list[str], so_fontes_do_modelo: bool) -> list[str]:
+    """Avisos do Typst que contam: sem o da Calibri do template.typ quando se compila só com as fontes do modelo."""
+    return [a for a in avisos if not (so_fontes_do_modelo and RE_AVISO_DO_MODELO.search(a.strip()))]
 
 
 def paginas_pdf(pdf: Path) -> int | None:
@@ -338,8 +349,10 @@ def verificar(relatorio: Path = RELATORIO) -> int:
     resultados = []        # (nome, ok, detalhe)
     falta = binarios_em_falta(relatorio)
     c = compilar(relatorio, so_fontes_do_modelo=not falta)
+    avisos = avisos_por_resolver(c.avisos, so_fontes_do_modelo=not falta)
     resultados.append(("compilação sem erros", c.codigo == 0 and not c.erros, "\n".join(c.erros[:20])))
-    resultados.append(("zero avisos do Typst", not c.avisos, "\n".join(c.avisos[:20])))
+    resultados.append(("zero avisos do Typst" + (" (fora o da Calibri no modelo)" if len(avisos) < len(c.avisos)
+                                                 else ""), not avisos, "\n".join(avisos[:20])))
     fontes = fontes_typ(relatorio)
     texto_relatorio = {k: v for k, v in fontes.items() if k.startswith(("capitulos/", "anexos/"))}
     por_ligar = [f"{k}: {r}" for k, v in texto_relatorio.items() for r in remissoes_por_ligar(v)]

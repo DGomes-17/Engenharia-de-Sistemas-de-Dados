@@ -16,6 +16,7 @@ from src.utils.relatorio import (
     MARCA_SUBSTITUTO,
     MODELO,
     RELATORIO,
+    avisos_por_resolver,
     binarios_em_falta,
     caracteres_da_fonte,
     caracteres_usados,
@@ -68,6 +69,18 @@ def test_binarios_em_falta(tmp_path):
     falta = binarios_em_falta(tmp_path)
     assert len(falta) == len(FONTES) + 1
     assert all("CRC32" in f for f in falta[:-1]) and "substituto" in falta[-1]
+    # um logótipo que não é o substituto também tem de ser o do modelo
+    (tmp_path / LOGOTIPO).write_bytes(b"outro logotipo")
+    assert "CRC32" in binarios_em_falta(tmp_path)[-1]
+
+
+def test_avisos_por_resolver_so_perdoa_a_calibri_do_modelo():
+    calibri = "\\\\?\\docs/relatorio\\template.typ:4:17: warning: unknown font family: calibri"
+    outro = "docs/relatorio/capitulos/c1.typ:9:2: warning: unknown font family: calibri"
+    remissao = "docs/relatorio/template.typ:12:3: warning: label is not attached to anything"
+    assert avisos_por_resolver([calibri, outro, remissao], so_fontes_do_modelo=True) == [outro, remissao]
+    # com as fontes do sistema a Calibri existe: um aviso destes seria outra coisa e conta
+    assert avisos_por_resolver([calibri], so_fontes_do_modelo=False) == [calibri]
 
 
 def relatorio_minimo(raiz, corpo="= Olá\n\nTexto.\n"):

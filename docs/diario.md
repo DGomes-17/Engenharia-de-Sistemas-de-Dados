@@ -701,6 +701,10 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
   - Roteiro atualizado: plano B com o vídeo, linha «falha geral» e tempo real do lote a frio.
 - **Achado para a verificação final:** o relatório conta 207 testes unitários (execução final de 10/12), mas o *hook* corre hoje 243–244, porque entretanto entraram testes novos (relatório, *hook*, Metabase). Atualizar as contagens.
 - **Testes:** neste bloco não mudou código do repositório, só documentação; o *hook* correu os unitários no commit.
-- **Em falta:** o `ESD.zip`. O browser da extensão está noutro computador, por isso as transferências não chegam a esta máquina.
-- **Seguinte:** ensaios cronometrados; o `ESD.zip`; a verificação final de 18 a 19/12.
+- **`ESD.zip`:** o utilizador guardou-o em `TP/`.
+  - Os três `.typ` são iguais byte a byte às cópias de 10/12, e os CRC32 das fontes são os registados.
+  - As fontes Carlito e o `images/uminho.png` entraram em `docs/relatorio/`, com os SHA-256 no ADR-0022.
+  - O `verificar` passou a conferir o CRC32 do logótipo e a não contar o aviso da Calibri que vem do `template.typ` (com teste).
+  - Resultado: `python -m src.utils.relatorio verificar` dá 9/9 (PDF de 11,3 MB, 214 páginas), e a capa já tem o logótipo.
+- **Seguinte:** ensaios cronometrados e a verificação final de 18 a 19/12.
 
