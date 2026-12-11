@@ -29,6 +29,7 @@ Estados: **Proposta** · **Aceite** · **Substituída**.
 | [ADR-0019](ADR-0019-reviews-amazon-mongodb.md) | Reviews da Amazon (fonte semiestruturada) guardadas em MongoDB | 2026-11-09 | Diogo Borges | P-01 e D-01a (`docs/ideias.md`); revê, nesta parte, o ADR-0003 e o ADR-0018; emenda de 2026-12-10 (auditoria final) |
 | [ADR-0020](ADR-0020-vista-loja-e-perfis-metabase.md) | Vista agregada loja × semana e acesso por perfil no Metabase (coleções por dashboard) | 2026-11-10 | Diogo Borges | D-12 (`docs/ideias.md`); completa o RO8 e acrescenta o RSD7; emenda de 2026-12-10 (auditoria final) |
 | [ADR-0021](ADR-0021-escala-do-google-trends.md) | Escala do Google Trends sem informação futura: variáveis do produto reescaladas ao máximo das semanas já terminadas | 2026-12-10 | Diogo Borges | auditoria final (ML-02) e P-04 (`docs/ideias.md`); completa o ADR-0004 e o ADR-0009 |
+| [ADR-0022](ADR-0022-relatorio-em-typst.md) | Relatório em Typst com o modelo do grupo: fonte no repositório, modelo intacto, regras em `zaza.typ`, conversão única do Markdown | 2026-12-10 | Diogo Borges | auditoria final (Bloco 4); substitui a montagem provisória de `docs/relatorio/montagem/` |
 
 ## Rascunhos retroativos (todos aceites)
 
@@ -46,6 +47,6 @@ Os ADR-0001 a ADR-0018 estão reservados para as decisões já tomadas durante a
   - o ADR-0018, com o MongoDB (ADR-0019) e os micro-lotes (D-02).
 - No mesmo dia foi aceite o ADR-0017 (ZAZA), com a D-04 aplicada à interface.
 - Já não há rascunhos por aprovar: os ADR-0001 a ADR-0021 estão todos aceites.
-- A 2026-12-10, a auditoria final acrescentou o ADR-0021 e corrigiu vários ADR aceites: a correção vai no próprio texto e fica descrita numa «Emenda de 2026-12-10» no topo de cada um.
+- A 2026-12-10, a auditoria final acrescentou o ADR-0021 e o ADR-0022 (relatório em Typst, registado a 2026-12-11) e corrigiu vários ADR aceites: a correção vai no próprio texto e fica descrita numa «Emenda de 2026-12-10» no topo de cada um.
 
 O registo histórico `docs/decisoes.md` (decisões D, C e I da implementação) mantém-se como fonte dos rascunhos.
