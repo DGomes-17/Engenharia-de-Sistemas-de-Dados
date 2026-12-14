@@ -100,8 +100,19 @@ def verificar_referencia_dimensoes(dw: Engine, ref: date, permitir_avanco: bool 
         "factos_internos (que carrega as dimensões à mesma data). Nada foi alterado.")
 
 
-def etapa_dimensoes(data_referencia: date, cfg: Config | None = None, _dentro_dos_factos: bool = False) -> dict[str, int]:
-    """Extrai dados mestre da origem e carrega as 5 dimensões numa única transação no DW."""
+def _extrair_mestre(origem: Engine, ref: date, excluir_clientes: frozenset[int] = frozenset()
+                    ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    return (ext.extrair_produtos(origem), ext.extrair_lojas(origem),
+            ext.extrair_marcos_produto(origem, ref, excluir_clientes))
+
+
+def etapa_dimensoes(data_referencia: date, cfg: Config | None = None, _dentro_dos_factos: bool = False,
+                    extrair_mestre: Callable[[Engine, date], tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]]
+                    = _extrair_mestre) -> dict[str, int]:
+    """Extrai dados mestre da origem e carrega as 5 dimensões numa única transação no DW.
+
+    `extrair_mestre` (produtos, lojas e marcos) recebe o engine de `cfg.origem`; o reprocessamento a partir da raw
+    passa um que lê a raw de um DW (src/utils/verificar_reprocessamento.py)."""
     t0 = time.perf_counter()
     cfg = cfg or carregar_config()
     origem, dw = criar_engine(base_leitura_origem(cfg)), criar_engine(cfg.dw)
@@ -115,9 +126,11 @@ def etapa_dimensoes(data_referencia: date, cfg: Config | None = None, _dentro_do
                                             {"data_referencia": data_referencia.isoformat()})
     try:
         # ---- extração (só leitura na origem)
-        produtos = ext.extrair_produtos(origem)
-        lojas = ext.extrair_lojas(origem)
-        marcos = ext.extrair_marcos_produto(origem, data_referencia, supressao.da_config(cfg).clientes)
+        if extrair_mestre is _extrair_mestre:
+            # a lista de supressão (RC8) aplica-se à extração dos marcos da origem
+            produtos, lojas, marcos = _extrair_mestre(origem, data_referencia, supressao.da_config(cfg).clientes)
+        else:
+            produtos, lojas, marcos = extrair_mestre(origem, data_referencia)
         _log(f"Extraídos {len(produtos)} produtos, {len(lojas)} lojas e marcos à data {data_referencia}", t0)
 
         # ---- transformação (sem acesso a bases)
