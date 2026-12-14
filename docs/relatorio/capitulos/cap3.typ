@@ -306,7 +306,7 @@ Os critérios técnicos de sucesso vêm dos testes de aceitação definidos no p
     [Visualização], [um dashboard por requisito; todas as consultas com dados], [7 dashboards (o 7.º da D-12); 47 cartões com dados; acesso por perfil verificado com cada conta], [cumprido],
     [Validação no computador do grupo], [testes de todas as fases aprovados], [444 dos 445 testes aprovados e 1 ignorado (falta o pandoc), incluindo os 6 `lento` e os 5 `completo` (Windows, Docker Desktop; 11/12/2026)], [cumprido],
     [Reprodutibilidade de ponta a ponta], [recriar tudo a partir de bases vazias], [cadeia de dados e análise reproduzida a partir de bases vazias, igual ao DW de referência do ambiente de desenvolvimento nos dados de negócio (31/10/2026); sistema completo de então, incluindo o Metabase, recriado num clone limpo em Windows, numa stack Docker Compose isolada (auditoria de 07--08/11/2026)], [cumprido para o sistema de 08/11; as reproduções são anteriores ao MongoDB e aos micro-lotes (#ref(<cap-10>))],
-    [Entrega], [relatório completo, no modelo Typst do grupo (ADR-0022)], [em curso (calendário em 3.3)], [por fazer (20/12/2026)],
+    [Entrega], [relatório completo, no modelo do docente (ADR-0022)], [em curso (calendário em 3.3)], [por fazer (20/12/2026)],
   )]
 
 ] <tab-3-7>

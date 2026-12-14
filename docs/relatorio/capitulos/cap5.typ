@@ -72,7 +72,7 @@ As fontes classificam-se pelo #strong[modelo de dados], e não pelo formato do f
 Duas ressalvas sustentam esta classificação:
 
 - #strong[Variedade não é veracidade.] Valores impossíveis, como as unidades negativas ou os duplicados, são um problema de qualidade, tratado pelas regras Q01 a Q13 (#ref(<sec-6-4>)). Não mudam a forma dos dados.
-- #strong[O CSV não impõe tipos.] Tudo é texto até ser lido, por isso o processo de integração valida os tipos e põe em quarentena as linhas inválidas.
+- #strong[O CSV não impõe tipos.] Tudo é texto até ser lido, por isso os tipos validam-se na leitura: na importação para a origem (`validar_pressupostos`) e, no Google Trends, na extração do ETL. Um tipo inválido faz falhar a importação inteira, ou a carga do Google Trends; não há quarentena por tipo.
 
 === Heterogeneidade
 Além da forma, a heterogeneidade está em quatro dimensões, que condicionam o modelo:
@@ -97,7 +97,7 @@ Além da forma, a heterogeneidade está em quatro dimensões, que condicionam o 
   - #strong[O Google Trends] é um índice relativo de 0 a 100 em cada termo. Não é comparável entre termos, tem o valor −1 para ausência de série e termina em 16/12/2019. Cada termo está normalizado ao máximo da janela descarregada (2015 a 2019), por isso o valor de uma semana de 2017 já depende do máximo do termo, que pode estar em 2019. O #emph[data warehouse] guarda o índice tal como veio, e só as variáveis do produto que o usam são reescaladas, em cada origem de previsão, ao máximo das semanas já terminadas (ADR-0021; #ref(<cap-7>)).
   - #strong[As reviews] são de clientes da Amazon, não da ZAZA: medem a opinião online sobre um atributo (categoria, cor ou tecido), não a procura da empresa. A ligação ao catálogo faz-se só por atributo, através do texto do produto. É um #strong[pressuposto documentado] (ADR-0019), e as reviews usam-se como sinal relativo (variação no tempo), nunca em totais.
 
-#strong[Sobreposição entre talões e relatório.] As duas fontes de vendas medem fenómenos sobrepostos, mas diferentes. Nas mesmas semanas e pares do relatório, as unidades dos talões, sem os três clientes anómalos (Q05), correspondem a #strong[82,6%] das unidades reportadas válidas (1~323~817 em 1~602~091, valor calculado no #emph[data warehouse]; 84,4% com todos os talões). Por isso, o modelo de dados nunca as soma (#ref(<sec-5-7>)).
+#strong[Sobreposição entre talões e relatório.] As duas fontes de vendas medem fenómenos sobrepostos, mas diferentes. Nas mesmas semanas e pares do relatório, as unidades dos talões, sem os três clientes anómalos (Q05), correspondem a #strong[82,6%] das unidades reportadas válidas (1~323~817 em 1~602~091, valor calculado no #emph[data warehouse]\; 84,4% com todos os talões). Por isso, o modelo de dados nunca as soma (#ref(<sec-5-7>)).
 
 #strong[Integridade das fontes (RC3).] Os ficheiros originais são #strong[preservados sem alterações] e lidos a partir da sua pasta (D5). Antes de cada leitura, o SHA-256 de cada ficheiro é comparado com um manifesto: `data/sources/manifesto_sha256.csv` para o Visuelle 2.0 e `data/sources/manifesto_reviews_sha256.csv` para as reviews. Se não coincidir, a leitura é recusada. O processo de integração só aceita uma carga do MongoDB cujos SHA-256 coincidam com o manifesto.
 
@@ -243,7 +243,7 @@ O DW está organizado em cinco esquemas, cada um com uma responsabilidade (#ref(
 ] <tab-5-3>
 A cópia do Google Trends é ainda guardada na zona de aterragem em ficheiro, `data/landing/gtrends/`, com a data e o #emph[hash] no nome (I41). Para as reviews, o MongoDB faz de zona de aterragem: guarda os documentos completos, e a `raw` só guarda a projeção extraída.
 
-#strong[Porquê guardar cada incremento na `raw`.] Permite reconciliar o DW com o que foi extraído e reprocessar sem voltar à origem (RC4). O custo é o crescimento: a `raw` passou de cerca de 680 MB, antes das reviews, para 1,4 GB, metade do DW. A recarga das reviews de 2026-12-10 acrescentou uma segunda extração (cerca de 300 MB; a tabela passou de 269 MB para 569 MB), mantida para não apagar histórico. Um prazo de conservação de 13 semanas e o tratamento dos pedidos de eliminação ficam como proposta para produção (P-03, RC8).
+#strong[Porquê guardar cada incremento na `raw`.] Permite reconciliar o DW com o que foi extraído (RC4) e, em princípio, reprocessar sem voltar à origem; esse reprocessamento não está implementado: o ETL extrai sempre da origem, e a recarga das reviews voltou ao MongoDB. O custo é o crescimento: a `raw` passou de cerca de 680 MB, antes das reviews, para 1,4 GB, metade do DW. A recarga das reviews de 2026-12-10 acrescentou uma segunda extração (cerca de 300 MB; a tabela passou de 269 MB para 569 MB), mantida para não apagar histórico. Um prazo de conservação de 13 semanas e o tratamento dos pedidos de eliminação ficam como proposta para produção (P-03, RC8).
 
 #strong[Critério de separação entre `dw` e `ml`:]
 
@@ -437,7 +437,7 @@ A #ref(<tab-5-7>) resume as decisões de modelação, com o requisito que justif
     [Sistema operacional simulado numa base relacional própria, separada do DW e sem ligação direta], [reproduz o cenário OLTP → DW; a análise não afeta a origem; integração explícita (RO3)], [um só PostgreSQL com transformações em SQL (ELT): mistura os dois sistemas; CSV diretamente no DW: sem extração incremental], [ADR-0001; D1, I15],
     [Reviews em MongoDB, entre os ficheiros e o DW], [documentos com esquema variável num sistema documental; variedade de sistemas (entregável 5)], [JSONB no PostgreSQL: mais simples, mas um só tipo de base; JSON Lines lidos pelo ETL: documentos não consultáveis], [ADR-0019],
     [Origem com os problemas de qualidade preservados], [o tratamento pertence à integração e fica rastreado em quarentena (RC1)], [limpar à entrada, em silêncio: perde-se a evidência], [ADR-0013; I13],
-    [Cinco camadas num só PostgreSQL, persistentes ou transitórias conforme a função], [rastreabilidade e reprocessamento (RC4, RC5); separação entre dados publicados e intermédios], [medalhão em ficheiros Parquet com DuckDB: duas tecnologias e menos restrições; Data Vault: complexidade desproporcionada], [ADR-0002; I16, I31],
+    [Cinco camadas num só PostgreSQL, persistentes ou transitórias conforme a função], [rastreabilidade (RC4, RC5) e reprocessamento possível, não implementado; separação entre dados publicados e intermédios], [medalhão em ficheiros Parquet com DuckDB: duas tecnologias e menos restrições; Data Vault: complexidade desproporcionada], [ADR-0002; I16, I31],
     [Compras ao nível da linha de talão], [preserva o detalhe e a reconciliação linha a linha (RC4)], [agregar a semana × produto × loja: perde a linha e a linhagem], [ADR-0006; D8],
     [Uma única dimensão de tempo diária; factos semanais na segunda-feira], [as semanas ISO ficam na própria `dim_data`], [uma `dim_semana` separada (desenho inicial): redundante], [I19],
     [Membros −1/−2 em vez de chaves nulas, só onde necessários], [integridade referencial completa; valores inválidos noutras dimensões vão para quarentena], [chaves nulas nos factos], [ADR-0006; I20],

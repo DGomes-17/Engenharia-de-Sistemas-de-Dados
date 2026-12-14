@@ -158,6 +158,12 @@ Classifica-se pelo **modelo de dados**, não pelo formato do ficheiro nem pela q
 - Os prazos de conservação são uma decisão da organização e da sua base jurídica, que o projeto não avalia (o RC8 não afirma conformidade com o RGPD).
 - No projeto académico, os dados são um dataset público de investigação, e a avaliação dos modelos precisa do histórico completo.
 
+**Emenda de 2026-12-14 (programa de excelência).** O texto acima fica como foi escrito; quatro pontos são imprecisos e corrigem-se aqui:
+1. **«A `stg` é transitória» (passo 2).** Só durante a carga: cada carga começa por `TRUNCATE` e nada a esvazia no fim (`src/main_etl.py`, «stg (transitória)»), por isso `stg.compra_cliente` guarda o `cliente_id` do último incremento até à carga seguinte. Um pedido de eliminação tem de apagar também na `stg`.
+2. **A retenção só na `raw` não limita a conservação do `cliente_id`.** `dw.fact_compra` guarda-o sem prazo, como dimensão degenerada (`database/dw/06_factos_internos.sql`). A linha «Minimização» da tab-2-4 do relatório já propõe rever se os identificadores são necessários depois da carga.
+3. **Reimportar a aterragem traz de volta um titular apagado.** Os CSV e os ficheiros das reviews são imutáveis (D5, `src/utils/integridade.py`), e a importação das reviews é idempotente a partir dos `.gz` (`src/bootstrap/importar_reviews.py`). É uma propriedade da reconstrução académica (RM1), que parte dos ficheiros, e não de uma origem em produção, que é um sistema vivo onde o titular já foi apagado (passo 1). Numa reconstrução, seria precisa uma lista de supressão aplicada na importação.
+4. **«A avaliação dos modelos precisa do histórico completo» vale para o `dw`, não para a `raw`.** O ETL e a análise não leem os incrementos da `raw`; só os testes e os verificadores o fazem (por exemplo, `tests/test_fase3_factos.py`, `src/utils/verificar_fase4.py`, `src/utils/verificar_fase9.py`). A primeira razão também só vale se a medida for aplicada ao sistema académico: um procedimento testado numa base temporária não muda o que os testes reconciliam. Não foi feito por prazo e prioridade.
+
 O RC8 continua **parcial**, agora com uma proposta concreta para produção.
 
 ---

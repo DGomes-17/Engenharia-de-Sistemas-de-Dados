@@ -70,7 +70,7 @@ Estes números indicam que o volume do Visuelle 2.0 não exige infraestrutura di
     table.hline(),
     [Vendas totais da empresa], [#strong[não]: os talões cobrem só clientes com cartão; o relatório de vendas é um subconjunto de pares produto × loja], [as duas fontes são tratadas como medidas distintas e nunca somadas (RC7)],
     [Preços e custos absolutos], [#strong[não]: preços normalizados; não há custos], [sem análise financeira rigorosa (#ref(<sec-2-2>))],
-    [Atributos das lojas (região, tipo)], [#strong[não]], [sem comparações por região ou tipo de loja; o dashboard 7 identifica cada loja só pelo código],
+    [Atributos das lojas (região, tipo)], [#strong[não]: só uma localidade com código anónimo, para 99 das 110 lojas do relatório de vendas e nenhuma das 19 que só aparecem nos talões (#ref(<tab-9-1>))], [sem comparações por região ou tipo de loja; o dashboard 7 identifica cada loja só pelo código],
     [Atributos dos produtos], [parcial: dos 5~577 produtos dos ficheiros, 222 só aparecem nos talões e não têm atributos; restam 5~355, o mesmo número do artigo (#ref(<sec-1-2>))], [produtos sem atributos ficam fora das análises por atributo],
     [Interesse de pesquisa], [sim, mas só 96 séries do Google Trends, até 16/12/2019, relativas (0 a 100) e entregues como ficheiro], [integrado como fonte distinta; sem ganho consistente na deteção nem na previsão (#ref(<cap-7>))],
     [Opinião online], [sim, mas de outro mercado: 1~276~674 reviews da Amazon (EUA), sem chaves comuns com o catálogo], [ligação só por atributo (pressuposto documentado); sem valor preditivo; fora dos dashboards (#ref(<cap-7>))],
@@ -135,7 +135,7 @@ Os sete perfis de utilização propostos estão descritos no #ref(<cap-4>) (#ref
 === Mudanças de processo propostas
 A adoção do sistema implicaria um ciclo semanal:
 
-+ carga das vendas da semana terminada (um micro-lote mostra que demora cerca de 1 min com as tendências);
++ carga das vendas da semana terminada (um micro-lote mostra que demora cerca de 1 min com as tendências e cerca de 4 min com a deteção, 232 s);
 + atualização dos indicadores, alertas e previsões;
 + revisão dos alertas pelo gestor de categoria e pelo planeamento;
 + decisão humana sobre reposições e destaques.
@@ -185,11 +185,11 @@ O `user_id` não chega ao esquema `dw` nem ao Metabase: o facto das reviews tem 
     [Segurança do tratamento (art. 32.º)], [portas ligadas só ao próprio computador; papel de leitura no Metabase; partilha pública desligada; no MongoDB, um utilizador de carga e um só de leitura], [gestão de credenciais, cifra, controlo de acessos por perfil, registo de acessos],
     [Licitude e limitação das finalidades (art. 5.º e 6.º)], [#strong[não determinado:] a base jurídica do tratamento não foi determinada nem documentada no projeto. A disponibilização pública dos dados e a finalidade académica não dispensam, por si, uma base jurídica para o tratamento de dados eventualmente pessoais], [determinar e documentar a base jurídica e a finalidade],
     [Limitação da conservação (art. 5.º, n.º 1, al. e))], [#strong[não implementado:] a `raw` guarda cada extração sem prazo], [janela de retenção nos incrementos da `raw` (proposta P-03): 13 semanas por omissão, as 12 semanas de vida de cada série mais uma de margem],
-    [Direitos dos titulares (art. 15.º a 17.º)], [#strong[não implementado]], [procedimento da P-03: apagar pelo `cliente_id` na `raw`, em `fact_compra` e na quarentena, e recalcular os agregados na execução seguinte; para as reviews, apagar pelo `user_id` no MongoDB, na `raw` e na quarentena (Q11)],
+    [Direitos dos titulares (art. 15.º a 17.º)], [#strong[não implementado]], [procedimento da P-03: apagar pelo `cliente_id` na `raw`, na `stg`, em `fact_compra` e na quarentena, e recalcular os agregados na execução seguinte; para as reviews, apagar pelo `user_id` no MongoDB, na `raw` e na quarentena (Q11)],
   )]
 
 ] <tab-2-4>
-Isto corresponde ao estado #strong[parcial] do requisito RC8 (#ref(<cap-4>)). A P-03 é uma proposta documentada, não implementada: mudaria o que os testes reconciliam, e os prazos de conservação dependem de uma base jurídica que o projeto não avalia.
+Isto corresponde ao estado #strong[parcial] do requisito RC8 (#ref(<cap-4>)). A P-03 é uma proposta documentada, não implementada: aplicada ao sistema académico, mudaria o que os testes reconciliam e os números publicados; testada só numa base temporária, não mudaria, mas não coube no prazo do projeto (#ref(<sec-9-4>)). Os prazos de conservação dependem de uma base jurídica que o projeto não avalia.
 
 O sistema não toma decisões sobre pessoas. Os alertas e as previsões incidem sobre produtos e atributos, não sobre clientes nem autores de reviews, e não há perfis de pessoas individuais.
 

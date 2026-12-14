@@ -106,7 +106,7 @@ python -m src.bootstrap.importar_origem      # cria e povoa visuelle_origem (≈
                                              # (--recriar apaga e reimporta a origem: ver "Comandos destrutivos")
 
 # 5. Data Warehouse (Fase 2)
-python -m src.bootstrap.criar_dw             # estrutura completa: aplica database/dw/01–16 (recusa se o DW já existir)
+python -m src.bootstrap.criar_dw             # estrutura completa: aplica database/dw/01–17 (recusa se o DW já existir)
 python -m src.main_etl --etapa dimensoes --data-referencia 2020-02-24
 # Num DW criado numa versão anterior, `criar_dw --atualizar` aplica só os ficheiros SQL em falta, sem apagar dados.
 # Recusa (código 2) se um ficheiro já aplicado mudou, porque não o volta a executar (ETL-09): a mudança vai para um

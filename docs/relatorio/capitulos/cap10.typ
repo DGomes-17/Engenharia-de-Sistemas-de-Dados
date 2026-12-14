@@ -22,7 +22,7 @@ Dos 35 requisitos do #ref(<cap-4>), 30 estão implementados, 2 estão parciais (
 O resultado mais sólido do trabalho continua a ser a fiabilidade da cadeia de dados:
 
 - os dados foram reconciliados dos ficheiros até ao #emph[data warehouse], e as únicas diferenças são as explicadas pela quarentena, com 13 regras de qualidade (Q01--Q13);
-- os indicadores e as métricas foram recalculados de forma independente, com os mesmos resultados;
+- os indicadores e as métricas foram recalculados de forma independente, com os mesmos resultados, na auditoria da Fase 8, sobre o sistema de 31/10/2026; no sistema final, a vista de avaliação recalcula as métricas a partir de `fact_previsao`, com diferença ≤ 10#super[−9] face ao Python, e um cartão recalcula a precisão dos alertas (bateria de 11/12/2026);
 - as regras contra a fuga de informação foram testadas com dados reais. Uma fuga escapou a esses testes, na escala do Google Trends: a auditoria final encontrou-a, corrigiu-a e mediu o seu efeito (#ref(<sec-9-fuga-gt>));
 - as cargas são idempotentes nos dados de negócio, atómicas por fonte e retomáveis após uma falha, também na passagem das reviews do MongoDB para o DW;
 - na execução final de 10/12/2026, e de novo na verificação final de 11/12/2026, os verificadores só de leitura deram 30/30, 18/18, 13/13, 13/13 e 14/14 (Fases 4, 5, 6, 7 e 9). A bateria de testes automáticos está no #ref(<cap-8>).

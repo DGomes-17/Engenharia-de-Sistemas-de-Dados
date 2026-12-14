@@ -551,7 +551,7 @@ A experiência de robustez (P-06, `src/analise/experiencia_robustez.py`) respond
 ] <tab-7-robustez-medias>
 A log-linear e a regra têm o mesmo Spearman e a mesma precisão no top-10%, porque a log-linear é monótona nos talões e ordena os produtos da mesma forma. A #ref(<fig-7-robustez>) mostra as diferenças entre modelos com os intervalos.
 
-#figure(image("../figuras/fig7_robustez_ic.png", width: 100%), caption: legenda[Diferenças entre modelos com IC de 95%, cortes de 2018 e de 2019][(`ml.robustez_deteccao`). Na WAPE, valores negativos favorecem o modelo #emph[a]; no Spearman e na precisão top-10%, os positivos. A regra só aparece no Spearman e no top-10%, e a log-linear só na WAPE, porque as duas ordenam da mesma forma.]) <fig-7-robustez>
+#figure(image("../figuras/fig7_robustez_ic.png", width: 100%), caption: legenda[Diferenças entre modelos com IC de 95%, cortes de 2018 e de 2019][(`ml.robustez_deteccao`). Na WAPE, valores negativos favorecem o modelo #emph[a]\; no Spearman e na precisão top-10%, os positivos. A regra só aparece no Spearman e no top-10%, e a log-linear só na WAPE, porque as duas ordenam da mesma forma.]) <fig-7-robustez>
 
 #figure(kind: table, caption: legenda[Leituras pré-registadas e resultado][(regras de `docs/ideias.md`, P-04 a P-07; `ml.robustez_leitura` e `ml.comparacao_reviews`)])[
 
@@ -699,7 +699,7 @@ Há um dashboard por requisito de suporte à decisão (RSD), como no projeto Nex
 - Cada dashboard fica numa coleção própria do Metabase, com os seus cartões.
 - Cada perfil tem um grupo e uma conta de demonstração, e só lê as coleções dos dashboards em que é utilizador principal ou secundário (#ref(<tab-4-10>)). Foi verificado entrando com cada uma das 7 contas.
 
-#figure(kind: table, caption: legenda(sep: [. ])[Dashboards][Os perfis principais seguem a #ref(<tab-4-10>); os secundários também têm acesso.])[
+#figure(kind: table, caption: legenda(sep: [. ])[Dashboards][Os perfis principais seguem a #ref(<tab-4-10>)\; os secundários também têm acesso.])[
 
 #align(center)[#table(
     columns: 5,

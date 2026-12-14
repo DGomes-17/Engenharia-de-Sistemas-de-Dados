@@ -283,7 +283,7 @@ Os objetivos O9 e O10 entraram com as decisões D-01a e D-02 da auditoria de 08/
 
 - #strong[valores em euros, margens e custos:] os preços estão normalizados e não há custos;
 - #strong[a loja online da ZAZA:] os dados só têm lojas físicas;
-- #strong[comparações por região ou tipo de loja:] as lojas não têm atributos. O dashboard 7 mostra cada loja, mas não as agrupa;
+- #strong[comparações por região ou tipo de loja:] as lojas não têm região nem tipo; parte delas tem só uma localidade com código anónimo, não integrada (#ref(<tab-9-1>)). O dashboard 7 mostra cada loja, mas não as agrupa;
 - #strong[imagens e meteorologia] (D9 e D10);
 - #strong[análise do texto das reviews] (sentimento ou modelos de linguagem): o texto fica guardado, mas não é analisado;
 - #strong[carga em tempo real e captura de alterações (CDC):] a carga incremental é simulada sobre dados históricos (#ref(<cap-6>)), e a velocidade é emulada;

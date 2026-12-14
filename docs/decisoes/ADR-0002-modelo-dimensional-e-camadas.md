@@ -38,7 +38,7 @@ As camadas existem, só têm outros nomes: `raw` é a nossa camada bruta (guarda
 ## Perguntas prováveis do júri
 
 - **P:** Onde está o data lake? — **R:** Não há lake de objetos: os ficheiros originais ficam numa pasta imutável, verificada por SHA-256, e a `raw` guarda cada incremento extraído. Para este volume (≈ 155 MB de CSV) um lake não acrescentava valor; com mais volume passaríamos a Parquet.
-- **P:** Porque é que a `stg` é UNLOGGED? — **R:** É transitória: cada carga começa por `TRUNCATE` e os dados podem ser regenerados a partir da `raw`; não precisa de durabilidade.
+- **P:** Porque é que a `stg` é UNLOGGED? — **R:** É transitória: cada carga começa por `TRUNCATE` (até à carga seguinte, guarda o último incremento) e os dados poderiam ser regenerados a partir da `raw`, embora esse reprocessamento não esteja implementado (o ETL extrai sempre da origem, e a recarga das reviews de 2026-12-10 voltou ao MongoDB); não precisa de durabilidade.
 - **P:** Que tipo de SCD usaram? — **R:** Tipo 1, porque os atributos de produto e loja são estáticos no dataset; não há mudanças a historizar.
 
 ## Gatilhos de revisão

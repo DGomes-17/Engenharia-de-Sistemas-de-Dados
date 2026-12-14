@@ -152,7 +152,7 @@ As alternativas registadas no ADR-0005 eram três:
 
 - reinserir os talões na origem ao longo do tempo (#emph[replay]) e correr o ETL a cada N segundos: o resultado dependeria do relógio e os testes seriam mais difíceis;
 - Kafka ou Redpanda com Debezium: velocidade real, mas dois a três serviços novos e mais memória;
-- CDC por #emph[trigger] de auditoria na origem (PL04): mais simples, mas continua sem fluxo contínuo e altera a origem, o que o RO3 proíbe.
+- CDC por #emph[trigger] de auditoria na origem (PL04): mais simples, mas continua sem fluxo contínuo; a origem, importada de ficheiros históricos, não tem alterações para capturar, e o #emph[trigger] muda o esquema do sistema de origem.
 
 A carga por data de referência foi escolhida por ser determinística, testável e idempotente.
 
@@ -333,7 +333,7 @@ O ficheiro é lido diretamente pelo ETL e não passa por `visuelle_origem`. Por 
     [Leitura única], [o ficheiro é lido uma vez para memória; o #emph[hash] e a conversão usam os mesmos bytes], [evitar que o ficheiro mude entre a verificação e a leitura],
     [Aterragem datada], [cópia `data/landing/gtrends/vis2_gtrends_data_<AAAAMMDD>_<sha16>.csv`, criada só se esse conteúdo ainda não tiver cópia], [guardar o conteúdo recebido; o original nunca é alterado (I41)],
     [Registo do ficheiro], [`ctl.ficheiro_externo`: uma linha por conteúdo (SHA-256, tamanho, semanas, termos, datas, caminho da cópia, execução)], [rastreabilidade (RC5)],
-    [Valor original preservado], [`raw.gtrends_interesse` guarda o valor como no CSV, incluindo −1], [linhagem e reprocessamento (RC4)],
+    [Valor original preservado], [`raw.gtrends_interesse` guarda o valor como no CSV, incluindo −1], [linhagem (RC4); permitiria reprocessar, o que não está implementado],
     [Ausência ≠ zero], [−1 → `NULL` (Q09); 0 mantém-se como interesse residual], [não confundir falta de dado com interesse nulo],
     [Qualidade das séries], [`qualidade_gt` e Q10 recalculados só quando chegam semanas novas], [descrever as séries com a informação disponível à data],
   )]
@@ -585,6 +585,6 @@ Resultados dos testes:
 - A atomicidade é por fonte e não por etapa (#ref(<sec-6-7>)). Depois de uma falha a meio da etapa, as fontes ficam temporariamente em estados diferentes, até a etapa ser repetida no mesmo modo e à mesma data.
 - A heterogeneidade está nas quatro dimensões descritas no #ref(<cap-5>), e também na forma: há uma fonte semiestruturada, as reviews. O texto livre só é usado através da pesquisa de termos no texto dos produtos; o texto das reviews não é analisado.
 - As reviews ligam-se ao catálogo só por atributo, um pressuposto documentado (ADR-0019). Não há transações entre o MongoDB e o PostgreSQL: a consistência entre os dois assenta na idempotência das duas cargas e na verificação `verificar_fase9`.
-- A camada `raw` guarda uma cópia de cada incremento (1,4 GB, metade do DW). É um custo de armazenamento aceite em troca da linhagem e da possibilidade de reprocessar (I31). Um prazo de conservação fica como proposta (P-03).
+- A camada `raw` guarda uma cópia de cada incremento (1,4 GB, metade do DW). É um custo de armazenamento aceite em troca da linhagem e da possibilidade de reprocessar (I31), que não está implementada: a recarga das reviews de 2026-12-10 voltou ao MongoDB. Um prazo de conservação fica como proposta (P-03).
 - Na origem relacional, o ETL lê em transações só de leitura, mas com o utilizador que criou a base, e não com um papel só de leitura (#ref(<sec-6-1>)).
 - O ficheiro do Google Trends tem uma única versão, por isso a integração de versões sucessivas do ficheiro (novo conteúdo com novo SHA-256) não foi exercitada com dados reais. Os testes cobrem apenas a recusa de um ficheiro alterado.
