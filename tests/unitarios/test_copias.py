@@ -12,6 +12,8 @@ import os
 import subprocess
 
 import pytest
+from pymongo.errors import ServerSelectionTimeoutError
+from sqlalchemy.exc import OperationalError
 
 from src.config import RAIZ_PROJETO, carregar_config
 from src.utils import copias
@@ -226,3 +228,83 @@ def test_imagens_dos_servicos_a_partir_do_docker_compose():
         "mongo_reviews": {"imagem": "mongo:8.0.34", "imagem_id": None},
     }
     assert copias.ler_imagens("", "") == {}
+
+
+# ---------------------------------------------------------------------- limpeza e códigos de saída
+def test_guardar_recusa_lista_vazia_e_nao_apaga_uma_copia_com_o_mesmo_nome(tmp_path, monkeypatch):
+    def nada(*args, **kwargs):
+        raise AssertionError("não devia correr nenhum comando")
+    with pytest.raises(CopiaRecusada, match="nenhuma base"):
+        copias.guardar(tmp_path, alvos=[], executar=nada, raiz=tmp_path / "repo", ambiente={})
+    assert list(tmp_path.iterdir()) == []
+    # duas cópias no mesmo segundo dão o mesmo nome: a segunda é recusada e a primeira fica intacta
+    monkeypatch.setattr(copias, "_agora", lambda: "2026-12-14T10:15:00Z")
+    anterior = tmp_path / "zaza_copia_20261214T101500Z"
+    anterior.mkdir()
+    (anterior / copias.MANIFESTO).write_text("{}", encoding="utf-8")
+    with pytest.raises(CopiaRecusada, match="já existe"):
+        copias.guardar(tmp_path, alvos=[MONGO], executar=nada, raiz=tmp_path / "repo", ambiente={})
+    assert (anterior / copias.MANIFESTO).read_text(encoding="utf-8") == "{}"
+
+
+def _falha_no_restauro(cmd, **kwargs):
+    return subprocess.CompletedProcess(cmd, 1, stdout=b"", stderr=b"restauro: erro simulado")
+
+
+def test_verificar_apaga_a_base_temporaria_postgresql_mesmo_se_o_restauro_falhar(tmp_path, monkeypatch):
+    _copia_falsa(tmp_path)
+    criadas, apagadas = [], []
+    monkeypatch.setattr(copias, "_criar_pg", lambda servidor, nome: criadas.append(nome))
+    monkeypatch.setattr(copias, "_apagar_pg", lambda servidor, nome: apagadas.append(nome))
+    with pytest.raises(CopiaFalhou, match="erro simulado"):
+        copias.verificar(tmp_path, cfg=carregar_config(env=ENV), executar=_falha_no_restauro)
+    assert len(criadas) == 1 and apagadas == criadas
+    assert criadas[0].startswith("visuelle_dw_teste_copias_")
+
+
+def test_verificar_apaga_a_base_temporaria_mongodb_mesmo_se_o_restauro_falhar(tmp_path, monkeypatch):
+    (tmp_path / MONGO.ficheiro).write_bytes(b"arquivo sintetico")
+    entrada = {"motor": MONGO.motor, "servico": MONGO.servico, "base": MONGO.base, "ficheiro": MONGO.ficheiro,
+               **copias.descrever_ficheiro(tmp_path / MONGO.ficheiro),
+               "impressao": {"reviews": {"documentos": 1, "md5": "a"}}}
+    copias.escrever_manifesto(tmp_path, {"formato": copias.FORMATO, "copias": [entrada]})
+    apagadas = []
+
+    class ClienteFalso:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *excecao):
+            return False
+
+        def drop_database(self, nome):
+            apagadas.append(nome)
+
+        def __getitem__(self, nome):
+            raise AssertionError("não devia ler a base depois de um restauro falhado")
+
+    monkeypatch.setattr(copias, "_cliente_mongo", ClienteFalso)
+    with pytest.raises(CopiaFalhou, match="erro simulado"):
+        copias.verificar(tmp_path, executar=_falha_no_restauro)
+    assert len(apagadas) == 1 and apagadas[0].startswith("reviews_teste_copias_")
+
+
+@pytest.mark.parametrize("erro", [OperationalError("SELECT 1", {}, Exception("ligação recusada")),
+                                  ServerSelectionTimeoutError("localhost:27018: ligação recusada"),
+                                  FileNotFoundError(2, "docker não encontrado")],
+                         ids=["postgresql", "mongodb", "docker"])
+def test_main_sai_com_2_se_uma_base_ou_o_docker_falharem(tmp_path, monkeypatch, capsys, erro):
+    # O código 1 quer dizer «o restauro difere do manifesto»: uma ligação falhada não pode sair com ele.
+    def falhar(*args, **kwargs):
+        raise erro
+    monkeypatch.setattr(copias, "verificar", falhar)
+    assert copias.main(["verificar", "--origem", str(tmp_path)]) == 2
+    assert "ERRO" in capsys.readouterr().err
+
+
+def test_main_sai_com_0_se_tudo_conferir_e_com_1_se_houver_diferencas(tmp_path, monkeypatch):
+    resultado = {"base": "visuelle_dw", "servico": "postgres_dw", "temporaria": "x", "segundos": 0, "objetos": 1}
+    monkeypatch.setattr(copias, "verificar", lambda *args, **kwargs: [{**resultado, "diferencas": []}])
+    assert copias.main(["verificar", "--origem", str(tmp_path)]) == 0
+    monkeypatch.setattr(copias, "verificar", lambda *args, **kwargs: [{**resultado, "diferencas": ["dw.t: ..."]}])
+    assert copias.main(["verificar", "--origem", str(tmp_path)]) == 1

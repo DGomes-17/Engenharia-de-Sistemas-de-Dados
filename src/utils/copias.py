@@ -26,7 +26,8 @@ pg_dump (--snapshot): compara-se o restauro com a base tal como estava no moment
 original, que num desastre já não existe. O mongodump não tem esse instantâneo num servidor isolado; serve porque
 a base das reviews só muda quando se reimportam os ficheiros originais.
 
-Códigos de saída: 0 tudo certo; 1 o restauro difere do manifesto; 2 pedido recusado ou comando falhado.
+Códigos de saída: 0 tudo certo; 1 o restauro difere do manifesto; 2 pedido recusado, comando falhado ou base
+inacessível.
 """
 from __future__ import annotations
 
@@ -45,7 +46,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable, Mapping
 
+from pymongo.errors import PyMongoError
 from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 
 from src.config import RAIZ_PROJETO, BaseDados, Config, ConfigError, carregar_config
 from src.utils.bd import criar_engine
@@ -421,6 +424,8 @@ def guardar(destino, alvos: list[Alvo] | None = None, *, cfg: Config | None = No
     if alvos is None:
         cfg = cfg or carregar_config()
         alvos = alvos_por_omissao(cfg, _base_metabase(cfg), _cfg_reviews().base)
+    if not alvos:
+        raise CopiaRecusada("Não há nenhuma base a copiar.")
     for alvo in alvos:
         if alvo.base in INSTANTANEOS:
             raise CopiaRecusada(f"'{alvo.base}' é um instantâneo no servidor do DW, não uma base a copiar.")
@@ -428,7 +433,10 @@ def guardar(destino, alvos: list[Alvo] | None = None, *, cfg: Config | None = No
             raise CopiaRecusada(f"Serviço ou motor desconhecido: {alvo.servico} / {alvo.motor}.")
     criada_em = _agora()
     pasta = pasta_destino / f"{PREFIXO_PASTA}{criada_em.replace('-', '').replace(':', '')}"
-    pasta.mkdir(parents=True, exist_ok=False)
+    try:
+        pasta.mkdir(parents=True, exist_ok=False)
+    except FileExistsError:
+        raise CopiaRecusada(f"{pasta} já existe (outra cópia no mesmo segundo): repita daqui a um segundo.") from None
     try:
         compose = comando_compose(raiz)
         imagens = imagens_dos_servicos(compose, executar)
@@ -553,6 +561,10 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     except (CopiaRecusada, CopiaFalhou, ConfigError) as erro:
         print(f"ERRO: {erro}", file=sys.stderr)
+        return 2
+    except (SQLAlchemyError, PyMongoError, OSError) as erro:
+        # Sem isto, uma base ou o Docker inacessíveis sairiam com 1, que quer dizer «o restauro difere do manifesto».
+        print(f"ERRO: {type(erro).__name__}: {erro}\nA stack está a correr (docker compose ps)?", file=sys.stderr)
         return 2
 
 
