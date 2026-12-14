@@ -46,3 +46,9 @@ def test_recusa_o_env_e_as_variantes(caminho):
 
 def test_aceita_o_env_example_e_nomes_parecidos():
     assert problemas([(".env.example", 3_000), ("docs/env.md", 100), ("src/ambiente.env.py", 100)]) == []
+
+
+def test_testes_quando_muda_o_manifesto_dos_scripts_sql():
+    # o teste do manifesto (ETL-09) tem de correr mesmo num commit que só mude o manifesto
+    assert precisa_de_testes(["database/dw/manifesto_sha256.csv"])
+    assert not precisa_de_testes(["database/dw/README.md"])

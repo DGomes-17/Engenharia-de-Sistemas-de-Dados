@@ -7,8 +7,8 @@
 3. Recusa o `.env` e as suas variantes (`.env.*`, exceto `.env.example`), em qualquer pasta: têm palavras-passe
    (CLAUDE.md §5; achado TST-02).
 4. Corre os testes unitários (`pytest -m unitario`) quando o commit tem código, SQL, dependências ou configuração
-   (dos testes, da CI, do Docker e o `.env.example`) ou o modelo do relatório (`template.typ`, `cover.typ`, fontes),
-   que os testes também leem.
+   (dos testes, da CI, do Docker e o `.env.example`), o manifesto dos scripts SQL (ETL-09) ou o modelo do relatório
+   (`template.typ`, `cover.typ`, fontes), que os testes também leem.
 
 O hook só corre nos clones onde foi ativado e pode ser contornado com --no-verify: a barreira comum é a CI.
 
@@ -27,6 +27,7 @@ DADOS_PERMITIDOS = ("data/*README.md", "data/*/README.md", "data/sources/manifes
 PASTAS_DE_DADOS = ("data/", "visuelle2/", "amazon_reviews_2023/")
 EXTENSOES_COM_TESTES = (".py", ".sql", ".ini", ".toml", ".lock", ".txt", ".yml", ".yaml", ".ttf")
 NOMES_COM_TESTES = {"pre-commit", ".env.example", "template.typ", "cover.typ"}
+CAMINHOS_COM_TESTES = {"database/dw/manifesto_sha256.csv"}
 
 
 def problemas(ficheiros: list[tuple[str, int]]) -> list[str]:
@@ -50,7 +51,8 @@ def e_ficheiro_de_segredos(caminho: str) -> bool:
 
 
 def precisa_de_testes(caminhos: list[str]) -> bool:
-    return any(c.endswith(EXTENSOES_COM_TESTES) or PurePosixPath(c).name in NOMES_COM_TESTES for c in caminhos)
+    return any(c.endswith(EXTENSOES_COM_TESTES) or PurePosixPath(c).name in NOMES_COM_TESTES
+               or PurePosixPath(c).as_posix() in CAMINHOS_COM_TESTES for c in caminhos)
 
 
 def _git(*args: str) -> str:
