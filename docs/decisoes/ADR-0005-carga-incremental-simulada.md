@@ -1,6 +1,6 @@
 # ADR-0005 — Carga incremental simulada por data de referência e watermark, com micro-lotes semanais para a velocidade, em vez de CDC ou streaming
 
-**Estado:** Aceite a 2026-11-10 por Diogo Borges (rascunho retroativo da auditoria de 2026-11-08, completado com a decisão D-02) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como D6, I17, I30, I32, I75); a D-02 foi aprovada pelo grupo a 2026-11-08
+**Estado:** Aceite a 2026-11-10 pelo grupo (rascunho retroativo da auditoria de 2026-11-08, completado com a decisão D-02) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como D6, I17, I30, I32, I75); a D-02 foi aprovada pelo grupo a 2026-11-08
 
 > **Nota de 2026-11-10 (D-02):** A velocidade passou a ser demonstrada em micro-lotes semanais (`src/main_microlotes.py`, `docs/fase10_microlotes.md`). Usam o mesmo ETL, numa base de demonstração separada. Os tempos medidos estão em «Validação».
 

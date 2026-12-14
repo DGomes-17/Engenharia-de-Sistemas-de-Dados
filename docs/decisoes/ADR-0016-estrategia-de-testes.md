@@ -1,6 +1,6 @@
 # ADR-0016 — Estratégia de testes: pirâmide com testes unitários, CI e hook de pré-commit, sobre os testes de aceitação por fase
 
-**Estado:** Aceite a 2026-11-10 por Diogo Borges (rascunho retroativo da auditoria de 2026-11-08, completado com a decisão D-08: a opção B passa a decisão) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como D4, I38); a D-08 foi aprovada pelo grupo a 2026-11-08
+**Estado:** Aceite a 2026-11-10 pelo grupo (rascunho retroativo da auditoria de 2026-11-08, completado com a decisão D-08: a opção B passa a decisão) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como D4, I38); a D-08 foi aprovada pelo grupo a 2026-11-08
 
 > **Nota de 2026-11-10 (D-08):** Os testes de aceitação por fase, a estratégia inicial, ficam. Por baixo entram uma bateria unitária com dados sintéticos, uma CI no GitHub e um *hook* de pré-commit.
 
@@ -80,7 +80,7 @@ Os testes têm três níveis. Na base, cerca de duzentos testes unitários verif
 
 ## Gatilhos de revisão
 
-- Mais pessoas a trabalhar em paralelo.
+- Trabalho em paralelo em mais ramos ao mesmo tempo.
 - A CI sem minutos.
 - A medição da cobertura.
 - Uma regra de cálculo nova sem teste unitário.

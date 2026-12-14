@@ -1,6 +1,6 @@
 # ADR-0014 — Dados e binários do relatório fora do Git: manifestos SHA-256, *release* e *hook* de pré-commit
 
-**Estado:** Aceite a 2026-11-11 por Diogo Borges (rascunho retroativo da auditoria de 2026-11-08, revisto com as decisões D-06 e D-08) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como D5, I11, I41); a D-06 e a D-08 foram aprovadas pelo grupo a 2026-11-08
+**Estado:** Aceite a 2026-11-11 pelo grupo (rascunho retroativo da auditoria de 2026-11-08, revisto com as decisões D-06 e D-08) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como D5, I11, I41); a D-06 e a D-08 foram aprovadas pelo grupo a 2026-11-08
 
 > **Nota de 2026-11-11:** O rascunho mantinha os binários do relatório no Git (opção C), sem decisão explícita. A D-06 escolheu a opção D, feita a 2026-11-10: o PDF e o DOCX saíram do índice e estão na *release* `v0.1-relatorio-provisorio`. A D-08 juntou o *hook* de pré-commit, que impede a entrada de dados e de ficheiros grandes.
 

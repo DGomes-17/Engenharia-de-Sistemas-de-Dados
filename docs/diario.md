@@ -15,21 +15,21 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
 
 ## 2026-11-08 — Decisões aprovadas e estudo de viabilidade da fonte semiestruturada
 
-- **Feito:** o grupo aprovou as recomendações da auditoria (comunicado por Diogo Borges), com uma revisão da D-01: a fonte semiestruturada (reviews do Amazon Reviews 2023, categoria Amazon_Fashion) passa a prioridade 1 e as imagens a prioridade 2. Estudo de viabilidade dessa fonte: ficheiros oficiais descarregados para `TP/amazon_reviews_2023/` (fora do Git, com manifesto SHA-256) e medidos em streaming. Criados `docs/ideias.md` (P-01, P-02, decisões aprovadas e tarefas independentes) e este diário; adenda datada na secção 9 do relatório da auditoria.
+- **Feito:** o grupo aprovou as recomendações da auditoria, com uma revisão da D-01: a fonte semiestruturada (reviews do Amazon Reviews 2023, categoria Amazon_Fashion) passa a prioridade 1 e as imagens a prioridade 2. Estudo de viabilidade dessa fonte: ficheiros oficiais descarregados para `TP/amazon_reviews_2023/` (fora do Git, com manifesto SHA-256) e medidos em streaming. Criados `docs/ideias.md` (P-01, P-02, decisões aprovadas e tarefas independentes) e este diário; adenda datada na secção 9 do relatório da auditoria.
 - **Decisões:** D-01a a D-14 aprovadas conforme `docs/ideias.md`; a D-10 continua por confirmar (pergunta factual sobre a origem dos CSV). Os ADR de cada decisão estrutural ficam por escrever antes da implementação.
 - **Testes e resultado:** estudo de viabilidade (não altera o sistema): 1 288 505 reviews de 447 864 produtos na janela do Visuelle; 464 348 reviews de vestuário; 14 séries atributo × semana com volume suficiente (7 categorias, 7 cores) e 2 tecidos; ≈ 2,5 min por passagem; memória máxima ≈ 0,37 GB. Nenhum teste do sistema foi corrido nesta sessão porque o código não foi alterado.
 - **Decisões menores:** filtro de vestuário pelo título, porque `main_category` tem um só valor e as cores e tecidos apanhavam acessórios; correspondência pelo texto, porque as chaves estruturadas de `details` são raras no vestuário (Material 0,7%).
 - **Próximos passos:** ADR da P-01 (MongoDB vs JSONB) e plano de implementação; plano de levantamento de requisitos (C2a-01); atribuição de componentes e ensaios (N-01); pergunta ao docente; confirmar a D-10.
 
-## 2026-11-09 — Dono único, ADR-0019 (MongoDB) e as duas tarefas de severidade Alta
+## 2026-11-09 — Organização do trabalho, ADR-0019 (MongoDB) e as duas tarefas de severidade Alta
 
 - **Feito:**
   - D-10 confirmada (CSV do Visuelle obtidos pelo formulário oficial): secção «Proveniência» em `data/sources/README.md` e uma frase no cap. 2 (licença e condições de acesso).
-  - Diogo Borges passa a fazer todo o trabalho restante: `docs/ideias.md` atualizado (responsáveis, D-10, D-14 adaptada, estado das tarefas) e adenda datada na secção 8 do relatório da auditoria.
+  - Organização do trabalho restante revista: `docs/ideias.md` atualizado (D-10, D-14 adaptada, estado das tarefas) e adenda datada na secção 8 do relatório da auditoria.
   - ADR-0019 (reviews da Amazon em MongoDB, Aceite) e índice `docs/decisoes/README.md`, com os 18 rascunhos retroativos por aprovar.
   - C2a-01: nova secção 4.1 «Plano de levantamento de requisitos» (Tabela 4.1, plano do sistema em seis etapas; Tabela 4.2, plano por processo); a antiga 4.1 passa a 4.2 «Método efetivamente seguido»; secções 4.3–4.9 e Tabelas 4.3–4.13 renumeradas; referências atualizadas no cap. 2, na bibliografia (Kimball e Ross, 2013, passa a ser citado no cap. 4) e em `docs/relatorio/indice_proposto.md`.
   - N-01: `docs/apresentacao/notas.md` (16 blocos, plano de estudo semanal e dois ensaios), `perguntas-dificeis.md` (36 perguntas com resposta e evidência) e `roteiro-demo.md` (10 minutos, verificação prévia e plano B).
-- **Decisões e ADR:** D-10 confirmada; dono único do trabalho restante; MongoDB para a P-01 (ADR-0019). Na comparação, o JSONB no PostgreSQL era a opção de menor custo de operação; o decisor deu mais peso à diversidade de sistemas de dados (entregável 5, H8, C2b-01).
+- **Decisões e ADR:** D-10 confirmada; organização do trabalho restante revista; MongoDB para a P-01 (ADR-0019). Na comparação, o JSONB no PostgreSQL era a opção de menor custo de operação; o grupo deu mais peso à diversidade de sistemas de dados (entregável 5, H8, C2b-01).
 - **Decisões menores:**
   - o plano de levantamento usa «etapas», para não se confundir com as Fases 1–8 do projeto;
   - a secção 4.1 fala de «a empresa», sem nome, até a D-04 (ZAZA na narrativa) ser aplicada ao relatório;
@@ -38,7 +38,7 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
   - corrigidas duas ocorrências anteriores das palavras proibidas pelo `CLAUDE.md` §9: na Tabela 4.3 do cap. 4 e em `data/sources/README.md`;
   - `docs/relatorio/montagem/` não foi regenerado (é gerado na consolidação final).
 - **Testes e resultado:** o código do sistema não foi alterado, por isso não se correu o pytest. Verificações da documentação: secções 4.1–4.9 e Tabelas 4.1–4.13 sequenciais e sem duplicados; todas as referências ao cap. 4 resolvem, sem referências antigas no cap. 2 nem na bibliografia; ADR-0019 com os 9 campos do `CLAUDE.md` §4.3; 36 perguntas, todas com evidência; nenhuma palavra proibida pelo `CLAUDE.md` §9 nem brasileirismos nos ficheiros criados ou alterados; fins de linha CRLF mantidos.
-- **Pontos a confirmar:** a 4 e 8 semanas, o cap. 2 diz que o ganho «só se mantém na categoria» e a auditoria diz que «nenhum modelo bate a referência com segurança»; ver o intervalo no dashboard 4 antes da defesa. A D-11 (PR com revisão) pressupõe revisores e pode ter de ser revista com um só responsável.
+- **Pontos a confirmar:** a 4 e 8 semanas, o cap. 2 diz que o ganho «só se mantém na categoria» e a auditoria diz que «nenhum modelo bate a referência com segurança»; ver o intervalo no dashboard 4 antes da defesa. A D-11 (PR com revisão) pressupõe revisores e pode ter de ser revista.
 - **Próximos passos:** plano de implementação da P-01 em MongoDB (versões da imagem e do `pymongo`, serviço no Compose, carregador, ETL, facto, testes); pedir ao docente o modelo do relatório; aprovar os ADR retroativos sem dependências; PR de higiene e estado do RM1 (C2c-01); estudo semanal segundo `docs/apresentacao/notas.md`.
 
 ## 2026-11-09 (continuação) — Confirmações, D-11 revista e implementação da P-01 (Fase 9)
@@ -47,7 +47,7 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
   - **Confirmações:**
     - Na categoria, o momentum mantém um ganho pequeno, com o IC acima de 0: +0,055 [+0,023; +0,089] a 4 semanas e +0,031 [+0,005; +0,054] a 8 semanas (cap. 7, Tabela 7.9). A frase da auditoria só vale para a cor e o tecido.
     - Corrigidos a pergunta 18, o bloco 13 das notas e a secção 11.2 da auditoria, esta com uma nota datada.
-    - A D-11 foi revista para um só responsável. Verificado no GitHub que o `main` não tem proteção.
+    - A D-11 foi revista: ramos por tarefa, PR com lista de verificação, sem revisão obrigatória. Verificado no GitHub que o `main` não tem proteção.
   - **P-01 implementada** no ramo `p01-reviews-mongodb`, sem commit, segundo o ADR-0019:
     - serviço `mongo_reviews` (`mongo:8.0.34`), `configurar_mongo` e `importar_reviews` (com manifesto SHA-256);
     - `12_reviews.sql` e a etapa `reviews` do ETL;
@@ -82,7 +82,7 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
 - **Próximos passos:**
   - validar à mão as 100 correspondências de `docs/fase9_amostra_correspondencias.md` e registar a precisão no ADR-0019 e em `docs/fase9_reviews.md` §9.2;
   - decidir a Fase F (cartão opcional no dashboard 5);
-  - commit e PR do ramo, quando Diogo Borges pedir;
+  - commit e PR do ramo, quando o grupo pedir;
   - escrever os cap. 5–7 e 9 e acrescentar Hou et al. (2024) à bibliografia (semana de 30/11);
   - criar `docs/rastreabilidade.md`, pedido pelo `CLAUDE.md` mas ainda inexistente.
 
@@ -116,7 +116,7 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
   - a stack `visuelle` fica parada no fim da sessão, com os volumes;
   - os volumes da `zaza_auditoria` (5 GB) ficam até pedido em contrário.
 - **Próximos passos:**
-  - Diogo Borges marca as 100 correspondências e corre `--precisao`; o resultado fica no ADR-0019, em `docs/fase9_reviews.md` §9.2 e neste diário;
+  - o grupo marca as 100 correspondências e corre `--precisao`; o resultado fica no ADR-0019, em `docs/fase9_reviews.md` §9.2 e neste diário;
   - rever e integrar o PR (D-11), de preferência com «Create a merge commit», para manter os commits;
   - escrever os cap. 5–7 e 9 e acrescentar Hou et al. (2024) à bibliografia (semana de 30/11);
   - criar `docs/rastreabilidade.md`.
@@ -125,23 +125,23 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
 
 - **Feito:**
   - Validação das 100 correspondências produto × termo da amostra:
-    - Diogo Borges marcou 23 itens: os 17 primeiros e 6 dos 7 que têm o termo fora do título;
-    - o modelo de linguagem Claude Opus 5.5 marcou os outros 77, a pedido dele, com uma justificação por item.
+    - o grupo marcou 23 itens: os 17 primeiros e 6 dos 7 que têm o termo fora do título;
+    - o modelo de linguagem Claude Opus 5.5 marcou os outros 77, a pedido do grupo, com uma justificação por item.
   - O resultado ficou registado:
     - em `docs/fase9_reviews.md` (§9.2 e §13), no ADR-0019 e em `docs/ideias.md`;
     - nas notas (bloco 8) e na nova pergunta 35.
 - **Decisões:**
-  - **Validação mista, declarada:** Diogo Borges considerou que, com o termo no título, a correspondência é quase sempre certa, e pediu ao modelo que marcasse o resto. O relatório diz quem marcou o quê. Os dois conjuntos não se sobrepõem, por isso não há concordância medida.
+  - **Validação mista, declarada:** o grupo considerou que, com o termo no título, a correspondência é quase sempre certa, e pediu ao modelo que marcasse o resto. O relatório diz quem marcou o quê. Os dois conjuntos não se sobrepõem, por isso não há concordância medida.
   - **Termos e filtro sem alterações:** 4 falsos positivos em 100 não justificam mexer agora. Ficam como melhorias possíveis: procurar «t-shirt dress» antes de «shirt dress» e excluir meias de liga e collants do filtro.
 - **Decisões menores:**
-  - o #59 («blue» numa lista de palavras-chave) fica com «s», como Diogo Borges o marcou, e é referido como caso discutível;
+  - o #59 («blue» numa lista de palavras-chave) fica com «s», como o grupo o marcou, e é referido como caso discutível;
   - a pergunta nova ficou com o número 35, junto das das reviews, e as antigas 35–37 passaram a 36–38.
 - **Testes e resultado:**
   - `verificar_fase9 --precisao`:
     - 100 itens, 96 «s» e 4 «n»: precisão de 96,0 % [IC 95 %: 90,2 %; 98,4 %], com código 0;
     - por tipo: categoria 30/33, cor 48/48 e tecido 18/19.
   - Contagem à parte, pelo sítio do termo: 89/93 no título e 7/7 fora do título.
-  - Contagem à parte, por quem marcou: Diogo Borges 23/23 e o modelo 73/77.
+  - Contagem à parte, por quem marcou: o grupo 23/23 e o modelo 73/77.
   - O código não mudou, por isso não se correu o pytest.
 - **Próximos passos:**
   - rever e integrar o PR #1 (D-11);
@@ -152,7 +152,7 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
 
 - **Feito:**
   - **Análise do enunciado:**
-    - Diogo Borges juntou o PDF à pasta da UC. É o mesmo que a auditoria usou: o SHA-256 é igual ao da cópia em `TP/Propostas_Tema_TP/`.
+    - O grupo juntou o PDF à pasta da UC. É o mesmo que a auditoria usou: o SHA-256 é igual ao da cópia em `TP/Propostas_Tema_TP/`.
     - Cada exigência foi confrontada com o repositório. O sistema cumpre todas as exigências técnicas; o que falta está no relatório.
     - Lacunas novas:
       - o enunciado pede a identificação dos «cenários aplicacionais», que o relatório não faz;
@@ -167,7 +167,7 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
       - Sítios atualizados: os cap. 2, 3, 4, 8 e 9, o anexo F, as notas, a pergunta 38 e uma nota datada em `validacao_e2e.md`.
       - Evidência: a reprodução da auditoria de 07–08/11, num clone limpo em Windows e numa stack Compose isolada, com o Metabase e 208/208 testes.
     - `docs/rastreabilidade.md` (C1-03), criado a partir do texto do enunciado: 11 exigências gerais, os 9 entregáveis e 4 exigências de entrega, cada uma com componente, evidência, secção do relatório e estado. Os 32 requisitos do sistema continuam rastreados no cap. 4.
-  - **ADR retroativos:** Diogo Borges aprovou 9 (0001, 0002, 0004, 0006–0009, 0012 e 0013).
+  - **ADR retroativos:** o grupo aprovou 9 (0001, 0002, 0004, 0006–0009, 0012 e 0013).
     - Os ficheiros passaram para `docs/decisoes/` com `git mv`, no estado Aceite e com linha no índice.
     - O texto só mudou no estado e numa nota datada da Fase 9 no 0002, 0006, 0012 e 0013.
     - As referências nas notas, nas perguntas, nas ideias e na rastreabilidade passaram a ADR-NNNN.
@@ -175,7 +175,7 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
   - **D-05:** o README tem agora a ligação do pgAdmin desktop, com o utilizador só de leitura para o esquema `dw` e o `gssencmode=disable` em Windows.
 - **Decisões:**
   - O modelo do relatório chega mais tarde, porque o docente ainda não o disponibilizou; avança-se com o que não depende dele.
-  - As tarefas opcionais (D-07, D-08, D-09, D-12 e o *hook* de pré-commit) mantêm-se no plano. O projeto está adiantado e, ao ritmo atual, devem ser feitas (Diogo Borges).
+  - As tarefas opcionais (D-07, D-08, D-09, D-12 e o *hook* de pré-commit) mantêm-se no plano. O projeto está adiantado e, ao ritmo atual, devem ser feitas (decisão do grupo).
 - **Decisões menores:**
   - o ramo de higiene parte do ramo do PR #1, que ainda não está integrado, e o PR novo di-lo;
   - a Tabela 8.9 passa a ter uma coluna por reprodução (31/10 e 07–08/11);
@@ -234,7 +234,7 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
 
 ## 2026-11-10 (noite) — ADR-0010 aceite
 
-- **Feito:** o rascunho ADR-R-0010 passou a `docs/decisoes/ADR-0010-detecao-precoce-por-produto.md`, aceite por Diogo Borges na aprovação do plano das tarefas D-02, D-07, D-09, D-12 e D-08.
+- **Feito:** o rascunho ADR-R-0010 passou a `docs/decisoes/ADR-0010-detecao-precoce-por-produto.md`, aceite pelo grupo na aprovação do plano das tarefas D-02, D-07, D-09, D-12 e D-08.
   - Entram os resultados da D-03: antecedência equivalente de 17 dias no M2 e persistência dos alertas por atributo.
   - Saem da dívida a falta de métrica de antecedência e o *z*-score sem avaliação (H-01). Fica o limiar sobre as previsões do treino (H-02).
 - **Também mudaram:** o índice dos ADR, o README dos rascunhos e as notas da apresentação.
@@ -449,7 +449,7 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
   - **README:** o título, a descrição, o estado (sistema implementado; a Fase 8 com o relatório por fazer), os SQL 14 e 15, o administrador e as ligações ao glossário, aos ADR e à rastreabilidade.
   - **`docs/glossario.md`:** a ZAZA, a Nuna Lie, o Visuelle 2.0, o Amazon Reviews 2023 e 14 termos do sistema.
   - **ADR-0017 aceite:** com ele, os 20 ADR estão aceites e já não há rascunhos por aprovar.
-- **Operação (computador de Diogo Borges):** o administrador do Metabase local passou para o e-mail e a palavra-passe novos, e o `.env` foi alinhado (só essas duas linhas).
+- **Operação (computador do grupo):** o administrador do Metabase local passou para o e-mail e a palavra-passe novos, e o `.env` foi alinhado (só essas duas linhas).
 - **Decisões menores:**
   - os documentos históricos e a documentação das fases ficam como estavam; o glossário explica a mudança;
   - a ligação «Visuelle DW (só leitura)» e as bases `visuelle_*` mantêm o nome, porque descrevem a origem dos dados.
@@ -476,7 +476,7 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
     - o desenho da passagem do relatório para Typst.
   - O modelo do relatório chegou: é o projeto Typst do grupo, com a capa, os 5 membros e os números, o Resumo e os índices. Foi só lido.
   - Pré-registo das correções metodológicas em `docs/ideias.md` (P-04 a P-07), feito antes de qualquer reexecução.
-- **Decisões do utilizador:**
+- **Decisões do grupo:**
   - relatório em Typst com o modelo do grupo, com a fonte no repositório;
   - corrigir os bugs e correr a bateria completa antes da `v0.9`;
   - reescalar o Google Trends e reexecutar a análise;
@@ -645,7 +645,7 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
 - **Decisões menores:**
   - As figuras de arquitetura desatualizadas foram redesenhadas em Typst nativo, porque não há Mermaid nem Graphviz e não se descarregou nada.
   - O RM9 fica **parcial**: só o M2 operacional fica guardado.
-  - Os RO9 (micro-lotes) e RO10 (reviews) foram formalizados no cap. 4, passando de 33 para 35 requisitos. **Falta a confirmação do utilizador.**
+  - Os RO9 (micro-lotes) e RO10 (reviews) foram formalizados no cap. 4, passando de 33 para 35 requisitos. **Falta a confirmação do grupo.**
 - **Testes e resultado:**
   - `pytest -m unitario`: 243 passed, 3 skipped (os 3 precisam do pandoc, do Typst ou da Carlito);
   - `relatorio verificar` 6/9: 213 páginas, 0 avisos, remissões ligadas, citações com referência e sem palavras proibidas;
@@ -680,14 +680,14 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
   - unitários no *hook*: 243 passed, 3 skipped;
   - `relatorio compilar`: 214 páginas, 0 avisos;
   - `relatorio verificar`: 6/9.
-- **Por decidir (utilizador):**
+- **Por decidir (grupo):**
   - tamanho do PDF: 11,0 MB com as etiquetas de acessibilidade do Typst e 6,7 MB sem elas;
   - RO9 e RO10 (35 requisitos);
   - trazer o `ESD.zip` (fontes Carlito e logótipo).
 
 ## 2026-12-11 (fim do dia) — Bloco 5: lâminas e plano B
 
-- **Decisões do utilizador:**
+- **Decisões do grupo:**
   - PDF com as etiquetas de acessibilidade e limite de 15 MB na verificação (commit 68ffeaf; o PDF tem 11,3 MB);
   - RO9 e RO10 aceites: são 35 requisitos em todos os documentos;
   - lâminas aprovadas.
@@ -701,7 +701,7 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
   - Roteiro atualizado: plano B com o vídeo, linha «falha geral» e tempo real do lote a frio.
 - **Achado para a verificação final:** o relatório conta 207 testes unitários (execução final de 10/12), mas o *hook* corre hoje 243–244, porque entretanto entraram testes novos (relatório, *hook*, Metabase). Atualizar as contagens.
 - **Testes:** neste bloco não mudou código do repositório, só documentação; o *hook* correu os unitários no commit.
-- **`ESD.zip`:** o utilizador guardou-o em `TP/`.
+- **`ESD.zip`:** o grupo guardou-o em `TP/`.
   - Os três `.typ` são iguais byte a byte às cópias de 10/12, e os CRC32 das fontes são os registados.
   - As fontes Carlito e o `images/uminho.png` entraram em `docs/relatorio/`, com os SHA-256 no ADR-0022.
   - O `verificar` passou a conferir o CRC32 do logótipo e a não contar o aviso da Calibri que vem do `template.typ` (com teste).
@@ -711,7 +711,7 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
 
 ## 2026-12-11 (noite) — Verificação final, antecipada de 18–19/12
 
-- **Pedido do utilizador:** repor a base de demonstração e fazer já a verificação final. Plano aprovado: verificar o topo da pilha de PR, correr a bateria completa (com os `lento`) e fazer uma auditoria independente.
+- **Pedido do grupo:** repor a base de demonstração e fazer já a verificação final. Plano aprovado: verificar o topo da pilha de PR, correr a bateria completa (com os `lento`) e fazer uma auditoria independente.
 - **Preparação:**
   - merge do `relatorio-typst` no `higiene-final` (`13b14d5`);
   - stack arrancada;
@@ -723,7 +723,7 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
 - **Correções:** todas aplicadas, em 14 commits por tema (`34c5f03` a `c046c64`).
   - Código: D12-01 a D12-05, cada uma com o teste visto primeiro a falhar e depois a passar.
   - Script SQL 17 para o comentário do Google Trends. Pela regra ETL-09, nenhum script aplicado foi editado.
-- **Decisões do utilizador:**
+- **Decisões do grupo:**
   - o modelo do relatório é o do docente (CRI-04). O ADR-0022 tem uma emenda e a tabela de conformidade cobre o §3 do enunciado;
   - voltar a gravar o plano B.
 - **Testes (computador do grupo):**

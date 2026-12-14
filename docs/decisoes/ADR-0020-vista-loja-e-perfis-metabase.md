@@ -1,6 +1,6 @@
 # ADR-0020 — Vista agregada loja × semana e acesso por perfil no Metabase (coleções por dashboard)
 
-**Estado:** Aceite a 2026-11-10 por Diogo Borges (decisão D-12 da auditoria, aprovada pelo grupo a 2026-11-08; implementação aprovada no plano de 2026-11-10) · **Decisores:** Diogo Borges
+**Estado:** Aceite a 2026-11-10 pelo grupo (decisão D-12 da auditoria, aprovada pelo grupo a 2026-11-08; implementação aprovada no plano de 2026-11-10) · **Decisores:** o grupo
 
 > **Emenda de 2026-12-11 (verificação final; D11-04, D11-08):** as remissões para o relatório seguem a numeração do PDF final: os perfis estão na Tabela 4.5 e a matriz de acesso perfil × RSD na Tabela 4.12 (onde este ADR dizia «Tabela 4.10»), o estado dos requisitos na Tabela 4.15 e a ligação RSD–testes na Tabela 4.16. A dívida da figura do dashboard 7 foi paga (Figura 7.11 do PDF, ficheiro `fig7_9_dashboard7_loja.jpg`, 11/12/2026). Os «28 requisitos implementados em 33» eram o estado de 10/11; desde 11/12 são 30 implementados em 35 (Tabela 4.15).
 

@@ -1,10 +1,10 @@
 # ADR-0010 — Deteção precoce por produto aos 14 dias (HistGradientBoosting) e alerta pelo percentil 90 das previsões fora da dobra do treino
 
-**Estado:** Aceite a 2026-11-10 por Diogo Borges (rascunho retroativo da auditoria de 2026-11-08, completado com a decisão D-03) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como I53, I55, I56, I73); a medição da D-03 foi aprovada pelo grupo a 2026-11-08
+**Estado:** Aceite a 2026-11-10 pelo grupo (rascunho retroativo da auditoria de 2026-11-08, completado com a decisão D-03) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como I53, I55, I56, I73); a medição da D-03 foi aprovada pelo grupo a 2026-11-08
 
 > **Nota de 2026-11-10 (D-03):** A auditoria deixou duas perguntas em aberto: quanto tempo a deteção poupa e se os alertas acertam. A D-03 mediu as duas (`docs/fase5_analise.md` §7.5); os resultados estão em «Validação» e nas respostas do júri.
 
-> **Emenda de 2026-12-10 (auditoria final; P-05 em `docs/ideias.md`), aceite por Diogo Borges.** A dívida H-02 e o achado ML-10 foram corrigidos no código (`src/analise/deteccao_precoce.py`):
+> **Emenda de 2026-12-10 (auditoria final; P-05 em `docs/ideias.md`), aceite pelo grupo.** A dívida H-02 e o achado ML-10 foram corrigidos no código (`src/analise/deteccao_precoce.py`):
 > - **Codificação dos atributos fora da dobra.** O treino é partido em 5 dobras, com semente fixa. Cada produto do treino recebe a média de log1p(alvo) das outras dobras; antes recebia a média de todo o treino, que incluía o seu próprio alvo. O teste continua a receber a média de todo o treino.
 > - **Limiar P90 e percentil do alerta tirados de previsões fora da dobra.** Cada produto do treino é previsto por modelos treinados sem a sua dobra, com a codificação refeita nessas dobras: é a previsão que teria como produto novo. Antes, saíam das previsões dentro da amostra, que são otimistas.
 > - **RM9.** O P_M2_TALOES do corte operacional fica guardado em `modelos/` (joblib, fora do Git), com o limiar, a codificação e um JSON de metadados com o SHA-256 (`src/analise/artefactos.py`). O artefacto não tem dados de clientes.

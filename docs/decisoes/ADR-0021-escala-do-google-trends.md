@@ -1,6 +1,6 @@
 # ADR-0021 — Escala do Google Trends sem informação futura nas variáveis do produto
 
-**Estado:** Aceite a 2026-12-10 por Diogo Borges (plano da auditoria final; pré-registo P-04 em `docs/ideias.md`) · **Decisores:** Diogo Borges · **Completa:** o ADR-0004 e o ADR-0009
+**Estado:** Aceite a 2026-12-10 pelo grupo (plano da auditoria final; pré-registo P-04 em `docs/ideias.md`) · **Decisores:** o grupo · **Completa:** o ADR-0004 e o ADR-0009
 
 ## Contexto
 

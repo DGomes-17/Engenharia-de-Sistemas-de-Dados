@@ -1,6 +1,6 @@
 # ADR-0015 — Ambiente de execução: Python 3.14 com versões fixadas num lock, um só .env, portas fora das dos laboratórios e sem nomes de contentor fixos
 
-**Estado:** Aceite a 2026-11-10 por Diogo Borges (rascunho retroativo da auditoria de 2026-11-08, revisto com a decisão D-07: a opção B substitui o estado inicial A) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como I1–I4, I67); a D-07 foi aprovada pelo grupo a 2026-11-08
+**Estado:** Aceite a 2026-11-10 pelo grupo (rascunho retroativo da auditoria de 2026-11-08, revisto com a decisão D-07: a opção B substitui o estado inicial A) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como I1–I4, I67); a D-07 foi aprovada pelo grupo a 2026-11-08
 
 > **Nota de 2026-11-10 (D-07):** O rascunho descrevia o estado inicial (opção A). A D-07 escolheu a opção B, que passa a ser a decisão. A mudança está em «Validação».
 

@@ -1,6 +1,6 @@
 # ADR-0018 — Tecnologias do sistema: dois PostgreSQL, MongoDB para os documentos e micro-lotes com o ETL existente; sem lake de objetos, Spark, Kafka nem orquestrador
 
-**Estado:** Aceite a 2026-11-11 por Diogo Borges (rascunho retroativo da auditoria de 2026-11-08, revisto com o ADR-0019 e com a decisão D-02) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como D3); a D-01a e a D-02 foram aprovadas pelo grupo a 2026-11-08
+**Estado:** Aceite a 2026-11-11 pelo grupo (rascunho retroativo da auditoria de 2026-11-08, revisto com o ADR-0019 e com a decisão D-02) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como D3); a D-01a e a D-02 foram aprovadas pelo grupo a 2026-11-08
 
 > **Nota de 2026-11-11:** O rascunho excluía o NoSQL. O ADR-0019 introduziu o MongoDB para os documentos das reviews da Amazon (D-01a, Fase 9), e a D-02 mostrou a velocidade com micro-lotes semanais do ETL existente (ADR-0005, Fase 10). O lake de objetos, o Spark, o Kafka e o orquestrador continuam excluídos.
 

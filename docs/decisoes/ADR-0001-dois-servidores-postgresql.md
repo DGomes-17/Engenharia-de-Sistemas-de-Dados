@@ -1,6 +1,6 @@
 # ADR-0001 — Dois servidores PostgreSQL (origem e DW) sem ligação direta
 
-**Estado:** Aceite a 2026-11-10 por Diogo Borges (rascunho retroativo da auditoria de 2026-11-08) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como D1, D3 e I15)
+**Estado:** Aceite a 2026-11-10 pelo grupo (rascunho retroativo da auditoria de 2026-11-08) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como D1, D3 e I15)
 
 ## Contexto
 

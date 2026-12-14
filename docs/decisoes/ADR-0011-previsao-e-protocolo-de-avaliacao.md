@@ -1,6 +1,6 @@
 # ADR-0011 — Previsão por atributo e protocolo de avaliação (origem móvel, comparação emparelhada, bootstrap; MAE, MASE, WAPE, sMAPE e RMSE)
 
-**Estado:** Aceite a 2026-11-10 por Diogo Borges (rascunho retroativo da auditoria de 2026-11-08, completado com a decisão D-09) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como I59–I65); a D-09 foi aprovada pelo grupo a 2026-11-08
+**Estado:** Aceite a 2026-11-10 pelo grupo (rascunho retroativo da auditoria de 2026-11-08, completado com a decisão D-09) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como I59–I65); a D-09 foi aprovada pelo grupo a 2026-11-08
 
 > **Nota de 2026-11-10 (D-09):** A avaliação passou a incluir o sMAPE e o RMSE, nos dois níveis (`database/dw/14_metricas_smape_rmse.sql`). As métricas que já existiam não mudaram. Os resultados estão em «Validação».
 

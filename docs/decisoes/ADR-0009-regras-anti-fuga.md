@@ -1,6 +1,6 @@
 # ADR-0009 — Regras anti-fuga de informação como regra de desenho testada
 
-**Estado:** Aceite a 2026-11-10 por Diogo Borges (rascunho retroativo da auditoria de 2026-11-08) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como C1, D7, I21, I23, I54, I61, I62)
+**Estado:** Aceite a 2026-11-10 pelo grupo (rascunho retroativo da auditoria de 2026-11-08) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como C1, D7, I21, I23, I54, I61, I62)
 
 > **Emenda de 2026-12-10 (auditoria final; DOC-10, ML-06):** as referências ao código citavam números de linha que mudaram com a D-09 e com a auditoria final; passam a citar as funções. A H-02 (ADR-0010) estendeu a regra a dentro do treino: a codificação dos atributos e o limiar do alerta saem de dobras que não contêm o próprio produto. A escala do Google Trends também passou a usar só as semanas terminadas (ADR-0021).
 

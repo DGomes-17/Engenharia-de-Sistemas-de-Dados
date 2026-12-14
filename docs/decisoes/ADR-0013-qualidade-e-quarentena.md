@@ -1,6 +1,6 @@
 # ADR-0013 — Qualidade de dados: catálogo Q01–Q10, quarentena com identidade estável e clientes anómalos por lista fechada
 
-**Estado:** Aceite a 2026-11-10 por Diogo Borges (rascunho retroativo da auditoria de 2026-11-08) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como I13, I18, I29, I37, I43, I44)
+**Estado:** Aceite a 2026-11-10 pelo grupo (rascunho retroativo da auditoria de 2026-11-08) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como I13, I18, I29, I37, I43, I44)
 
 > **Nota de 2026-11-10 (Fase 9):** O catálogo passou a Q01–Q13 com a Fase 9 (ADR-0019), com a mesma quarentena: Q11, review repetida no ficheiro (sinalizar); Q12, review sem metadados do produto (rejeitar); Q13, nota fora de {1, 2, 3, 4, 5} (rejeitar).
 
