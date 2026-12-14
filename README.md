@@ -64,9 +64,10 @@ Engenharia-de-Sistemas-de-Dados/
 │   ├── reviews/              # configuração do MongoDB das reviews: ligação, utilizadores, janela (Fase 9)
 │   └── utils/                # bd.py, integridade.py, controlo.py, quarentena.py, verificar_faseN.py; antes_do_commit.py (hook, D-08);
 │                             # relatorio.py e relatorio_conversao.py (relatório em Typst, ADR-0022)
-├── modelos/                  # fora do Git: artefacto do P_M2_TALOES (joblib + metadados com SHA-256), gravado pela etapa
-│                             # deteccao (RM9); os outros modelos são treinados em cada execução (determinísticos) e os
-│                             # resultados ficam no DW (fact_previsao)
+├── modelos/                  # fora do Git: os 4 HistGradientBoosting e o ingénuo do corte operacional (joblib + JSON com
+│                             # SHA-256, commit, parâmetros e SHA-256 do treino) e o registo de versões (registo.jsonl),
+│                             # gravados pela etapa deteccao (RM9); os modelos dos cortes de avaliação são treinados em
+│                             # cada execução (determinísticos) e os resultados ficam no DW (fact_previsao)
 ├── tests/                    # testes de aceitação por fase; tests/unitarios/ com a bateria unitária (D-08)
 ├── .github/workflows/ci.yml  # CI: ruff + testes unitários (D-08)
 ├── .githooks/pre-commit      # hook de pré-commit (ativar com git config core.hooksPath .githooks)
@@ -124,6 +125,7 @@ python -m src.main_etl --etapa google_trends --modo inicial --data-referencia 20
 python -m src.main_analise --etapa todas --data-referencia 2020-02-24   # já inclui a previsão
 python -m src.utils.verificar_fase5          # verificação só de leitura
 python -m src.utils.verificar_fase6          # verificação só de leitura + comparação com o sazonal ingénuo
+python -m src.analise.artefactos             # modelos guardados do corte operacional (RM9): lista e confere o SHA-256
 # (só para repetir apenas a previsão: python -m src.main_analise --etapa previsao --data-referencia 2020-02-24)
 python -m src.analise.experiencia_robustez --data-referencia 2020-02-24   # robustez da deteção: cortes de 2018, IC por
                                              # bootstrap e leituras pré-registadas (experiência isolada; auditoria final)
