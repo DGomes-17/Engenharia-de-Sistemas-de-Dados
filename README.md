@@ -157,6 +157,8 @@ python -m src.metabase.provisionar --demo    # ligação à base de demonstraç�
 python -m src.main_microlotes --semanas 1    # um micro-lote: ETL incremental + tendências (≈ 1 min)
 python -m src.main_microlotes --semanas 1 --analise tendencias,deteccao   # + deteção precoce (≈ 4 min)
 python -m src.main_microlotes --estado       # watermarks e últimas execuções da base de demonstração
+python -m src.agendamento                    # RO7 (ADR-0025): mostra a tarefa semanal (Windows ou cron), sem a registar
+python -m src.agendamento --verificar        # aviso de falhas: 0 = nada a rever, 3 = execuções a rever, 1 = DW inacessível
 # Instantâneo da base de demonstração, para repetir a demo sem a preparar de novo (antes do provisionar --demo:
 # o PostgreSQL só copia uma base sem ligações abertas) e reposição a partir dele (9 s; fecha as ligações à base):
 docker exec visuelle-postgres_dw-1 psql -U dw -d postgres -c "CREATE DATABASE visuelle_dw_demo_inst TEMPLATE visuelle_dw_demo STRATEGY FILE_COPY;"
@@ -279,6 +281,15 @@ python -m src.utils.eliminar_titular --user-id X --base NOME_DW --mongo NOME_MON
   - regista o titular na lista de supressão (`SUPRESSAO_FICHEIRO`, dentro de `data/`, fora do Git), que o `importar_origem`, o `importar_reviews` e a extração do ETL aplicam: o titular não volta numa recarga a partir dos ficheiros originais;
   - não guarda o identificador em `ctl.execucao` e lista os agregados a recalcular, sem os recalcular;
   - não foi aplicado ao sistema académico: numa base principal mudaria os números publicados e as reconciliações dos testes. A base jurídica e os prazos de conservação são decisões da organização, por isso o RC8 continua parcial.
+
+**Agendamento e aviso de falhas** (RO7, [ADR-0025](docs/decisoes/ADR-0025-operacao-agendamento-falhas-monitorizacao.md)):
+- `python -m src.agendamento` mostra, sem registar nada, a tarefa que corre um micro-lote por semana na base de demonstração (segunda-feira às 06:00): `Register-ScheduledTask` no Windows (com a pasta de trabalho na raiz do projeto) ou a linha do cron no Linux (`--plataforma linux`). Só `--registar` a regista e `--remover` a apaga, sempre na própria plataforma. Recusa o DW principal, que já está no fim do período.
+- O aviso de falhas é passivo, em três sítios:
+  - o código de saída do micro-lote (0 sucesso, 2 recusado, 1 erro), guardado pelo Agendador do Windows ou pelo cron (no cron, em `zaza_microlotes.log`, na raiz);
+  - o cartão «Aviso: execuções a rever» do dashboard 6 (`dw.vw_execucoes_falhadas`: falhas sem sucesso posterior da mesma etapa e execuções presas há mais de 2 h);
+  - `python -m src.agendamento --verificar`, que sai com 3 quando há execuções a rever e com 1 quando o DW não responde.
+- Não há e-mail (o projeto não tem servidor de correio). Com o DW ou o Docker parados nada chega à base: o aviso vem só dos códigos de saída. Por omissão, a tarefa do Windows só corre com a sessão iniciada e com o Docker Desktop ativo.
+- Antes da apresentação, confirme que a tarefa não está registada (`--remover`): uma tarefa esquecida avança a base de demonstração. Depois de 2020-02-24, cada micro-lote é recusado (código 2).
 
 ## 🛠️ Stack tecnológica
 
