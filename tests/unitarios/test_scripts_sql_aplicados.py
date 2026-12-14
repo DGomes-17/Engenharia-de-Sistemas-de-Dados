@@ -54,6 +54,25 @@ def test_script_novo_sem_linha_no_manifesto_diz_que_linha_acrescentar(tmp_path):
     assert criar_dw.problemas_manifesto(criar_dw.ler_manifesto_sql(tmp_path / "manifesto.csv"), pasta, ficheiros) == []
 
 
+SHA_A, SHA_B = "a" * 64, "b" * 64
+
+
+# o manifesto edita-se à mão (uma linha por script novo): uma linha repetida ou truncada, p. ex. ao integrar
+# ramos, não pode ser aceite em silêncio nem rebentar com KeyError/AttributeError
+@pytest.mark.parametrize(("conteudo", "esperado"), [
+    (f"nome,sha256\n01_esquemas.sql,{SHA_A}\n01_esquemas.sql,{SHA_B}\n",
+     "manifesto.csv, linha 3: 01_esquemas.sql repetido"),
+    (f"nome,sha256\n01_esquemas.sql,{SHA_A}\n02_ctl.sql\n", "manifesto.csv, linha 3: SHA-256 inválido para 02_ctl.sql"),
+    (f"nome,sha256\n01_esquemas.sql,{SHA_A[:-1]}\n", "manifesto.csv, linha 2: SHA-256 inválido para 01_esquemas.sql"),
+    (f"script,sha256\n01_esquemas.sql,{SHA_A}\n", "manifesto.csv: cabeçalho ['script', 'sha256']"),
+], ids=["nome-repetido", "sem-sha", "sha-truncado", "cabecalho"])
+def test_manifesto_mal_formado_falha_e_diz_a_linha(tmp_path, conteudo, esperado):
+    (tmp_path / "manifesto.csv").write_text(conteudo, encoding="utf-8")
+    with pytest.raises(ValueError) as erro:
+        criar_dw.ler_manifesto_sql(tmp_path / "manifesto.csv")
+    assert str(erro.value).startswith(esperado)
+
+
 def test_script_aplicado_retirado_de_ficheiros_sql_falha(tmp_path):
     pasta = _copia_da_pasta_sql(tmp_path)
     erros = criar_dw.problemas_manifesto(criar_dw.ler_manifesto_sql(), pasta, criar_dw.FICHEIROS_SQL[:-1])

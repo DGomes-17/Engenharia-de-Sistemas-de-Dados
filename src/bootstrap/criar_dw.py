@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import re
 import sys
 
 from src.config import RAIZ_PROJETO, Config, carregar_config
@@ -81,9 +82,22 @@ MANIFESTO_SQL = PASTA_SQL / "manifesto_sha256.csv"
 
 def ler_manifesto_sql(caminho=MANIFESTO_SQL) -> dict[str, str]:
     """Nome -> SHA-256 de cada script do DW. As linhas de 01–17 são as de `ctl.script_sql` do DW principal a
-    14/12/2026, com os fins de linha de quem aplicou cada script (CRLF em 01–11, LF em 12–17)."""
+    14/12/2026, com os fins de linha de quem aplicou cada script (CRLF em 01–11, LF em 12–17).
+    Recusa (ValueError) um cabeçalho diferente, um nome repetido e um SHA-256 que não tenha 64 dígitos hexadecimais."""
+    manifesto: dict[str, str] = {}
     with open(caminho, encoding="utf-8", newline="") as f:
-        return {linha["nome"]: linha["sha256"] for linha in csv.DictReader(f)}
+        leitor = csv.DictReader(f)
+        if leitor.fieldnames != ["nome", "sha256"]:
+            raise ValueError(f"{caminho.name}: cabeçalho {leitor.fieldnames}; esperava ['nome', 'sha256']")
+        for numero, linha in enumerate(leitor, start=2):
+            nome, sha = linha["nome"].strip(), (linha["sha256"] or "").strip()
+            if nome in manifesto:
+                raise ValueError(f"{caminho.name}, linha {numero}: {nome} repetido (uma só linha por script)")
+            if re.fullmatch(r"[0-9a-f]{64}", sha) is None:
+                raise ValueError(f"{caminho.name}, linha {numero}: SHA-256 inválido para {nome} ({sha!r}); "
+                                 "esperava 64 dígitos hexadecimais em minúsculas")
+            manifesto[nome] = sha
+    return manifesto
 
 
 def problemas_manifesto(manifesto: dict[str, str], pasta=PASTA_SQL,
