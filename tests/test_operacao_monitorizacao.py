@@ -6,7 +6,9 @@ base de demonstração nem na origem. Verifica:
   * dw.vw_execucoes_falhadas (RO7): falhas sem sucesso posterior e execuções presas «em curso» há mais de 2 h;
   * dw.vw_monitorizacao_modelos (RM7): igual a um recálculo em pandas (últimas 4 origens com alvo observado,
     nas mesmas linhas do sazonal ingénuo) e a marca «deriva» só com a janela completa;
-  * dw.vw_loja_semana: a coluna nova produtos_vendidos_em_alerta (dashboard 7).
+  * dw.vw_loja_semana: a coluna nova produtos_vendidos_em_alerta (dashboard 7);
+  * as consultas dos dashboards (E28, E29 e os 2 cartões novos): todas correm no esquema 01–18, e as alteradas dão o
+    resultado esperado nos dados sintéticos.
 """
 from __future__ import annotations
 
@@ -22,6 +24,7 @@ from src.bootstrap.criar_dw import FICHEIROS_SQL, criar
 from src.config import carregar_config
 from src.etl.loaders.loader import carregar_dim_data
 from src.etl.transforms.transform_dimensoes import gerar_calendario
+from src.metabase.consultas import executar, ler_consultas
 from src.utils.bd import criar_engine
 
 pytestmark = pytest.mark.integracao
@@ -177,6 +180,53 @@ def _lojas_e_produtos(c, ex: int) -> None:
                       VALUES (11, 1, 20191104, 30, 1, false, false, :ex)"""), {"ex": ex})
 
 
+TENDENCIAS = [  # atributo_key, valor, alerta, z-score, momentum, crescimento homólogo (semana de 2020-02-17)
+    (10, "a_normal_momentum", "normal", 1.0, 0.9, 0.1),
+    (11, "b_subida", "subida_anomala", 3.5, 0.1, 0.4),
+    (12, "c_queda", "queda_anomala", -4.2, -0.3, -0.5),
+    (13, "d_normal_z", "normal", 2.9, 0.0, 0.2),
+    (14, "e_sem_historico", None, None, 0.5, None),
+    (15, "f_normal_z_menos_1", "normal", -1.0, -0.1, 0.3),
+]
+ORDEM_RANKING = ["c_queda", "b_subida", "d_normal_z", "f_normal_z_menos_1", "a_normal_momentum", "e_sem_historico"]
+
+
+def _tendencias(c, ex: int) -> None:
+    for k, valor, alerta, z, momentum, crescimento in TENDENCIAS:
+        c.execute(text("INSERT INTO dw.dim_atributo (atributo_key, tipo, valor) VALUES (:k, 'categoria', :v)"),
+                  {"k": k, "v": valor})
+        c.execute(text("""
+            INSERT INTO dw.fact_tendencia_atributo (atributo_key, data_key, pares_ativos, unidades_fidelizadas_ativas,
+                cobertura_suficiente, intensidade, crescimento_homologo, momentum_14d, aceleracao_7d, zscore_anomalia,
+                alerta, execucao_id)
+            VALUES (:k, 20200217, 40, 100, true, 2.5, :c, :m, 0, :z, :a, :ex)"""),
+            {"k": k, "c": crescimento, "m": momentum, "z": z, "a": alerta, "ex": ex})
+
+
+def _previsoes_produto(c, ex: int) -> pd.DataFrame:
+    """Previsões do M2 em dois cortes para a lista de alertas (o 11 e o 12, do corte de outubro, já existem)."""
+    m2 = c.execute(text("SELECT modelo_key FROM dw.dim_modelo WHERE codigo = 'P_M2_TALOES'")).scalar_one()
+    linhas = []
+    for p in range(21, 31):                                                  # corte de abril: reais 10..100
+        linhas.append((p, date(2019, 4, 1), date(2019, 4, 15), 10.0 * (p - 20), p in (22, 28, 29, 30)))
+    for p in range(31, 41):                                                  # corte de julho: reais 5..95
+        linhas.append((p, date(2019, 7, 1), date(2019, 7, 15), 10.0 * (p - 30) - 5, p in (33, 39, 40)))
+    linhas.append((41, date(2019, 7, 1), date(2019, 7, 15), None, True))     # alvo ainda por observar
+    for p, corte, origem, real, alerta in linhas:
+        c.execute(text("""INSERT INTO dw.dim_produto (produto_key, produto_id, categoria_key, cor_key, tecido_key,
+                              atributos_conhecidos, data_lancamento_ref, origem_data_lancamento)
+                          VALUES (:p, :p, 1, 3, 4, true, :l, 'reposicao')"""), {"p": p, "l": origem - timedelta(days=14)})
+        c.execute(text("""
+            INSERT INTO dw.fact_previsao (modelo_key, produto_key, atributo_key, data_origem_key, data_corte_treino_key,
+                data_alvo_inicio_key, data_alvo_fim_key, horizonte_semanas, medida, valor_previsto, valor_real,
+                percentil_previsto, classe_alerta, execucao_id)
+            VALUES (:m, :p, -2, :o, :ct, :o, :af, 10, 'unidades_fidelizadas', :prev, :r, :pc, :c, :ex)"""),
+            {"m": m2, "p": p, "o": dk(origem), "ct": dk(corte), "af": dk(origem + timedelta(days=69)),
+             "prev": 50.0 + p, "r": real, "pc": 0.95 if alerta else 0.5,
+             "c": "aceleracao_forte" if alerta else "sem_alerta", "ex": ex})
+    return pd.DataFrame(linhas, columns=["produto", "corte", "origem", "real", "alerta"])
+
+
 @pytest.fixture(scope="module")
 def base():
     b = DwTemporario(NOME)
@@ -196,6 +246,8 @@ def base():
             ex = _execucoes(c)
             b.detalhe = _previsoes_atributo(c, ex)
             _lojas_e_produtos(c, ex)
+            _tendencias(c, ex)
+            b.produtos = _previsoes_produto(c, ex)
         yield b
     finally:
         b.apagar()
@@ -302,3 +354,74 @@ def test_agendamento_verificar_le_as_execucoes_a_rever(base):
     assert [(r["processo"], r["etapa"], r["situacao"]) for r in linhas] == [
         ("analise", "previsao", "falha"), ("etl", "google_trends", "presa em curso")]
     assert codigo_verificacao(linhas) == CODIGO_A_REVER
+
+
+
+# ====================================================================== consultas dos dashboards (E28, E29, ADR-0025)
+OMISSAO = {"tipo": "categoria", "atributo": None, "desde": None, "ate": None, "categoria": None,
+           "modelo_produto": "P_M2_TALOES", "horizonte": 1, "modelo": "A_MOMENTUM", "periodo": "2019",
+           "loja": None, "semana": date(2019, 10, 28)}
+
+
+def correr(base, chave, **valores):
+    with base.engine.connect() as c:
+        return executar(c, ler_consultas()[chave], {**OMISSAO, **valores})
+
+
+def test_todas_as_consultas_correm_no_esquema_01_a_18(base):
+    """Sintaxe e colunas de cada cartão contra o esquema completo (sem exigir linhas: os dados são sintéticos)."""
+    erros = []
+    for chave, consulta in ler_consultas().items():
+        valores = {"atributo": "categoria · long dress"} if consulta.ficheiro.startswith(("03", "05")) else {}
+        try:
+            correr(base, chave, **valores)
+        except Exception as erro:                       # noqa: BLE001 — junta todas as falhas numa só mensagem
+            erros.append((chave, str(erro).splitlines()[0]))
+    assert erros == [] and len(ler_consultas()) == 49
+
+
+def test_ranking_ordenado_pelo_alerta_depois_z_depois_crescimento(base):
+    colunas, linhas = correr(base, "t_ranking")
+    assert [r[colunas.index("Atributo")] for r in linhas] == ORDEM_RANKING
+
+
+def test_lista_de_alertas_diz_se_ficou_no_top10_real(base):
+    colunas, linhas = correr(base, "p_lista")
+    obtido = {r[colunas.index("Produto")]: r[colunas.index("Ficou no top-10% real?")] for r in linhas}
+    d = base.produtos.dropna(subset=["real"])
+    q90 = {corte: np.percentile(g["real"], 90) for corte, g in d.groupby("corte")}    # = percentile_cont
+    esperado = {p: ("por observar" if pd.isna(r) else "Sim" if r >= q90[c] else "Não")
+                for p, c, r, a in base.produtos[["produto", "corte", "real", "alerta"]].itertuples(index=False) if a}
+    esperado[11] = "Sim"                                  # corte de outubro: reais 80 e 80, percentil 90 = 80
+    assert obtido == esperado
+    assert sorted(p for p, x in obtido.items() if x == "Sim") == [11, 30, 40]
+
+
+def test_lojas_variacao_em_percentagem_por_valor_absoluto(base):
+    colunas, linhas = correr(base, "l_variacao")
+    assert [(r[0], float(r[colunas.index("Variação (%)")])) for r in linhas] == [(101, 100.0), (102, -90.0), (103, 50.0)]
+    colunas, alertas = correr(base, "l_alertas")
+    pct = {r[0]: r[colunas.index("% dos produtos vendidos em alerta")] for r in alertas}
+    assert (float(pct[101]), float(pct[102]), float(pct[103])) == (50.0, 0.0, 0.0)
+    colunas, tabela = correr(base, "l_tabela")                                # a semana escolhida e as 4 anteriores
+    semanas = {r[colunas.index("Semana")] for r in tabela}
+    assert semanas == {date(2019, 10, 28) - timedelta(weeks=k) for k in range(5)}
+    _, uma_loja = correr(base, "l_tabela", loja=102)
+    assert {r[0] for r in uma_loja} == {102}
+
+
+def test_cartao_de_aviso_de_execucoes(base):
+    colunas, linhas = correr(base, "q_execucoes_a_rever")
+    (r,) = linhas
+    assert r[colunas.index("Execuções a rever")] == 2 and r[colunas.index("Presas há mais de 2 h")] == 1
+    assert r[colunas.index("Etapas afetadas")] == "analise.previsao, etl.google_trends"
+    assert r[colunas.index("Última falha")] is not None
+
+
+def test_cartao_de_monitorizacao(base):
+    colunas, linhas = correr(base, "a_monitorizacao", horizonte=None)
+    sinais = {(r[colunas.index("Modelo")], r[colunas.index("Horizonte (sem.)")]): r[colunas.index("Sinal")] for r in linhas}
+    assert sinais == {("A_MOMENTUM", 1): "bate a referência", ("A_MOMENTUM", 4): "deriva",
+                      ("A_GT", 1): "janela incompleta", ("A_GT", 4): "janela incompleta"}
+    _, h4 = correr(base, "a_monitorizacao", horizonte=4)
+    assert len(h4) == 2
