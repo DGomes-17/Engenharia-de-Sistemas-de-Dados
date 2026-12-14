@@ -57,9 +57,11 @@ Opção A, em `src/utils/copias.py`, como complemento da reconstrução, que con
 
 **Recuperação a sério** (procedimento previsto, não ensaiado sobre as bases principais):
 1. Arrancar a stack e confirmar a cópia com `verificar`.
-2. Criar a base vazia e restaurar com `docker compose … exec -T <serviço> pg_restore -U <superutilizador> -d <base> --no-privileges --exit-on-error < <ficheiro>`.
-3. Correr `configurar_metabase`, que volta a dar as permissões ao `metabase_leitura`. O `metabase_app` restaura-se com `--no-owner --role=metabase_app`, na base vazia que o `configurar_metabase` cria.
-4. No MongoDB: `mongorestore --archive --gzip --drop`.
+2. Parar o Metabase (`docker compose … stop metabase`). Ao arrancar, ele preenche uma base `metabase_app` vazia, e o restauro sobre ela falharia (é o mesmo cuidado de «Recomeçar o Metabase do zero», em `docs/fase7_metabase.md`).
+3. Apagar cada base PostgreSQL a recuperar e criá-la vazia: `DROP DATABASE … WITH (FORCE)` e `CREATE DATABASE … TEMPLATE template0` para `visuelle_origem` e `visuelle_dw` (numa instalação nova, o contentor já as cria vazias); `configurar_metabase` para o `metabase_app`.
+4. Restaurar com `docker compose … exec -T <serviço> pg_restore -U <superutilizador> -d <base> --no-privileges --exit-on-error < <ficheiro>`; o `metabase_app` leva ainda `--no-owner --role=metabase_app`.
+5. Correr `configurar_metabase` (volta a dar as permissões ao `metabase_leitura`, que o `--no-privileges` deixou de fora) e arrancar o Metabase (`up -d`).
+6. No MongoDB: `mongorestore --archive --gzip --drop`, com a autenticação do administrador.
 
 ## Consequências
 
@@ -78,11 +80,11 @@ Opção A, em `src/utils/copias.py`, como complemento da reconstrução, que con
   - o mongodump num servidor isolado não é um instantâneo, o que serve porque a base das reviews só muda quando se reimportam os ficheiros;
   - o restauro sobre as bases principais é manual;
   - o teste de restauro compara dados, não prova que o Metabase arranca sobre o `metabase_app` restaurado.
-- **Contagens publicadas que mudam:** testes (+14 unitários, +2 de integração) e o balanço dos requisitos (RM8 passa a «parcial»: de 30/2/3 para 30/3/2).
+- **Contagens publicadas que mudam:** testes (+21 unitários, +2 de integração) e o balanço dos requisitos (RM8 passa a «parcial»: de 30/2/3 para 30/3/2).
 
 ## Validação
 
-- `tests/unitarios/test_copias.py` (14 testes, na CI):
+- `tests/unitarios/test_copias.py` (21 testes, na CI):
   - destino recusado no repositório (também com outras maiúsculas no Windows), noutro repositório Git (pasta `.git` ou ficheiro `.git` de um worktree) e no OneDrive;
   - destino obrigatório;
   - as quatro bases por omissão, sem os instantâneos;
@@ -93,9 +95,12 @@ Opção A, em `src/utils/copias.py`, como complemento da reconstrução, que con
   - comparação das impressões;
   - recusa antes de tocar nas bases;
   - cópia incompleta apagada se um comando falhar;
-  - leitura das imagens do `docker compose`.
+  - leitura das imagens do `docker compose`;
+  - lista de bases vazia e pasta com o mesmo nome recusadas, sem apagar a cópia anterior;
+  - base temporária apagada quando o restauro falha (PostgreSQL e MongoDB);
+  - códigos de saída: 0, 1 se o restauro diferir e 2 se uma base ou o Docker não responderem (antes saía com 1, como se o restauro diferisse).
 
-  Antes do módulo, a recolha falhava (`ImportError`); depois, 14 passed.
+  Antes do módulo, a recolha falhava (`ImportError`); depois, 14 passed. Na revisão, os códigos de saída e as recusas novas falharam primeiro (4 failed) e passaram depois da correção (21 passed); os dois testes de limpeza passaram logo e falham se se retirar a remoção da base temporária.
 - `tests/test_copias_restauro.py` (2 testes, `integracao` e `docker`; o segundo também `mongo`), sobre bases sintéticas criadas pelo próprio teste:
   - no PostgreSQL: 3 tabelas com texto acentuado, `numeric`, `timestamptz`, `jsonb`, *arrays*, `double precision` aleatório, `interval` e uma sequência, mais uma vista;
   - no MongoDB: 2 coleções e um índice;
