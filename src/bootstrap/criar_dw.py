@@ -10,11 +10,13 @@ Uso (a partir da raiz do projeto):
     python -m src.bootstrap.criar_dw --recriar    # apaga e recria os esquemas do DW (perde os dados do DW)
 
 Um ficheiro já aplicado não volta a ser executado: se mudar, --atualizar recusa (ETL-09) e a mudança vai para um
-script novo.
+script novo. O manifesto database/dw/manifesto_sha256.csv guarda o SHA-256 de cada script, e um teste unitário
+(tests/unitarios/test_scripts_sql_aplicados.py) compara-o com os ficheiros na CI e no hook, sem DW.
 """
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import sys
 
@@ -72,6 +74,33 @@ def scripts_alterados(registados: dict[str, str], pasta=PASTA_SQL, ficheiros: tu
     """Ficheiros já aplicados (`registados`: nome -> SHA-256 em ctl.script_sql) cujo conteúdo mudou (achado ETL-09)."""
     return [nome for nome in ficheiros
             if nome in registados and registados[nome].strip() not in _variantes_sha256((pasta / nome).read_bytes())]
+
+
+MANIFESTO_SQL = PASTA_SQL / "manifesto_sha256.csv"
+
+
+def ler_manifesto_sql(caminho=MANIFESTO_SQL) -> dict[str, str]:
+    """Nome -> SHA-256 de cada script do DW. As linhas de 01–17 são as de `ctl.script_sql` do DW principal a
+    14/12/2026, com os fins de linha de quem aplicou cada script (CRLF em 01–11, LF em 12–17)."""
+    with open(caminho, encoding="utf-8", newline="") as f:
+        return {linha["nome"]: linha["sha256"] for linha in csv.DictReader(f)}
+
+
+def problemas_manifesto(manifesto: dict[str, str], pasta=PASTA_SQL,
+                        ficheiros: tuple[str, ...] = FICHEIROS_SQL) -> list[str]:
+    """ETL-09 sem base de dados (CI e hook): diferenças entre os scripts e o manifesto (lista vazia = coincidem)."""
+    destino = MANIFESTO_SQL.relative_to(RAIZ_PROJETO).as_posix()
+    erros = [f"{nome}: está no manifesto e não em FICHEIROS_SQL; um script aplicado não se retira (ETL-09)"
+             for nome in manifesto if nome not in ficheiros]
+    for nome in ficheiros:
+        if nome not in manifesto:
+            sha = hashlib.sha256((pasta / nome).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+            erros.append(f"{nome}: não está no manifesto; um script novo acrescenta a linha «{nome},{sha}» a {destino}")
+    erros += [f"{nome}: mudou depois de aplicado (SHA-256 diferente do manifesto). Um script aplicado não se edita "
+              f"(ETL-09): ponha a mudança num script novo. Se mudaram só comentários ou formatação, atualize a linha "
+              f"de {destino} no mesmo commit e diga porquê, como o --aceitar-alterados faz no DW."
+              for nome in scripts_alterados(manifesto, pasta, ficheiros)]
+    return erros
 
 
 def esquemas_existentes(cursor) -> list[str]:
