@@ -23,7 +23,7 @@ Não usados: imagens, `stfore_*.csv` (reservados para experiências opcionais), 
 - **Condições:** a página do conjunto de dados não declara uma licença. O projeto usa os dados só para fins
   académicos, cita Skenderi et al. (2022) e não os redistribui: os CSV não são versionados, nem no histórico
   do Git.
-- **Confirmação:** Diogo Borges, a 09/11/2026 (decisão D-10 da auditoria inicial).
+- **Confirmação:** o grupo, a 09/11/2026 (decisão D-10 da auditoria inicial).
 
 ## Integridade
 

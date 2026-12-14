@@ -218,8 +218,8 @@ Cada item é marcado segundo as regras no topo do ficheiro:
 de Wilson, no total e por tipo. Para não se perderem marcas, o gerador recusa substituir um ficheiro já marcado.
 
 **Quem marcou (10/11/2026):**
-- Diogo Borges marcou 23 itens: os 17 primeiros, todos de categoria, e 6 dos 7 que têm o termo fora do título.
-- O modelo de linguagem Claude Opus 5.5 marcou os outros 77, a pedido de Diogo Borges, com uma justificação curta
+- O grupo marcou 23 itens: os 17 primeiros, todos de categoria, e 6 dos 7 que têm o termo fora do título.
+- O modelo de linguagem Claude Opus 5.5 marcou os outros 77, a pedido do grupo, com uma justificação curta
   por item.
 - Os dois conjuntos não se sobrepõem, por isso não há medida de concordância entre eles.
 
@@ -242,7 +242,7 @@ Nenhum item ficou com «?».
     - «shorts» foi apanhado num macacão curto, em «Top Shorts Rompers» (#24).
   - O quarto vem do filtro de vestuário: umas meias de liga com «Lace Top» passaram como vestuário (#95), porque as
     meias de liga e os collants não estão nas exclusões.
-- **Caso discutível:** no #59, o «blue» vem de uma lista de palavras-chave nas características. Diogo Borges
+- **Caso discutível:** no #59, o «blue» vem de uma lista de palavras-chave nas características. O grupo
   marcou-o «s».
 - **Conclusão:**
   - Com 96 % de precisão, o resultado negativo de §10 dificilmente se explica por falsos positivos na

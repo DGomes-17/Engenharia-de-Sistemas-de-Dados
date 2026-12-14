@@ -95,7 +95,7 @@ As decisões ficaram em quatro séries, com prefixos diferentes. Esta separaçã
     [D-08], [testes unitários com dados sintéticos, CI e #emph[hook] de pré-commit], [feita a 10/11], [ADR-0016],
     [D-09], [acrescentar o sMAPE e o RMSE à avaliação da previsão], [feita a 10/11], [ADR-0011],
     [D-10], [confirmar a proveniência dos CSV (formulário oficial do HumaticsLab)], [confirmada a 09/11], [--- (`data/sources/README.md`)],
-    [D-11], [ramos por tarefa, PR com lista de verificação, etiquetas `v0.9` e `v1.0`], [revista a 09/11 para um só responsável; em uso], [---],
+    [D-11], [ramos por tarefa, PR com lista de verificação, etiquetas `v0.9` e `v1.0`], [revista a 09/11 (PR com lista de verificação); em uso], [---],
     [D-12], [vista agregada loja × semana e acesso por perfil no Metabase (RSD7 e RO8)], [feita a 10/11], [ADR-0020],
     [D-13], [não replicar o protocolo de avaliação dos autores do Visuelle 2.0 e explicar porque não é comparável], [texto (#ref(<cap-9>))], [---],
     [D-14], [preparação da defesa: notas por componente, perguntas difíceis, roteiro da demonstração e ensaios cronometrados], [em curso; ensaios até 18/12], [---],
@@ -113,7 +113,7 @@ Seguiram-se duas auditorias só de leitura, cada uma com um relatório próprio 
 Nenhuma das três auditorias foi feita por uma entidade externa ao projeto: foram feitas com IA, a pedido do grupo. Por isso, servem de verificação sistemática, não de validação independente.
 
 === Fluxo de trabalho
-A partir de 09/11/2026, o trabalho restante ficou a cargo de um só membro, Diogo Borges (`docs/ideias.md`). A D-11 e a D-14 foram revistas para esse caso. Cada tarefa passou a ter um ramo e um pedido de integração (PR) no GitHub, com uma lista de verificação: testes corridos com o resultado, ADR ou linha no diário e verificação da escrita. A integração contínua (CI) corre a verificação estática (`ruff`) e os testes unitários. Um #emph[hook] de pré-commit corre os mesmos testes e recusa dados brutos e ficheiros com mais de 5 MB (D-08, ADR-0016). Com um só responsável, o PR não tem revisão obrigatória por outra pessoa. A lista de verificação e a CI fazem esse papel só em parte.
+A partir de 09/11/2026, com a revisão da D-11 e da D-14 (`docs/ideias.md`), cada tarefa passou a ter um ramo e um pedido de integração (PR) no GitHub, com uma lista de verificação: testes corridos com o resultado, ADR ou linha no diário e verificação da escrita. A integração contínua (CI) corre a verificação estática (`ruff`) e os testes unitários. Um #emph[hook] de pré-commit corre os mesmos testes e recusa dados brutos e ficheiros com mais de 5 MB (D-08, ADR-0016). O PR não tem revisão obrigatória por um segundo revisor: a lista de verificação e a CI fazem esse papel só em parte.
 
 === Utilização de inteligência artificial
 O projeto recorreu de forma #strong[substancial] a ferramentas de inteligência artificial generativa:

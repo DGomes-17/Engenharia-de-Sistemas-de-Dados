@@ -8,7 +8,7 @@ Estados: **Proposta** · **Aprovada** · **Rejeitada** · **Implementada**.
 
 ## P-01 — Fonte semiestruturada: reviews de clientes (Amazon Reviews 2023, Amazon_Fashion)
 
-**Estado:** Aprovada pelo grupo a 2026-11-08 (comunicado por Diogo Borges), com base na recomendação revista da auditoria (D-01a). Armazenamento decidido a 2026-11-09: MongoDB ([ADR-0019](decisoes/ADR-0019-reviews-amazon-mongodb.md), Aceite). **Implementada a 2026-11-09** no ramo `p01-reviews-mongodb` (PR #1, integrado no `main` a 2026-11-10): ver [Fase 9](fase9_reviews.md). Amostra de 100 correspondências validada a 2026-11-10, com precisão de 96 %. Resultado da experiência: as reviews não melhoram a previsão e ficam como informação descritiva. **Responsável:** Diogo Borges. **Prazo:** 16–29/11/2026.
+**Estado:** Aprovada pelo grupo a 2026-11-08, com base na recomendação revista da auditoria (D-01a). Armazenamento decidido a 2026-11-09: MongoDB ([ADR-0019](decisoes/ADR-0019-reviews-amazon-mongodb.md), Aceite). **Implementada a 2026-11-09** no ramo `p01-reviews-mongodb` (PR #1, integrado no `main` a 2026-11-10): ver [Fase 9](fase9_reviews.md). Amostra de 100 correspondências validada a 2026-11-10, com precisão de 96 %. Resultado da experiência: as reviews não melhoram a previsão e ficam como informação descritiva. **Responsável:** o grupo. **Prazo:** 16–29/11/2026.
 
 ### O quê e porquê
 
@@ -205,13 +205,33 @@ O RC8 continua **parcial**, agora com uma proposta concreta para produção.
 
 ---
 
+## Programa de excelência (14 a 20/12/2026)
+
+**Estado:** aprovado pelo grupo a 2026-12-14. Ramo `excelencia` (PR #16), a partir do estado verificado a 11/12/2026 (`9dac192`). O estado de 11/12 fica guardado fora do Git como recurso (PDF, zip, lâminas e plano B). Qualquer item que não feche com os testes a passar até 18/12, às 12h00, é revertido pelo seu commit.
+
+**Porquê.** O relatório declara lacunas e melhorias (cap. 9, Tab. 9.3) que, em parte, só ficaram por fazer por falta de tempo. Duas revisões só de leitura, com verificação cética, separaram três casos: o que é impossível com estes dados ou sem terceiros; o que seria desonesto fazer agora (testar hipóteses novas em cortes já vistos é escolher pelo teste, contra o ADR-0009); e o que é possível. Este programa faz o terceiro grupo.
+
+**O que entra:**
+- **Explicação das decisões no relatório:** alternativas e trade-off dos modelos e dos indicadores (ADR-0023, retroativo), modelação dimensional e SCD, justificação das ferramentas e das técnicas das aulas, objetivos → critério → resultado, mapa das ADR, fontes metodológicas, correções factuais e de coerência.
+- **Requisitos de produção:** RM9 completo (todos os modelos do corte operacional guardados, com commit, parâmetros e SHA-256); cópias de segurança com teste de restauro (RM8, só a parte das cópias); procedimento de eliminação de um titular testado em base temporária (RC8, que continua parcial: falta a base jurídica); agendamento semanal com aviso de execuções falhadas (RO7); monitorização retrospetiva da deriva, com regra registada antes (RM7).
+- **Endurecimento:** manifesto SHA-256 dos scripts SQL verificado por teste (ETL-09 na CI), PostgreSQL fixado na 16.15, papel só de leitura na origem, reprocessamento a partir da `raw` demonstrado.
+- **Experiências complementares, pré-registadas antes de correr** (P-08 em diante, secção própria): previsão por atributo no 2.º semestre de 2018, M2 contra a distribuição decidida pela empresa, escala medida na semana de pico, desempenho das consultas, curva de limiares, intervalos de previsão com cobertura, efeito do fim dos lançamentos, análises descritivas do M2, recálculo independente do alvo e do *bootstrap*. Reportam-se à parte e não substituem os resultados principais.
+- **Provas do sistema final:** reprodução de raiz num clone limpo com critério de equivalência registado antes; reprodução noutro computador por outra pessoa da equipa, seguindo só o README; proveniência executável dos números-chave do texto (10.ª verificação do relatório).
+- **Dashboards e defesa:** dashboard 1 ordenado pelo alerta, blocos «pergunta → ação → limite», capturas legíveis, lâminas, plano B, banco de perguntas e roteiro.
+
+**O que fica de fora, e porquê:** recalibrar o limiar oficial dos alertas e escolher um momentum novo (cortes já vistos); sentimento do texto das reviews e imagens (hipóteses novas depois de um resultado nulo); replicar o protocolo SO-fore (a partição dos autores viola a regra C1, e a comparação seria enganadora); CDC emulado (cerca de 44 h e risco para a cadeia validada); servidor próprio para os metadados do Metabase (no mesmo disco, não separa a falha).
+
+**Como se testa:** cada componente novo tem testes vistos primeiro a falhar e depois a passar; a bateria completa (por omissão, `completo` e `lento`) e os verificadores correm no fim; as tabelas de resultados do DW principal têm de ficar iguais às de 11/12, exceto onde um pré-registo diga o contrário; `python -m src.utils.relatorio verificar` sem falhas.
+
+---
+
 ## Decisões da auditoria aprovadas pelo grupo (2026-11-08)
 
 Detalhe das opções na secção 9 de `docs/auditoria/2026-11-08-auditoria-inicial.md`. Cada decisão estrutural aprovada dá origem a um ADR antes de ser implementada (os rascunhos estão em `docs/auditoria/adr-rascunhos/`).
 
-**Atualização de 2026-11-09 (Diogo Borges):** D-10 confirmada; P-01 com MongoDB (ADR-0019); Diogo Borges faz todo o trabalho restante, por isso as tarefas deixam de ter responsáveis por membro; as duas tarefas de severidade Alta (C2a-01 e N-01) foram autorizadas e iniciadas.
+**Atualização de 2026-11-09:** D-10 confirmada; P-01 com MongoDB (ADR-0019); as tarefas passam a ser do grupo, sem responsáveis por membro; as duas tarefas de severidade Alta (C2a-01 e N-01) foram autorizadas e iniciadas.
 
-**Atualização de 2026-11-11 (Diogo Borges):** a D-01b fica fechada como «não fazer». Os ADR-0003, ADR-0014 e ADR-0018 foram aceites, revistos com as decisões já feitas. A retenção da `raw` e os pedidos de eliminação ficam como proposta para produção (P-03, RC8). A D-04 está aplicada à interface (ADR-0017).
+**Atualização de 2026-11-11:** a D-01b fica fechada como «não fazer». Os ADR-0003, ADR-0014 e ADR-0018 foram aceites, revistos com as decisões já feitas. A retenção da `raw` e os pedidos de eliminação ficam como proposta para produção (P-03, RC8). A D-04 está aplicada à interface (ADR-0017).
 
 | Decisão | Opção aprovada | Próxima ação |
 |---|---|---|
@@ -226,14 +246,14 @@ Detalhe das opções na secção 9 de `docs/auditoria/2026-11-08-auditoria-inici
 | D-08 | Testes unitários com dados sintéticos + CI | feito a 2026-11-10: `tests/unitarios/` (49 testes) e os testes puros que já existiam marcados (101 no total a 2026-11-10, ≈ 8 s); CI no GitHub (`ruff` E4/E7/E9/F + unitários); *hook* de pré-commit do Git (ficheiros > 5 MB, dados brutos, unitários); ADR-0016 aceite |
 | D-09 | Acrescentar sMAPE e RMSE | feito a 2026-11-10: nos dois níveis, em Python e na vista (`14_metricas_smape_rmse.sql`), nos cartões do dashboard 4 e na lista do 2; as métricas antigas não mudaram (274 linhas iguais); o sMAPE confirma o MAE e o RMSE só discorda no tecido a 1 semana; ADR-0011 aceite |
 | D-10 | **Confirmada a 2026-11-09:** os CSV do Visuelle vieram do formulário oficial do HumaticsLab | feito: secção «Proveniência» de `data/sources/README.md` e cap. 2 (licença e condições de acesso) |
-| D-11 | **Revista a 2026-11-09 (um só responsável):** ramos por tarefa; PR aberto e integrado pelo próprio, sem revisão obrigatória, com lista de verificação (testes corridos com resultado, ADR ou diário, verificação de escrita) e a CI da D-08 quando existir; etiquetas `v0.9` (13/12) e `v1.0` (entrega); proteção do `main` contra *force-push* e eliminação só se o administrador a configurar (Diogo Borges tem permissão de escrita, não de administração; `main` sem proteção, verificado a 09/11); sem novos colaboradores | aplicada desde a P-01: os PR #1 a #10 foram integrados assim; na auditoria final, um ramo e um PR por bloco (PR #11 e #12 abertos a 2026-12-10). A etiqueta `v0.9` ainda não foi criada (a única é `v0.1-relatorio-provisorio`) |
+| D-11 | **Revista a 2026-11-09:** ramos por tarefa; PR aberto e integrado sem revisão obrigatória por um segundo revisor, com lista de verificação (testes corridos com resultado, ADR ou diário, verificação de escrita) e a CI da D-08 quando existir; etiquetas `v0.9` (13/12) e `v1.0` (entrega); proteção do `main` contra *force-push* e eliminação só se o administrador do repositório a configurar (`main` sem proteção, verificado a 09/11); sem novos colaboradores | aplicada desde a P-01: os PR #1 a #10 foram integrados assim; na auditoria final, um ramo e um PR por bloco (PR #11 e #12 abertos a 2026-12-10). A etiqueta `v0.9` ainda não foi criada (a única é `v0.1-relatorio-provisorio`) |
 | D-12 | Vista agregada loja × semana e grupos por perfil no Metabase | feito a 2026-11-10: `dw.vw_loja_semana` (`15_vista_loja_semana.sql`; 5–7 s por consulta, por isso não materializada); dashboard 7 (RSD7) com 4 cartões; uma coleção por dashboard; um grupo e uma conta de demonstração por perfil, com acesso pela Tabela 4.12 (verificado entrando com cada conta); RO8 implementado; ADR-0020 |
 | D-13 | Não replicar o protocolo SO-fore; explicar no cap. 9 porque não é comparável | feito: cap. 9 (§9.7) |
-| D-14 | Adaptada a 2026-11-09 a uma só pessoa: notas por componente, perguntas difíceis e roteiro da demonstração em `docs/apresentacao/`; dois ensaios cronometrados | estudo semanal até 6/12; ensaios de 7 a 18/12 |
+| D-14 | Revista a 2026-11-09: notas por componente, perguntas difíceis e roteiro da demonstração em `docs/apresentacao/`; dois ensaios cronometrados | estudo semanal até 6/12; ensaios de 7 a 18/12 |
 
 ## Tarefas que não dependem de decisão (podem começar já)
 
-Responsável de todas: Diogo Borges (decisão de 2026-11-09).
+Responsável de todas: o grupo (decisão de 2026-11-09).
 
 | Tarefa | Porquê | Estado |
 |---|---|---|

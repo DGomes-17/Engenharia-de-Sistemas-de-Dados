@@ -11,6 +11,7 @@ import zlib
 import pytest
 
 from src.utils.relatorio import (
+    atribuicoes_individuais,
     FONTES,
     LOGOTIPO,
     MARCA_SUBSTITUTO,
@@ -144,6 +145,19 @@ def test_remissoes_por_ligar_ignora_codigo_comentarios_e_outros_documentos():
 def test_palavras_proibidas():
     typ = "Isto garante a carga e Assegura o resto; `garantir` em código e a garagem não contam.\n"
     assert palavras_proibidas(typ) == ["garante", "Assegura"]
+
+
+def test_atribuicoes_individuais_voz_do_grupo():
+    # Regra do grupo (14/12/2026): o trabalho é da equipa; nada atribui contribuições a uma pessoa.
+    typ = ("A partir de 09/11, o trabalho ficou a cargo de um só membro, Diogo Borges.\n"
+           "Com um só responsável, o PR não tem revisão. Uma só pessoa fez tudo; os outros não contribuíram.\n"
+           "O responsável de reposição vê o dashboard 7; um só PostgreSQL chegava.\n")
+    assert atribuicoes_individuais(typ, "capitulos/cap3.typ") == [
+        "um só membro", "Diogo Borges", "um só responsável", "Uma só pessoa", "não contribuíram"]
+    # A lista de autores (capa e linha da equipa na Tabela 3.1) é permitida.
+    assert atribuicoes_individuais('(name: "Diogo Borges", number: "PG64174"),\n', "main.typ") == []
+    equipa = "    [Equipa do projeto], [grupo de cinco estudantes: Diogo Borges (PG64174), Tiago Mendes (PG64031)],\n"
+    assert atribuicoes_individuais(equipa, "capitulos/cap3.typ") == []
 
 
 def test_citacoes_entre_parenteses_e_narrativas():

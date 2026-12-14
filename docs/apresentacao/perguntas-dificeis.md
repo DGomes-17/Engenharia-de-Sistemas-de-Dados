@@ -158,7 +158,7 @@
 - **Evidência:** `docs/relatorio/capitulos/cap4.typ`, secções 4.1 e 4.2.
 
 **25. Quem fez o quê, e que papel teve a IA?**
-- **Resposta:** a implementação inicial entrou no repositório num único commit (2641f0f). Daí em diante, o trabalho fica registado no diário, nos ADR (com data e decisor) e em commits pequenos e datados. Desde 09/11/2026, Diogo Borges faz o trabalho restante e defende todos os componentes. O uso de IA generativa está declarado no cap. 3 (3.2).
+- **Resposta:** a implementação inicial entrou no repositório num único commit (2641f0f). Daí em diante, o trabalho fica registado no diário, nos ADR (com data e decisor) e em commits pequenos e datados. O trabalho é do grupo, e cada membro está preparado para defender qualquer componente. O uso de IA generativa está declarado no cap. 3 (3.2).
 - **Evidência:** `docs/diario.md`; `docs/decisoes/`; cap. 3 (3.2).
 - **Falta:** dominar todos os blocos de `notas.md` (N-01).
 
@@ -201,7 +201,7 @@
 - **Evidência:** `docs/fase9_reviews.md` §10 e §13; ADR-0019, «Resultados medidos»; `docs/diario.md` (09/11, fecho).
 
 **35. Como sabem que a correspondência pelo texto está certa? (bloco 8)**
-- **Resposta:** medimos a precisão numa amostra sorteada de 100 correspondências: 96 % [IC 95 %: 90,2 %; 98,4 %]. Diogo Borges marcou 23 itens e um modelo de linguagem marcou os outros 77, com uma justificação por item; isso está declarado. A correspondência em si é feita por regras de texto, não pelo modelo, que só julgou o resultado. Os 4 erros vêm de termos compostos com outro sentido («T-Shirt Dress» não é um «shirt dress») e de meias de liga que passaram o filtro de vestuário. A amostra não mede as correspondências que faltam nem as variantes: um anúncio pode juntar várias cores.
+- **Resposta:** medimos a precisão numa amostra sorteada de 100 correspondências: 96 % [IC 95 %: 90,2 %; 98,4 %]. O grupo marcou 23 itens e um modelo de linguagem marcou os outros 77, com uma justificação por item; isso está declarado. A correspondência em si é feita por regras de texto, não pelo modelo, que só julgou o resultado. Os 4 erros vêm de termos compostos com outro sentido («T-Shirt Dress» não é um «shirt dress») e de meias de liga que passaram o filtro de vestuário. A amostra não mede as correspondências que faltam nem as variantes: um anúncio pode juntar várias cores.
 - **Evidência:** `docs/fase9_reviews.md` §9.2 e §13; `python -m src.utils.verificar_fase9 --precisao`.
 
 ## Classificação das fontes e requisitos

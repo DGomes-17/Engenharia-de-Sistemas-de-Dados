@@ -93,6 +93,6 @@ As reviews da categoria Amazon_Fashion (Hou et al., 2024) são documentos JSON c
   )]
 
 ] <tab-b-3>
-A amostra de 100 correspondências foi sorteada com semente fixa e marcada a 10/11/2026, antes da correção P-07: 23 itens por um membro do grupo e 77 por um modelo de linguagem, com uma justificação por item (validação assistida). Mede os falsos positivos e não foi refeita: a P-07 tratou o problema contrário, os falsos negativos. Os 4 erros vêm de termos compostos (#emph[shirt dress] dentro de #emph[T-Shirt Dress], #emph[shorts] num macacão curto) e de umas meias de liga que passaram o filtro de vestuário.
+A amostra de 100 correspondências foi sorteada com semente fixa e marcada a 10/11/2026, antes da correção P-07: 23 itens pelo grupo e 77 por um modelo de linguagem, com uma justificação por item (validação assistida). Mede os falsos positivos e não foi refeita: a P-07 tratou o problema contrário, os falsos negativos. Os 4 erros vêm de termos compostos (#emph[shirt dress] dentro de #emph[T-Shirt Dress], #emph[shorts] num macacão curto) e de umas meias de liga que passaram o filtro de vestuário.
 
 ] <anexo-b>

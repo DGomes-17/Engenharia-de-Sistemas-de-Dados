@@ -7,7 +7,7 @@ Comandos:
   - avisos e erros do Typst;
   - remissões por ligar («Tabela 4.3» em texto);
   - citações sem referência;
-  - regras de escrita («garantir», «assegurar»);
+  - regras de escrita («garantir», «assegurar») e voz do grupo (nada atribui trabalho a uma pessoa);
   - carateres sem glifo na Carlito;
   - número de páginas e tamanho do PDF (≤ 15 MB, com as etiquetas de acessibilidade, que ocupam cerca de 4 MB);
   - binários do modelo (fontes e logótipo verdadeiros).
@@ -61,10 +61,17 @@ PASTAS_FONTE = ("capitulos", "anexos")
 # logótipo substituto leva tudo isto, de todas as pastas menos as de saída e de trabalho.
 EXTENSOES_LIDAS = (".typ", ".png", ".jpg", ".jpeg", ".svg", ".csv", ".json", ".ttf", ".otf")
 PASTAS_IGNORADAS = ("build", "montagem")
-# Com só as fontes do modelo (como na web), o template.typ do grupo pede a Calibri antes da Carlito e o Typst avisa que
+# Com só as fontes do modelo (como na web), o template.typ do modelo do docente pede a Calibri antes da Carlito e o Typst avisa que
 # a Calibri não existe. O aviso é do modelo, que não se altera, e a Carlito tem as mesmas métricas.
 RE_AVISO_DO_MODELO = re.compile(r"template\.typ:\d+:\d+: warning: unknown font family: calibri$")
 PALAVRAS_PROIBIDAS = re.compile(r"\b(garant|assegur)\w*", re.IGNORECASE)
+# Voz do grupo (regra do grupo de 14/12/2026): o trabalho é da equipa. Nenhum texto atribui contribuições a uma
+# pessoa nem diz que alguém não contribuiu. Os nomes só aparecem na lista de autores (capa e linha da equipa).
+RE_ATRIBUICAO = re.compile(r"\b(?:um só (?:membro|responsável)|uma só pessoa|não contribu\w*|faz(?:ia)? todo o trabalho"
+                           r"|defende sozinh\w*|Diogo Borges|Diogo Gomes|Tiago Mendes|Hugo Martins|Sérgio Carvalho)",
+                           re.IGNORECASE)
+FICHEIROS_COM_AUTORES = ("main.typ", "cover.typ")
+LINHA_DA_EQUIPA = "[Equipa do projeto]"
 CODIGO = "\x00"                         # marca do código em linha, no texto sem código
 # Remissão em texto simples. Não conta a que aponta para outro documento («secção 3 de `docs/…`»).
 RE_REMISSAO_TEXTO = re.compile(r"\b(Tabelas?|Figuras?|[Ss]ecç(?:ão|ões)|Capítulos?|Cap\.|Anexos?)\s+((?:\d+|[A-I])"
@@ -222,6 +229,14 @@ def palavras_proibidas(typ: str) -> list[str]:
     return [m.group(0) for m in PALAVRAS_PROIBIDAS.finditer(texto_sem_codigo(typ))]
 
 
+def atribuicoes_individuais(typ: str, ficheiro: str) -> list[str]:
+    """Frases que atribuem trabalho a uma pessoa (voz do grupo). A lista de autores é permitida."""
+    if ficheiro in FICHEIROS_COM_AUTORES:
+        return []
+    return [m.group(0) for linha in typ.splitlines() if LINHA_DA_EQUIPA not in linha
+            for m in RE_ATRIBUICAO.finditer(linha)]
+
+
 def primeiro_autor(autor: str) -> str:
     """Primeiro autor, sem o ponto final («Docker Inc.» e «Docker Inc» são o mesmo autor)."""
     return re.split(r"\s+(?:&|e|et al\.)(?:\s|$)|,", autor.strip(), maxsplit=1)[0].strip().rstrip(".")
@@ -363,7 +378,8 @@ def verificar(relatorio: Path = RELATORIO) -> int:
     por_ligar = [f"{k}: {r}" for k, v in texto_relatorio.items() for r in remissoes_por_ligar(v)]
     resultados.append(("remissões ligadas", not por_ligar, "\n".join(por_ligar[:30])))
     proibidas = [f"{k}: {p}" for k, v in fontes.items() for p in palavras_proibidas(v)]
-    resultados.append(("sem «garantir» nem «assegurar»", not proibidas, "\n".join(proibidas)))
+    proibidas += [f"{k}: {p} (voz do grupo)" for k, v in fontes.items() for p in atribuicoes_individuais(v, k)]
+    resultados.append(("sem «garantir» nem «assegurar»; voz do grupo", not proibidas, "\n".join(proibidas)))
     refs = entradas_referencias(texto_simples(fontes.get("capitulos/referencias.typ", "")))
     problemas = []
     for k, v in texto_relatorio.items():

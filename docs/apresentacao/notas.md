@@ -1,6 +1,6 @@
 # Notas para a apresentação
 
-> Materiais da defesa oral: resposta ao achado N-01 da auditoria inicial e ao `CLAUDE.md` §4.4. Criado a 09/11/2026. Diogo Borges faz todo o trabalho restante e defende sozinho todos os componentes, por isso estas notas são também um plano de estudo. Atualizar o bloco de um componente sempre que ele mudar. Revistas a 10/12/2026 com a auditoria final: as listas «ler:» citam funções em vez de números de linha, que mudam a cada alteração do código.
+> Materiais da defesa oral: resposta ao achado N-01 da auditoria inicial e ao `CLAUDE.md` §4.4. Criado a 09/11/2026. Cada membro do grupo tem de conseguir defender todos os componentes, por isso estas notas são também um plano de estudo. Atualizar o bloco de um componente sempre que ele mudar. Revistas a 10/12/2026 com a auditoria final: as listas «ler:» citam funções em vez de números de linha, que mudam a cada alteração do código.
 
 Ficheiros desta pasta:
 - `notas.md` (este): um bloco por componente;
