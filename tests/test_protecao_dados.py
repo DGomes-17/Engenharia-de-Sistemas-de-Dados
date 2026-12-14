@@ -28,6 +28,7 @@ from src.bootstrap.importar_reviews import importar as importar_reviews
 from src.config import FICHEIROS_FONTE, carregar_config
 from src.main_etl import etapa_dimensoes, etapa_factos_internos, etapa_reviews
 from src.reviews import FICHEIRO_PRODUTOS, FICHEIRO_REVIEWS, FICHEIROS_REVIEWS, cliente, config_reviews, ms
+from src.utils import eliminar_titular as el
 from src.utils import supressao
 from src.utils.bd import criar_engine
 from src.utils.integridade import gerar_manifesto
@@ -272,3 +273,87 @@ def test_reviews_do_utilizador_suprimido_nao_voltam_ao_mongo_nem_ao_dw(ambiente,
                          supressao=supressao.ler(a.lista))
     assert nova.reviews.count_documents({"user_id": "u6"}) == 0 and nova.reviews.count_documents({}) == 3
     assert c["suprimidas"] == 4 and c["unicas"] == c["na_janela"] - c.get("linhas_repetidas", 0)   # Q11 era só do u6
+
+
+# ====================================================================== 2. eliminação de um titular
+def impressao(a: Ambiente) -> dict:
+    """Conteúdo das tabelas que o comando pode tocar (contagem e soma dos hashes das linhas)."""
+    tabelas = {"origem": ("origem.compra_cliente", "origem.cliente"),
+               "dw": ("raw.compra_cliente", "stg.compra_cliente", "dw.fact_compra", "ctl.quarentena",
+                      "ctl.quarentena_detecao", "ctl.execucao", "ctl.erro", "raw.reviews_amazon")}
+    motores = {"origem": a.origem, "dw": a.dw}
+    return {t: q(motores[k], f"SELECT count(*), coalesce(sum(hashtext(x::text)), 0) FROM {t} x")[0]
+            for k, nomes in tabelas.items() for t in nomes}
+
+
+def test_simular_nao_muda_nada_e_executar_apaga_o_cliente_de_todas_as_camadas(ambiente, capsys):
+    a = ambiente("cli")
+    etapa_factos_internos(REF, "inicial", a.cfg)
+    etapa_factos_internos(REF2, "incremental", a.cfg)          # a stg fica com o último incremento
+    antes = contar_cliente(a, TITULAR)
+    assert antes == {"origem.compra_cliente": 4, "origem.cliente": 1, "raw.compra_cliente": 4,
+                     "stg.compra_cliente": 1, "dw.fact_compra": 3, "ctl.quarentena": 2, "ctl.quarentena_detecao": 3}
+    estado = impressao(a)
+    unidades_outros = um(a.dw, "SELECT sum(unidades_fidelizadas) FROM dw.fact_compra WHERE cliente_id <> :c", c=TITULAR)
+    titular = el.Titular.de("cliente_id", TITULAR)
+
+    simulado = el.eliminar(titular, a.cfg.dw, origem=a.cfg.origem, lista=a.lista)
+    assert not simulado.executado and simulado.linhas == antes
+    assert impressao(a) == estado and not a.lista.exists()
+    # a linha de comandos, sem --executar, também só simula (e não repete o identificador no ecrã)
+    assert el.main(["--cliente-id", str(TITULAR), "--base", a.nomes["dw"], "--origem", a.nomes["origem"]]) == 0
+    ecra = capsys.readouterr().out
+    assert "SIMULAÇÃO" in ecra and "dw.fact_compra" in ecra and "CLIENTES_ANOMALOS" in ecra
+    assert str(TITULAR) not in ecra and impressao(a) == estado
+
+    r = el.eliminar(titular, a.cfg.dw, origem=a.cfg.origem, lista=a.lista, executar=True)
+    assert r.executado and r.lista_nova is True and r.linhas == antes
+    assert contar_cliente(a, TITULAR) == dict.fromkeys(antes, 0)
+    assert um(a.dw, "SELECT count(*) FROM dw.fact_compra") == 6
+    assert um(a.dw, "SELECT sum(unidades_fidelizadas) FROM dw.fact_compra") == unidades_outros
+    assert supressao.ler(a.lista).clientes == {TITULAR}
+    assert q(a.dw, "SELECT estado FROM ctl.execucao WHERE etapa = 'eliminar_titular'") == [("sucesso",)]
+    assert um(a.dw, "SELECT count(*) FROM ctl.execucao WHERE concat(parametros::text, mensagem) LIKE :p",
+              p=f"%{TITULAR}%") == 0
+    assert um(a.dw, "SELECT count(*) FROM ctl.erro") == 0
+
+    de_novo = el.eliminar(titular, a.cfg.dw, origem=a.cfg.origem, lista=a.lista, executar=True)
+    assert de_novo.lista_nova is False and set(de_novo.linhas.values()) == {0}          # idempotente
+
+    # recarga completa a partir da aterragem imutável: reimportar a origem e recriar o DW
+    importar_origem.importar(a.cfg, recriar=True, manifesto=a.manifesto)
+    criar(a.cfg, recriar=True)
+    etapa_factos_internos(REF2, "inicial", a.cfg)
+    assert contar_cliente(a, TITULAR) == dict.fromkeys(antes, 0)
+    assert um(a.dw, "SELECT count(*) FROM dw.fact_compra") == 6
+
+
+@pytest.mark.mongo
+def test_simular_e_executar_apagam_o_utilizador_do_mongo_e_do_dw(ambiente, mongo_temp, tmp_path):
+    a = ambiente("user")
+    etapa_dimensoes(REF, a.cfg)
+    pasta = tmp_path / "reviews"
+    manifesto = escrever_reviews(pasta)
+    db = mongo_temp("user")
+    importar_reviews(CFG_REV, db=db, pasta=pasta, manifesto=manifesto, supressao=supressao.ListaSupressao())
+    etapa_reviews(REF_REVIEWS, "inicial", a.cfg, CFG_REV, db, manifesto)
+    antes = contar_utilizador(a, db, "u6")
+    assert antes == {"mongo.reviews": 3, "raw.reviews_amazon": 3, "ctl.quarentena": 3, "ctl.quarentena_detecao": 3}
+    outros = (db.reviews.count_documents({"user_id": {"$ne": "u6"}}),
+              um(a.dw, "SELECT count(*) FROM raw.reviews_amazon WHERE NOT starts_with(review_id, 'u6|')"))
+    assert outros == (3, 3)
+    estado = (impressao(a), db.reviews.count_documents({}))
+    titular = el.Titular.de("user_id", "u6")
+
+    simulado = el.eliminar(titular, a.cfg.dw, mongo_db=db, lista=a.lista)
+    assert simulado.linhas == antes and (impressao(a), db.reviews.count_documents({})) == estado
+
+    r = el.eliminar(titular, a.cfg.dw, mongo_db=db, lista=a.lista, executar=True)
+    assert r.linhas == antes and contar_utilizador(a, db, "u6") == dict.fromkeys(antes, 0)
+    assert (db.reviews.count_documents({}), um(a.dw, "SELECT count(*) FROM raw.reviews_amazon")) == outros
+    assert supressao.ler(a.lista).utilizadores == {"u6"}
+    assert any("fact_opiniao_atributo" in x for x in r.agregados)
+
+    importar_reviews(CFG_REV, db=db, pasta=pasta, manifesto=manifesto, supressao=supressao.ler(a.lista))
+    assert db.reviews.count_documents({"user_id": "u6"}) == 0                         # não volta na recarga
+    assert set(el.eliminar(titular, a.cfg.dw, mongo_db=db, lista=a.lista, executar=True).linhas.values()) == {0}
