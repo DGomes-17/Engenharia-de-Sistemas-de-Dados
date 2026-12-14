@@ -29,6 +29,8 @@ na origem).
 """
 from __future__ import annotations
 
+import hashlib
+
 import numpy as np
 import pandas as pd
 from scipy.stats import spearmanr
@@ -42,6 +44,7 @@ GT = [f"gt_{a}_{k}" for a in ("categoria", "cor", "tecido") for k in ("nivel", "
 TAL = ["tal_d1_7", "tal_d8_14", "lojas_com_venda", "aceleracao", "tal_por_loja", "venda_sobre_stock"]
 MODELOS = {"P_M0": BASE, "P_M1_GT": BASE + GT, "P_M2_TALOES": BASE + TAL, "P_M3_TALOES_GT": BASE + TAL + GT}
 INGENUO = "P_INGENUO_CAT"
+COLUNAS_TREINO = {**MODELOS, INGENUO: ["categoria_key"]}   # o ingénuo só aprende a média do alvo por categoria
 PERCENTIL_ALERTA = 0.9
 K_DOBRAS, SEMENTE_DOBRAS = 5, 0                 # H-02: codificação e limiar fora da dobra
 PARAMETROS_HGB = {"max_iter": 300, "learning_rate": 0.05, "random_state": 0}
@@ -148,6 +151,18 @@ def previsoes_fora_da_dobra(treino: pd.DataFrame) -> dict[str, np.ndarray]:
     return referencia
 
 
+def impressao_treino(treino: pd.DataFrame, colunas: list[str]) -> str:
+    """SHA-256 da matriz de treino (as colunas e o alvo, pela ordem das linhas): liga um artefacto aos dados (RM9)."""
+    colunas = [*colunas, "alvo_d14_d84"]
+    h = hashlib.sha256("|".join(colunas).encode("utf-8"))
+    h.update(pd.util.hash_pandas_object(treino[colunas], index=False).to_numpy().tobytes())
+    return h.hexdigest()
+
+
+def _impressoes(treino: pd.DataFrame) -> dict[str, str]:
+    return {codigo: impressao_treino(treino, cols) for codigo, cols in COLUNAS_TREINO.items()}
+
+
 def _percentil(referencia: np.ndarray, valores: np.ndarray) -> np.ndarray:
     ordenada = np.sort(referencia)
     return np.searchsorted(ordenada, valores, side="right") / len(ordenada)
@@ -176,7 +191,8 @@ def previsoes_por_corte(var: pd.DataFrame, corte: pd.Timestamp, com_alertas: boo
             "data_origem": teste["data_origem"].to_numpy(), "data_fim_alvo": teste["data_fim_alvo"].to_numpy(),
             "valor_previsto": prev, "valor_real": teste["alvo_d14_d84"].astype("float64").to_numpy(),
             "percentil_previsto": percentil, "classe_alerta": classe}))
-    info = {"n_treino": len(treino), "n_teste": len(teste), "limiares": limiares, **ajuste}
+    info = {"n_treino": len(treino), "n_teste": len(teste), "limiares": limiares, "fora_da_dobra": referencia,
+            "sha256_treino": _impressoes(treino), **ajuste}
     return pd.concat(linhas, ignore_index=True), info
 
 
@@ -191,15 +207,16 @@ def ajuste_sem_teste(var: pd.DataFrame, corte: pd.Timestamp) -> dict:
     _, ajuste = _ajustar(treino, [])
     referencia = previsoes_fora_da_dobra(treino)
     limiares = {codigo: float(np.quantile(p, PERCENTIL_ALERTA)) for codigo, p in referencia.items()}
-    return {"n_treino": len(treino), "n_teste": 0, "limiares": limiares, **ajuste}
+    return {"n_treino": len(treino), "n_teste": 0, "limiares": limiares, "fora_da_dobra": referencia,
+            "sha256_treino": _impressoes(treino), **ajuste}
 
 
 def avaliar(var: pd.DataFrame, cortes=CORTES_AVALIACAO, operacional: bool = True, com_alertas: bool = True,
             ajustes: dict | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Previsões de todos os cortes e métricas por modelo x corte (só cortes de avaliação, alvo conhecido).
 
-    Se `ajustes` for um dicionário, guarda nele a informação de cada corte (modelos treinados, codificação e limiares),
-    para o artefacto do RM9."""
+    Se `ajustes` for um dicionário, guarda nele a informação de cada corte (modelos treinados, codificação, limiares,
+    previsões fora da dobra e SHA-256 da matriz de treino), para os artefactos do RM9."""
     previsoes, linhas = [], []
     todos = list(cortes) + ([CORTE_OPERACIONAL] if operacional else [])
     for corte in todos:
