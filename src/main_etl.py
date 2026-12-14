@@ -14,6 +14,7 @@ Carga incremental SIMULADA (decisão D6 — não é CDC): cada fonte tem um wate
 extrai a janela entre o watermark e a data de referência; raw, stg, facto, quarentena e watermark
 são escritos na MESMA transação (uma por fonte). Se algo falhar, nada fica carregado e o watermark
 não avança; a execução fica registada como 'falha' em ctl.execucao e o erro em ctl.erro.
+Os titulares da lista de supressão (RC8; SUPRESSAO_FICHEIRO) não são extraídos da origem nem do MongoDB.
 
 Uso (a partir da raiz do projeto):
     python -m src.main_etl --etapa dimensoes --data-referencia 2020-02-24
@@ -56,7 +57,7 @@ from src.etl.transforms.transform_reposicoes import transformar_reposicoes
 from src.etl.transforms.transform_reviews import transformar_reviews
 from src.etl.transforms.validacoes import ResultadoTransformacao
 from src.reviews import MANIFESTO_REVIEWS, ConfigReviews, cliente, config_reviews
-from src.utils import controlo, quarentena
+from src.utils import controlo, quarentena, supressao
 from src.utils.bd import criar_engine
 
 DATA_REFERENCIA_PADRAO = date(2020, 2, 24)
@@ -115,7 +116,7 @@ def etapa_dimensoes(data_referencia: date, cfg: Config | None = None, _dentro_do
         # ---- extração (só leitura na origem)
         produtos = ext.extrair_produtos(origem)
         lojas = ext.extrair_lojas(origem)
-        marcos = ext.extrair_marcos_produto(origem, data_referencia)
+        marcos = ext.extrair_marcos_produto(origem, data_referencia, supressao.da_config(cfg).clientes)
         _log(f"Extraídos {len(produtos)} produtos, {len(lojas)} lojas e marcos à data {data_referencia}", t0)
 
         # ---- transformação (sem acesso a bases)
@@ -168,21 +169,21 @@ class FonteInterna:
     facto: str
     tabela_stg: str
     coluna_negocio: str       # coluna da data de negócio usada no watermark
-    extrair: Callable[[Engine, date, datetime | None], dict[str, pd.DataFrame]]
+    extrair: Callable[[Engine, date, datetime | None, supressao.ListaSupressao], dict[str, pd.DataFrame]]
     transformar: Callable[[dict[str, pd.DataFrame]], ResultadoTransformacao]
     raw: tuple[tuple[str, str], ...]           # (dataframe extraído, tabela raw) — incrementos
     raw_versionado: tuple[tuple[str, str, tuple[str, ...]], ...] = ()   # dados estáticos (só versões novas)
 
 
-def _extrair_compras(o, ref, wm):
-    return {"compras": ext.extrair_compras(o, ref, wm)}
+def _extrair_compras(o, ref, wm, lista):
+    return {"compras": ext.extrair_compras(o, ref, wm, lista.clientes)}
 
 
-def _extrair_reposicoes(o, ref, wm):
+def _extrair_reposicoes(o, ref, wm, _lista):
     return {"reposicoes": ext.extrair_reposicoes(o, ref, wm)}
 
 
-def _extrair_relatorio(o, ref, wm):
+def _extrair_relatorio(o, ref, wm, _lista):
     return {"vendas": ext.extrair_relatorio(o, ref, wm), "descontos": ext.extrair_descontos(o, ref, wm),
             "precos": ext.extrair_precos_pares(o, ref, wm)}
 
@@ -282,7 +283,7 @@ def carregar_fonte(fonte: FonteInterna, modo: str, ref: date, cfg: Config,
             wm = estado.ultima_data_negocio if estado else None
 
             # ---- extração (só leitura na origem): janela ]watermark, ref[
-            dados = fonte.extrair(origem, ref, wm)
+            dados = fonte.extrair(origem, ref, wm, supressao.da_config(cfg))
             principal = dados[fonte.raw[0][0]]
             lidas = sum(len(d) for d in dados.values())
             _log(f"{fonte.nome}: extraídas {len(principal):,d} linhas (watermark {wm}, referência {ref})", t0)
@@ -550,9 +551,10 @@ def etapa_reviews(data_referencia: date, modo: str = "incremental", cfg: Config 
             asins: set[str] = set()
             regras: Counter[str] = Counter()
             partes = ext_rev.blocos(inicio, fim)
+            excluir = supressao.da_config(cfg).utilizadores
             for b_inicio, b_fim in partes:
-                reviews = ext_rev.extrair_reviews(db, b_inicio, b_fim)
-                produtos = ext_rev.extrair_produtos(db, b_inicio, b_fim)
+                reviews = ext_rev.extrair_reviews(db, b_inicio, b_fim, excluir)
+                produtos = ext_rev.extrair_produtos(db, b_inicio, b_fim, excluir)
                 n_reviews += len(reviews)
                 asins.update(produtos["parent_asin"])
                 n_raw += loader.copiar(c, "raw.reviews_amazon", ext_rev.reviews_para_raw(reviews, execucao_id))

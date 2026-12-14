@@ -8,7 +8,9 @@ Garantias:
   * tudo corre numa única transação: ou a origem fica completa e consistente, ou fica como estava;
   * sem `--recriar`, recusa importar se a origem já tiver dados (não há duplicação);
   * com `--recriar`, apaga e recria o esquema `origem` dentro da mesma transação;
-  * os problemas de qualidade das fontes são PRESERVADOS (tratados pelo ETL na Fase 3).
+  * os problemas de qualidade das fontes são PRESERVADOS (tratados pelo ETL na Fase 3);
+  * os titulares da lista de supressão (RC8; `src.utils.supressao`) ficam de fora, para não voltarem numa
+    reimportação a partir dos CSV, que nunca mudam (D5).
 
 Uso (a partir da raiz do projeto):
     python -m src.bootstrap.importar_origem              # primeira importação
@@ -20,13 +22,15 @@ import argparse
 import io
 import sys
 import time
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 from src.config import RAIZ_PROJETO, Config, carregar_config, verificar_ficheiros_fonte
 from src.utils.bd import criar_engine
-from src.utils.integridade import ler_manifesto, verificar
+from src.utils import supressao
+from src.utils.integridade import MANIFESTO, ler_manifesto, verificar
 
 PASTA_SQL = RAIZ_PROJETO / "database" / "sources"
 SEMANAS = [str(k) for k in range(12)]
@@ -185,6 +189,19 @@ def transformar(f: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
             "compra_cliente": compra}
 
 
+def aplicar_supressao(tabelas: dict[str, pd.DataFrame],
+                      clientes: frozenset[int]) -> tuple[dict[str, pd.DataFrame], int]:
+    """Retira as compras e o registo dos clientes suprimidos. Corre depois de `transformar`, para o linha_id das
+    outras linhas continuar a ser a linha do CSV. Devolve as tabelas e o nº de linhas de compra retiradas."""
+    if not clientes:
+        return tabelas, 0
+    fora = tabelas["compra_cliente"]["cliente_id"].isin(clientes)
+    novas = dict(tabelas)
+    novas["compra_cliente"] = tabelas["compra_cliente"][~fora]
+    novas["cliente"] = tabelas["cliente"][~tabelas["cliente"]["cliente_id"].isin(clientes)]
+    return novas, int(fora.sum())
+
+
 # ----------------------------------------------------------------------------- base de dados
 def origem_tem_dados(cursor) -> bool:
     cursor.execute("SELECT to_regclass('origem.compra_cliente') IS NOT NULL")
@@ -217,11 +234,12 @@ def copiar(cursor, tabela: str, df: pd.DataFrame) -> None:
         cursor.copy_expert(sql, _para_csv(df.iloc[i:i + TAMANHO_BLOCO_COPY]))
 
 
-def importar(cfg: Config | None = None, recriar: bool = False) -> dict[str, int]:
+def importar(cfg: Config | None = None, recriar: bool = False, manifesto: Path = MANIFESTO) -> dict[str, int]:
+    """`manifesto` permite aos testes usar CSV sintéticos numa base temporária."""
     t0 = time.perf_counter()
     cfg = cfg or carregar_config()
     verificar_ficheiros_fonte(cfg)
-    erros = verificar(cfg.dados_origem_dir)
+    erros = verificar(cfg.dados_origem_dir, manifesto)
     if erros:
         raise PressupostoFalhou("CSV diferentes do manifesto: " + "; ".join(erros))
     _log("CSV originais verificados (SHA-256 = manifesto)", t0)
@@ -243,6 +261,10 @@ def importar(cfg: Config | None = None, recriar: bool = False) -> dict[str, int]
             _log("Pressupostos estruturais validados", t0)
             tabelas = transformar(fontes)
             _log("Transformações estruturais concluídas (largo -> longo, datas, chaves)", t0)
+            lista = supressao.da_config(cfg)
+            tabelas, suprimidas = aplicar_supressao(tabelas, lista.clientes)
+            if lista.clientes:
+                _log(f"Lista de supressão: {len(lista.clientes)} clientes, {suprimidas:,d} linhas de compra retiradas", t0)
 
             # ---- transação única
             cur.execute("SET LOCAL statement_timeout = 0")
@@ -255,11 +277,11 @@ def importar(cfg: Config | None = None, recriar: bool = False) -> dict[str, int]
                 _log(f"  {nome:26s} {len(tabelas[nome]):>10,d} linhas", t0)
             cur.execute((PASTA_SQL / "origem_indices.sql").read_text(encoding="utf-8"))
             _log("Chaves estrangeiras validadas e índices criados", t0)
-            manifesto = ler_manifesto()
+            registos_manifesto = ler_manifesto(manifesto)
             linhas_csv = {"sales.csv": len(fontes["sales"]), "price_discount_series.csv": len(fontes["precos"]),
                           "restocks.csv": len(fontes["reposicoes"]), "customer_data.csv": len(fontes["taloes"])}
             for ficheiro, destino in ORIGEM_DAS_TABELAS.items():
-                tamanho, h = manifesto[ficheiro]
+                tamanho, h = registos_manifesto[ficheiro]
                 cur.execute("INSERT INTO origem.importacao (ficheiro, sha256, bytes, linhas_csv, tabelas_destino) "
                             "VALUES (%s, %s, %s, %s, %s)", (ficheiro, h, tamanho, linhas_csv[ficheiro], destino))
             ligacao.commit()
@@ -276,7 +298,7 @@ def importar(cfg: Config | None = None, recriar: bool = False) -> dict[str, int]
     finally:
         engine.dispose()
 
-    erros = verificar(cfg.dados_origem_dir)
+    erros = verificar(cfg.dados_origem_dir, manifesto)
     if erros:
         raise PressupostoFalhou("CSV alterados durante a importação: " + "; ".join(erros))
     _log("CSV originais verificados novamente: intactos", t0)

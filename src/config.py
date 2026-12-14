@@ -39,6 +39,10 @@ VARIAVEIS_OBRIGATORIAS = (
     "DW_DB", "DW_USER", "DW_PASSWORD", "DW_HOST", "DW_PORT",
     "DADOS_ORIGEM_DIR",
 )
+# Opcionais: sem elas, aplicam-se os valores por omissão abaixo.
+VARIAVEIS_OPCIONAIS = ("SUPRESSAO_FICHEIRO",)
+# Lista de supressão dos titulares eliminados (RC8): dentro de data/, que o .gitignore deixa fora do Git.
+LISTA_SUPRESSAO_PADRAO = "data/privado/supressao_titulares.csv"
 
 
 class ConfigError(RuntimeError):
@@ -73,6 +77,7 @@ class Config:
     origem: BaseDados
     dw: BaseDados
     dados_origem_dir: Path
+    lista_supressao: Path = RAIZ_PROJETO / LISTA_SUPRESSAO_PADRAO
 
     def caminho_fonte(self, nome_ficheiro: str) -> Path:
         return self.dados_origem_dir / nome_ficheiro
@@ -83,8 +88,22 @@ def _ler_variaveis(env: Mapping[str, str] | None, ficheiro_env: Path) -> dict[st
         return dict(env)
     valores = {k: v for k, v in dotenv_values(ficheiro_env).items() if v is not None} \
         if ficheiro_env.exists() else {}
-    valores.update({k: os.environ[k] for k in VARIAVEIS_OBRIGATORIAS if k in os.environ})
+    valores.update({k: os.environ[k] for k in VARIAVEIS_OBRIGATORIAS + VARIAVEIS_OPCIONAIS if k in os.environ})
     return valores
+
+
+def _caminho_projeto(valor: str) -> Path:
+    """Caminho absoluto; os relativos contam a partir da raiz do projeto."""
+    caminho = Path(valor).expanduser()
+    return caminho if caminho.is_absolute() else (RAIZ_PROJETO / caminho).resolve()
+
+
+def lista_supressao_configurada(ficheiro_env: Path = FICHEIRO_ENV) -> Path:
+    """Caminho da lista de supressão para quem não recebe a Config (ex.: importar_reviews)."""
+    valor = os.environ.get("SUPRESSAO_FICHEIRO")
+    if not valor and ficheiro_env.exists():
+        valor = dotenv_values(ficheiro_env).get("SUPRESSAO_FICHEIRO")
+    return _caminho_projeto((valor or "").strip() or LISTA_SUPRESSAO_PADRAO)
 
 
 def _porta(nome: str, valor: str) -> int:
@@ -117,10 +136,9 @@ def carregar_config(env: Mapping[str, str] | None = None,
     if (origem_db.host, origem_db.porta) == (dw_db.host, dw_db.porta):
         raise ConfigError("A origem e o Data Warehouse não podem usar o mesmo host e porta.")
 
-    pasta = Path(v["DADOS_ORIGEM_DIR"]).expanduser()
-    if not pasta.is_absolute():
-        pasta = (RAIZ_PROJETO / pasta).resolve()
-    return Config(origem=origem_db, dw=dw_db, dados_origem_dir=pasta)
+    lista = _caminho_projeto(str(v.get("SUPRESSAO_FICHEIRO") or "").strip() or LISTA_SUPRESSAO_PADRAO)
+    return Config(origem=origem_db, dw=dw_db, dados_origem_dir=_caminho_projeto(v["DADOS_ORIGEM_DIR"]),
+                  lista_supressao=lista)
 
 
 def palavras_passe_de_exemplo(valores: Mapping[str, str], por_omissao: Mapping[str, str]) -> list[str]:
@@ -155,5 +173,6 @@ if __name__ == "__main__":
     print("Origem:          ", cfg.origem.descricao())
     print("Data Warehouse:  ", cfg.dw.descricao())
     print("Pasta dos dados: ", cfg.dados_origem_dir)
+    print("Lista de supressão:", cfg.lista_supressao, "(existe)" if cfg.lista_supressao.exists() else "(ainda não existe)")
     for caminho in verificar_ficheiros_fonte(cfg):
         print(f"  ok  {caminho.name:28s} {caminho.stat().st_size:>12,d} bytes")
