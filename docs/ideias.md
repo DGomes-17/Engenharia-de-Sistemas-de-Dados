@@ -233,11 +233,11 @@ O RC8 continua **parcial**, agora com uma proposta concreta para produção.
 
 ## Pré-registo do programa de excelência (P-08 a P-23)
 
-**Estado:** registo de 2026-12-15, feito **antes** de qualquer execução das experiências e verificações abaixo; a data do commit serve de prova. O código de alguns componentes (a vista da P-08, a parametrização da P-09) foi escrito em paralelo, em ramos próprios, e só testado com dados sintéticos ou com os valores por omissão; nenhum resultado com os dados reais foi calculado antes deste commit, e esse código só entra no ramo principal depois dele. As regras de leitura decidem o que se escreve, seja qual for o resultado, e publicam-se todos os resultados, incluindo os desfavoráveis e os passos falhados. Cada registo diz o que o grupo já tinha visto antes de o escrever, e nenhum resultado se descreve como validação independente. Estes registos não mudam os resultados nem as regras de leitura das P-04 a P-07: reportam-se à parte. As saídas vão para CSV (Anexo G ou `docs/auditoria/`), e não para tabelas novas do DW; a P-08 acrescenta uma vista, e a P-19 e a P-22 usam bases temporárias, apagadas no fim.
+**Estado:** registo de 2026-12-14, feito **antes** de qualquer execução das experiências e verificações abaixo; a data do commit serve de prova. O código de alguns componentes (a vista da P-08, a parametrização da P-09) foi escrito em paralelo, em ramos próprios, e só testado com dados sintéticos ou com os valores por omissão; nenhum resultado com os dados reais foi calculado antes deste commit, e esse código só entra no ramo principal depois dele. As regras de leitura decidem o que se escreve, seja qual for o resultado, e publicam-se todos os resultados, incluindo os desfavoráveis e os passos falhados. Cada registo diz o que o grupo já tinha visto antes de o escrever, e nenhum resultado se descreve como validação independente. Estes registos não mudam os resultados nem as regras de leitura das P-04 a P-07: reportam-se à parte. As saídas vão para CSV (Anexo G ou `docs/auditoria/`), e não para tabelas novas do DW; a P-08 acrescenta uma vista, e a P-19 e a P-22 usam bases temporárias, apagadas no fim.
 
 ### P-08 — Monitorização retrospetiva da deriva dos modelos por atributo (RM7; C01)
 
-**Estado:** registado a 2026-12-15, **antes** de se calcular qualquer janela. A data do commit serve de prova. A regra e os limiares abaixo decidem o que se escreve, seja qual for o resultado.
+**Estado:** registado a 2026-12-14, **antes** de se calcular qualquer janela. A data do commit serve de prova. A regra e os limiares abaixo decidem o que se escreve, seja qual for o resultado.
 
 - **Problema:** o RM7 («monitorizar o desempenho dos modelos ao longo do tempo») está como «não implementado (proposta para produção)» (`docs/relatorio/capitulos/cap4.typ:254`), e o cap. 9 admite que, numa rutura, «os modelos erram, e não há monitorização que o assinale» (`cap9.typ:66`). As previsões por atributo e os valores observados já estão em `dw.fact_previsao`, mas nada os acompanha ao longo do tempo.
 - **Objetivo:** mostrar o mecanismo de uma monitorização com regra fixa, em modo **retrospetivo**, sobre as previsões guardadas. Não é monitorização prospetiva: o nível atributo só guarda previsões com o alvo já observado (`src/analise/previsao.py:82-85`), e o *upsert* reescreve uma previsão que mude (`src/main_analise.py:105-110`).
@@ -302,7 +302,7 @@ O RC8 continua **parcial**, agora com uma proposta concreta para produção.
 
 ### P-09 — Previsão por atributo no 2.º semestre de 2018, avaliação retroativa (E24; emenda ao ADR-0011)
 
-**Estado:** registo de 2026-12-15, no programa de excelência aprovado a 2026-12-14. Feito **antes** de correr; a data do commit serve de prova. A parametrização do código foi escrita em paralelo, com o valor por omissão igual ao atual, e nenhum resultado de 2018 foi calculado. Publica-se seja qual for o resultado. Os resultados da Fase 6 (`ml.comparacao_atributo`, `dw.fact_previsao`) e as P-04 a P-07 não mudam.
+**Estado:** registo de 2026-12-14, no programa de excelência aprovado a 2026-12-14. Feito **antes** de correr; a data do commit serve de prova. A parametrização do código foi escrita em paralelo, com o valor por omissão igual ao atual, e nenhum resultado de 2018 foi calculado. Publica-se seja qual for o resultado. Os resultados da Fase 6 (`ml.comparacao_atributo`, `dw.fact_previsao`) e as P-04 a P-07 não mudam.
 
 - **Problema:** o ganho do momentum a 1 semana só está medido nas origens de 2019, que orientaram a escolha dos sinais e dos modelos (`docs/fase6_previsao.md:213`), e nas 8 origens de 2019-12-23 a 2020-02, onde é negativo nos três tipos (`fase6_previsao.md:194-207`). Falta um período cujos erros de previsão nunca tenham sido vistos.
 - **O que já se sabe e o que é novo:**
@@ -348,7 +348,7 @@ O RC8 continua **parcial**, agora com uma proposta concreta para produção.
 
 ### P-10 — M2 contra a decisão revelada da empresa: ordenar pelo stock até D+14 (E25; emenda ao ADR-0010)
 
-**Estado:** registo de 2026-12-15, no programa de excelência. Feito **antes** de escrever o script e de correr; a data do commit serve de prova. Publica-se seja qual for o resultado. A P-06, `ml.robustez_deteccao` (28 linhas), `ml.robustez_leitura` e os testes existentes ficam como estão.
+**Estado:** registo de 2026-12-14, no programa de excelência. Feito **antes** de escrever o script e de correr; a data do commit serve de prova. Publica-se seja qual for o resultado. A P-06, `ml.robustez_deteccao` (28 linhas), `ml.robustez_leitura` e os testes existentes ficam como estão.
 
 - **Problema:** o M0 já usa a distribuição que a empresa decidiu até D+14 (`stock_inicial` e `lojas_abastecidas`: `src/analise/variaveis.py:96-100`; `src/analise/deteccao_precoce.py:40`). Mas nunca se mediu quanto ordena, sozinha, essa decisão. Sem isso, não se sabe se o M2 acrescenta valor ao que a empresa já mostrou saber quando distribuiu o produto.
 - **Referência nova, `R_EMPRESA_D14` («decisão revelada»):** ordena os produtos de teste pelo `stock_inicial` de `ml.variaveis_produto_d14`, ou seja, as unidades repostas nas semanas terminadas até à origem D+14.
@@ -437,7 +437,7 @@ O RC8 continua **parcial**, agora com uma proposta concreta para produção.
 
 ### P-13 — Fim dos lançamentos e degradação do momentum em 2020 (E35): retirado antes do registo
 
-**Estado:** retirado pelo grupo a 2026-12-15, antes do registo, e não corrido. Fica escrito para que se saiba que foi considerado e porque não se fez.
+**Estado:** retirado pelo grupo a 2026-12-14, antes do registo, e não corrido. Fica escrito para que se saiba que foi considerado e porque não se fez.
 
 - **O que era:** um diagnóstico da hipótese que o cap. 9 publica (I72): sem lançamentos depois de 2019-12-09, os pares ativos diminuem, as vendas fora da janela ativa pesam mais no numerador do momentum e a previsão fica por excesso em jan–fev/2020. A variante seria o momentum calculado só com os talões dos pares ativos.
 - **Porque foi retirado:** as duas condições da regra de leitura já eram prováveis antes de correr. A diferença de viés do momentum face ao sazonal ingénuo em 2020 já estava publicada (`ml.comparacao_atributo`), e uma revisão só de leitura de 14/12, na preparação deste programa, já tinha calculado a direção da variante no fim da série. Uma variante próxima (S1 da definição B) também já tinha sido vista nas origens de 2019 na análise exploratória. Correr agora seria confirmar o que já se viu, e não um teste.
@@ -506,7 +506,7 @@ Cinco registos separados, executados por esta ordem e só se sobrar tempo. Cada 
 
 ### P-19 — Escala medida: semana de pico dos talões e memória da carga inicial (E26)
 
-**Estado:** protocolo registado a 2026-12-15, antes de qualquer medição. Corre na máquina das medições de 10/12 (Windows 11, 31,6 GB de RAM, Docker Desktop). Os passos pesados correm um de cada vez, em primeiro plano, com a cache do WSL libertada antes de cada um, e nunca ao mesmo tempo que a medição de desempenho (P-20) ou que a bateria de testes.
+**Estado:** protocolo registado a 2026-12-14, antes de qualquer medição. Corre na máquina das medições de 10/12 (Windows 11, 31,6 GB de RAM, Docker Desktop). Os passos pesados correm um de cada vez, em primeiro plano, com a cache do WSL libertada antes de cada um, e nunca ao mesmo tempo que a medição de desempenho (P-20) ou que a bateria de testes.
 
 - **Problema:** a Tab. 1.4 é «descrito, não medido» (`docs/relatorio/capitulos/cap1.typ:158`). A única medição de memória da carga inicial é o pico de 1 439 MB de 08/11. Esse valor é a soma do *working set* de todos os processos `python` do anfitrião, em amostras de cerca de 10 s, noutra stack (`docs/auditoria/evidencias/docker-stats.md:10`). Os micro-lotes só foram medidos em semanas normais, com 22 a 24 mil talões (`docs/fase10_microlotes.md:102`).
 - **Objetivo:** medir (i) um micro-lote com a semana de maior volume, (ii) a memória e o tempo da carga inicial a 5 datas de referência e (iii) o declive do ETL incremental com os índices criados. Os números entram na Tab. 1.4 (E16) e no modelo de custo do ETL incremental, hoje apresentado como limite inferior.
@@ -590,7 +590,7 @@ Cinco registos separados, executados por esta ordem e só se sobrar tempo. Cada 
 
 ### P-20 — Desempenho das consultas e tamanho por camada (E27)
 
-**Estado:** protocolo registado a 2026-12-15, antes de qualquer medição. É só de leitura. A única exceção são os reinícios do contentor do DW nas medições a frio, por isso não corre ao mesmo tempo que a P-19 (escala) nem que outra tarefa nas bases.
+**Estado:** protocolo registado a 2026-12-14, antes de qualquer medição. É só de leitura. A única exceção são os reinícios do contentor do DW nas medições a frio, por isso não corre ao mesmo tempo que a P-19 (escala) nem que outra tarefa nas bases.
 
 - **Problema:** o RO5 diz que «não houve avaliação formal de desempenho» (`docs/relatorio/capitulos/cap4.typ:213`). Há o limite de 120 s por consulta e duas medições pontuais: o cartão dos talões, que passou de cerca de 10 s para 0,4 s, e a `dw.vw_loja_semana`, com 5 a 7 s, por isso não materializada (`docs/decisoes/ADR-0020-vista-loja-e-perfis-metabase.md:24, :27`). Os volumes da Tab. 1.3 são de datas diferentes (`cap1.typ:141`: DW de 10/12, MongoDB de 09/11) e não comparam com os bytes de entrada.
 - **Objetivo:** medir, com a máquina e a data:
@@ -667,7 +667,7 @@ Cinco registos separados, executados por esta ordem e só se sobrar tempo. Cada 
 
 ### P-21 — Recálculo do alvo e do *bootstrap* no sistema final, por um caminho de código separado (E31, `a8`)
 
-**Estado:** registo de 2026-12-15, no programa de excelência aprovado a 2026-12-14. Feito **antes** de escrever o `a8` e de o correr; a data do commit serve de prova, e este commit é anterior a qualquer saída. Publica-se seja qual for o resultado. Os resultados P-04 a P-07 não mudam por causa desta verificação.
+**Estado:** registo de 2026-12-14, no programa de excelência aprovado a 2026-12-14. Feito **antes** de escrever o `a8` e de o correr; a data do commit serve de prova, e este commit é anterior a qualquer saída. Publica-se seja qual for o resultado. Os resultados P-04 a P-07 não mudam por causa desta verificação.
 
 - **Objetivo:** obter de novo, por um caminho de código diferente do que os produziu, dois números de que dependem as conclusões principais:
   1. o alvo de cada produto (`valor_real`: unidades fidelizadas de D+14 a D+83);
@@ -745,7 +745,7 @@ Cinco registos separados, executados por esta ordem e só se sobrar tempo. Cada 
 
 ### P-22 — Reprodução de raiz do sistema final num clone limpo, com critério de equivalência registado antes (E23)
 
-**Estado:** registo de 2026-12-15. Feito **antes** de clonar e de criar as bases temporárias; a data do commit serve de prova. Publica-se seja qual for o resultado. Os números publicados não mudam por causa desta reprodução (ver «Se houver diferenças»).
+**Estado:** registo de 2026-12-14. Feito **antes** de clonar e de criar as bases temporárias; a data do commit serve de prova. Publica-se seja qual for o resultado. Os números publicados não mudam por causa desta reprodução (ver «Se houver diferenças»).
 
 - **Objetivo:** mostrar que o sistema final, a partir de um clone limpo e de bases vazias, seguindo o README, produz um DW, uma origem e uma base MongoDB iguais às principais, segundo um critério fixado antes de correr.
 - **O que já se sabe e o que é novo:**
@@ -849,7 +849,7 @@ Cinco registos separados, executados por esta ordem e só se sobrar tempo. Cada 
 
 ### P-23 — Reprodução noutra máquina, por um membro do grupo, seguindo só o README (C14)
 
-**Estado:** registo de 2026-12-15. Feito **antes** de pedir a reprodução; a data do commit serve de prova. Só se faz se um membro do grupo se oferecer até 16/12 e se terminar até 18/12 às 12h00. Se não, a limitação já declarada no §9.2.5 fica como está. Publica-se seja qual for o resultado. Não muda código nem números publicados.
+**Estado:** registo de 2026-12-14. Feito **antes** de pedir a reprodução; a data do commit serve de prova. Só se faz se um membro do grupo se oferecer até 16/12 e se terminar até 18/12 às 12h00. Se não, a limitação já declarada no §9.2.5 fica como está. Publica-se seja qual for o resultado. Não muda código nem números publicados.
 
 - **Objetivo:** testar o README por alguém que não o usou para construir o sistema, noutra máquina, e fechar com evidência a linha «Reprodução noutra máquina, por outra pessoa» da Tab. 8.11, hoje «por validar» (`docs/relatorio/capitulos/cap8.typ:449`; também `cap8.typ:14`, `cap9.typ:152-157` e `cap10.typ:85`).
 - **O que já se sabe e o que é novo:**
