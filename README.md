@@ -211,6 +211,19 @@ Parar sem remover contentores nem volumes: `docker compose --env-file .env -f do
 | reposição a partir do instantâneo (`DROP DATABASE visuelle_dw_demo WITH (FORCE)` e `CREATE DATABASE … TEMPLATE visuelle_dw_demo_inst`, passo 11) | apaga a base de demonstração, fecha as ligações abertas a ela e recria-a a partir do instantâneo |
 | `docker compose --env-file .env -f docker/docker-compose.yml down -v` | remove os contentores e os volumes de dados |
 
+**Cópias de segurança e teste de restauro** (RM8, parcial; [ADR-0024](docs/decisoes/ADR-0024-copias-de-seguranca.md)). Com a stack a correr:
+
+```powershell
+python -m src.utils.copias guardar --destino D:\copias_zaza                  # cria D:\copias_zaza\zaza_copia_<data UTC> com os dumps e o manifesto
+python -m src.utils.copias verificar --origem D:\copias_zaza\zaza_copia_AAAAMMDDTHHMMSSZ   # restaura em bases temporárias, compara e apaga-as
+python -m src.utils.copias guardar --destino D:\copias_zaza --base metabase_app   # só uma base (repetível): os passos pesados correm um de cada vez
+```
+
+- **O que se copia:** `visuelle_origem`, `visuelle_dw` e `metabase_app` (`pg_dump -Fc`, uma base de cada vez) e `reviews_amazon` (`mongodump --archive --gzip`), dentro dos contentores. Ficam de fora os instantâneos (`visuelle_dw_antes`, `visuelle_dw_demo` e `visuelle_dw_demo_inst`) e os papéis.
+- **Destino:** é obrigatório e é recusado dentro do repositório, de outro repositório Git ou do OneDrive. Os dumps têm os identificadores pseudónimos dos clientes e, com a `METABASE_ENCRYPTION_KEY` vazia, a palavra-passe da ligação do Metabase ao DW. Uma pasta no mesmo disco não protege de uma avaria do disco: para isso, leve a pasta para outro suporte. Apague as cópias quando deixarem de ser precisas.
+- **Verificação:** o `verificar` confere o SHA-256 de cada ficheiro antes de restaurar. Depois compara, por tabela, as linhas e a soma dos hashes das linhas (no MongoDB, o `countDocuments` e o `dbHash` de cada coleção) com a impressão tirada no momento da cópia, e apaga as bases temporárias (`*_teste_copias_*`). Sai com 0 se tudo conferir, 1 se houver diferenças e 2 se o pedido for recusado. O restauro de teste do DW ocupa por momentos cerca de 2,6 GB no disco do Docker.
+- **Recuperar uma base perdida** é um passo manual, descrito no ADR-0024.
+
 **Execuções presas.** Cada etapa regista-se em `ctl.execucao` e, se terminar com erro ou for interrompida (Ctrl+C),
 marca-se como `falha` antes de sair (ETL-05). Só fica `em_curso` se não conseguir escrever no DW nesse momento (por
 exemplo, o contentor parou a meio); o terminal mostra então um aviso, e o `verificar_fase4` e o `verificar_fase5`
