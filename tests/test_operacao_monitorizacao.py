@@ -293,3 +293,12 @@ def test_loja_semana_conta_os_produtos_vendidos_em_alerta(base):
     antes = linhas[(103, date(2019, 10, 7))]                                  # vende o 11 antes da origem do alerta
     assert (antes.produtos_vendidos, antes.produtos_em_alerta, antes.produtos_vendidos_em_alerta) == (2, 0, 0)
     assert all(r.produtos_vendidos_em_alerta <= min(r.produtos_em_alerta, r.produtos_vendidos) for r in linhas.values())
+
+
+def test_agendamento_verificar_le_as_execucoes_a_rever(base):
+    """`python -m src.agendamento --verificar` lê a mesma vista: só as linhas por resolver, as mais antigas primeiro."""
+    from src.agendamento import CODIGO_A_REVER, codigo_verificacao, execucoes_a_rever
+    linhas = execucoes_a_rever(base.engine)
+    assert [(r["processo"], r["etapa"], r["situacao"]) for r in linhas] == [
+        ("analise", "previsao", "falha"), ("etl", "google_trends", "presa em curso")]
+    assert codigo_verificacao(linhas) == CODIGO_A_REVER
