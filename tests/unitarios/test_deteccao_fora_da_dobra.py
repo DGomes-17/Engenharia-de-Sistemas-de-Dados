@@ -256,6 +256,10 @@ def test_metadados_ligam_o_artefacto_ao_commit_aos_parametros_e_ao_treino(tmp_pa
     outros: dict = {}
     avaliar(v, cortes=[], ajustes=outros)
     assert outros[CORTE_OPERACIONAL]["sha256_treino"] == impressoes                 # estável entre execuções
+    # retreinar com os mesmos dados dá o mesmo ficheiro: no registo, repetir a etapa não parece uma versão nova
+    outra = artefactos.guardar_corte(outros[CORTE_OPERACIONAL], CORTE_OPERACIONAL, "base_teste", REF, 8,
+                                     pasta=tmp_path / "outra")
+    assert [artefactos._sha256(c) for c in outra] == [artefactos._sha256(c) for c in caminhos]
     mudado = v.copy()
     mudado.loc[mudado["data_fim_alvo"] < CORTE_OPERACIONAL, "alvo_d14_d84"] += 1.0
     avaliar(mudado, cortes=[], ajustes=outros)
