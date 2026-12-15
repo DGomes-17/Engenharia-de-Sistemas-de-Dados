@@ -300,6 +300,39 @@ def _resumo_d1(cortes_2019, cortes_2018, dif_h2) -> pd.DataFrame:
     return pd.DataFrame(linhas)
 
 
+def _sensibilidade_sintetica() -> pd.DataFrame:
+    """Linhas como as de parte_d: a regra sem configuração (nula) e o M0 e o M2 em cada configuração e corte."""
+    rng = np.random.default_rng(4)
+    linhas = []
+    for periodo, cortes in ed.PERIODOS.items():
+        for corte in cortes:
+            linhas.append({"configuracao": None, "periodo": periodo, "data_corte": corte.date(),
+                           "modelo_codigo": ed.REGRA, "n_treino": 0, "n_teste": 100, "wape": np.nan,
+                           "spearman": rng.uniform(), "prec_top10": rng.uniform()})
+            for nome, _ in ed.configuracoes():
+                for codigo in (ed.M0, ed.M2):
+                    linhas.append({"configuracao": nome, "periodo": periodo, "data_corte": corte.date(),
+                                   "modelo_codigo": codigo, "n_treino": 500, "n_teste": 100, "wape": rng.uniform(),
+                                   "spearman": rng.uniform(), "prec_top10": rng.uniform()})
+    return pd.DataFrame(linhas)
+
+
+def test_parametros_da_configuracao_com_a_regra_sem_configuracao():
+    """A regra não tem configuração: com o pandas 3, o nulo da coluna de texto é NaN, e não None."""
+    sens = ed.acrescentar_parametros(_sensibilidade_sintetica())
+    regra = sens[sens["modelo_codigo"] == ed.REGRA]
+    assert regra["configuracao"].isna().all() and regra["learning_rate"].isna().all()
+    assert regra["max_iter"].isna().all() and regra["min_samples_leaf"].isna().all()
+    of = sens[sens["configuracao"] == ed.OFICIAL].iloc[0]
+    assert (of["learning_rate"], of["max_iter"], of["min_samples_leaf"]) == (0.05, 300, 20)
+    msl = sens[sens["configuracao"] == f"{ed.OFICIAL}_msl40"].iloc[0]
+    assert msl["min_samples_leaf"] == 40
+    assert list(sens.columns[:4]) == ["configuracao", "learning_rate", "max_iter", "min_samples_leaf"]
+    resumo = ed.resumo_sensibilidade(sens)
+    assert len(resumo) == 22 and set(resumo["n_cortes"]) == {4}
+    assert set(ed.leitura_robustez(resumo)) == {"P-05", "H1"} and isinstance(ed.leitura_h2(resumo), str)
+
+
 def test_leitura_da_robustez_a_configuracao():
     todos = ed.leitura_robustez(_resumo_d1([4] * 11, [3] * 11, [-0.1] * 11))
     assert todos["P-05"].startswith("robusta à configuração") and todos["H1"].startswith("robusta à configuração")
@@ -376,3 +409,69 @@ def test_ganho_por_termo_conta_os_termos_a_favor():
     um = t.set_index("atributo_key").loc[7]
     assert um["n"] == 5 and um["ganho"] == pytest.approx(1 - 6.5 / 5)      # só o período «2019»
     assert t.set_index("atributo_key").loc[9, "ganho"] == pytest.approx(0.5)
+
+
+# ====================================================================== partes completas, sem bases
+def _ler_sql_falso(respostas: dict[str, pd.DataFrame]):
+    def ler(sql, c):
+        for chave, df in respostas.items():
+            if chave in str(sql):
+                return df.copy()
+        raise AssertionError(f"consulta inesperada: {sql}")
+    return ler
+
+
+def _sem_bases(monkeypatch, var: pd.DataFrame) -> None:
+    """Leituras do DW trocadas por dados sintéticos; a comparação com a execução oficial (que só tem sentido com os
+    dados reais) fica de fora."""
+    monkeypatch.setattr(ed, "ler_variaveis", lambda c: var.copy())
+    monkeypatch.setattr(ed, "ler_previsoes_produto", lambda c: pd.DataFrame(
+        columns=["modelo_codigo", "produto_key", "data_corte", "valor_previsto"]))
+    monkeypatch.setattr(ed, "ler_avaliacao", lambda c: pd.DataFrame(
+        columns=["variante", "modelo_codigo", "data_corte", "n_treino", "n_teste", "wape", "spearman", "prec_top10"]))
+    monkeypatch.setattr(ed, "_comparar_com_oficial", lambda *a: ["(sem bases)"])
+
+
+def test_parte_d_corre_de_ponta_a_ponta_com_dados_sinteticos(monkeypatch):
+    var = _variaveis(1200)
+    _sem_bases(monkeypatch, var)
+    tamanhos = {c19: len(deteccao_precoce.treino_e_teste(var, c18)[0])
+                for c19, c18 in zip(ed.CORTES_AVALIACAO, ed.CORTES_2018)}
+    monkeypatch.setattr(ed, "TAMANHOS_2018", tamanhos)
+    monkeypatch.setattr(ed, "SEMENTES_CURVA", range(2))
+    oficial = dict(deteccao_precoce.PARAMETROS_HGB)
+    monkeypatch.setattr(ed, "configuracoes", lambda: [
+        (ed.OFICIAL, oficial), ("lr0.1_it10", {"max_iter": 10, "learning_rate": 0.1, "random_state": 0}),
+        (f"{ed.OFICIAL}_msl40", oficial | {"min_samples_leaf": 40})])
+    monkeypatch.setattr(ed.pd, "read_sql", _ler_sql_falso(
+        {"prec_top10_vendas_d14": pd.DataFrame({"prec_top10_vendas_d14": [0.4]})}))
+    r = ed.parte_d(object())
+    assert set(r["csv"]) == {"E52d_sensibilidade.csv", "E52d_sensibilidade_resumo.csv", "E52d_curva_aprendizagem.csv"}
+    sens = r["csv"]["E52d_sensibilidade.csv"]
+    assert len(sens) == 8 * (1 + 3 * 2)
+    curva = r["csv"]["E52d_curva_aprendizagem.csv"]
+    assert len(curva) == 4 * (1 + 4 * 2) and set(curva["modelo_codigo"]) == {ed.M2}
+    assert len(r["leitura"]) == 4 and len(r["csv"]["E52d_sensibilidade_resumo.csv"]) == 6
+
+
+def test_parte_e_corre_de_ponta_a_ponta_com_dados_sinteticos(monkeypatch):
+    var = _variaveis(1200)
+    _sem_bases(monkeypatch, var)
+    vies = {}
+    for codigo in (ed.M0, ed.M2):
+        v = []
+        for corte in ed.CORTES_AVALIACAO:
+            _, teste, prev, _ = ed._corte(var.copy(), corte)
+            v.append(ed.wape_e_vies(teste["alvo_d14_d84"], prev[codigo])["vies"])
+        vies[codigo] = float(np.mean(v))
+    atributos = pd.DataFrame({"atributo_key": list(range(1, 8)) + [7], "tipo": ["categoria"] * 7 + ["cor"],
+                              "valor": [f"cat{k}" for k in range(1, 8)] + ["laranja"]}).drop_duplicates("atributo_key")
+    monkeypatch.setattr(ed, "ler_atributos", lambda c: atributos)
+    monkeypatch.setattr(ed, "ler_previsoes_atributo", lambda c: _previsoes_atributo())
+    monkeypatch.setattr(ed.pd, "read_sql", _ler_sql_falso({"vw_avaliacao_modelo": pd.DataFrame(
+        {"modelo_codigo": list(vies), "vies": list(vies.values()), "wape": [0.0, 0.0]})}))
+    r = ed.parte_e(object())
+    assert set(r["csv"]) == {"E52e_erros_segmento.csv", "E52e_ganho_por_termo.csv"}
+    seg = r["csv"]["E52e_erros_segmento.csv"]
+    assert set(seg["segmentacao"]) <= {"S1", "S2", "S3"} and {"S2", "S3"} <= set(seg["segmentacao"])
+    assert r["csv"]["E52e_ganho_por_termo.csv"]["n"].tolist() == [5]

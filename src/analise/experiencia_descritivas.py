@@ -587,13 +587,7 @@ def parte_d(c: Connection) -> dict:
                                   oficiais[oficiais["modelo_codigo"].isin([M0, M2])][
                                       ["modelo_codigo", "produto_key", "data_corte", "valor_previsto"]],
                                   avaliacao, pd.DataFrame(met_of))
-    params = {nome: p for nome, p in conf}
-    sens["learning_rate"] = sens["configuracao"].map(lambda n: params[n]["learning_rate"] if n else np.nan)
-    sens["max_iter"] = sens["configuracao"].map(lambda n: params[n]["max_iter"] if n else None).astype("Int64")
-    sens["min_samples_leaf"] = sens["configuracao"].map(
-        lambda n: params[n].get("min_samples_leaf", 20) if n else None).astype("Int64")
-    sens = sens[["configuracao", "learning_rate", "max_iter", "min_samples_leaf", "periodo", "data_corte",
-                 "modelo_codigo", "n_treino", "n_teste", "wape", "spearman", "prec_top10"]]
+    sens = acrescentar_parametros(sens)
     resumo = resumo_sensibilidade(sens)
     # ---- d2: curva de aprendizagem (só 2019, só o M2, configuração oficial)
     curva = []
@@ -636,6 +630,21 @@ def parte_d(c: Connection) -> dict:
     return {"csv": {"E52d_sensibilidade.csv": sens, "E52d_sensibilidade_resumo.csv": resumo,
                     "E52d_curva_aprendizagem.csv": curva},
             "verificacao": verif, "leitura": leitura, "tabela": resumo}
+
+
+def acrescentar_parametros(sens: pd.DataFrame) -> pd.DataFrame:
+    """Colunas learning_rate, max_iter e min_samples_leaf de cada configuração (nulas na regra, que não tem
+    configuração; com o pandas 3 o nulo da coluna de texto é NaN, por isso testa-se o tipo e não a verdade)."""
+    params = dict(configuracoes())
+    tem = sens["configuracao"].map(lambda n: isinstance(n, str))
+    sens = sens.copy()
+    sens["learning_rate"] = [params[n]["learning_rate"] if t else np.nan for n, t in zip(sens["configuracao"], tem)]
+    sens["max_iter"] = pd.array([params[n]["max_iter"] if t else None for n, t in zip(sens["configuracao"], tem)],
+                                dtype="Int64")
+    sens["min_samples_leaf"] = pd.array([params[n].get("min_samples_leaf", 20) if t else None
+                                         for n, t in zip(sens["configuracao"], tem)], dtype="Int64")
+    return sens[["configuracao", "learning_rate", "max_iter", "min_samples_leaf", "periodo", "data_corte",
+                 "modelo_codigo", "n_treino", "n_teste", "wape", "spearman", "prec_top10"]]
 
 
 def resumo_sensibilidade(sens: pd.DataFrame) -> pd.DataFrame:
