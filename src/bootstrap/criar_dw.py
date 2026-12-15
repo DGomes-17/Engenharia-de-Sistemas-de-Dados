@@ -83,9 +83,10 @@ MANIFESTO_SQL = PASTA_SQL / "manifesto_sha256.csv"
 def ler_manifesto_sql(caminho=MANIFESTO_SQL) -> dict[str, str]:
     """Nome -> SHA-256 de cada script do DW. As linhas de 01–17 são as de `ctl.script_sql` do DW principal a
     14/12/2026, com os fins de linha de quem aplicou cada script (CRLF em 01–11, LF em 12–17).
-    Recusa (ValueError) um cabeçalho diferente, um nome repetido e um SHA-256 que não tenha 64 dígitos hexadecimais."""
+    Recusa (ValueError) um cabeçalho diferente, um nome repetido e um SHA-256 que não tenha 64 dígitos hexadecimais.
+    Aceita o BOM que o Excel e alguns editores de Windows gravam antes do cabeçalho."""
     manifesto: dict[str, str] = {}
-    with open(caminho, encoding="utf-8", newline="") as f:
+    with open(caminho, encoding="utf-8-sig", newline="") as f:
         leitor = csv.DictReader(f)
         if leitor.fieldnames != ["nome", "sha256"]:
             raise ValueError(f"{caminho.name}: cabeçalho {leitor.fieldnames}; esperava ['nome', 'sha256']")
@@ -112,7 +113,8 @@ def problemas_manifesto(manifesto: dict[str, str], pasta=PASTA_SQL,
             erros.append(f"{nome}: não está no manifesto; um script novo acrescenta a linha «{nome},{sha}» a {destino}")
     erros += [f"{nome}: mudou depois de aplicado (SHA-256 diferente do manifesto). Um script aplicado não se edita "
               f"(ETL-09): ponha a mudança num script novo. Se mudaram só comentários ou formatação, atualize a linha "
-              f"de {destino} no mesmo commit e diga porquê, como o --aceitar-alterados faz no DW."
+              f"de {destino} no mesmo commit, diga porquê na mensagem e corra `criar_dw --atualizar "
+              f"--aceitar-alterados` em cada DW já criado (sem isso, o --atualizar recusa o script)."
               for nome in scripts_alterados(manifesto, pasta, ficheiros)]
     return erros
 

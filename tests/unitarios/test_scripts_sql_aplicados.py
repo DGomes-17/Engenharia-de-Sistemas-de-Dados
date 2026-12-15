@@ -37,6 +37,8 @@ def test_comentario_mudado_num_script_aplicado_falha_com_a_regra(tmp_path):
     erros = criar_dw.problemas_manifesto(criar_dw.ler_manifesto_sql(), pasta)
     assert len(erros) == 1
     assert erros[0].startswith("05_dimensoes.sql:") and "ETL-09" in erros[0] and "script novo" in erros[0]
+    # aceitar a edição só no manifesto deixaria os DW já criados a recusar o --atualizar
+    assert "criar_dw --atualizar --aceitar-alterados" in erros[0]
 
 
 def test_script_novo_sem_linha_no_manifesto_diz_que_linha_acrescentar(tmp_path):
@@ -71,6 +73,12 @@ def test_manifesto_mal_formado_falha_e_diz_a_linha(tmp_path, conteudo, esperado)
     with pytest.raises(ValueError) as erro:
         criar_dw.ler_manifesto_sql(tmp_path / "manifesto.csv")
     assert str(erro.value).startswith(esperado)
+
+
+def test_manifesto_gravado_com_bom_le_se_como_sem_bom(tmp_path):
+    # o «CSV UTF-8» do Excel e alguns editores de Windows gravam um BOM antes do cabeçalho
+    (tmp_path / "manifesto.csv").write_text(f"nome,sha256\r\n01_esquemas.sql,{SHA_A}\r\n", encoding="utf-8-sig")
+    assert criar_dw.ler_manifesto_sql(tmp_path / "manifesto.csv") == {"01_esquemas.sql": SHA_A}
 
 
 def test_script_aplicado_retirado_de_ficheiros_sql_falha(tmp_path):
