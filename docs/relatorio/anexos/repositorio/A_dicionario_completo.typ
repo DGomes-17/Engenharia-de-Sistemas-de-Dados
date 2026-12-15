@@ -3,7 +3,7 @@
 #import "../../zaza.typ": *
 
 #heading(level: 1, numbering: none)[Dicionário de dados completo (material do repositório)]
-Mesmas fontes e regras do Anexo A (lido a 11/12/2026), para todos os esquemas, incluindo `raw`, `stg`, `ml` e `ctl`. Só estrutura, sem valores de dados.
+Mesmas fontes e regras do Anexo A (lido a 15/12/2026), para todos os esquemas, incluindo `raw`, `stg`, `ml` e `ctl`. Só estrutura, sem valores de dados.
 
 #heading(level: 3, numbering: none)[Esquema `origem`]
 #heading(level: 5, numbering: none)[`origem.cliente`]
@@ -373,7 +373,7 @@ Linhas: 0
 
 #heading(level: 5, numbering: none)[`stg.loja`]
 área de preparação transitória de `dim_loja` (UNLOGGED): esvaziada (TRUNCATE) no início de cada carga dessa fonte; pode ficar com as linhas da última carga \[04\_stg.sql; main\_etl.py\] \
-Linhas: 0
+Linhas: 129
 
 #align(center)[#table(
     columns: 6,
@@ -404,7 +404,7 @@ Linhas: 0
 
 #heading(level: 5, numbering: none)[`stg.produto`]
 área de preparação transitória de `dim_produto` (UNLOGGED): esvaziada (TRUNCATE) no início de cada carga dessa fonte; pode ficar com as linhas da última carga \[04\_stg.sql; main\_etl.py\] \
-Linhas: 0
+Linhas: 5~577
 
 #align(center)[#table(
     columns: 6,
@@ -558,7 +558,7 @@ Linhas: 26
     [`modelo_key`], [integer], [PK], [não], [], [#strong[chave substituta] \[DDL\]],
     [`codigo`], [character varying(30)], [único em conjunto com nivel, versao], [não], [], [código do modelo (ex.: P\_M2\_TALOES, A\_MOMENTUM) \[catalogo\_modelos.py; conteúdo de dim\_modelo\]],
     [`nivel`], [character varying(10)], [único em conjunto com codigo, versao], [não], [valores: produto, categoria, cor, tecido], [produto, categoria, cor ou tecido (C3) \[DDL\]],
-    [`versao`], [smallint], [único em conjunto com codigo, nivel], [não], [], [versão da configuração do modelo (RM6) \[DDL; Cap. 4\]],
+    [`versao`], [smallint], [único em conjunto com codigo, nivel], [não], [], [versão da configuração, prevista para um SCD tipo 2; hoje vale 1 em todas as linhas, porque as correções do catálogo foram aplicadas por reexecução, com o histórico no Git e nos ADR \[DDL; catalogo\_modelos.py; Cap. 5\]],
     [`nome`], [character varying(80)], [], [não], [], [nome legível (ex.: \"M2 --- lançamento + talões dos primeiros 14 dias\") \[catalogo\_modelos.py; conteúdo de dim\_modelo\]],
     [`familia`], [character varying(20)], [], [não], [valores: ingenuo, ets, regressao, gradient\_boosting], [ingénuo, ETS, regressão ou #emph[gradient boosting] \[DDL\]],
     [`alvo`], [text], [], [não], [], [o que o modelo prevê (ex.: unidades fidelizadas entre D+14 e D+83) \[catalogo\_modelos.py; conteúdo de dim\_modelo\]],
@@ -569,7 +569,7 @@ Linhas: 26
   )]
 
 #heading(level: 5, numbering: none)[`dw.dim_produto`]
-Produtos (SCD tipo 1: atributos estáticos). Sem preço nem agregados de vendas (regra anti-fuga) \
+Produtos, sem preço nem agregados de vendas (regra anti-fuga). SCD tipo 1: categoria, cor e tecido só mudam por correção; `data_lancamento_ref` e `origem_data_lancamento` mudam com a data de referência e cada carga sobrescreve-as, com as versões em `raw.produto_marco` (Cap. 5). O comentário SQL original diz «atributos estáticos» \[comentário SQL; loader.py; Cap. 5\] \
 Linhas: 5~579
 
 #align(center)[#table(
@@ -737,7 +737,7 @@ Linhas: 13~685
     [`cobertura_suficiente`], [boolean], [], [não], [], [Pelo menos 30 pares ativos; sem cobertura os indicadores ficam NULL \[comentário SQL\]],
     [`intensidade`], [double precision], [], [sim], [], [Unidades fidelizadas por par ativo (mede a procura sem o efeito do sortido) \[comentário SQL\]],
     [`crescimento_homologo`], [double precision], [], [sim], [], [Crescimento face à mesma semana do ano anterior: log((i\_t + 0,05) / (i\_t-52 + 0,05)) \[comentário SQL\]],
-    [`momentum_14d`], [double precision], [], [sim], [], [Talões dos últimos 14 dias por par ativo face aos mesmos 14 dias do ano anterior (diferença de logaritmos) \[comentário SQL\]],
+    [`momentum_14d`], [double precision], [], [sim], [], [log(talões dos últimos 14 dias ÷ média dos pares ativos nessas 2 semanas + 0,05), menos o mesmo valor um ano antes. O numerador inclui os talões de #strong[todos] os pares do atributo, também os que já saíram da janela ativa, por isso não é uma taxa «por par ativo» em sentido estrito (I72). O comentário SQL original diz «por par ativo» \[indicadores.py; Cap. 7\]],
     [`aceleracao_7d`], [double precision], [], [sim], [], [Momentum a 7 dias menos o momentum a 7 dias da semana anterior \[comentário SQL\]],
     [`residuo_sazonal`], [double precision], [], [sim], [], [Igual a crescimento\_homologo: resíduo face ao sazonal ingénuo (mesma semana do ano anterior) \[comentário SQL\]],
     [`zscore_anomalia`], [double precision], [], [sim], [], [Z-score robusto do resíduo: (r\_t - mediana) / (1,4826 x MAD) das 52 semanas ANTERIORES (mínimo 26) \[comentário SQL\]],
@@ -1215,7 +1215,7 @@ Linhas: 0
 
 #heading(level: 5, numbering: none)[`ctl.execucao`]
 Uma linha por execução de uma etapa do ETL ou da análise \
-Linhas: 102
+Linhas: 114
 
 #align(center)[#table(
     columns: 6,
@@ -1286,7 +1286,7 @@ Restrições entre colunas: (NOT resolvido) OR (resolucao IS NOT NULL).
 
 #heading(level: 5, numbering: none)[`ctl.quarentena_detecao`]
 Histórico das validações: uma linha por (problema, execução que o detetou). O registo original fica uma única vez em ctl.quarentena \
-Linhas: 32~970
+Linhas: 33~858
 
 #align(center)[#table(
     columns: 6,

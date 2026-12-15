@@ -15,8 +15,8 @@
   - **Variedade:** relacional, séries externas e JSON (ADR-0019).
   - **Veracidade:** 13 regras de qualidade e 14 631 registos em quarentena.
   - **Valor:** a deteção poupa 14 dias de vendas (nos cortes de 2019; nos de 2018, a regra sem modelo já fica à frente no dia 14, pergunta 46).
-  - **Escala:** o crescimento a 10× e a 100× fica descrito, não demonstrado.
-- **Evidência:** `docs/enquadramento_5v.md` (tabela dos 5 V, com números de 10/11/2026); `docs/fase10_microlotes.md` §4.
+  - **Escala:** não medida acima do volume atual; estimativas lineares rotuladas (relatório, §1.4, tabela «Caminho de escala»). A 10×, os primeiros limites são a carga inicial dos factos, que passa a janela inteira pela memória (1,4 GB hoje, ≈ 14 GB a 10×), e a análise, que relê todo o histórico em cada lote. O ETL semanal chega (≈ 28 s a 10×, limite inferior), e o armazenamento também, num servidor (≈ 26 GB). Spark só quando o conjunto de trabalho, já agregado no motor e em armazenamento colunar, não couber num nó. Só o ETL das reviews corre em blocos.
+- **Evidência:** `docs/enquadramento_5v.md` (tabela dos 5 V, com números de 10/11/2026); `docs/fase10_microlotes.md` §4; `docs/auditoria/2026-12-14-excelencia/e16_escala.py`.
 - **Feito:** cap. 1, secção 1.4 (Tabela 1.2).
 
 **2. Onde estão os dados semiestruturados e não estruturados? (bloco 8)**
@@ -96,9 +96,10 @@
 - **Resposta:** aos 14 dias do lançamento, o modelo prevê as unidades dos dias 14 a 83 e gera alerta acima do percentil 90 das previsões fora da dobra do treino (pergunta 42).
   - Medimos a antecedência contra a alternativa sem modelo, que é esperar e ordenar os produtos pelas vendas acumuladas.
   - Essa regra só iguala a precisão no top-10% do M2 (0,506) ao fim de mais 14 dias de vendas; com os talões D1–14 fica em 0,447. Nos cortes de 2019, o M2 vale, portanto, 14 dias (17 antes da H-02, pergunta 47).
-  - Os modelos sem talões (M0 e M1) não batem a regra simples.
+  - **Incerteza:** os 14 dias são o critério estrito e uma estimativa pontual: em *k* = 11 e 12 a regra fica a 0,00004 do M2, por isso, na prática, 11 a 14 dias. A regra em *k* = 0 é a `R_REGRA_D14` da robustez, com a mesma média dos 4 cortes, e a diferença M2 − regra no top-10% de 2019 é +0,059 [−0,022; +0,143]: o IC inclui o 0, por isso o limite inferior de um IC de 95% da antecedência é 0 dias (não calculado à parte; decorre do IC publicado).
+  - Os modelos sem talões (M0 e M1), que já usam a distribuição decidida até ao dia 14, não batem a regra simples.
   - **Ressalva:** nos cortes de 2018, nunca usados no desenho, a regra fica à frente do M2 no top-10% (pergunta 46). A antecedência de 14 dias é um resultado de 2019, não uma propriedade estável.
-- **Evidência:** `docs/fase5_analise.md` §7.5; `ml.antecedencia_deteccao` e `ml.curva_espera_deteccao`; `src/analise/avaliacao_alertas.py`.
+- **Evidência:** `docs/fase5_analise.md` §7.5; `ml.antecedencia_deteccao` e `ml.curva_espera_deteccao`; `src/analise/avaliacao_alertas.py`; `ml.robustez_deteccao` (2019, `P_M2_TALOES` − `R_REGRA_D14`, `prec_top10`); relatório, §7.6, ressalvas.
 
 **15. Os alertas acertam? (bloco 12)**
 - **Resposta:**
@@ -113,8 +114,8 @@
 - **Evidência:** `ml.persistencia_alertas`; `src/analise/avaliacao_alertas.py`; `docs/fase5_analise.md` §7.5; ADR-0010; dashboard 2.
 
 **17. Porque é que o Google Trends não ajuda? (bloco 7)**
-- **Resposta:** foi testado com comparação emparelhada e intervalos de confiança, na deteção e na previsão, e não houve ganho consistente. É um resultado: com estes dados, o interesse de pesquisa por atributo não melhorou a previsão da procura dos clientes fidelizados. Por isso fica só descritivo, e nunca se diz que «antecipa» a procura.
-- **Evidência:** cap. 2, Tabela 2.5; dashboards 4 e 5; ADR-0004.
+- **Resposta:** foi testado com comparação emparelhada e intervalos de confiança, na deteção e na previsão, e pela regra registada antes de correr (P-04) não houve ganho consistente. É um resultado: com estes dados, o interesse de pesquisa por atributo não melhorou a previsão da procura dos clientes fidelizados. Por isso fica só descritivo, e nunca se diz que «antecipa» a procura. O único ganho, na WAPE do M1 contra o M0 em 2019, aparece sem vendas observadas; com 14 dias de talões, nada. Uma leitura possível, não testada: o Google Trends ajuda a «prever o presente» de indicadores agregados (Choi e Varian, 2012), e aos 14 dias o presente do produto já está nos talões.
+- **Evidência:** cap. 2, Tabela 2.5; cap. 7, secção do Google Trends; dashboards 4 e 5; ADR-0004; ADR-0021.
 
 **18. Que modelo de previsão escolhem e porquê? (bloco 13)**
 - **Resposta:** a 1 semana, o momentum dos talões, que melhora o MAE face ao sazonal ingénuo em 12% na categoria, 6% na cor e 5% no tecido (intervalo a tocar o zero). A 4 e 8 semanas, só a categoria mantém um ganho pequeno com o intervalo acima de zero (+0,055 [+0,023; +0,089] e +0,031 [+0,005; +0,054]); na cor não há ganho e no tecido, a 8 semanas, o momentum é pior (−0,019 [−0,034; −0,003]). Nesses níveis fica o sazonal ingénuo. Tudo isto só nas origens de 2019, que não são independentes; de dezembro de 2019 a fevereiro de 2020, o momentum perde a 1 e 4 semanas.
@@ -143,7 +144,7 @@
 **22. Que alternativas consideraram para cada ferramenta e porque as rejeitaram?**
 - **Resposta:** cada decisão estrutural tem um ADR com opções, prós e contras e o trade-off, e os 22 estão aceites. Os ADR-0001 a ADR-0018 são retroativos, aceites a 10 e 11/11/2026: nessas decisões, as alternativas foram reconstruídas depois, não houve comparação formal na altura, e o relatório di-lo. O ADR-0019 e o ADR-0020 foram decididos antes de implementar, e o ADR-0021 (escala do Google Trends) e o ADR-0022 (relatório em Typst) saíram da auditoria final.
 - **Evidência:** `docs/decisoes/README.md`; cap. 8.
-- **Feito:** os ADR são citados nos cap. 5 a 8 (Tabelas 5.10 e 8.4).
+- **Feito:** os ADR são citados nos cap. 5 a 8 (Tabelas 5.13 e 8.4).
 
 **23. O que vê o responsável de reposição de uma loja? (bloco 14)**
 - **Resposta:**
@@ -154,8 +155,8 @@
 - **Evidência:** `database/dw/15_vista_loja_semana.sql`; ADR-0020; `tests/test_fase7_metabase.py` (`test_cada_perfil_ve_so_os_seus_dashboards`, `test_vista_loja_semana_reconcilia_com_os_factos`); cap. 4, Tabelas 4.12 e 4.13.
 
 **24. Como fizeram o levantamento de requisitos? (bloco 9)**
-- **Resposta:** o plano tem seis etapas para o sistema (Tabela 4.1) e um plano por processo (Tabela 4.2), segundo o ciclo de vida de Kimball e Ross (2013). Sem acesso à empresa, foi executado por análise documental e dos dados (secção 4.2); as entrevistas e a validação por utilizadores ficaram por fazer, e o capítulo di-lo.
-- **Evidência:** `docs/relatorio/capitulos/cap4.typ`, secções 4.1 e 4.2.
+- **Resposta:** o plano tem seis etapas para o sistema (Tabela 4.1) e um plano por processo (Tabela 4.2), segundo o ciclo de vida de Kimball e Ross (2013). Sem acesso à empresa, foi executado por análise documental e dos dados (secção 4.2); as entrevistas e a validação por utilizadores ficaram por fazer, e o capítulo di-lo. Os critérios de aceitação que o plano promete foram escritos depois, a 15/12/2026, a partir dos testes que já existiam: um por RSD, cada um com o teste que o verifica (Tabela 4.16), e um critério de frescura no RO1 (frequência) e no RO9 (atraso: cerca de 52 s e 232 s por micro-lote, medidos, sem teste com limite) (Tabela 4.7). A aceitação pelo utilizador não foi feita, porque não há utilizadores reais. Quem aprova o quê também ficou como proposta: na Tabela 4.11, o planeamento aprova a ação sobre os alertas de produto, e a direção aprova uma mudança de modelo ou de limiar, porque o limiar fixa quantos alertas os gestores têm de rever por semana (2.5).
+- **Evidência:** `docs/relatorio/capitulos/cap4.typ`, secções 4.1, 4.2 e 4.7; Tabelas 4.3, 4.7, 4.11 e 4.16.
 
 **25. Quem fez o quê, e que papel teve a IA?**
 - **Resposta:** a implementação inicial entrou no repositório num único commit (2641f0f). Daí em diante, o trabalho fica registado no diário, nos ADR (com data e decisor) e em commits pequenos e datados. O trabalho é do grupo, e cada membro está preparado para defender qualquer componente. O uso de IA generativa está declarado no cap. 3 (3.2).
@@ -165,8 +166,8 @@
 ## Reviews e MongoDB (ADR-0019)
 
 **26. Porque não guardaram o JSON no PostgreSQL, com JSONB?**
-- **Resposta:** funcionaria para este volume e era mais simples. O entregável 5 pede os tipos de sistemas de dados adequados a cada fonte, e uma base documental é o tipo natural para registos de esquema variável. O custo de mais um serviço ficou limitado: cache de 0,5 GB, porta local, versão fixa, carga idempotente.
-- **Evidência:** ADR-0019, «Opções consideradas» e «Decisão e trade-off».
+- **Resposta:** funcionaria para este volume e era mais simples. O que decidiu foi o entregável 5, que pede os tipos de sistemas de dados adequados a cada fonte: a diversidade de sistemas pesou mais do que o custo de mais um serviço. Uma base documental é o tipo natural para registos de esquema variável, mas o JSONB também os acomodaria. O custo de mais um serviço ficou limitado: cache de 0,5 GB, porta local, versão fixa, carga idempotente.
+- **Evidência:** ADR-0019, «Opções consideradas» e «Decisão e trade-off»; cap. 5 (5.3, tabela das três opções critério a critério).
 
 **27. Os dados da Amazon não são da ZAZA. Que valor têm?**
 - **Resposta:** a ligação é só por atributo (categoria, cor, tecido) e é um pressuposto documentado. As reviews são um sinal relativo da opinião online sobre o atributo, nunca a procura da ZAZA. Medimos o valor preditivo com o mesmo teste emparelhado da Fase 6 e o resultado foi negativo. Sozinho, o sinal fica pior do que o sazonal ingénuo nas 9 combinações de tipo e horizonte. Junto ao momentum, piora-o nas 9, comparado na mesma amostra. A execução final, com os falsos negativos do filtro corrigidos (P-07, pergunta 44), deu o mesmo: 0 de 9. Por isso, as reviews ficam como informação descritiva, sem entrar nos modelos de produção.
@@ -181,12 +182,12 @@
 - **Evidência:** `docs/fase9_reviews.md` §4 e §8; `tests/test_fase9_reviews.py` (idempotência, equivalência incremental vs. carga única, falha simulada).
 
 **30. O MongoDB está lá só para dizer que há NoSQL?**
-- **Resposta:** faz trabalho real: guarda os documentos tal como chegam, indexa por produto e data e serve a extração por agregação. A esta escala, o PostgreSQL também chegaria; a escolha é sobre o tipo de sistema adequado à forma dos dados e sobre a possibilidade de escalar na horizontal.
-- **Evidência:** ADR-0019, «Decisão e trade-off».
+- **Resposta:** faz trabalho real: guarda os documentos tal como chegam, indexa por produto e data e serve a extração por agregação. A esta escala, o PostgreSQL também chegaria. O que decidiu foi a diversidade de sistemas pedida pelo entregável 5; a forma dos documentos torna a escolha adequada (o nível de topo é fixo, mas `details` tem 544 chaves, 530 delas em menos de 1% dos produtos do ficheiro). A escala horizontal fica descrita, não demonstrada: um só nó, sem réplicas.
+- **Evidência:** ADR-0019, «Decisão e trade-off» e emenda de 2026-12-15; `docs/auditoria/2026-12-14-excelencia/e08_perfil_meta_amazon_2026-12-15.txt`.
 
 **31. Como tratam campos que mudam de produto para produto?**
-- **Resposta:** o MongoDB não exige esquema; o ETL projeta só os campos de que precisa e trata a ausência como nulo. A correspondência de atributos faz-se pelo texto, porque as chaves estruturadas são raras no vestuário (Material em 0,7% dos produtos).
-- **Evidência:** `docs/ideias.md`, estudo de viabilidade.
+- **Resposta:** o MongoDB não exige esquema; o ETL projeta só os campos de que precisa e trata a ausência como nulo. A correspondência de atributos faz-se pelo texto, porque as chaves estruturadas são raras: Material aparece em 0,7% dos produtos de vestuário com reviews na janela (estudo de viabilidade de 08/11/2026) e em 2,7% de todos os produtos do ficheiro (perfil de 15/12/2026). A lista `categories` vem sempre vazia, por isso só o título, `features` e `details` contribuem.
+- **Evidência:** `docs/ideias.md`, estudo de viabilidade; `docs/auditoria/2026-12-14-excelencia/e08_perfil_meta_amazon_2026-12-15.txt`.
 
 **32. Como evitam a fuga de informação com as reviews?**
 - **Resposta:** só entram semanas terminadas antes da data de referência, a mesma regra das outras fontes semanais; a extração filtra por `timestamp`.
@@ -211,7 +212,7 @@
 - **Evidência:** `docs/ideias.md` (P-02); `ctl.regra_qualidade`.
 
 **37. O plano de levantamento foi escrito depois de o sistema estar construído. Não é um plano feito a posteriori? (bloco 9)**
-- **Resposta:** sim, foi acrescentado a 09/11/2026, depois de a auditoria identificar a falta, e o capítulo não o esconde: o plano (4.1) descreve como seria feito numa empresa real, e o método efetivamente seguido está descrito à parte (4.2). Os RO, RC e RM são apresentados como formalização posterior, não como requisitos levantados antes da implementação.
+- **Resposta:** sim, foi acrescentado a 09/11/2026, depois de a auditoria identificar a falta, e o capítulo não o esconde: o plano (4.1) descreve como seria feito numa empresa real, e o método efetivamente seguido está descrito à parte (4.2). Os RO, RC e RM são apresentados como formalização posterior, não como requisitos levantados antes da implementação. O mesmo vale para os critérios de aceitação: foram escritos a 15/12/2026, a partir dos testes existentes, e a Tabela 4.3 data essa formalização. Os RSD não foram reescritos como decisões, porque a ponte para as decisões (quem decide, sinal, ação e antecedência) já está nos cenários da Tabela 1.4.
 - **Evidência:** `docs/relatorio/capitulos/cap4.typ` (secções 4.1 e 4.2).
 
 **38. Que requisitos Must não estão cumpridos?**
@@ -294,3 +295,80 @@
   - **A conclusão principal mantém-se:** o M2 tem WAPE menor do que o M0 nos 4 cortes de 2019, com o IC da diferença a excluir 0 (−0,064 [−0,097; −0,041]), como pedia a regra registada antes (P-05).
   - **Porque aceitamos números piores:** é a mesma escolha do ADR-0009: a validade dos resultados acima do desempenho aparente. Os números de antes ficam numa tabela «antes e depois», para quem quiser comparar.
 - **Evidência:** emenda de 2026-12-10 ao ADR-0010; `ml.avaliacao_deteccao`, `ml.antecedencia_deteccao` e `ml.robustez_leitura` (P-05); `tests/unitarios/test_deteccao_fora_da_dobra.py`; P-05 em `docs/ideias.md`.
+
+## Programa de excelência (2026-12-14 e 15)
+
+**48. O sistema compensa? (E38)**
+- **Resposta:**
+  - **Sem preços nem custos, não há resposta em dinheiro.** Respondemos em grandezas contáveis, com o contrafactual sempre nomeado (relatório §2.5, «Compensa?»).
+  - **Três opções:** A, sem sistema (não se mede com estes dados); B, DW e dashboards com a regra que ordena pelos talões dos dias 1 a 14; C, B mais o M2 e os alertas.
+  - **Face ao M0:** em 2019, o M2 acerta em mais 6 produtos com menos 214 alertas (menos 220 falsos positivos). Os orçamentos de alertas são diferentes (387 contra 601), por isso a comparação com listas do mesmo tamanho é a do top-10%: +25 produtos em 2019 e +26 em 2018, com o IC da diferença de precisão a excluir o 0.
+  - **Face à regra:** +10 em 2019 e cerca de −9 em 2018 no top-10%, com o IC a incluir o 0. Só no Spearman o M2 fica à frente nos dois anos. Se a decisão for só escolher o top-10%, B faz quase o mesmo com menos manutenção.
+  - **Carga:** cerca de 7,5 alertas de produto e 2,3 de atributo por semana; o tempo por alerta não foi medido.
+  - **O que falta:** um piloto com semanas de lançamento alternadas, uma métrica sem preços (fração das unidades repostas entre D+14 e D+28 que vai para os produtos do top-10%) e um critério de adoção fixado antes.
+- **Evidência:** `src/analise/viabilidade.py` (lê os CSV do Anexo G); `tests/unitarios/test_viabilidade.py`; relatório §2.5 e `tab-2-opcoes`.
+
+**49. O indicador de anomalia reagiu a março de 2020. Isso prova que deteta situações extraordinárias?**
+- **Resposta:** não por si só. Em março de 2020, numa base temporária, sinalizou queda anómala nas 8 cores avaliadas, com *z* médio de −9,9. Mas é um só evento, e extremo: mostra que o indicador reage a uma rutura forte, não mede a sua sensibilidade a mudanças menores. A persistência dos 192 alertas (pergunta 16) é a outra evidência, e também não prova efeito no negócio.
+- **Evidência:** cap. 7 (7.1); cap. 9 (9.1); cap. 10.
+
+**50. Se recomeçassem o projeto, o que fariam de forma diferente?**
+- **Resposta:** está na Tabela 9.6, como juízo do grupo e não como resultado.
+  - Escrever cada ADR, com as alternativas, no momento da decisão.
+  - Reservar os cortes de avaliação e registar a regra de leitura antes de explorar.
+  - Testar a fuga de informação comparando com a informação disponível na data da previsão.
+  - Corrigir antes das conclusões uma dívida que afeta os resultados, como a H-02.
+  - Repetir a reprodução depois de cada fase e pedir uma a alguém de fora do projeto.
+  - Gerar do código os números que mudam com o sistema.
+  - Em cinco destes seis pontos, a mudança acabou por ser feita no projeto, mas tarde. A exceção é a verificação de fora do projeto.
+  - Não mudaríamos a regra C1 (relatório de vendas fora dos modelos).
+- **Evidência:** cap. 9 (9.6, Tabela 9.6); cap. 3 (3.2); cap. 8 (Tabela 8.11).
+
+**51. Porquê HistGradientBoosting, porque não Prophet, e porquê regressão e não classificação? (E02)**
+- **Resposta:**
+  - **HistGradientBoosting na deteção:** aceita variáveis heterogéneas (atributos codificados, contagens e rácios) sem pré-processamento pesado, corre em CPU e era o modelo da análise exploratória. Os hiperparâmetros (300 iterações, taxa 0,05, semente 0) vêm do teste 2a dessa análise, sem procura nem afinação nos cortes de teste. O LightGBM não seria outra família (o scikit-learn diz que o HGB se inspira nele) e não foi testado. Com a P-06, o M2 foi comparado com duas referências sem *boosting*: bate a log-linear na WAPE, mas não a regra sem modelo no top-10% de 2018.
+  - **Prophet, SARIMA e LightGBM global na previsão por atributo:** não testados. Com cerca de 3 ciclos anuais, o SARIMA tem poucas temporadas para estimar a parte sazonal, e o Prophet e o LightGBM global trazem mais parâmetros e mais risco de sobreajuste. O Holt-Winters ficou como representante dos modelos sazonais clássicos. Se algum dos outros mudaria a conclusão, não sabemos.
+  - **Regressão e não classificação:** a regressão dá a quantidade e ordena o sortido todo, o que serve o planeamento; um classificador «top-10% sim/não» só daria o sim/não (não testado). O alerta é a previsão acima do P90 das previsões fora da dobra do treino, que já se conhece no dia 14.
+  - **Honestidade:** fora as opções registadas nos ADR-0010 e ADR-0011, as alternativas foram reconstruídas na revisão de 12/2026, e «não testado» quer dizer que nunca correram nos dados.
+- **Evidência:** relatório, cap. 7, tabela «Decisões de modelação»; ADR-0010 e ADR-0011 (emendas de 2026-12-15).
+
+**52. O artigo do Visuelle 2.0 diz que o Google Trends funciona. Porque é que aqui não? (E13)**
+- **Resposta:**
+  - **O que o artigo cita:** Silva et al. (2019) preveem a série do Google Trends da Burberry, não vendas. O GTM-Transformer (Skenderi et al., 2024) prevê as vendas de produtos novos sem vendas observadas: sem o índice, a WAPE a 6 semanas sobe de 55,2% para 56,7%, um ganho de 1,5 pontos numa só partição e sem IC.
+  - **O mesmo cenário aqui:** sem vendas, o nosso M1 contra o M0 também ganha na WAPE em 2019 (−0,018 [−0,036; −0,002]), mas não no Spearman nem no top-10%, e a regra P-04 pede duas das três métricas. Com 14 dias de talões (M3 contra M2), não acrescenta nada.
+  - **Só a direção se compara:** outra fonte, outro grão, outro horizonte e outra partição (D-13). A escala partilha com a do GTM a propriedade de só usar semanas anteriores à previsão (ADR-0021), mas é uma só descarga.
+  - **Leitura possível, não testada:** o Google Trends ajuda a «prever o presente» (Choi e Varian, 2012); aos 14 dias, o presente do produto já está nos talões.
+- **Evidência:** relatório, cap. 7, «Confronto com a literatura sobre os mesmos dados»; cap. 9 (9.2 e 9.7); ADR-0021, pergunta sobre o GTM.
+
+**53. Todos os modelos de deteção têm viés negativo e o ingénuo erra −44%. Isso não invalida a comparação? (E15)**
+- **Resposta:**
+  - **O sinal é o esperado:** os modelos aprendem log1p(unidades), e o expm1 da previsão aproxima a mediana, que fica abaixo da média quando as vendas são assimétricas à direita. Daí −1% no M0 e −4% a −6% no M1 a M3, sem correção de viés.
+  - **A média esconde sinais contrários:** no M2, +18% em janeiro, −15% em abril, −20% em julho e −1% em outubro, a acompanhar o nível de cada coorte de teste.
+  - **O ingénuo é fraco por outra razão:** com a média das unidades no lugar da média em log, o viés passa a −17% e a WAPE a 0,538, ainda pior do que a de todos os modelos. O problema é dar o mesmo valor a todos os produtos da categoria (Spearman 0,191). As referências exigentes são a regra sem modelo e a log-linear sobre os talões D1–14.
+  - **A comparação mantém-se:** o Spearman e a precisão no top-10% medem a ordenação e não dependem do nível, e a vantagem do M2 sobre o M0 aparece também neles (0,55 → 0,65 e 0,39 → 0,51).
+  - **Limite:** a parte de cada causa no viés não foi separada; é uma medida descritiva.
+- **Evidência:** relatório, Tabela 7.5 e os pontos que a seguem; `docs/relatorio/figuras/cap7_vies_deteccao.sql`; cap. 9, «Escala da avaliação».
+
+**54. Porque é que o facto das reviews é transacional e não um instantâneo periódico? (E06)**
+- **Resposta:** só tem linha nas semanas em que o atributo teve reviews; a falta de linha é quota 0. Um instantâneo periódico teria uma linha por atributo e semana, mesmo sem reviews. Por isso, ao agregar semanas, o denominador soma-se sobre todas as semanas do período.
+- **Evidência:** cap. 5, «Os factos»; Anexo A, A.4; emenda de 2026-12-14 ao ADR-0006.
+
+**55. `fact_previsao` mistura dois grãos; isso não viola Kimball? (E06)**
+- **Resposta:** sim, é um desvio deliberado (ADR-0006). É um só processo, previsto contra observado, com um catálogo de modelos e uma vista de avaliação. O risco de misturar níveis é controlado pelo `CHECK` (`08_factos_analiticos.sql:75`) e por três testes: um sobre as consultas dos dashboards e um por nível. Dois factos duplicariam a avaliação e os dashboards.
+- **Evidência:** `test_niveis_de_previsao_nunca_misturados`, `test_fact_previsao_nivel_produto`, `test_fact_previsao_nivel_atributo`; emenda de 2026-12-14 ao ADR-0006.
+
+**56. Porque não Inmon? (E06)**
+- **Resposta:** é uma análise reconstruída, não comparada na altura. Um armazém em 3FN com data marts dependentes repetiria a origem, que já está em 3FN, e as dimensões conformadas já integram os factos (Kimball & Ross, 2013, pp. 28–29).
+- **Evidência:** cap. 5, tabela das decisões de modelação (linha do modelo dimensional sem armazém normalizado intermédio); nota de 2026-12-14 ao ADR-0002.
+
+**57. Onde estão o bronze, o silver e o gold? Porque não um lakehouse? (E06)**
+- **Resposta:** os ficheiros, a `raw` e o MongoDB são o bronze; a `stg` é o silver, mas transitória; o `dw` é o gold; `ml` e `ctl` ficam fora. O lakehouse resolve os problemas de um data lake mais um DW e serve a nuvem; o sistema não tem nenhum dos dois. Armbrust et al. (2021) são da Databricks: servem para definir os termos, não como avaliação independente.
+- **Evidência:** nota de 2026-12-14 ao ADR-0002; cap. 5 (camadas).
+
+**58. Posso somar a intensidade, ou fazer a média das quotas? (E06)**
+- **Resposta:** não. A intensidade recalcula-se como Σ unidades ÷ Σ pares, e as taxas como soma ÷ soma.
+- **Evidência:** Anexo A, Tabela A.1 (aditividade).
+
+**59. Que tipo de SCD usaram? (E07)**
+- **Resposta:** tipo 1 em todas as dimensões, escolhido por atributo. Categoria, cor e tecido só mudam por correção. A `data_lancamento_ref` muda com a data de referência: cada carga sobrescreve-a, e as versões ficam em `raw.produto_marco`. Um tipo 2 guardaria a data conhecida em cada carga, que nenhum consumidor pede, porque os modelos a recalculam dos factos. O tipo 2 fica como desenho para produção (região e formato da loja, termo de pesquisa). A comparação com o tipo 2 é reconstruída.
+- **Evidência:** ADR-0002, perguntas do júri e nota de 2026-12-14; cap. 5, tabela «Política de alteração por dimensão».

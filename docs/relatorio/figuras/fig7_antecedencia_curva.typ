@@ -3,7 +3,7 @@
 //   fig7_curva_espera.csv  <- ml.curva_espera_deteccao  (precisão no top-10% da regra sem modelo por dias de espera)
 //   fig7_antecedencia.csv  <- ml.antecedencia_deteccao  (precisão no top-10% de cada modelo e antecedência equivalente)
 // Gera o PNG que o capítulo inclui (na raiz do repositório):
-//   typst compile --root docs/relatorio/figuras --ppi 180 docs/relatorio/figuras/fig7_antecedencia_curva.typ docs/relatorio/figuras/fig7_antecedencia_curva.png
+//   typst compile --root docs/relatorio/figuras --ppi 300 docs/relatorio/figuras/fig7_antecedencia_curva.typ docs/relatorio/figuras/fig7_antecedencia_curva.png
 
 #set page(width: auto, height: auto, margin: 0.15cm, fill: white)
 #set text(font: ("Calibri", "Carlito"), size: 8pt, lang: "pt", region: "PT")

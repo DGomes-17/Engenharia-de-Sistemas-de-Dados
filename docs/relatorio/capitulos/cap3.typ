@@ -8,7 +8,7 @@ Este capítulo apresenta:
 
 - o cenário do projeto e os intervenientes considerados (3.1);
 - a metodologia de desenvolvimento por fases e o registo das decisões (3.2);
-- o cronograma previsto e o real, até à entrega (3.3);
+- o cronograma previsto e o real, até à entrega, e os riscos do projeto (3.3);
 - a arquitetura global e as tecnologias (3.4);
 - os processos principais do sistema (3.5);
 - os objetivos mensuráveis e o seu estado (3.6).
@@ -22,10 +22,7 @@ O trabalho é um #strong[projeto académico]. A empresa do cenário é a #strong
 
 #strong[Não houve contacto com a Nuna Lie.] Os intervenientes, os perfis de utilização e os requisitos foram inferidos a partir dos dados, do enunciado e da análise exploratória. Descrevem um cenário plausível, não a organização real da empresa. A loja online faz parte do cenário, mas o Visuelle 2.0 não tem dados dela (#ref(<sec-4-integracao-si>)).
 
-O problema proposto tem duas partes:
-
-+ #strong[Detetar cedo] os produtos e os atributos (categoria, cor, tecido) cuja procura está a acelerar.
-+ #strong[Prever a procura] a curto prazo, para apoiar decisões de reposição e de sortido.
+O problema, nas suas duas partes (deteção precoce de tendências e previsão da procura), está descrito na #ref(<sec-1-3>).
 
 === Intervenientes
 #figure(kind: table, caption: [Intervenientes considerados no cenário])[
@@ -70,10 +67,10 @@ Cada fase seguiu o mesmo ciclo:
 + #strong[Registo:] decisões em `docs/decisoes.md` até 31/10/2026 e, a partir de 09/11/2026, em ADR (`docs/decisoes/`), com as decisões menores e o resumo de cada sessão em `docs/diario.md`\; documentação da fase (`docs/faseN_*.md`), registo de progresso e folha de acompanhamento (`acompanhamento_projeto.xlsx`).
 
 === Registo das decisões
-As decisões ficaram em quatro séries, com prefixos diferentes. Esta separação permite seguir cada escolha até à sua justificação. Permite também distinguir o que foi decidido antes de ver os resultados do que foi decidido depois.
+As decisões ficaram em quatro séries, com prefixos diferentes, guardadas em três registos. Esta separação permite seguir cada escolha até à sua justificação. Permite também distinguir o que foi decidido antes de ver os resultados do que foi decidido depois.
 
 - #strong[D1--D10, C1--C3 e I1--I75] (`docs/decisoes.md`, até 31/10/2026): decisões iniciais, critérios transversais (como a regra anti-fuga, C1) e decisões de implementação. Ficam como registo histórico.
-- #strong[D-01 a D-14] (auditoria inicial, aprovadas a 08/11/2026): respostas às lacunas que a auditoria encontrou (#ref(<tab-3-decisoes>)). Não se confundem com a série anterior: por exemplo, a D9 deixa as imagens de fora, e a D-09 acrescenta o sMAPE e o RMSE.
+- #strong[D-01 a D-14] (`docs/ideias.md`; auditoria inicial, aprovadas a 08/11/2026): respostas às lacunas que a auditoria encontrou (#ref(<tab-3-decisoes>)). Não se confundem com a série anterior: por exemplo, a D9 deixa as imagens de fora, e a D-09 acrescenta o sMAPE e o RMSE.
 - #strong[ADR-0001 a ADR-0022] (`docs/decisoes/`, desde 09/11/2026): um registo por decisão estrutural, com as opções consideradas, o #emph[trade-off] que decidiu e as consequências. Os primeiros documentam, depois de tomadas, decisões das séries D, C e I, e remetem para elas. Os restantes registam decisões novas, saídas das duas auditorias.
 - #strong[P-01 a P-07] (`docs/ideias.md`): propostas que esperam aprovação antes de serem implementadas. As P-04 a P-07 são o pré-registo das correções metodológicas da auditoria final. As regras de leitura foram fixadas antes da reexecução, e os resultados são apresentados como saíram, mesmo os desfavoráveis (#ref(<cap-7>)).
 
@@ -166,31 +163,31 @@ O tempo ganho foi usado para auditar o sistema e fechar as lacunas encontradas. 
 
 #figure(image("../figuras/fig3_1_cronograma.png", width: 100%), caption: [Cronograma: prazos do plano, conclusão real das fases e trabalho acrescentado até à entrega (estado a 11/12/2026)]) <fig-3-1>
 
-#figure(kind: table, caption: [Prazos previstos, datas reais de conclusão e validação])[
+#figure(kind: table, caption: [Prazos previstos e datas reais de conclusão])[
 
 #align(center)[#table(
-    columns: 4,
-    align: (left,left,left,left,),
-    table.header([Fase ou etapa], [Prazo previsto], [Conclusão real], [Validação no computador do grupo],),
+    columns: 3,
+    align: (left,left,left,),
+    table.header([Fase ou etapa], [Prazo previsto], [Conclusão real],),
     table.hline(),
-    [0], [30/10/2026], [30/10/2026], [24/24 testes],
-    [1], [05/11/2026], [30/10/2026], [63 passed],
-    [2], [10/11/2026], [30/10/2026], [97 passed],
-    [3], [19/11/2026], [31/10/2026], [114 passed],
-    [4], [22/11/2026], [31/10/2026], [137 passed; `verificar_fase4` 30/30],
-    [5], [02/12/2026], [31/10/2026], [154 passed; `verificar_fase5` 18/18],
-    [6], [09/12/2026], [31/10/2026], [166 passed; `verificar_fase6` 13/13],
-    [7], [14/12/2026], [31/10/2026], [32 testes da Fase 7; `verificar_fase7` 12/12 (depois das correções da auditoria da Fase 8)],
-    [8], [20/12/2026], [em curso], [bateria rápida completa: 201 passed (31/10/2026)],
-    [Auditoria inicial], [---], [08/11/2026], [208 de 208 testes num clone limpo; Metabase recriado com 12/12 verificações],
-    [9], [---], [10/11/2026], [25 passed (`test_fase9_reviews.py`); `verificar_fase9` 14/14],
-    [10], [---], [10/11/2026], [16 passed (`test_fase10_microlotes.py`); dashboard Micro-lotes com os 8 cartões com dados],
-    [Auditoria final e reexecução], [---], [10/12/2026], [401 testes a passar (390 da bateria por omissão, 5 `completo` e 6 `lento`; 207 unitários); verificadores das Fases 4, 5, 6, 7 e 9: 30/30, 18/18, 13/13, 13/13 e 14/14],
-    [Verificação final], [---], [11/12/2026], [445 testes: 444 aprovados e 1 ignorado (falta o pandoc), incluindo 5 `completo` e 6 `lento`; 249 unitários; os mesmos verificadores voltaram a passar],
+    [0], [30/10/2026], [30/10/2026],
+    [1], [05/11/2026], [30/10/2026],
+    [2], [10/11/2026], [30/10/2026],
+    [3], [19/11/2026], [31/10/2026],
+    [4], [22/11/2026], [31/10/2026],
+    [5], [02/12/2026], [31/10/2026],
+    [6], [09/12/2026], [31/10/2026],
+    [7], [14/12/2026], [31/10/2026],
+    [8], [20/12/2026], [em curso],
+    [Auditoria inicial], [---], [08/11/2026],
+    [9], [---], [10/11/2026],
+    [10], [---], [10/11/2026],
+    [Auditoria final e reexecução], [---], [10/12/2026],
+    [Verificação final], [---], [11/12/2026],
   )]
 
 ] <tab-3-3>
-Os números de testes são cumulativos: cada fase acrescentou os seus testes aos das anteriores. Os 44 testes que a verificação final tem a mais do que a execução de 10/12/2026 vêm das ferramentas do relatório (41, ADR-0022) e das correções da verificação final (3) e não mudam os números do sistema.
+A validação de cada fase no computador do grupo, com os resultados datados, está na #ref(<tab-e-3>). As execuções da bateria de testes no fim das Fases 0 a 7, na execução final e na verificação final estão na #ref(<tab-8-6>)\; a reprodução da auditoria inicial, na #ref(<sec-8-6>).
 
 === Calendário de fecho
 O calendário de fecho foi aprovado a 10/12/2026, com o plano da auditoria final. As correções de código, a reexecução e a atualização da documentação estavam previstas para 10 a 13/12 e ficaram feitas a 10/12. O conteúdo do relatório em Typst, as lâminas e o plano B em vídeo ficaram feitos a 11/12, e a verificação final só de leitura, prevista para 18 e 19/12, foi antecipada para 11/12. Falta:
@@ -201,6 +198,36 @@ O calendário de fecho foi aprovado a 10/12/2026, com o plano da auditoria final
 - 20/12: envio do relatório por e-mail ao docente.
 
 A recriação do Metabase num ambiente isolado já foi feita. Na auditoria inicial (07--08/11/2026), o sistema completo, incluindo o Metabase, foi recriado num clone limpo em Windows, numa stack Docker Compose isolada, com 12/12 verificações (#ref(<cap-8>)). A cadeia de dados e análise já tinha sido reproduzida a partir de bases vazias a 31/10/2026.
+
+=== Riscos do projeto
+O plano de 30/10/2026 não tinha registo de riscos, e a proposta técnica também não. O primeiro registo é o da auditoria inicial, de 08/11/2026 (secção 12 de `docs/auditoria/2026-11-08-auditoria-inicial.md`): treze riscos, R1 a R13, com probabilidade, impacto, sinais de alerta e mitigação. A #ref(<tab-3-riscos>) resume esse registo e acrescenta o que aconteceu e onde está a evidência. Estas duas colunas foram reconstruídas a 15/12/2026, a partir dos documentos do projeto. As linhas N1 e N2 são riscos que o registo não incluiu e que se manifestaram na auditoria final, a 10/12/2026.
+
+#figure(kind: table, caption: [Riscos do projeto: registo da auditoria inicial (08/11/2026) e o que aconteceu (estado a 15/12/2026)])[
+
+#align(center)[#table(
+    columns: (auto, 1.1fr, 1fr, 1.6fr, 0.9fr),
+    align: (left,left,left,left,left,),
+    table.header([N.º], [Risco (probabilidade a 08/11)], [Mitigação prevista], [O que aconteceu], [Evidência],),
+    table.hline(),
+    [R1], [a defesa oral falha em perguntas sobre um componente ou uma decisão (alta)], [notas por componente, os ADR como guião e ensaios], [notas por componente, perguntas difíceis e roteiro da demonstração em `docs/apresentacao/` (D-14); ensaios cronometrados em curso, até 18/12], [D-14 (#ref(<tab-3-decisoes>)); calendário de fecho],
+    [R2], [o docente considera insuficiente a variedade de fontes, só estruturadas (média)], [acrescentar uma fonte de outra natureza (D-01)], [entraram as reviews da Amazon (JSON Lines), guardadas em MongoDB e integradas no DW na Fase 9 (09--10/11); as imagens ficaram de fora (D-01b)], [ADR-0019, ADR-0003; #ref(<sec-5-mongodb>)],
+    [R3], [enquadramento de big data e dos 5 V fraco (alta)], [secção dos 5 V, com o real e o emulado, e escalabilidade com medições], [secção feita, com o real e o emulado de cada V; a escala a 10× e a 100× ficou estimada a partir das medições atuais, não medida], [#ref(<sec-1-5v>)\; #ref(<tab-1-4>)],
+    [R4], [entregável 4 sem plano de levantamento de requisitos (alta)], [escrever o plano por processo: técnicas, participantes e calendário], [plano do sistema e de cada processo escrito a 09/11], [#ref(<sec-4-1>)],
+    [R5], [o modelo do relatório do docente chega tarde (média)], [estrutura neutra já pronta; consolidação em DOCX a 16/12], [materializou-se: o modelo chegou a 10/12 (`docs/diario.md`); o relatório passou para Typst a 10--11/12, com o modelo intacto, e a consolidação em DOCX deixou de ser precisa], [ADR-0022; #ref(<sec-3-3>)],
+    [R6], [proveniência dos dados não comprovada (baixa a média)], [confirmar o canal de obtenção (D-10)], [confirmada a 09/11: formulário oficial do Humatics Lab; as condições do próprio formulário não foram verificadas], [D-10 (#ref(<tab-3-decisoes>)); `data/sources/README.md`; #ref(<sec-2-4>)],
+    [R7], [as adições técnicas atrasam o projeto e partem o que funciona (média)], [PR pequenos, testes antes da integração e CI], [sem atraso: as Fases 9 e 10 ficaram feitas a 10/11; os micro-lotes correm numa base própria, com o DW principal intacto; a bateria completa passou a 08/11 (208 de 208), a 10/12 (401) e a 11/12 (444 de 445, 1 ignorado)], [ADR-0016; #ref(<tab-3-3>)\; #ref(<tab-8-6>)\; #ref(<sec-8-6>)],
+    [R8], [máquina da demonstração lenta ou com portas ocupadas pelos laboratórios (média)], [portas fora das dos laboratórios (D-07); plano B com capturas], [portas por omissão 15433, 15434, 17017 e 13000, configuráveis no `.env` (D-07); plano B em vídeo, gravado a 11/12, e resposta a cada falha prevista (porta ocupada incluída) no roteiro da demonstração], [ADR-0015; #ref(<tab-3-4>)\; `docs/apresentacao/roteiro-demo.md`],
+    [R9], [alterações ao repositório sem fluxo de revisão (média)], [ramos por tarefa e proteção do `main`], [desde 09/11, ramo e PR por tarefa, com lista de verificação, CI e #emph[hook]\; sem revisão obrigatória por um segundo revisor, papel que a lista e a CI fazem só em parte; o `main` ficou sem proteção (verificado a 09/11)], [«Fluxo de trabalho» (#ref(<sec-3-2>)); D-11 em `docs/ideias.md`],
+    [R10], [o relatório descreve algo que o código não faz (baixa)], [`docs/rastreabilidade.md` com a evidência de cada requisito; revisão do relatório contra o código], [a rastreabilidade foi mantida; a auditoria final (10/12) e a verificação final (11/12) confrontaram o texto com o código e os dados, e deram origem a correções; ambas foram feitas com IA, não por uma entidade externa], [#ref(<sec-4-9>)\; #ref(<anexo-f>)\; `docs/auditoria/`],
+    [R11], [a renomeação para ZAZA introduz regressões (baixa)], [renomear só a narrativa e a interface (D-04)], [feita a 11/11 na interface e depois no relatório; os identificadores técnicos mantêm o prefixo `visuelle`\; a bateria de 10/12 passou], [ADR-0017; #ref(<sec-3-1>)],
+    [R12], [falta de memória ou interrupções em execuções longas, já observadas na auditoria (média)], [correr as baterias por ficheiro; não lançar duas execuções pesadas ao mesmo tempo], [a medida com efeito medido foi outra: o ETL das reviews passou a ler em blocos de 13 semanas, e o pico de memória do processo desceu de 2,7 GB para 0,6 GB (09/11); a análise continua em memória e, a 10×, teria de agregar na base], [#ref(<tab-1-4>)],
+    [R13], [a explicação das decisões não mostra alternativas nem #emph[trade-off] (alta)], [aprovar os ADR retroativos e passá-los para os capítulos; perguntas do júri sobre cada ADR nos ensaios], [materializou-se em parte: os ADR retroativos, com as opções e o #emph[trade-off], foram aprovados a 10--11/11, mas a auditoria final ainda encontrou os Capítulos #ref(<cap-5>, supplement: none) e #ref(<cap-6>, supplement: none) sem citar nenhum ADR; as decisões passaram depois para tabelas de alternativas nos capítulos], [«Registo das decisões» (#ref(<sec-3-2>)); #ref(<tab-5-7>), #ref(<tab-7-decisoes>), #ref(<tab-8-alternativas>)],
+    [N1], [fuga de escala do Google Trends nas variáveis do produto: cada termo vinha normalizado ao máximo de toda a janela], [--- (fora do registo; a auditoria inicial não encontrou fugas)], [encontrada pela auditoria final (ML-02) e corrigida a 10/12: a escala passou a usar só as semanas terminadas; a regra de leitura foi registada antes de reexecutar (P-04)], [#ref(<sec-9-fuga-gt>)\; ADR-0021; `test_escala_gt.py`],
+    [N2], [otimismo dentro da amostra na deteção: o limiar do alerta (achado H-02 da auditoria inicial, que o registo de riscos não incluiu) e a codificação dos atributos (ML-10, auditoria final)], [--- (o H-02 ficou como dívida conhecida)], [corrigido a 10/12 com previsões fora da dobra; a precisão dos alertas desceu de 37,5% para 33,1%; a regra de leitura foi registada antes (P-05); fica o risco de algumas escolhas terem sido feitas a olhar para o período de avaliação], [#ref(<sec-9-2>)\; #ref(<sec-7-5>)\; `test_deteccao_fora_da_dobra.py`],
+  )]
+
+] <tab-3-riscos>
+Dos treze riscos do registo, materializaram-se o R5 e, em parte, o R13; nos outros, a mitigação foi aplicada no todo ou em parte, e o que ficou por fazer ou por verificar está na mesma linha. Os dois riscos com efeito nos resultados, N1 e N2, não estavam no registo: foram encontrados por auditorias, não previstos, e corrigidos antes de tirar conclusões dos números (#ref(<cap-9>)).
 
 == Arquitetura global e tecnologias
 <sec-3-4>
@@ -287,26 +314,28 @@ A coluna «proposta num sistema em produção» descreve um funcionamento que #s
 <sec-3-6>
 Os critérios técnicos de sucesso vêm dos testes de aceitação definidos no plano de 30/10/2026 e nos ADR das Fases 9 e 10 (#ref(<tab-3-2>)). Os resultados dos modelos não foram fixados como metas no plano: são apresentados como resultados, com as respetivas limitações (#ref(<cap-7>)). Na auditoria final, as leituras das correções foram pré-registadas antes da reexecução (P-04 a P-07), e a tabela mostra-as como saíram.
 
+A coluna «ID» liga cada linha aos objetivos da #ref(<tab-1-1>)\; uma linha pode servir mais do que um objetivo. A coluna «Origem do critério» diz onde o critério foi fixado: a fase ou a secção do plano, o ADR ou o pré-registo. A entrega do relatório é um marco do projeto, não um objetivo, e acompanha-se no calendário de fecho (#ref(<sec-3-3>)).
+
 #figure(kind: table, caption: [Objetivos mensuráveis e estado final (execução de 10/12/2026; testes de 11/12/2026)])[
 
 #align(center)[#table(
-    columns: 4,
-    align: (left,left,left,left,),
-    table.header([Objetivo], [Critério], [Resultado], [Estado],),
+    columns: (0.5fr, 1.05fr, 1.05fr, 0.95fr, 1.9fr, 1fr),
+    align: (left,left,left,left,left,left,),
+    table.header([ID], [Objetivo], [Critério], [Origem do critério], [Resultado], [Estado],),
     table.hline(),
-    [Origem fiel às fontes], [contagens, somas e SHA-256 iguais aos CSV], [iguais (auditoria da Fase 8)], [cumprido],
-    [DW reconciliado com a origem], [só diferenças explicadas por regras de qualidade], [0 diferenças por explicar], [cumprido],
-    [Carga incremental correta], [incremental = carga única; repetição sem alterações], [testes de equivalência e idempotência aprovados, também para as reviews], [cumprido],
-    [Sem informação futura], [nenhum facto, variável ou previsão usa dados posteriores], [testes de perturbação aprovados; a escala do Google Trends passou a usar só semanas terminadas (P-04, ADR-0021)], [cumprido],
-    [Deteção de situações extraordinárias], [o indicador de anomalia sinaliza março de 2020], [8 de 8 cores em queda anómala (base temporária)], [cumprido],
-    [Revalidação da deteção precoce], [resultados exploratórios reproduzidos ou diferenças explicadas], [em 2019, WAPE do M2 de 0,426 contra 0,490 do M0, melhor nos 4 cortes; diferença −0,064, IC de 95 % \[−0,097; −0,041\] (P-05). Em 2018, H1 confirmada e H2 refutada: a regra sem modelo tem mais precisão no top-10 % do que o M2 (0,506 contra 0,456; P-06)], [cumprido em 2019, com avaliação não independente; H2 refutada em 2018],
-    [Reprodução da referência de previsão], [sazonal ingénuo com o MAE exploratório], [igual (categoria e cor); diferença \< 0,001 (tecido)], [cumprido],
-    [Fontes de natureza distinta], [vendas históricas e pelo menos uma fonte de natureza distinta], [Google Trends (CSV) e reviews da Amazon (JSON Lines, em MongoDB). Sem ganho consistente do Google Trends (P-04); as reviews melhoram 0 de 9 combinações (P-07)], [cumprido na integração; sem ganho preditivo],
-    [Velocidade], [processar uma semana de negócio em minutos (D-02)], [lote de uma semana: cerca de 52 s com as tendências e 232 s com a deteção], [cumprido (velocidade emulada)],
-    [Visualização], [um dashboard por requisito; todas as consultas com dados], [7 dashboards (o 7.º da D-12); 47 cartões com dados; acesso por perfil verificado com cada conta], [cumprido],
-    [Validação no computador do grupo], [testes de todas as fases aprovados], [444 dos 445 testes aprovados e 1 ignorado (falta o pandoc), incluindo os 6 `lento` e os 5 `completo` (Windows, Docker Desktop; 11/12/2026)], [cumprido],
-    [Reprodutibilidade de ponta a ponta], [recriar tudo a partir de bases vazias], [cadeia de dados e análise reproduzida a partir de bases vazias, igual ao DW de referência do ambiente de desenvolvimento nos dados de negócio (31/10/2026); sistema completo de então, incluindo o Metabase, recriado num clone limpo em Windows, numa stack Docker Compose isolada (auditoria de 07--08/11/2026)], [cumprido para o sistema de 08/11; as reproduções são anteriores ao MongoDB e aos micro-lotes (#ref(<cap-10>))],
-    [Entrega], [relatório completo, no modelo do docente (ADR-0022)], [em curso (calendário em 3.3)], [por fazer (20/12/2026)],
+    [O1], [Origem fiel às fontes], [contagens, somas e SHA-256 iguais aos CSV], [plano, Fase 1], [iguais (auditoria da Fase 8)], [cumprido],
+    [O2, O3], [DW reconciliado com a origem], [só diferenças explicadas por regras de qualidade], [plano, Fase 3], [0 diferenças por explicar], [cumprido],
+    [O3, O9], [Carga incremental correta], [incremental = carga única; repetição sem alterações], [plano, Fase 3; ADR-0019 (reviews)], [testes de equivalência e idempotência aprovados, também para as reviews], [cumprido],
+    [O3, O5, O6], [Sem informação futura], [nenhum facto, variável ou previsão usa dados posteriores], [plano, Fases 3, 5 e 6], [testes de perturbação aprovados; a escala do Google Trends passou a usar só semanas terminadas (P-04, ADR-0021)], [cumprido],
+    [O4], [Ausência de dado distinta de zero], [660 nulos distintos dos zeros (os −1 de 3 termos × 220 semanas)], [plano, Fase 4], [660 `NULL` e 1~243 zeros, iguais ao CSV linha a linha (#ref(<tab-6-15>))], [cumprido],
+    [O4, O9], [Fontes de natureza distinta], [vendas históricas e pelo menos uma fonte de natureza distinta], [plano, «Cumprimento do enunciado»; ADR-0019; ganho preditivo: P-04 e P-07], [Google Trends (CSV) e reviews da Amazon (JSON Lines, em MongoDB). Sem ganho consistente do Google Trends (P-04); as reviews melhoram 0 de 9 combinações (P-07)], [cumprido na integração; sem ganho preditivo],
+    [O5], [Deteção de situações extraordinárias], [o indicador de anomalia sinaliza março de 2020], [plano, Fase 5], [8 de 8 cores em queda anómala (base temporária)], [cumprido],
+    [O6], [Revalidação da deteção precoce], [resultados exploratórios reproduzidos ou diferenças explicadas], [plano, Fase 5; leituras P-05 e P-06], [em 2019, WAPE do M2 de 0,426 contra 0,490 do M0, melhor nos 4 cortes; diferença −0,064, IC de 95 % \[−0,097; −0,041\] (P-05). Em 2018, H1 confirmada e H2 refutada: a regra sem modelo tem mais precisão no top-10 % do que o M2 (0,506 contra 0,456; P-06)], [cumprido em 2019, com avaliação não independente; H2 refutada em 2018],
+    [O6], [Reprodução da referência de previsão], [sazonal ingénuo com o MAE exploratório], [plano, Fase 6], [igual (categoria e cor); diferença \< 0,001 (tecido)], [cumprido],
+    [O7], [Visualização], [um dashboard por requisito; todas as consultas com dados], [plano, Fase 7; ADR-0020 (perfis)], [7 dashboards (o 7.º da D-12); 47 cartões com dados; acesso por perfil verificado com cada conta], [cumprido],
+    [O8], [Validação no computador do grupo], [testes de todas as fases aprovados], [plano, testes de aceitação de cada fase], [444 dos 445 testes aprovados e 1 ignorado (falta o pandoc), incluindo os 6 `lento` e os 5 `completo` (Windows, Docker Desktop; 11/12/2026)], [cumprido],
+    [O8], [Reprodutibilidade de ponta a ponta], [recriar tudo a partir de bases vazias], [plano, Fase 8], [cadeia de dados e análise reproduzida a partir de bases vazias, igual ao DW de referência do ambiente de desenvolvimento nos dados de negócio (31/10/2026); sistema completo de então, incluindo o Metabase, recriado num clone limpo em Windows, numa stack Docker Compose isolada (auditoria de 07--08/11/2026)], [cumprido para o sistema de 08/11; as reproduções são anteriores ao MongoDB e aos micro-lotes (#ref(<cap-10>))],
+    [O10], [Velocidade], [processar uma semana de negócio em minutos], [D-02; ADR-0005], [lote de uma semana: cerca de 52 s com as tendências e 232 s com a deteção], [cumprido (velocidade emulada)],
   )]
 
 ] <tab-3-7>

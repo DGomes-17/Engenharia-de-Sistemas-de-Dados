@@ -16,6 +16,15 @@ Neste contexto, dois tipos de informação podem ajudar:
 
 Este trabalho constrói um sistema de dados que integra as duas fontes e avalia, com dados reais, se esses sinais ajudam de facto a detetar tendências e a prever a procura.
 
+=== Trabalho relacionado e posição do grupo
+Três linhas de trabalho tocam as decisões centrais deste projeto. Em cada uma, diz-se o que a literatura faz e, no fim, a posição do grupo.
+
+#strong[Decidir com as primeiras vendas.] Reagir às primeiras vendas de um produto de moda é uma ideia conhecida. Fisher e Raman (1996) modelam a resposta rápida (#emph[quick response]): com prazos de produção curtos, parte da produção da estação só se decide depois de observar as primeiras vendas. Numa empresa de vestuário de esqui, a resposta otimizada aumentou o lucro face à resposta informal que a empresa usava. #emph[Posição do grupo:] a deteção precoce segue a mesma ideia, mas apoia a revisão e a reposição, não a produção (cenário S1, #ref(<tab-1-5>)). A janela de 14 dias não vem deste artigo: foi escolhida na análise exploratória (#ref(<sec-1-3>)).
+
+#strong[Modelos multimodais.] Na previsão de produtos novos de moda, os autores do Visuelle 2.0 juntam imagens, texto e séries externas. O conjunto de dados inclui as imagens dos produtos para esse fim (Skenderi et al., 2022), e o GTM-Transformer prevê as vendas de produtos ainda sem vendas a partir da imagem, dos atributos textuais e do Google Trends (Skenderi et al., 2024). #emph[Posição do grupo:] os modelos usam só dados tabulares (talões, atributos e índices), correm em CPU e são comparados com uma regra simples sobre os mesmos talões (#ref(<sec-7-robustez>)). As imagens ficaram fora (D-01b), porque as fontes de três naturezas já cobriam a variedade pedida (#ref(<tab-3-decisoes>), #ref(<tab-9-3>)). Os resultados também não se comparam com os dos autores, porque o protocolo é outro (#ref(<sec-9-5>)).
+
+#strong[Sinais externos.] Usar o interesse de pesquisa para estimar a procura tem uma referência clássica em Choi e Varian (2012), que o usam para «prever o presente» de indicadores agregados. Na moda, os dois trabalhos que o artigo do Visuelle 2.0 cita como prova são uma previsão da própria série de pesquisa (Silva et al., 2019) e o GTM-Transformer (#ref(<sec-7-6>)). #emph[Posição do grupo:] o Google Trends e as reviews entraram como hipóteses a testar, com as regras de leitura registadas antes da execução final (P-04 e P-07, #ref(<tab-7-leituras>)), e não como sinais assumidos.
+
 == A ZAZA e os dados da Nuna Lie (Visuelle 2.0)
 <sec-1-2>
 === A empresa idealizada
@@ -71,7 +80,7 @@ Há duas características dos dados que condicionam todo o trabalho:
 + #strong[Não há valores monetários absolutos.] Os preços estão normalizados, por isso os dados não permitem calcular com rigor receitas, margens ou benefícios financeiros.
 
 === Porquê este caso
-Antes de escolher, o grupo comparou quatro conjuntos de dados públicos com o Visuelle 2.0 (outubro de 2026). Os critérios saíram do enunciado e do problema:
+Antes de escolher, o grupo comparou quatro conjuntos de dados públicos com o Visuelle 2.0 (outubro de 2026). A comparação usou a descrição publicada de cada conjunto, sem descarregar nenhum deles; as datas de consulta nas referências são as desta revisão (dezembro de 2026). Os critérios saíram do enunciado e do problema:
 
 + retalho especializado;
 + procura observada por produto e por loja, com stock e reposições, para normalizar as tendências pelo sortido;
@@ -86,10 +95,10 @@ Antes de escolher, o grupo comparou quatro conjuntos de dados públicos com o Vi
     align: (left,left,left,),
     table.header([Conjunto de dados], [Domínio e conteúdo], [Porque não serve, ou porque serve],),
     table.hline(),
-    [REES46 (cosmética e multicategoria)], [eventos de navegação e compra de lojas online], [sem lojas físicas, stock nem reposições; sem fonte externa associada; cobre poucos meses],
-    [Olist], [encomendas de um #emph[marketplace] brasileiro, com avaliações dos clientes], [não é um retalhista especializado (muitos vendedores e categorias); sem stock nem reposições],
-    [H&M], [transações de clientes de uma cadeia de moda, com artigos e clientes], [sem lojas, stock, descontos nem fonte externa; o período inclui a pandemia],
-    [M5], [vendas diárias de uma cadeia generalista dos EUA (Walmart)], [retalho generalista; sem compras por cliente nem lançamentos com ciclo de vida curto],
+    [REES46 (cosmética e multicategoria)], [eventos de navegação e compra de lojas online (Kechinov, 2019, 2020)], [sem lojas físicas, stock nem reposições; sem fonte externa associada; cobre poucos meses],
+    [Olist], [encomendas de um #emph[marketplace] brasileiro, com avaliações dos clientes (Olist & Sionek, 2018)], [não é um retalhista especializado (muitos vendedores e categorias); sem stock nem reposições],
+    [H&M], [transações de clientes de uma cadeia de moda, com artigos e clientes (H&M Group, 2022)], [sem lojas, stock, descontos nem fonte externa; o período inclui a pandemia],
+    [M5], [vendas diárias da Walmart, uma cadeia generalista dos EUA (Makridakis et al., 2022)], [retalho generalista; sem compras por cliente nem lançamentos com ciclo de vida curto],
     [#strong[Visuelle 2.0] (escolhido)], [vendas reais de uma cadeia de moda especializada: talões de clientes fidelizados, relatório de vendas, reposições, descontos e Google Trends por atributo], [cumpre os cinco critérios; em contrapartida, volume moderado, preços normalizados e licença não declarada],
   )]
 
@@ -123,7 +132,7 @@ Estes resultados exploratórios, obtidos sobretudo com dados de 2019, orientaram
 
 == Enquadramento de big data: os 5 V
 <sec-1-5v>
-O enunciado situa o caso num cenário de #emph[big data], com «grandes volumes» e «diversidade e volatilidade» dos dados (Universidade do Minho, 2026a). O volume do Visuelle 2.0 é real, mas moderado: cabe num computador. O enquadramento não o esconde e assenta noutros três V:
+O enunciado situa o caso num cenário de #emph[big data], com «grandes volumes» e «diversidade e volatilidade» dos dados (Universidade do Minho, 2026a). As dimensões vêm da literatura sobre #emph[big data]: aos três V iniciais (volume, variedade e velocidade) juntaram-se depois outras, como a veracidade, a variabilidade e o valor (Gandomi & Haider, 2015). Os mesmos autores notam que o tamanho é a primeira dimensão lembrada e, por vezes, a única. Este trabalho usa cinco: os três iniciais, a veracidade e o valor. O volume do Visuelle 2.0 é real, mas moderado: cabe num computador. O enquadramento não o esconde e assenta noutros três V:
 
 - #strong[variedade:] dados estruturados, semiestruturados e séries externas, em dois sistemas de base de dados;
 - #strong[veracidade:] regras de qualidade e quarentena;
@@ -138,36 +147,39 @@ A #strong[velocidade] é emulada e medida em micro-lotes semanais (decisão D-02
     align: (left,left,left,),
     table.header([V], [O que é real], [O que é emulado ou fica fora],),
     table.hline(),
-    [#strong[Volume]], [#strong[Origem:] 863 MB, com 3~184~162 linhas de talões, 949~766 reposições, 1~282~200 linhas do relatório de vendas e outras tantas de descontos; 5~577 produtos, 129 lojas e 665~285 clientes. #strong[DW:] 2,6 GB, dos quais 1,4 GB na camada `raw`. #strong[Reviews:] 1~276~674, de 448~080 produtos, no MongoDB (890 MB em disco, medido a 09/11/2026). #strong[Google Trends:] 220 semanas × 96 termos.], [Não são #emph[terabytes]. O crescimento a 10× e a 100× fica descrito, não demonstrado (#ref(<tab-1-4>)).],
+    [#strong[Volume]], [#strong[Origem:] 863 MB, com 3~184~162 linhas de talões, 949~766 reposições, 1~282~200 linhas do relatório de vendas e outras tantas de descontos; 5~577 produtos, 129 lojas e 665~285 clientes. #strong[DW:] 2,6 GB, dos quais 1,4 GB na camada `raw`. #strong[Reviews:] 1~276~674, de 448~080 produtos, no MongoDB (890 MB em disco, medido a 09/11/2026). #strong[Google Trends:] 220 semanas × 96 termos.], [Não são #emph[terabytes]. O crescimento a 10× e a 100× fica estimado a partir das medições atuais, não demonstrado (#ref(<tab-1-4>)).],
     [#strong[Velocidade]], [#strong[Incrementos reais:] cada carga traz só a janela entre o #emph[watermark] e a data de referência. #strong[Micro-lote de uma semana de negócio:] lê 62 a 67 mil linhas nas fontes de factos (cerca de 23 mil de talões). O ETL demora 13 a 14 s; com as tendências, cerca de 52 s; com a deteção precoce, 232 s.], [#strong[O fluxo é emulado:] a data de referência avança semana a semana, numa base de demonstração separada; não há #emph[streaming] nem captura de alterações (CDC). O CDC com Debezium e Kafka fica descrito como evolução para produção.],
-    [#strong[Variedade]], [#strong[Estruturados:] quatro CSV internos com esquema fixo. #strong[Série temporal externa:] o Google Trends, num CSV largo convertido para longo. #strong[Semiestruturados:] as reviews em JSON Lines, com campos aninhados e variáveis. #strong[Não estruturado:] o texto livre dos produtos da Amazon, tratado por pesquisa de termos. #strong[Dois modelos de dados:] relacional (PostgreSQL) e documental (MongoDB).], [O texto das reviews fica guardado no MongoDB, mas não é analisado (nem sentimento, nem modelos de linguagem). As imagens do Visuelle ficaram fora (D-01b).],
+    [#strong[Variedade]], [#strong[Estruturados:] quatro CSV internos com esquema fixo. #strong[Série temporal externa:] o Google Trends, num CSV largo convertido para longo. #strong[Semiestruturados:] as reviews em JSON Lines, com campos aninhados e variáveis. #strong[Não estruturado:] o texto livre dos produtos da Amazon, tratado por pesquisa de termos. #strong[Dois modelos de dados:] relacional (PostgreSQL) e documental (MongoDB).], [O texto das reviews fica guardado no MongoDB, mas não é analisado (nem sentimento, nem modelos de linguagem). A nota é agregada no facto, mas só a quota de reviews foi testada como sinal: junta ao momentum, melhora o MAE em 0 das 9 combinações (#ref(<sec-7-reviews>)). Isto não prova que o texto seja inútil: ficou fora do âmbito, como dívida aceite (ADR-0003). As imagens do Visuelle ficaram fora (D-01b).],
     [#strong[Veracidade]], [#strong[Quarentena:] 13 regras de qualidade (Q01 a Q13), com 14~631 registos. Os maiores grupos são 11~013 reviews repetidas (Q11), 3~381 unidades negativas no relatório (Q01) e 222 produtos sem atributos (Q07). #strong[Clientes anómalos:] 3, por lista fechada. #strong[Ligação das reviews por atributo:] 96% de precisão, IC de 95% [90,2; 98,4], numa amostra de 100, marcada a 10/11/2026, antes da recarga de 10/12. #strong[Regras anti-fuga:] a base de demonstração, só com dados até 28/10/2019, reproduz exatamente as 71 previsões do M2 dessa semana feitas no DW principal.], [A ligação por atributo é um pressuposto. As reviews medem a opinião online, não a procura dos clientes da ZAZA.],
-    [#strong[Valor]], [#strong[Deteção precoce:] ao dia 14, nos cortes de 2019, o M2 ordena os produtos como a regra sem modelo depois de mais 14 dias de vendas. Os alertas acertam no top-10% em 33,1% dos casos, contra 10% ao acaso. #strong[Previsão:] a 1 semana, o momentum dos talões melhora o MAE da categoria em 12% face ao sazonal ingénuo. #strong[Alertas por atributo:] persistem 3,7 a 4 vezes mais do que a taxa de base.], [#strong[Resultados negativos, com o mesmo destaque:] o Google Trends e as reviews não melhoram a previsão. Nos cortes de 2018, nunca usados no desenho, a regra sem modelo fica à frente do M2 no top-10%. #strong[Sem efeito no negócio medido:] não há margens nem decisões tomadas com o sistema.],
+    [#strong[Valor]], [#strong[Deteção precoce:] ao dia 14, nos cortes de 2019, o M2 ordena os produtos como a regra sem modelo depois de mais 14 dias de vendas (estimativa pontual; #ref(<sec-7-antecedencia>)). Os alertas acertam no top-10% em 33,1% dos casos, contra 10% ao acaso. #strong[Previsão:] a 1 semana, o momentum dos talões melhora o MAE da categoria em 12% face ao sazonal ingénuo. #strong[Alertas por atributo:] persistem 3,7 a 4 vezes mais do que a taxa de base.], [#strong[Resultados negativos, com o mesmo destaque:] o Google Trends e as reviews não melhoram a previsão. Nos cortes de 2018, nunca usados no desenho, a regra sem modelo fica à frente do M2 no top-10%. #strong[Sem efeito no negócio medido:] não há margens nem decisões tomadas com o sistema.],
   )]
 
 ] <tab-1-3>
 #strong[Porquê emular a velocidade e não montar um fluxo.] As decisões de reposição da ZAZA são semanais (#ref(<sec-1-cenarios>)). Um micro-lote por semana de negócio dá a latência de que essas decisões precisam, com o mesmo ETL incremental, numa base separada (`visuelle_dw_demo`) que nunca toca no DW principal. Um fluxo com Kafka e Debezium traria dois a três serviços novos e mais memória, sem mudar nenhuma decisão (ADR-0005). A medição tem um limite: foi feita numa só máquina (Windows 11, 31,6 GB de RAM), com outros programas abertos.
 
-#strong[Porquê um segundo sistema de base de dados.] As reviews são documentos com esquema variável. O MongoDB guarda-os na forma original, com o esquema definido na leitura, e o ETL leva para o DW só um facto agregado por atributo e semana (ADR-0019). Assim, cada sistema guarda a forma de dados para que foi feito, e o modelo dimensional não tem de prever todos os campos de um documento.
+#strong[Porquê um segundo sistema de base de dados.] As reviews são documentos com esquema variável, e o ETL leva para o DW só um facto agregado por atributo e semana. Um JSONB no PostgreSQL também os guardaria, chegaria para este volume e seria mais simples de operar. Escolheu-se o MongoDB porque o entregável 5 pede os tipos de sistemas de dados adequados a cada fonte, e essa diversidade pesou mais do que o custo de mais um serviço (ADR-0019). A forma dos documentos torna a escolha adequada, e a escalabilidade horizontal fica descrita, não demonstrada (#ref(<sec-5-mongodb>)).
 
 #strong[Classificação das fontes.] As fontes classificam-se pelo modelo de dados, não pelo formato do ficheiro nem pela qualidade dos valores (proposta P-02). Valores impossíveis, como unidades negativas, são um problema de veracidade, tratado pelas regras de qualidade; não mudam a natureza da fonte (#ref(<cap-5>)).
 
 === Escalabilidade
-O sistema não foi posto à prova com mais volume. A #ref(<tab-1-4>) descreve o que mudaria a 10× e a 100×, e o que já existe a favor dessa evolução.
+O sistema não foi posto à prova com mais volume. A #ref(<tab-1-4>) parte do que foi medido com o volume atual e diz, para cada componente, o que cresce, onde aparece o primeiro limite, como se mitiga e quando agir. A 10× (cerca de 30 milhões de linhas de talões) e a 100×, os valores são estimativas lineares, não medições.
 
-#figure(kind: table, caption: [Escala: o que mudaria (descrito, não medido)])[
+#figure(kind: table, caption: legenda[Caminho de escala: carga medida hoje e primeiro limite de cada componente][(«≈»: estimativa linear, não medida; cálculos e contagens em `docs/auditoria/2026-12-14-excelencia/e16_escala.py`, com a saída de 15/12/2026).])[
 
 #align(center)[#table(
-    columns: (auto, 1fr, 1fr),
-    align: (left,left,left,),
-    table.header([Escala], [O que mudaria], [O que já existe],),
+    columns: (1.1fr, 1.3fr, 0.8fr, 1.1fr, 1.1fr, 1fr, 1fr),
+    align: (left,left,left,left,left,left,left,),
+    table.header([Componente], [Carga hoje (medida)], [O que cresce], [Primeiro limite], [Mitigação], [Já existe?], [Gatilho],),
     table.hline(),
-    [#strong[10×] (cerca de 30 milhões de linhas de talões)], [partição mensal de `fact_compra` e da `raw`; uma política de retenção para a `raw`, que hoje guarda cada incremento (proposta P-03: 13 semanas); a análise passaria a agregar em SQL antes do pandas], [cargas com `COPY` e uma transação por fonte; o ETL das reviews lê em blocos de 13 semanas, o que baixou o pico de memória do processo de 2,7 GB para 0,6 GB (medido a 09/11/2026)],
-    [#strong[100×]], [processamento distribuído (por exemplo, Spark) sobre armazenamento de objetos; CDC com Debezium e Kafka para a chegada contínua], [o modelo dimensional, as regras de qualidade e a idempotência das cargas não mudam],
+    [Carga inicial (factos internos)], [pico de 1~439 MB no Python (08/11/2026; soma amostrada do #emph[working set]): a janela inteira passa por um #emph[buffer] e um #emph[DataFrame], e o carregador copia-a outra vez], [toda a janela, de uma vez], [≈ 14 GB a 10×: não cabe numa máquina de 8 a 16 GB], [carga inicial a uma referência antiga e depois incrementos (por exemplo, mensais), sem código novo], [sim: equivalência à carga única testada (#ref(<sec-6-8>)); é o que fazem os micro-lotes], [uma carga inicial maior do que a de hoje],
+    [ETL incremental (semana)], [13 a 14 s para 62 a 67 mil linhas (10/12/2026, #ref(<tab-7-microlotes>)); ≈ 3 s fixos por fonte (ajuste linear)], [as linhas da semana], [nenhum próximo: ≈ 28 s a 10× e ≈ 2,8 min a 100×, um limite inferior (declive da carga inicial, feita sem índices secundários nem chaves estrangeiras)], [a 100×, extrair por blocos, como nas reviews], [`COPY` e uma transação por fonte; blocos só nas reviews (pico de 2,7 para 0,6 GB)], [latência pedida abaixo da semana (ADR-0018)],
+    [Análise (por lote)], [tendências em 24 s, deteção em 178 s (#ref(<tab-7-microlotes>)); cada execução reconstrói o painel, e a deteção lê para o pandas o grão produto × loja × dia: 4~521~954 e 2~743~737 linhas no DW principal], [todo o histórico, não só a semana], [o primeiro a pesar: a 10×, ≈ 45 M linhas de painel e ≈ 27 M lidas pela deteção, em cada lote], [agregar no DW as variáveis D1–14 (uma linha por produto); painel incremental], [em parte: o painel e os agregados por atributo já são calculados em SQL], [o lote deixar de terminar antes dos dashboards de segunda-feira (#ref(<sec-1-cenarios>))],
+    [Armazenamento (DW e `raw`)], [DW de 2,6 GB, 1,4 GB dos quais na `raw` (10/12/2026); 100 a 140 B por linha de talão (P-03)], [as linhas; na `raw`, cada execução], [a 10×, ≈ 26 GB de DW e ≈ 8 GB de origem: pede um servidor; a `raw` é o ponto fraco], [conservação da `raw` por 13 semanas (P-03), com partição mensal para apagar partições inteiras; não acelera a análise, que lê todo o histórico], [não: a P-03 é proposta; não há partições], [a `raw` passar de metade do DW (já acontece) ou a passagem a produção],
+    [Processamento distribuído], [um só nó; num lote, a maior leitura para o Python é a da deteção], [o conjunto de trabalho de cada consulta], [a 100×, ≈ 260 GB de DW (≈ 33 a 44 GB por cópia dos talões): ainda num servidor], [por esta ordem: agregar no motor; armazenamento colunar; só depois distribuir (por exemplo, Spark)], [não], [o conjunto de trabalho, já agregado no motor, exceder um nó (por exemplo, a navegação da loja online: #ref(<fig-4-si-zaza>))],
   )]
 
 ] <tab-1-4>
-O ponto fraco atual é a `raw`: ocupa 1,4 GB dos 2,6 GB do DW e cresce a cada execução, porque guarda uma cópia fiel de cada extração. A proposta P-03 limita-a a uma janela de 13 semanas (#ref(<sec-2-4>)). A segunda limitação é a análise em memória: hoje cabe, mas a 10× teria de agregar na base antes de chegar ao Python.
+A 10×, os primeiros limites são a carga inicial, que passa toda a janela pela memória, e a análise, que relê todo o histórico em cada lote; o ETL semanal chega, e o armazenamento também, num servidor. A `raw` é o ponto fraco do armazenamento: ocupa 1,4 GB dos 2,6 GB do DW e cresce a cada execução, porque guarda uma cópia fiel de cada extração (P-03, #ref(<sec-2-4>)). A 100×, nenhum componente pede processamento distribuído antes de esgotar a agregação no motor e o armazenamento colunar. O modelo dimensional, as regras de qualidade e a idempotência das cargas não mudam, e a chegada contínua (CDC) é uma questão de velocidade, não de volume (#ref(<tab-1-3>)).
 
 == Cenários aplicacionais da ZAZA
 <sec-1-cenarios>
@@ -190,7 +202,7 @@ Os cenários seguem o ciclo semanal proposto para a ZAZA (#ref(<sec-2-3>)). À s
 ] <tab-1-5>
 Cada cenário apoia-se em métricas medidas e tem limites que o utilizador precisa de conhecer (números da execução final, #ref(<cap-7>)):
 
-- #strong[S1.] Nos quatro cortes de 2019, houve 387 alertas avaliáveis e 128 acertaram no top-10% real: precisão de 33,1%, contra 10% ao acaso. Os alertas apanharam 128 dos 190 produtos do top-10% (cobertura de 67,4%, cerca de 2/3). A antecedência equivalente é de 14 dias: ao dia 14, o M2 ordena os produtos tão bem como a regra sem modelo (ordenar pelos talões desde o lançamento) ao dia 28. #strong[Limites:] dois em cada três alertas são falsos positivos, por isso o alerta prioriza a atenção e não decide sozinho. Nos cortes de 2018, a regra sem modelo fica à frente do M2 no top-10%. E os talões só veem os clientes fidelizados.
+- #strong[S1.] Nos quatro cortes de 2019, houve 387 alertas avaliáveis e 128 acertaram no top-10% real: precisão de 33,1%, contra 10% ao acaso. Os alertas apanharam 128 dos 190 produtos do top-10% (cobertura de 67,4%, cerca de 2/3). A antecedência equivalente é de 14 dias pelo critério estrito: ao dia 14, o M2 ordena os produtos tão bem como a regra sem modelo (ordenar pelos talões desde o lançamento) ao dia 28. É uma estimativa pontual: na prática, 11 a 14 dias, e o limite inferior de um IC de 95% é 0 dias, porque o IC da diferença M2 − regra no top-10% de 2019 inclui o 0 (#ref(<sec-7-antecedencia>)). #strong[Limites:] dois em cada três alertas são falsos positivos, por isso o alerta prioriza a atenção e não decide sozinho. Nos cortes de 2018, a regra sem modelo fica à frente do M2 no top-10%, por isso a antecedência de 2019 não se repete. E os talões só veem os clientes fidelizados.
 - #strong[S2.] Houve 192 alertas em 3~775 semanas de atributo avaliadas (5,1%): 77 subidas e 115 quedas. Nas 4 semanas seguintes, o desvio mantém-se com uma frequência 3,7 vezes (subidas) e 4,0 vezes (quedas) maior do que nas semanas sem alerta. #strong[Limites:] na cor, as subidas quase não persistem (1,2 vezes a taxa de base, com 13 alertas avaliáveis). A utilidade dos alertas para decisões não foi medida.
 - #strong[S3.] A 1 semana, o momentum melhora o MAE face ao sazonal ingénuo em 12,1% na categoria, IC de 95% [6,5; 17,1], 6,0% na cor e 5,2% no tecido, onde o intervalo toca o zero. #strong[Limites:] as origens de 2019 orientaram o desenho. Nas origens de 23/12/2019 a fevereiro de 2020, poucas e nunca usadas antes, o momentum fica atrás do sazonal ingénuo (categoria a 1 semana: −7,7%, com o intervalo a incluir o zero). A previsão é de intensidade (unidades por par ativo), não de unidades.
 - #strong[S4.] O Google Trends não dá ganho consistente na deteção nem na previsão. As reviews, juntas ao momentum, melhoram o MAE em 0 das 9 combinações de atributo e horizonte. #strong[Limites:] por isso, o dashboard 5 é só descritivo, e as reviews ficam fora dos dashboards (#ref(<cap-7>)).
@@ -198,7 +210,7 @@ Cada cenário apoia-se em métricas medidas e tem limites que o utilizador preci
 
 === Um acerto e um falso positivo, de ponta a ponta
 // Números das duas tabelas seguintes: docs/relatorio/figuras/cap1-2_casos_alerta.sql, sobre o DW da execução final.
-Para mostrar o que significa uma precisão de 33,1%, seguem-se dois produtos de 2019 com alerta no cenário S1: um que acertou e um falso positivo. Os dois foram escolhidos por serem casos claros e com o mesmo ponto de partida: um arranque forte, alerta do M2 e nenhum alerta do M0. A #ref(<tab-1-6>) resume-os, com os dados do DW (`dw.fact_previsao`, `dw.dim_produto` e `ml.variaveis_produto_d14`). A #ref(<tab-1-7>) mostra as vendas e as reposições semana a semana. As consultas estão em `docs/relatorio/figuras/cap1-2_casos_alerta.sql`.
+Para mostrar o que significa uma precisão de 33,1%, seguem-se dois produtos de 2019 com alerta no cenário S1: um que acertou e um falso positivo. Os dois foram escolhidos por serem casos claros e com o mesmo ponto de partida: um arranque forte, alerta do M2 e nenhum alerta do M0. A #ref(<tab-1-6>) resume-os, com os dados do DW (`dw.fact_previsao`, `dw.dim_produto` e `ml.variaveis_produto_d14`). A #ref(<fig-1-1>) mostra os talões semana a semana, e a #ref(<tab-1-7>), os talões e as reposições. As consultas estão em `docs/relatorio/figuras/cap1-2_casos_alerta.sql`.
 
 #figure(kind: table, caption: [Um acerto e um falso positivo do alerta do M2 em 2019])[
 
@@ -212,7 +224,7 @@ Para mostrar o que significa uma precisão de 33,1%, seguem-se dois produtos de 
     [Distribuição até ao dia 14], [93 lojas; 661 unidades repostas], [92 lojas; 710 unidades repostas],
     [Talões nos dias 1 a 14], [95 + 137 = 232 (8.º da coorte)], [191 + 116 = 307 (22.º da coorte)],
     [Previsão do M2 ao dia 14], [11/03/2019: 762,7 unidades para os dias 14 a 83; percentil 0,974 → #strong[alerta]], [13/05/2019: 758,0 unidades; percentil 0,976 → #strong[alerta]],
-    [Previsão do M0 (sem talões)], [360,0 unidades; sem alerta], [390,0 unidades; sem alerta],
+    [Previsão do M0 (com a distribuição, sem talões)], [360,0 unidades; sem alerta], [390,0 unidades; sem alerta],
     [Reposições depois do dia 14], [4~192 unidades, em 9 das 10 semanas], [1 unidade, na 10.ª semana],
     [Observado nos dias 14 a 83], [1~966 unidades: #strong[1.º de 537]], [119 unidades: #strong[494.º de 524]],
     [Limiar do top-10% da coorte], [530,2 unidades], [948,7 unidades],
@@ -233,10 +245,12 @@ Para mostrar o que significa uma precisão de 33,1%, seguem-se dois produtos de 
   )]
 
 ] <tab-1-7>
+#figure(include "../figuras/fig1_1_casos_alerta.typ", kind: image, caption: legenda(sep: [. ])[Talões por semana dos dois casos de 2019][Talões (unidades) por semana desde o lançamento (semana 1 = dias 1 a 7), com a mesma escala nos dois painéis. As semanas 1 e 2 são o que o modelo vê; as semanas 3 a 12 (faixa sombreada) são o alvo. Os dois produtos foram escolhidos por serem casos claros com o mesmo ponto de partida: arranque forte, alerta do M2 e nenhum alerta do M0. O alerta vem da previsão do M2 ao dia 14 (acima do percentil 90 das previsões fora da dobra do treino), não dos talões em bruto. As reposições estão na #ref(<tab-1-7>).]) <fig-1-1>
+
 Como se leem os números:
 
 - #strong[O percentil] compara a previsão com as previsões feitas, fora da dobra, para os produtos do treino. O alerta dispara a partir de 0,90. A #strong[posição na coorte] ordena as unidades observadas entre os produtos lançados no mesmo trimestre. O top-10% começa no percentil 90 dessas unidades.
-- #strong[O acerto.] O produto 3929 já acelerava na 2.ª semana (137 unidades, contra 95). O M2 pô-lo acima de 97,4% das previsões de referência e alertou ao dia 14. O M0, que só conhece a informação de lançamento, previa 360 unidades e não alertava. A empresa continuou a repor quase todas as semanas, e o produto acabou em 1.º da coorte. O M2 subestimou a quantidade (762,7 contra 1~966), mas acertou na ordem, que é o que o alerta precisa.
+- #strong[O acerto.] O produto 3929 já acelerava na 2.ª semana (137 unidades, contra 95). O M2 pô-lo acima de 97,4% das previsões de referência e alertou ao dia 14. O M0, que conhece a informação de lançamento e a distribuição decidida até ao dia 14, mas não os talões, previa 360 unidades e não alertava. A empresa continuou a repor quase todas as semanas, e o produto acabou em 1.º da coorte. O M2 subestimou a quantidade (762,7 contra 1~966), mas acertou na ordem, que é o que o alerta precisa.
 - #strong[O falso positivo.] O produto 5116 teve um arranque mais forte (307 unidades em 14 dias), mas a 2.ª semana já vendeu menos do que a 1.ª. O volume dos 14 dias pô-lo acima do limiar, e o alerta disparou. Depois, as vendas caíram para menos de 10 unidades por semana, e a empresa não voltou a repor. O produto acabou em 494.º de 524.
 - #strong[O que o falso positivo ensina.] Ao dia 14, o único aviso era a 2.ª semana mais fraca do que a 1.ª. Nas semanas seguintes, a queda vê-se lote a lote. Por isso, o alerta abre uma revisão semanal e não uma encomenda automática: é aí que um alerta destes deve ser travado. Os dados não separam a falta de procura de uma rutura: os talões só veem os clientes fidelizados, e não se sabe quantas unidades ficaram nas lojas.
 - #strong[O que vale a regra sem modelo.] Nos dois casos, ordenar pelos talões dos primeiros 14 dias daria a mesma decisão: os dois produtos estavam no top-10% da coorte nos talões. O M2 acerta e erra com a regra simples. Face ao M0, ganha o acerto e perde no falso positivo. É coerente com os resultados globais: o M2 bate o M0 com folga e ordena o sortido todo melhor do que a regra (Spearman, com o intervalo de confiança a excluir o zero nos dois anos); para escolher o top-10%, a vantagem sobre a regra não é clara (em 2019, o intervalo de confiança inclui o zero; em 2018, a regra fica à frente) (#ref(<cap-7>)).
@@ -267,7 +281,7 @@ Como se leem os números:
   )]
 
 ] <tab-1-1>
-Os objetivos O9 e O10 entraram com as decisões D-01a e D-02 da auditoria de 08/11/2026. Os critérios mensuráveis dos objetivos e o seu estado estão na #ref(<sec-3-6>).
+Os objetivos O9 e O10 entraram com as decisões D-01a e D-02 da auditoria de 08/11/2026. Os critérios mensuráveis dos objetivos e o seu estado estão na #ref(<tab-3-7>), com os mesmos ID.
 
 == Âmbito
 <sec-1-5>

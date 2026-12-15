@@ -19,10 +19,20 @@ Todos os resultados vêm do DW à data de referência 2020-02-24 e do código em
 
 #strong[Quatro avisos atravessam o capítulo:]
 
-+ #strong[As origens de 2019 não são validação independente.] Os sinais, a janela D+14 e o conjunto de modelos foram escolhidos na análise exploratória com essas mesmas origens. Os cortes de 2018, nunca usados, são a verificação mais limpa que o dataset permite: confirmam o ganho dos talões, mas não a vantagem do modelo sobre uma regra simples no top-10% (#ref(<sec-7-robustez>)).
++ #strong[As origens de 2019 não são validação independente.] Os sinais, a janela D+14 e o conjunto de modelos foram escolhidos na análise exploratória com essas mesmas origens. Escolhas feitas depois de ver os dados tornam os resultados otimistas, mesmo sem procurar de propósito o melhor resultado (Gelman & Loken, 2014). Os cortes de 2018, nunca usados, são a verificação mais limpa que o dataset permite: confirmam o ganho dos talões, mas não a vantagem do modelo sobre uma regra simples no top-10% (#ref(<sec-7-robustez>)).
 + #strong[A precisão de ordenação (0,506) e a precisão dos alertas (33,1%) são métricas diferentes], calculadas sobre conjuntos diferentes (#ref(<sec-7-5>)).
 + #strong[Nem o Google Trends nem as reviews da Amazon demonstraram utilidade preditiva.] Ficam no sistema só como informação descritiva (#ref(<sec-7-6>), #ref(<sec-7-reviews>)).
 + #strong[Os números da deteção desceram face à versão de 31/10/2026.] A auditoria final corrigiu duas fontes de otimismo: a codificação e o limiar dos alertas dentro da amostra (H-02) e a escala do Google Trends (ADR-0021). As regras de leitura foram registadas antes de correr (#ref(<sec-7-2>)).
+
+#caixa[
+#strong[Como ler os números.] As métricas estão definidas na #ref(<tab-7-12>) e, com fórmulas, da #ref(<eq-mae>) à #ref(<eq-lift>).
+
+- #strong[Ganho por atributo:] 1 − MAE do modelo ÷ MAE do sazonal ingénuo, nas mesmas linhas. Um ganho de +0,121 é um MAE 12,1% menor do que o do sazonal ingénuo. O MAE está em escala logarítmica e, para erros pequenos, lê-se como um erro relativo (#ref(<sec-9-2>), «Escala da avaliação»).
+- #strong[Deteção por produto:] uma WAPE de 0,426 quer dizer que os erros absolutos somam 42,6% das unidades reais. A precisão no top-10% compara-se com 10%, o valor ao acaso.
+- #strong[Intervalos:] \[a; b\] é um IC de 95% por #emph[bootstrap]. Se exclui o 0, a diferença não se explica só pela variação entre semanas reamostradas; não quer dizer que se repita noutro ano.
+- #strong[Previsões:] cada previsão é um só valor, sem intervalo. Os modelos aprendem em escala logarítmica, e o valor retransformado aproxima a mediana, não a média, e só se o erro em log for simétrico (#ref(<sec-9-2>), «Escala da avaliação»).
+- #strong[Confirmatório ou descritivo:] só as leituras com regra registada antes de correr são confirmatórias (#ref(<tab-7-leituras>)); os outros números e IC são descritivos.
+]
 
 === Arquitetura analítica
 A #ref(<fig-7-1>) mostra o fluxo. A análise lê apenas os factos do DW e escreve em dois sítios:
@@ -60,16 +70,60 @@ O facto `dw.fact_tendencia_atributo` tem uma linha por #strong[atributo × seman
     align: (left,left,left,),
     table.header([Indicador], [Definição], [Requisito do enunciado],),
     table.hline(),
-    [Intensidade], [unidades dos talões dos pares ativos ÷ pares ativos; só calculada com ≥ 30 pares (cobertura suficiente)], [nível de procura comparável ao longo do tempo],
-    [Crescimento homólogo], [log((#emph[i#sub[s]] + 0,05) / (#emph[i#sub[s−52]] + 0,05)); é também o resíduo do sazonal ingénuo], [crescimento],
-    [Momentum a 14 dias], [log(talões dos últimos 14 dias ÷ média de pares ativos nessas 2 semanas + 0,05), menos o mesmo valor um ano antes], [crescimento de curto prazo],
-    [Aceleração a 7 dias], [momentum a 7 dias menos o da semana anterior], [aceleração],
-    [#emph[z]-score robusto], [(resíduo − mediana) / (1,4826 × MAD) das 52 semanas anteriores (mínimo 26)], [situações extraordinárias],
-    [Alerta], [|#emph[z]| ≥ 3 → queda ou subida anómala], [situações extraordinárias],
+    [Intensidade], [unidades dos talões dos pares ativos ÷ pares ativos, só com ≥ 30 pares (cobertura suficiente); #ref(<eq-intensidade>)], [nível de procura comparável ao longo do tempo],
+    [Crescimento homólogo], [log da intensidade face à da mesma semana do ano anterior; é também o resíduo do sazonal ingénuo; #ref(<eq-crescimento>)], [crescimento],
+    [Momentum a 14 dias], [talões dos últimos 14 dias por par ativo, em log, face aos mesmos 14 dias do ano anterior; #ref(<eq-taxa>) e #ref(<eq-momentum>)], [crescimento de curto prazo],
+    [Aceleração a 7 dias], [momentum a 7 dias menos o da semana anterior; #ref(<eq-aceleracao>)], [aceleração],
+    [#emph[z]-score robusto], [resíduo face à mediana e ao MAD das 52 semanas anteriores (mínimo 26); #ref(<eq-zscore>)], [situações extraordinárias],
+    [Alerta], [|#emph[z]| ≥ 3 → queda ou subida anómala; #ref(<eq-alerta>)], [situações extraordinárias],
     [Interesse homólogo no Google Trends], [média de 4 semanas do índice menos a do ano anterior], [#strong[só descritivo] (#ref(<sec-7-6>))],
   )]
 
 ] <tab-7-1>
+#strong[Definições.] Na semana $s$ (segunda-feira) de um atributo, $U_s$ são as unidades dos talões dos pares ativos, $P_s$ o número de pares ativos e $epsilon = #dec("0,05")$ (`src/analise/indicadores.py`). Antes de cada equação está a pergunta a que o indicador responde.
+
+#emph[Quanto vende, em média, cada par produto × loja à venda?] A intensidade separa a procura do tamanho do sortido:
+$ i_s = U_s / P_s, quad "só com" P_s >= 30. $ <eq-intensidade>
+
+#emph[Vende-se mais do que na mesma semana do ano anterior?] A comparação com o ano anterior retira a sazonalidade da moda:
+$ g_s = ln(i_s + epsilon) - ln(i_(s-52) + epsilon). $ <eq-crescimento>
+Como é uma diferença de logs, lê-se em percentagem com $e^(g_s) - 1$: $g_s = #dec("0,1")$ é uma subida de cerca de 10,5% em $i_s + epsilon$.
+
+#emph[E nos últimos dias, a procura cresce face ao ano anterior?] O momentum usa os talões diários. Para uma janela de $d$ dias que termina no instante $f$ (exclusive), a taxa é
+$ tau_d (f) = ln(T_([f-d, f)) / (overline(P)_d (f)) + epsilon), $ <eq-taxa>
+onde $T_([f-d, f))$ são os talões de todos os pares do atributo nesses dias (limitação I72, abaixo) e $overline(P)_d (f)$ é a média dos pares ativos nas $d slash 7$ semanas da janela, que tem de ser pelo menos 30. Com $t_s = s + 7$ dias, o fim da semana $s$,
+$ m_s^((d)) = tau_d (t_s) - tau_d (t_s - 364), quad d in {7, 14}. $ <eq-momentum>
+O indicador publicado é o de 14 dias; o de 7 dias só entra na aceleração. Ao contrário de $g_s$, o momentum soma duas semanas e conta os talões de todos os pares, por isso os dois podem divergir.
+
+#emph[Esse crescimento está a acelerar ou a travar?]
+$ a_s = m_s^((7)) - m_(s-1)^((7)). $ <eq-aceleracao>
+
+#emph[Este crescimento é invulgar para este atributo?] Seja $H_s$ o conjunto dos valores de $g$ nas 52 semanas anteriores a $s$, sem a própria semana e sem os valores em falta. Se $H_s$ tem pelo menos 26 valores e $"MAD"_s > 0$,
+$ z_s = (g_s - tilde(g)_s) / (#dec("1,4826") dot "MAD"_s), quad tilde(g)_s = op("med")(H_s), quad "MAD"_s = op("med")_(g in H_s) |g - tilde(g)_s|, $ <eq-zscore>
+e o alerta da semana é
+$ "alerta"_s = cases("subida anómala" & "se" z_s >= 3, "queda anómala" & "se" z_s <= -3, "normal" & "nos outros casos".) $ <eq-alerta>
+
+#strong[Exemplo: uma linha de `dw.fact_tendencia_atributo`.] Para o exemplo não ser escolhido a dedo, a regra foi escrita antes de ver os valores: a categoria com mais unidades dos talões dos pares ativos em todo o período (a ordem do gráfico de intensidade do dashboard 1) e a sua última semana com alerta. Dá a categoria #emph[long sleeve] na semana de 2020-01-27 (consulta em `docs/relatorio/figuras/cap7_exemplo_indicadores.sql`):
+
+- #strong[Intensidade:] 2~730 unidades em 6~675 pares ativos dão $i_s = #dec("0,4090")$; na mesma semana de 2019, $i_(s-52) = #dec("0,2483")$ (#ref(<eq-intensidade>)).
+- #strong[Crescimento homólogo:] $g_s = ln(#dec("0,4590") slash #dec("0,2983")) = #dec("0,431")$, isto é, $i_s + epsilon$ subiu 53,9% (#ref(<eq-crescimento>)). Sem o $epsilon$, a intensidade subiu 64,7%: com intensidades desta ordem, o $epsilon$ não é desprezável e aproxima o crescimento de 0.
+- #strong[#emph[z]-score:] nas 52 semanas anteriores, $tilde(g)_s = -#dec("0,028")$ e $#dec("1,4826") dot "MAD"_s = #dec("0,145")$, por isso $z_s = (#dec("0,431") + #dec("0,028")) slash #dec("0,145") = #dec("3,17")$ (#ref(<eq-zscore>)). A consulta recalcula a mediana e o MAD em SQL e obtém o $z$ guardado no facto.
+- #strong[Alerta:] como $z_s >= 3$, é uma subida anómala (#ref(<eq-alerta>)). O alerta não vem do tamanho da subida, mas de ela ser grande face à variação habitual da categoria: a mesma subida, com semanas anteriores mais variáveis, daria um $z$ menor.
+- #strong[Curto prazo:] nessa semana, $m_s^((14)) = #dec("0,404")$ e $a_s = #dec("0,475")$. As 4 semanas seguintes ainda não tinham terminado à data de referência, por isso este alerta não conta na persistência (#ref(<sec-7-antecedencia>)).
+
+#strong[Porquê estes parâmetros.] Nenhum valor da #ref(<tab-7-1>) saiu de uma comparação com alternativas. O ε e o mínimo de 30 pares vêm da análise exploratória; o #emph[z]-score robusto vem da proposta técnica, que admitia também o resíduo de uma decomposição sazonal STL; a janela de 52 semanas e o limiar 3 foram fixados na implementação (I50). Os pontos seguintes dizem porque os valores são razoáveis, não como foram escolhidos:
+
+- #strong[Escala log:] a diferença de logs mede o crescimento relativo, por isso uma subida relativa igual pesa o mesmo num atributo pequeno e num grande.
+- #strong[ε = 0,05:] evita log(0) nas semanas sem vendas.
+- #strong[Pelo menos 30 pares:] com menos, a intensidade dependeria de poucos produtos.
+- #strong[Mediana e 1,4826 × MAD:] ao contrário da média e do desvio-padrão, a mediana e o MAD não são arrastados pelos picos que se quer detetar. A constante 1,4826 torna o MAD consistente com o desvio-padrão sob normalidade (Leys et al., 2013), por isso o #emph[z] lê-se na escala de um #emph[z] clássico.
+- #strong[52 semanas, mínimo 26:] a linha de base cobre um ciclo anual e não inclui a própria semana, por isso um pico não alarga a sua própria escala. Com o mínimo de 26, o #emph[z] pode começar meio ano mais cedo.
+- #strong[|#emph[z]| ≥ 3:] adota o critério de Leys et al. (2013), mediana ± #emph[k] MAD, com um #emph[k] mais exigente do que os 2,5 que os autores sugerem por omissão; no artigo, 3 aparece como «muito conservador». Há menos alertas a rever, em troca de menos sensibilidade. O artigo trata valores atípicos numa amostra, e aqui o critério aplica-se aos resíduos de uma série. O limiar também não é uma probabilidade de falso alarme, porque a distribuição dos resíduos não foi modelada.
+
+As alternativas foram reconstruídas depois, no ADR-0023, e nenhuma foi testada: crescimento semana a semana (mistura a estação com a tendência), resíduo de STL (para não usar o futuro, teria de ser reajustada todas as semanas), #emph[z]-score clássico (arrastado pelos próprios picos), cartas CUSUM ou EWMA (mais parâmetros a afinar) e Isolation Forest (pontuação sem limiar natural, difícil de explicar).
+
+#strong[Aceleração e aceleração forte.] A aceleração a 7 dias (`aceleracao_7d`) é um indicador do atributo. A `aceleracao_forte` é outra coisa: a classe do alerta por produto da deteção precoce (#ref(<sec-7-2>)), dada pela previsão aos 14 dias acima do percentil 90, sem usar este indicador. A variável «aceleração» do produto (#ref(<tab-7-3>)) também é diferente: compara os talões de D8–14 com os de D1–7.
+
 #strong[Limitação do momentum (I72).] O numerador do momentum inclui os talões de #strong[todos] os pares do atributo, também os que já saíram da janela ativa, enquanto o denominador só conta os pares ativos. Não é, portanto, uma intensidade «por par ativo» em sentido estrito. Esta é a definição da análise exploratória, que foi mantida para não alterar resultados já validados. Como a comparação é homóloga, o efeito anula-se em parte. A auditoria da Fase 8 (B1) corrigiu a descrição na documentação e no dashboard 1; os cálculos não mudaram.
 
 === Resultados
@@ -126,58 +180,68 @@ O objetivo é identificar, aos #strong[14 dias de vida] de um produto, os que v�
     align: (left,left,left,),
     table.header([Código], [Modelo], [Variáveis],),
     table.hline(),
-    [`P_INGENUO_CAT`], [ingénuo], [média da categoria],
-    [`P_M0`], [M0], [só informação do lançamento],
+    [`P_INGENUO_CAT`], [ingénuo], [média de log1p(unidades) da categoria no treino, retransformada com expm1],
+    [`P_M0`], [M0], [atributos, mês e distribuição decidida pela empresa até ao dia 14 (lojas abastecidas, stock reposto)],
     [`P_M1_GT`], [M1], [M0 + Google Trends],
     [`P_M2_TALOES`], [M2], [M0 + talões dos primeiros 14 dias],
     [`P_M3_TALOES_GT`], [M3], [M2 + Google Trends],
   )]
 
 ] <tab-7-4>
-#strong[Origem móvel.] A avaliação segue a origem móvel das séries temporais (Hyndman & Athanasopoulos, 2021): cada modelo só aprende com o que já era conhecido no corte. Em cada corte trimestral de 2019 (janeiro, abril, julho e outubro):
+A tarefa, o modelo, os hiperparâmetros, o alvo em log1p e a codificação dos atributos, com as alternativas e o que ficou por testar, estão na #ref(<tab-7-decisoes>).
+
+#strong[O que o M0 já sabe e o que o alvo mede.] O M0 já usa a distribuição decidida pela empresa até ao dia 14: as lojas abastecidas e as unidades repostas nas semanas terminadas antes da origem (`variaveis_d14` em `src/analise/variaveis.py`; `BASE` em `src/analise/deteccao_precoce.py`). O M2 acrescenta-lhe as vendas dos talões dos dias 1 a 14, e o seu ganho mede o valor desse sinal face à distribuição já decidida, não face a tudo o que a empresa sabia: nas lojas, a empresa via também as vendas aos clientes sem cartão. O alvo, por sua vez, inclui o efeito das reposições feitas depois do dia 14, que nenhuma variável conhece (4~192 unidades no produto 3929 e 1 no 5116, #ref(<tab-1-6>)). Por isso, o alerta prevê as vendas dada a reposição habitual da empresa, e não a procura intrínseca do produto; em produção, o próprio alerta influenciaria a reposição (#ref(<tab-9-pressupostos>)).
+
+#strong[Origem móvel.] A avaliação segue a origem móvel das séries temporais (Hyndman & Athanasopoulos, 2021): cada modelo é reajustado em cada corte, só com o que já era conhecido nesse corte. Avaliar em várias origens, com o modelo reajustado em cada uma, é mais fiável do que avaliar a partir de uma só origem fixa (Tashman, 2000). Em cada corte trimestral de 2019 (janeiro, abril, julho e outubro):
 
 - o treino usa só produtos cujo alvo já terminou antes do corte;
 - o teste usa os produtos lançados nos três meses seguintes: 537, 524, 486 e 338 produtos com alvo conhecido, mais 2 lançados em dezembro de 2019 cujo alvo termina depois de 2020-02-23 (1~887 no total);
 - a codificação dos atributos e o limiar do alerta usam apenas o treino e saem de previsões fora da dobra (H-02, abaixo).
 
 === Resultados
-#figure(kind: table, caption: legenda[Deteção precoce: médias dos 4 cortes de 2019][(5 modelos × 1~887 produtos = 9~435 previsões em `dw.fact_previsao`; execução final de 2026-12-10). O sMAPE e o RMSE estão nas unidades dos talões de D+14 a D+83 (D-09).])[
+// Viés da tabela seguinte e números dos dois últimos pontos depois dela: docs/relatorio/figuras/cap7_vies_deteccao.sql, sobre o DW da execução final.
+#figure(kind: table, caption: legenda[Deteção precoce: médias dos 4 cortes de 2019][(5 modelos × 1~887 produtos = 9~435 previsões em `dw.fact_previsao`; execução final de 2026-12-10). O sMAPE e o RMSE estão nas unidades dos talões de D+14 a D+83 (D-09). O viés é (Σŷ − Σy) / Σy em cada corte: negativo quando o modelo prevê menos unidades do que as vendidas (vista `dw.vw_avaliacao_modelo`).])[
 
 #align(center)[#table(
-    columns: 6,
-    align: (left,left,left,left,left,left,),
-    table.header([Modelo], [WAPE ↓], [Spearman ↑], [Precisão top-10% (ordenação) ↑], [sMAPE ↓], [RMSE ↓],),
+    columns: 7,
+    align: (left,left,left,left,left,left,left,),
+    table.header([Modelo], [WAPE ↓], [Viés (ideal: 0)], [Spearman ↑], [Precisão top-10% (ordenação) ↑], [sMAPE ↓], [RMSE ↓],),
     table.hline(),
-    [Ingénuo (média da categoria)], [0,602], [0,191], [0,182], [0,693], [346,6],
-    [M0 --- lançamento], [0,490], [0,552], [0,386], [0,535], [270,9],
-    [M1 --- + Google Trends], [0,472], [0,550], [0,363], [0,523], [274,1],
-    [#strong[M2 --- + talões D1–14]], [#strong[0,426]], [#strong[0,649]], [#strong[0,506]], [#strong[0,493]], [#strong[242,8]],
-    [M3 --- + talões + Google Trends], [0,431], [0,647], [0,481], [0,499], [247,7],
+    [Ingénuo (média da categoria)], [0,602], [−0,443], [0,191], [0,182], [0,693], [346,6],
+    [M0 --- lançamento], [0,490], [−0,014], [0,552], [0,386], [0,535], [270,9],
+    [M1 --- + Google Trends], [0,472], [−0,057], [0,550], [0,363], [0,523], [274,1],
+    [#strong[M2 --- + talões D1–14]], [#strong[0,426]], [−0,044], [#strong[0,649]], [#strong[0,506]], [#strong[0,493]], [#strong[242,8]],
+    [M3 --- + talões + Google Trends], [0,431], [−0,058], [0,647], [0,481], [0,499], [247,7],
   )]
 
 ] <tab-7-5>
 - #strong[Os talões dos primeiros 14 dias são o sinal útil.] O M2 melhora o M0 na WAPE e no Spearman nos 4 cortes, e no top-10% em 3 (no corte de outubro empatam). A WAPE desce 13% (0,490 → 0,426), a correlação de Spearman passa de 0,55 para 0,65 e a precisão no top-10% de 0,39 para 0,51. A diferença na WAPE é −0,064, com IC de 95% \[−0,097; −0,041\] (#ref(<sec-7-robustez>)).
 - #strong[O Google Trends não acrescenta de forma consistente:] o M1 melhora a WAPE do M0, mas não a ordenação; o M3 é pior do que o M2 em média nas três métricas (#ref(<sec-7-6>)).
-- #strong[O sMAPE e o RMSE seguem a WAPE:] o M2 é o melhor nas cinco métricas. A exceção é o par M0 e M1, que o RMSE inverte (274,1 contra 270,9): o Google Trends reduz o erro típico, mas aumenta alguns erros grandes.
-- Todos os modelos superam o ingénuo da categoria.
+- #strong[O sMAPE e o RMSE seguem a WAPE:] o M2 é o melhor nas cinco métricas de erro e de ordenação. A exceção é o par M0 e M1, que o RMSE inverte (274,1 contra 270,9): o Google Trends reduz o erro típico, mas aumenta alguns erros grandes.
+- #strong[Os modelos preveem, em média, um pouco menos do que se vendeu:] o viés é de −1% no M0 e de −4% a −6% no M1 a M3. O sinal é o esperado: o expm1 de uma previsão em log1p, sem correção, aproxima a mediana, que fica abaixo da média quando as vendas são assimétricas à direita (#ref(<tab-7-decisoes>)\; #ref(<sec-9-2>), «Escala da avaliação»). Mas a média dos 4 cortes junta sinais contrários: no M2, +18% em janeiro, −15% em abril, −20% em julho e −1% em outubro. O nível das coortes de teste varia no mesmo sentido: a média das unidades da categoria no treino, aplicada aos produtos de teste, prevê 11% a mais em janeiro e 18% a 38% a menos nos outros três cortes. É uma medida descritiva; a parte de cada causa no viés dos modelos não foi separada.
+- #strong[Todos os modelos superam o ingénuo da categoria, mas este é uma referência fraca, e não por causa do viés.] O ingénuo retransforma a média de log1p(unidades) da categoria: um valor do tipo mediana, daí o viés de −44%. Com a média das unidades no lugar da média em log (a mesma medida descritiva), o viés passa a −17% e a WAPE desce para 0,538, ainda pior do que a de todos os modelos. A fraqueza está em dar o mesmo valor a todos os produtos da categoria, ignorando a informação dentro dela (Spearman 0,191); corrigir o viés não muda a ordem dos produtos. As referências exigentes são a regra sem modelo e a log-linear sobre os talões D1–14 (#ref(<sec-7-robustez>)).
 
 Face à análise exploratória, o M0 perdeu (WAPE 0,449 → 0,482 na versão de 31/10/2026, 0,490 depois da correção H-02), sobretudo por já não usar o preço, e o M2 ficou próximo (0,396 → 0,426), com a precisão no top-10% até a subir (0,47 → 0,51). Mudaram a data de lançamento, o universo de produtos e a disponibilidade do Google Trends (só semanas terminadas), mas a conclusão manteve-se.
 
 === Correções da auditoria final (P-04 e P-05)
-A auditoria final (10/12/2026) encontrou duas fontes de otimismo nos modelos por produto. As correções e as #strong[regras de leitura] foram registadas em `docs/ideias.md` (P-04 a P-07) #strong[antes] de qualquer reexecução, e a data do commit serve de prova. Assim, a conclusão a escrever ficou decidida antes de se verem os números. Correram duas execuções: uma só com a correção do Google Trends, para isolar o seu efeito, e a final, com todas (#ref(<tab-7-correcoes>)).
+A auditoria final (10/12/2026) encontrou duas fontes de otimismo nos modelos por produto. As correções e as #strong[regras de leitura] foram registadas em `docs/ideias.md` (P-04 a P-07) #strong[antes] de qualquer reexecução, e a data do commit serve de prova. Assim, a conclusão a escrever ficou decidida antes de se verem os números. É a lógica do pré-registo, que separa as leituras confirmatórias das exploratórias (Nosek et al., 2018). Este foi interno (um commit do repositório, não um registo público) e feito com dados já vistos na análise exploratória, por isso vale menos do que um registo público anterior aos dados. Correram duas execuções: uma só com a correção do Google Trends, para isolar o seu efeito, e a final, com todas (#ref(<tab-7-correcoes>)).
 
-#figure(kind: table, caption: legenda[Deteção precoce antes e depois das correções][(médias dos 4 cortes de 2019; WAPE / Spearman / precisão top-10%)])[
-
+#figure(kind: table, caption: legenda[Deteção precoce antes e depois das correções][(médias dos 4 cortes de 2019; top-10%: precisão no top-10%)])[
+#show: cabecalho-duplo
 #align(center)[#table(
-    columns: 4,
-    align: (left,left,left,left,),
-    table.header([Modelo], [Antes (versão de 31/10/2026)], [Só a escala do Google Trends (P-04)], [Final (P-04 e P-05)],),
+    columns: 10,
+    align: left,
+    table.header(
+      table.cell(rowspan: 2)[Modelo], table.cell(colspan: 3)[Antes (versão de 31/10/2026)],
+      table.cell(colspan: 3)[Só a escala do Google Trends (P-04)], table.cell(colspan: 3)[Final (P-04 e P-05)],
+      [WAPE], [Spearman], [Top-10%], [WAPE], [Spearman], [Top-10%], [WAPE], [Spearman], [Top-10%],
+    ),
     table.hline(),
-    [Ingénuo], [0,602 / 0,191 / 0,182], [igual, bit a bit], [igual],
-    [M0], [0,482 / 0,564 / 0,394], [igual, bit a bit], [0,490 / 0,552 / 0,386],
-    [M1], [0,466 / 0,550 / 0,355], [0,460 / 0,556 / 0,363], [0,472 / 0,550 / 0,363],
-    [M2], [0,412 / 0,657 / 0,530], [igual, bit a bit], [0,426 / 0,649 / 0,506],
-    [M3], [0,417 / 0,654 / 0,504], [0,430 / 0,649 / 0,459], [0,431 / 0,647 / 0,481],
+    [Ingénuo], [0,602], [0,191], [0,182], table.cell(colspan: 3)[igual, bit a bit], table.cell(colspan: 3)[igual],
+    [M0], [0,482], [0,564], [0,394], table.cell(colspan: 3)[igual, bit a bit], [0,490], [0,552], [0,386],
+    [M1], [0,466], [0,550], [0,355], [0,460], [0,556], [0,363], [0,472], [0,550], [0,363],
+    [M2], [0,412], [0,657], [0,530], table.cell(colspan: 3)[igual, bit a bit], [0,426], [0,649], [0,506],
+    [M3], [0,417], [0,654], [0,504], [0,430], [0,649], [0,459], [0,431], [0,647], [0,481],
   )]
 
 ] <tab-7-correcoes>
@@ -188,7 +252,7 @@ A auditoria final (10/12/2026) encontrou duas fontes de otimismo nos modelos por
 - a codificação de categoria, cor e tecido pela média do alvo incluía o alvo de cada produto do treino;
 - o limiar dos alertas (percentil 90) saía de previsões do treino feitas por um modelo que já tinha visto esses produtos.
 
-As duas tornam o treino mais fácil do que um produto novo, por isso as métricas e os alertas eram otimistas. A correção parte o treino em 5 dobras (semente 0): cada produto do treino recebe a codificação e a previsão de modelos que não o viram. As métricas desceram (no M2: WAPE 0,412 → 0,426; top-10% 0,530 → 0,506; precisão dos alertas 37,5% → 33,1%; antecedência 17 → 14 dias). Desceram porque os números de antes eram otimistas, não porque o modelo piorou. A alternativa de separar no tempo um conjunto de validação foi rejeitada: tirava ao treino os produtos mais recentes, que são os mais informativos (ADR-0010).
+As duas tornam o treino mais fácil do que um produto novo, por isso as métricas e os alertas eram otimistas. A primeira é um caso conhecido de fuga do alvo: na codificação pela média do alvo (Micci-Barreca, 2001), a variável de cada produto do treino traz o seu próprio alvo, e a relação que o modelo aprende com ela não se repete num produto novo (Prokhorenkova et al., 2018). A correção parte o treino em 5 dobras (semente 0): cada produto do treino recebe a codificação e a previsão de modelos que não o viram. É a ideia geral que os mesmos autores descrevem: calcular a estatística de cada exemplo sem o seu alvo. Não é perfeita: num valor com poucos produtos, as 5 dobras aproximam-se de deixar de fora só o próprio produto, que os autores mostram não chegar; a alternativa deles, as estatísticas ordenadas do CatBoost, não foi testada. As métricas desceram (no M2: WAPE 0,412 → 0,426; top-10% 0,530 → 0,506; precisão dos alertas 37,5% → 33,1%; antecedência 17 → 14 dias). Desceram porque os números de antes eram otimistas, não porque o modelo piorou. A alternativa de separar no tempo um conjunto de validação foi rejeitada: tirava ao treino os produtos mais recentes, que são os mais informativos (ADR-0010).
 
 #strong[Regra pré-registada (P-05).] A afirmação principal, «as compras dos clientes fidelizados nos primeiros 14 dias melhoram a deteção», mantinha-se se a WAPE do M2 fosse menor do que a do M0 em pelo menos 3 dos 4 cortes de 2019 #strong[e] o IC de 95% da diferença excluísse 0. Resultado: menor nos 4 cortes, com IC \[−0,097; −0,041\]. A afirmação mantém-se.
 
@@ -264,12 +328,14 @@ Não há desfasamento face à definição. A diferença está só na leitura: «
 - #strong[Modelos com Google Trends:] não fazem previsão quando não há índice na origem (depois de 2019-12-16); o valor em falta não é imputado. Como o sinal é padronizado por termo, a correção da escala do Google Trends não muda nenhuma destas previsões (#ref(<sec-7-4>)).
 - #strong[ETS:] só se aplica quando as últimas 104 semanas observadas são contíguas, o que acontece em cerca de metade das linhas de categoria, em quase todas as de cor (≈96%) e em cerca de 30% das de tecido.
 
+Porque se usam estes modelos e não o SARIMA, o Prophet ou um LightGBM global, que não foram testados, está na #ref(<tab-7-decisoes>).
+
 As previsões ficam em `dw.fact_previsao` ao nível atributo (`produto_key = −2`). É o mesmo facto das previsões por produto, mas os dois níveis nunca aparecem na mesma consulta (C3).
 
 === Resultados
-A comparação válida é #strong[emparelhada]: cada modelo é comparado com o sazonal ingénuo nas mesmas linhas. O ganho é 1 − MAE do modelo ÷ MAE do sazonal ingénuo, com um intervalo de confiança a 95% obtido por #emph[bootstrap] em blocos de 4 semanas de origens (400 réplicas). A #ref(<fig-7-2>) e a #ref(<tab-7-9>) resumem os modelos principais. Estes resultados não mudaram na execução final: as 126 comparações de `ml.comparacao_atributo` ficaram iguais.
+A comparação válida é #strong[emparelhada]: cada modelo é comparado com o sazonal ingénuo nas mesmas linhas. O ganho é 1 − MAE do modelo ÷ MAE do sazonal ingénuo, com um intervalo de confiança a 95% obtido por #emph[bootstrap] em blocos (Davison & Hinkley, 1997, cap. 8): as origens são agrupadas em blocos fixos de 4 semanas, sem sobreposição, e sorteiam-se blocos inteiros com reposição (400 réplicas), para manter juntas as origens próximas, que não são independentes. A #ref(<fig-7-2>) e a #ref(<tab-7-9>) resumem os modelos principais. Estes resultados não mudaram na execução final: as 126 comparações de `ml.comparacao_atributo` ficaram iguais.
 
-#figure(image("../figuras/fig7_2_ganhos_previsao_atributo.png", width: 100%), caption: legenda(sep: [. ])[Ganho de MAE face ao sazonal ingénuo, origens de 2019][Os horizontes seguem a convenção acima (#emph[h] = 1 é a semana a seguir à semana em curso). Pontos: estimativa; barras: IC 95%. Acima de 0, o modelo é melhor do que o sazonal ingénuo.]) <fig-7-2>
+#figure(include "../figuras/fig7_2_ganhos_previsao_atributo.typ", kind: image, caption: legenda(sep: [. ])[Ganho de MAE face ao sazonal ingénuo, origens de 2019][Ganho = 1 − MAE do modelo ÷ MAE do sazonal ingénuo, nas mesmas linhas, em percentagem; acima de 0, o modelo é melhor. Pontos: estimativa; barras: IC de 95% por #emph[bootstrap] em blocos de 4 semanas (400 réplicas). Os três painéis têm a mesma escala. Os horizontes seguem a convenção acima (#emph[h] = 1 é a semana a seguir à semana em curso). As origens de 2019 são as da análise exploratória e não são uma validação independente (#ref(<tab-7-14>)). Os valores estão na #ref(<tab-7-9>).]) <fig-7-2>
 
 #figure(kind: table, caption: [Ganho de MAE face ao sazonal ingénuo, origens de 2019 (IC 95%)])[
 
@@ -318,7 +384,7 @@ A comparação válida é #strong[emparelhada]: cada modelo é comparado com o s
 
 == Prevenção de fuga de informação
 <sec-7-4>
-Um modelo de previsão só é útil se, no momento da previsão, usar apenas o que já era conhecido. A regra C1 aplica-se em todas as etapas (#ref(<tab-7-11>)). Os testes de #strong[perturbação com dados reais] alteram os dados posteriores a uma data e confirmam que nenhum indicador, variável ou previsão calculado nessa data muda. Os #strong[valores reais] (alvos) podem mudar quando se alteram as vendas do período-alvo, e isso é legítimo: são precisamente o que se quer prever. O que os testes excluem é que uma variável ou uma previsão use essas vendas antes de estarem disponíveis.
+Um modelo de previsão só é útil se, no momento da previsão, usar apenas o que já era conhecido. Kaufman et al. (2012) definem fuga de informação como o uso de informação sobre o alvo que não estaria legitimamente disponível para o modelo; em previsão, o caso mais comum é usar dados posteriores ao momento da previsão. Para a evitar, propõem marcar cada dado com o que é preciso para decidir se pode ser usado; nas variáveis D+14, a coluna `data_max_informacao`, com um `CHECK` contra a origem, faz esse papel. A regra C1 aplica-se em todas as etapas (#ref(<tab-7-11>)). Os testes de #strong[perturbação com dados reais] alteram os dados posteriores a uma data e confirmam que nenhum indicador, variável ou previsão calculado nessa data muda. Os #strong[valores reais] (alvos) podem mudar quando se alteram as vendas do período-alvo, e isso é legítimo: são precisamente o que se quer prever. O que os testes excluem é que uma variável ou uma previsão use essas vendas antes de estarem disponíveis.
 
 #figure(kind: table, caption: [Regras anti-fuga e como foram testadas])[
 
@@ -339,11 +405,11 @@ Um modelo de previsão só é útil se, no momento da previsão, usar apenas o q
 ] <tab-7-11>
 A auditoria da Fase 8 confirmou estas regras no código e nos dados. Por exemplo, verificou que a semana −52 usada pelo sazonal ingénuo é sempre anterior à origem.
 
-#strong[Uma fuga que os testes não apanharam: a escala do Google Trends.] Os testes de perturbação alteram valores futuros e confirmam que o passado não muda. A escala do Google Trends escapava-lhes, porque o problema estava nos valores passados, que já vinham normalizados com o máximo de toda a janela. A auditoria final encontrou-a ao medir, no ficheiro da fonte, em que semana cai o máximo de cada termo (ADR-0021). Foi corrigida nas variáveis do produto (#ref(<sec-7-2>)). Um teste novo compara as variáveis com as de uma descarga simulada na origem: antes da correção, 3 dos 7 testes de `tests/unitarios/test_escala_gt.py` falhavam; depois, passam todos.
+#strong[Uma fuga que os testes não apanharam: a escala do Google Trends.] Os testes de perturbação alteram valores futuros e confirmam que o passado não muda. A escala do Google Trends escapava-lhes, porque o problema estava nos valores passados, que já vinham normalizados com o máximo de toda a janela, semanas posteriores incluídas: uma fuga do futuro, na definição acima. A auditoria final encontrou-a ao medir, no ficheiro da fonte, em que semana cai o máximo de cada termo (ADR-0021). Foi corrigida nas variáveis do produto (#ref(<sec-7-2>)). Um teste novo compara as variáveis com as de uma descarga simulada na origem: antes da correção, 3 dos 7 testes de `tests/unitarios/test_escala_gt.py` falhavam; depois, passam todos.
 
 #strong[Porque é que a previsão por atributo não mudou.] Uma descarga feita na origem #emph[t] daria a cada termo a mesma série, multiplicada por uma constante #emph[c] \> 0 (100 ÷ máximo até #emph[t]). O `A_GT` e o `A_MOMENTUM_GT` padronizam o sinal de cada termo pelo seu desvio-padrão, que também fica multiplicado por #emph[c]. A constante cancela-se: (#emph[c] · #emph[x]) / (#emph[c] · σ) = #emph[x] / σ. A regressão recebe, por isso, os mesmos valores com qualquer escala constante por termo, e as previsões são as que uma descarga em cada origem daria. A execução só com a correção confirmou-o (126 comparações iguais, diferença máxima 0), e um teste unitário verifica a invariância.
 
-Fora da escala do Google Trends, nem os testes nem as duas auditorias encontraram fuga de informação nos dados ou nos modelos. O achado H-02 (#ref(<sec-7-2>)) não era uma fuga do futuro, mas um otimismo dentro da amostra do treino, também corrigido. O risco que fica é #strong[metodológico]: algumas escolhas foram feitas a olhar para o mesmo período de avaliação (#ref(<sec-7-5>), #ref(<tab-7-14>)).
+Fora da escala do Google Trends, nem os testes nem as duas auditorias encontraram fuga do futuro nos dados ou nos modelos. O achado H-02 (#ref(<sec-7-2>)) não era uma fuga do futuro, mas uma fuga do alvo dentro do treino, também corrigida. O risco que fica é #strong[metodológico]: algumas escolhas foram feitas a olhar para o mesmo período de avaliação (#ref(<sec-7-5>), #ref(<tab-7-14>)), o que Kaufman et al. (2012) também contam como fuga, por decisões de desenho.
 
 == Avaliação dos modelos
 <sec-7-5>
@@ -357,22 +423,38 @@ Os resultados completos das tabelas `ml.avaliacao_deteccao` (76 linhas, com as v
     align: (left,left,left,),
     table.header([Métrica], [Definição], [Nível],),
     table.hline(),
-    [MAE], [média de |ŷ − y|, na escala logarítmica (erro relativo)], [atributo],
-    [Ganho face ao sazonal ingénuo], [1 − MAE / MAE do sazonal ingénuo #strong[nas mesmas linhas], com IC 95% por #emph[bootstrap] em blocos], [atributo],
-    [MASE (Hyndman & Koehler, 2006)], [MAE ÷ erro médio do sazonal ingénuo nas semanas anteriores à origem; abaixo de 1, melhor do que o sazonal ingénuo dentro da amostra], [atributo],
-    [WAPE], [Σ|ŷ − y| / Σy, na escala das unidades ou da intensidade], [produto e atributo],
-    [Viés], [(Σŷ − Σy) / Σy], [atributo],
-    [sMAPE], [média de 2|ŷ − y| / (|y| + |ŷ|), entre 0 e 2; um termo com y = ŷ = 0 vale 0], [produto e atributo],
-    [RMSE], [√média((ŷ − y)#super[2]), nas unidades ou na intensidade; pesa mais os erros grandes], [produto e atributo],
+    [MAE], [erro absoluto médio, na escala logarítmica (erro relativo); #ref(<eq-mae>)], [atributo],
+    [Ganho face ao sazonal ingénuo], [1 − razão entre o MAE do modelo e o do sazonal ingénuo #strong[nas mesmas linhas], com IC 95% por #emph[bootstrap] em blocos; #ref(<eq-ganho>)], [atributo],
+    [MASE (Hyndman & Koehler, 2006)], [erro de cada linha ÷ erro médio do sazonal ingénuo nas semanas anteriores à origem; abaixo de 1, melhor do que o sazonal ingénuo dentro da amostra; #ref(<eq-mase>)], [atributo],
+    [WAPE], [erro absoluto total ÷ valor real total, na escala das unidades ou da intensidade; ao contrário do erro percentual absoluto médio (MAPE), serve com valores reais nulos ou perto de zero (Kolassa & Schütz, 2007); #ref(<eq-wape>)], [produto e atributo],
+    [Viés], [(total previsto − total real) ÷ total real; negativo quando se prevê menos do que o real; #ref(<eq-wape>)], [produto e atributo],
+    [sMAPE], [erro relativo simétrico, entre 0 e 2; #ref(<eq-smape>)], [produto e atributo],
+    [RMSE], [raiz do erro quadrático médio, nas unidades ou na intensidade; pesa mais os erros grandes; #ref(<eq-smape>)], [produto e atributo],
     [Spearman], [correlação de ordens entre previsto e observado, por corte], [produto],
-    [Precisão top-10% (ordenação)], [dos 10% de produtos com maior previsão na coorte, fração que ficou nos 10% com mais vendas reais], [produto],
+    [Precisão top-10% (ordenação)], [dos 10% de produtos com maior previsão na coorte, fração que ficou nos 10% com mais vendas reais; #ref(<eq-precisao>)], [produto],
     [Precisão dos alertas], [dos produtos com alerta (limiar do treino), fração que ficou no top-10% real], [produto],
     [Cobertura dos alertas], [dos produtos do top-10% real, fração que teve alerta (a sensibilidade, ou #emph[recall])], [produto],
-    [Antecedência equivalente], [dias de vendas de que uma regra sem modelo precisa para igualar a precisão top-10% do modelo (#ref(<sec-7-antecedencia>))], [produto],
-    [#emph[Lift] de persistência], [probabilidade de um alerta ser seguido de 4 semanas desviadas no mesmo sentido, a dividir pela de uma semana sem alerta (#ref(<sec-7-antecedencia>))], [atributo],
+    [Antecedência equivalente], [dias de vendas de que uma regra sem modelo precisa para igualar a precisão top-10% do modelo (#ref(<sec-7-antecedencia>)); #ref(<eq-antecedencia>)], [produto],
+    [#emph[Lift] de persistência], [probabilidade de um alerta ser seguido de 4 semanas desviadas no mesmo sentido, a dividir pela de uma semana sem alerta (#ref(<sec-7-antecedencia>)); #ref(<eq-lift>)], [atributo],
   )]
 
 ] <tab-7-12>
+#strong[Definições.] Em cada linha $j$ com valor real e previsto (atributo × origem × horizonte, ou produto × corte), $y_j$ é o valor real e $hat(y)_j$ o previsto; $n$ é o número de linhas. Na previsão por atributo, $y = ln(i + epsilon)$ (#ref(<tab-7-6>)). As definições estão em `src/analise/avaliacao.py`, `deteccao_precoce.py` e `avaliacao_alertas.py`.
+$ "MAE" = 1/n sum_(j=1)^n |hat(y)_j - y_j|, $ <eq-mae>
+$ "ganho" = 1 - "MAE"_M / "MAE"_"B0", $ <eq-ganho>
+com os dois MAE calculados nas linhas em que o modelo $M$ tem previsão.
+$ "MASE" = 1/n sum_(j=1)^n (|hat(y)_j - y_j|) / q_j, quad q_j = op("média")_(u <= o_j - 7) |y_u - y_(u-52)|, $ <eq-mase>
+onde $o_j$ é a origem da linha $j$ e $q_j$ o erro médio do sazonal ingénuo do mesmo atributo nas semanas que começam até $o_j - 7$, a última observada. A WAPE, o viés, o sMAPE e o RMSE usam a escala das unidades (produto) ou da intensidade (atributo): $v_j$ e $hat(v)_j$, com $hat(v) = max(e^(hat(y)) - epsilon, 0)$ no atributo.
+$ "WAPE" = (sum_j |hat(v)_j - v_j|) / (sum_j v_j), quad "viés" = (sum_j hat(v)_j - sum_j v_j) / (sum_j v_j), $ <eq-wape>
+$ "sMAPE" = 1/n sum_(j=1)^n (2 |hat(v)_j - v_j|) / (|v_j| + |hat(v)_j|), quad "RMSE" = sqrt(1/n sum_(j=1)^n (hat(v)_j - v_j)^2), $ <eq-smape>
+com o termo do sMAPE igual a 0 quando $v_j = hat(v)_j = 0$. Na deteção, a precisão no top-10% de um corte, com $Q_(#dec("0,9"))$ o quantil de 90%, é
+$ p_(10%) = (|{j : hat(v)_j >= Q_(#dec("0,9")) (hat(v))} inter {j : v_j >= Q_(#dec("0,9")) (v)}|) / (|{j : hat(v)_j >= Q_(#dec("0,9")) (hat(v))}|), $ <eq-precisao>
+e publica-se a média dos 4 cortes, $overline(p)$. A antecedência equivalente de um modelo $M$ é
+$ k^* = min{k in {0, 1, dots, 69} : overline(p)_"regra" (k) >= overline(p)_M - 10^(-9)}, $ <eq-antecedencia>
+onde $overline(p)_"regra" (k)$ é a precisão da #ref(<eq-precisao>) obtida pela regra que ordena os produtos pelos talões D1–14 mais as unidades dos $k$ dias a seguir à origem; a tolerância de $10^(-9)$ só absorve erros de arredondamento. Por fim, com $tilde(g)_s$ e $"MAD"_s$ da #ref(<eq-zscore>) e $sigma = +1$ nas subidas e $-1$ nas quedas,
+$ "lift"_sigma = Pr(sigma z_s^+ >= 1 | "alerta" sigma) / Pr(sigma z_s^+ >= 1 | "normal"), quad z_s^+ = (1/4 sum_(j=1)^4 g_(s+j) - tilde(g)_s) / (#dec("1,4826") dot "MAD"_s), $ <eq-lift>
+em que as probabilidades são frequências nas semanas cujas 4 seguintes já terminaram; um alerta com $sigma z_s^+ >= 1$ é persistente.
+
 #strong[Porquê estas métricas.] Cada uma responde a uma pergunta:
 
 - o MAE, na escala logarítmica, mede o erro relativo típico e é comparável entre atributos de tamanhos muito diferentes;
@@ -391,20 +473,50 @@ As métricas estão na vista `dw.vw_avaliacao_modelo`, calculada em SQL sobre `f
 
 #strong[Referência no sazonal ingénuo (B0).] No período de 2019 (#ref(<tab-7-13>)), o MASE é inferior a 1 em todos os tipos: o sazonal ingénuo de 2019 errou menos do que o seu erro médio histórico. O viés positivo indica que, em média, a intensidade de 2019 foi mais baixa do que a de 2018 nas mesmas semanas.
 
-#figure(kind: table, caption: [Sazonal ingénuo puro, origens de 2019 (h = 1 / 4 / 8)])[
-
+#figure(kind: table, caption: legenda[Sazonal ingénuo puro, origens de 2019][(por horizonte #emph[h], em semanas)])[
+#show: cabecalho-duplo
 #align(center)[#table(
-    columns: 5,
-    align: (left,left,left,left,left,),
-    table.header([Tipo], [MAE (log)], [MASE], [WAPE], [Viés],),
+    columns: 13,
+    align: left,
+    table.header(
+      table.cell(rowspan: 2)[Tipo], table.cell(colspan: 3)[MAE (log)], table.cell(colspan: 3)[MASE],
+      table.cell(colspan: 3)[WAPE], table.cell(colspan: 3)[Viés],
+      [#emph[h] = 1], [#emph[h] = 4], [#emph[h] = 8], [#emph[h] = 1], [#emph[h] = 4], [#emph[h] = 8],
+      [#emph[h] = 1], [#emph[h] = 4], [#emph[h] = 8], [#emph[h] = 1], [#emph[h] = 4], [#emph[h] = 8],
+    ),
     table.hline(),
-    [Categoria], [0,424 / 0,420 / 0,426], [0,90 / 0,90 / 0,92], [0,455 / 0,448 / 0,448], [+0,13 / +0,11 / +0,10],
-    [Cor], [0,285 / 0,284 / 0,289], [0,87 / 0,87 / 0,90], [0,301 / 0,297 / 0,300], [+0,05 / +0,04 / +0,04],
-    [Tecido], [0,418 / 0,420 / 0,425], [0,96 / 0,98 / 0,99], [0,418 / 0,420 / 0,424], [+0,08 / +0,09 / +0,09],
+    [Categoria], [0,424], [0,420], [0,426], [0,90], [0,90], [0,92], [0,455], [0,448], [0,448], [+0,13], [+0,11], [+0,10],
+    [Cor], [0,285], [0,284], [0,289], [0,87], [0,87], [0,90], [0,301], [0,297], [0,300], [+0,05], [+0,04], [+0,04],
+    [Tecido], [0,418], [0,420], [0,425], [0,96], [0,98], [0,99], [0,418], [0,420], [0,424], [+0,08], [+0,09], [+0,09],
   )]
 
 ] <tab-7-13>
 No quadro «exploratório vs DW» do dashboard 4 (#ref(<fig-7-6>)), o MAE do sazonal ingénuo na categoria a 1 semana aparece como 0,4368. É o valor com a seleção de termos da análise exploratória, que o DW reproduz exatamente. Com a seleção sem informação futura (#ref(<tab-7-6>)), o MAE é 0,424. Os dois valores medem o mesmo modelo em conjuntos de termos diferentes.
+
+=== Decisões de modelação: opções e #emph[trade-off]
+A #ref(<tab-7-decisoes>) reúne as decisões dos modelos da #ref(<sec-7-2>) e da #ref(<sec-7-3>), no formato da #ref(<tab-8-alternativas>). Os ADR-0010 e ADR-0011 registam as opções da tarefa e das famílias de modelos; as outras alternativas foram reconstruídas nesta revisão (12/2026). «Não testado» quer dizer que a opção nunca correu nos dados: a razão dada é anterior a qualquer resultado.
+
+#figure(kind: table, caption: [Decisões de modelação: opções consideradas e #emph[trade-off]])[
+
+#align(center)[#table(
+    columns: (0.8fr, 1.3fr, 1.5fr, auto),
+    align: (left,left,left,left,),
+    table.header([Decisão], [Opções consideradas (a escolhida em primeiro)], [O que decidiu], [ADR],),
+    table.hline(),
+    [Tarefa da deteção], [regressão por produto ao D+14, com os alertas por atributo do #emph[z]-score; classificador de «atributo emergente» nas 4 a 8 semanas seguintes (não testado); só deteção de anomalias (#emph[z]-score ou Isolation Forest); não fazer], [#strong[sinal medido:] os talões D1–14 melhoram a previsão do resto do ciclo. O rótulo de «emergente» seria um limiar arbitrário sobre poucas séries, e as anomalias assinalam o extraordinário, não o antecipam. O preço é detetar produtos promissores, não atributos emergentes], [0010],
+    [Modelo da deteção], [HistGradientBoosting (HGB) do scikit-learn; LightGBM (não testado); log-linear e regra sem modelo sobre os talões D1–14 (acrescentadas na auditoria final, P-06)], [#strong[simplicidade:] aceita variáveis heterogéneas (atributos codificados, contagens e rácios) sem pré-processamento pesado, corre em CPU e era o modelo da análise exploratória. O LightGBM não seria outra família: o scikit-learn diz que o HGB se inspira nele. As duas referências sem #emph[boosting] só entraram com a P-06: o M2 bate a log-linear na WAPE, mas não a regra no top-10% de 2018 (#ref(<sec-7-robustez>))], [0010],
+    [Hiperparâmetros do HGB], [300 iterações, taxa 0,05, semente 0 e os restantes valores por omissão; procura de hiperparâmetros (não feita)], [#strong[sem afinação:] vêm do teste 2a da análise exploratória, numa só configuração; não houve procura de hiperparâmetros nem afinação nos cortes de teste. A paragem antecipada (#emph[early stopping]) do scikit-learn só atua com mais de 10~000 exemplos, e o treino tem no máximo 4~789 produtos (#ref(<tab-g-1>)): as 300 iterações correm sempre], [0010],
+    [Alvo da deteção], [log1p(unidades), retransformado com expm1; unidades sem transformação (não testado)], [#strong[erro relativo:] na escala log, o erro conta em proporção das vendas de cada produto, e os produtos grandes não dominam o ajuste; vem do teste 2a. O expm1 da previsão aproxima a mediana, não a média, e só se o erro em log for simétrico. A WAPE, o sMAPE e o RMSE em unidades herdam esta retransformação, sem correção de viés (#ref(<sec-9-2>), «Escala da avaliação»)], [0010],
+    [Regressão ou classificação], [regressão, com alerta se a previsão ≥ P90 das previsões fora da dobra do treino; classificador «top-10% sim/não» (não testado); alerta pelo top-10% da coorte de teste], [#strong[informação para o planeamento:] a regressão dá a quantidade e ordena o sortido todo; um classificador só daria o sim/não. O P90 é o decil superior das previsões fora da dobra do treino e conhece-se no dia 14; o top-10% da coorte exige as previsões de toda a coorte (#ref(<tab-7-15>))], [0010],
+    [Codificação de categoria, cor e tecido], [média de log1p(alvo) por valor, fora da dobra no treino (codificação pela média do alvo; Micci-Barreca, 2001); a mesma média com suavização para a média global; categóricas nativas do HGB ou #emph[one-hot]], [vem do teste 2a; as alternativas não foram testadas. A suavização, que o artigo propõe, foi considerada na auditoria final como correção da H-02 e rejeitada, porque reduz o viés mas não o elimina; a correção foi calcular a média fora da dobra (#ref(<sec-7-2>))], [0010],
+    [Forma das regressões por atributo], [sazonal ingénuo corrigido, B0 + #emph[a] + #emph[b] · sinal, por mínimos quadrados; regressão direta sobre o nível (não testado)], [#strong[poucos parâmetros:] a previsão parte do valor da mesma semana do ano anterior (B0) e só aprende a correção: uma constante #emph[a] e um peso #emph[b] para o sinal padronizado (momentum, aceleração ou Google Trends). Há 2 ou 3 coeficientes por modelo com sinal, comuns aos termos do tipo em cada horizonte e reestimados todos os meses; com #emph[b] = 0, fica o sazonal ingénuo com constante], [0011],
+    [ETS], [Holt-Winters aditivo, sazonalidade 52, sem tendência; com tendência (não testado)], [representa o alisamento exponencial sazonal, reajustado em cada origem, e só se aplica com 104 semanas contíguas. A versão sem tendência não ganha ao sazonal ingénuo a 4 e 8 semanas (#ref(<tab-7-9>)); a versão com tendência não foi testada], [0011],
+    [Outras famílias de séries temporais], [SARIMA de período 52, Prophet e LightGBM global sobre todas as séries (não testados)], [#strong[séries curtas:] com cerca de 3 ciclos anuais, o SARIMA tem poucas temporadas para estimar a parte sazonal, e o Prophet e o LightGBM global trazem mais parâmetros e mais risco de sobreajuste. O Holt-Winters ficou como representante dos modelos sazonais clássicos. Se algum dos outros mudaria a conclusão, não se sabe], [0011],
+    [Comparação entre modelos], [IC de 95% do ganho emparelhado, por #emph[bootstrap] em blocos de 4 semanas de origens; teste de Diebold–Mariano (não calculado)], [o #emph[bootstrap] responde a uma pergunta semelhante à do teste de Diebold e Mariano (1995), mas não à mesma: dá um intervalo para o ganho relativo, com todos os termos de cada bloco de origens juntos; o teste verifica se a diferença média das perdas de duas previsões é zero, com uma variância assintótica], [0011],
+  )]
+
+] <tab-7-decisoes>
+#strong[Duas decisões vizinhas.] No lançamento e no par ativo (1.ª reposição + 7 dias, 12 semanas), a informação disponível na data da decisão pesou mais do que a coincidência com o `release_date`, que só existe no subconjunto selecionado (ADR-0008, #ref(<sec-7-1>)). Os alertas do M2 chegam ao planeamento por loja numa vista simples, sem identificadores de clientes e sem acesso fino por loja, que exigiria a edição paga do Metabase (ADR-0020, #ref(<sec-7-7>)).
 
 === Validade da avaliação
 #figure(kind: table, caption: [O que não é validação independente])[
@@ -418,7 +530,7 @@ No quadro «exploratório vs DW» do dashboard 4 (#ref(<fig-7-6>)), o MAE do saz
     [Janela D+14 da deteção por produto], [escolhida depois de ver, nos mesmos cortes, que 7 dias não davam ganho], [as métricas por produto herdam esta limitação],
     [Inicialização do ETS], [comparada nos dados de 2019 antes de ser fixada], [ambas as variantes perdem a 4 e 8 semanas, por isso a conclusão negativa não depende da escolha],
     [Data de lançamento (+7 dias)], [fixada por disponibilidade da informação; a alternativa +0 dias foi avaliada nos mesmos cortes, como sensibilidade], [a escolha não se baseou no desempenho (I52)],
-    [Escala log, ε = 0,05, ≥ 30 pares, par ativo], [definidos #emph[a priori]], [sem escolha pelo teste],
+    [Escala log, ε = 0,05, ≥ 30 pares, par ativo, janela do #emph[z]-score (52 semanas, mínimo 26) e |#emph[z]| ≥ 3], [definidos #emph[a priori] (ADR-0008, ADR-0023)], [sem escolha pelo teste],
     [Correções da auditoria final (H-02 e escala do Google Trends)], [regras de leitura registadas antes de reexecutar (P-04 a P-07)], [os números novos não foram escolhidos depois de vistos],
     [Cortes de 2018 (P-06)], [nunca usados na análise exploratória nem em nenhuma escolha], [a verificação mais limpa disponível, mas anterior a 2019 e com menos treino (1~583 a 2~767 produtos)],
   )]
@@ -426,22 +538,26 @@ No quadro «exploratório vs DW» do dashboard 4 (#ref(<fig-7-6>)), o MAE do saz
 ] <tab-7-14>
 O dataset não tem um ano completo posterior a 2019 que permita uma validação independente. As únicas origens posteriores (2019-12-23 a 2020-02) são poucas e foram desfavoráveis ao momentum. Para a deteção por produto, os 4 cortes de 2018 servem de período nunca usado, agora com intervalos de confiança (#ref(<sec-7-robustez>)). Não são uma validação no futuro: são anteriores a 2019 e têm menos histórico de treino.
 
+#strong[Comparações múltiplas.] Só são confirmatórias as leituras com regra registada antes de correr: as P-04 a P-07 e as hipóteses H1 e H2 (#ref(<tab-7-leituras>)). Os outros IC são descritivos e não têm correção para comparações múltiplas. A #ref(<tab-7-9>) tem 27 IC de 95%: se nenhum modelo diferisse do sazonal ingénuo (hipótese nula global), cerca de 1,4 excluiriam o 0 só por acaso. O cálculo só vale nessa hipótese e não diz quais são os acasos. Na tabela, 12 dos 27 excluem o 0, mas os IC partilham as mesmas origens e não são independentes, por isso a comparação com 1,4 é só indicativa.
+
 === Precisão de ordenação (0,506) e precisão dos alertas (33,1%)
 Os dois números aparecem lado a lado no dashboard 2 e medem coisas diferentes (auditoria da Fase 8, §2.8). Para o M2:
 
+// Linha «Por corte de 2019» da tabela seguinte: docs/relatorio/figuras/cap7_precisao_por_corte.sql, sobre o DW da execução final.
 #figure(kind: table, caption: [Duas métricas de precisão do M2])[
 
 #align(center)[#table(
-    columns: 3,
-    align: (left,left,left,),
-    table.header([], [Precisão top-10% (ordenação): #strong[0,506]], [Precisão dos alertas: #strong[33,1%]],),
+    columns: (3cm,) + (1fr,) * 8,
+    align: left,
+    table.header([], table.cell(colspan: 4)[Precisão top-10% (ordenação): #strong[0,506]], table.cell(colspan: 4)[Precisão dos alertas: #strong[33,1%]],),
     table.hline(),
-    [Pergunta], [Dos 10% de produtos com maior previsão #strong[na coorte de teste], quantos ficaram nos 10% com mais vendas reais?], [Dos produtos #strong[com alerta], quantos ficaram nos 10% com mais vendas reais?],
-    [Produtos marcados], [sempre 10% de cada coorte (190 no total)], [previsão ≥ percentil 90 #strong[das previsões fora da dobra do treino]: 388 alertas (387 com valor real), 20,6% dos produtos],
-    [Conhecido no momento da previsão?], [#strong[Não]: exige as previsões de toda a coorte (avaliação #emph[a posteriori])], [#strong[Sim]: é o alerta que pode ser emitido aos 14 dias],
-    [Agregação], [média dos 4 cortes], [proporção global dos alertas (128 de 387)],
-    [Por corte], [0,463 / 0,585 / 0,592 / 0,382], [0,310 / 0,287 / 0,536 / 0,295],
-    [Para que serve], [avaliar a capacidade do modelo de ordenar produtos], [medir o desempenho do alerta operacional],
+    [Pergunta], table.cell(colspan: 4)[Dos 10% de produtos com maior previsão #strong[na coorte de teste], quantos ficaram nos 10% com mais vendas reais?], table.cell(colspan: 4)[Dos produtos #strong[com alerta], quantos ficaram nos 10% com mais vendas reais?],
+    [Produtos marcados], table.cell(colspan: 4)[sempre 10% de cada coorte (190 no total)], table.cell(colspan: 4)[previsão ≥ percentil 90 #strong[das previsões fora da dobra do treino]: 388 alertas (387 com valor real), 20,6% dos produtos],
+    [Conhecido no momento da previsão?], table.cell(colspan: 4)[#strong[Não]: exige as previsões de toda a coorte (avaliação #emph[a posteriori])], table.cell(colspan: 4)[#strong[Sim]: é o alerta que pode ser emitido aos 14 dias],
+    [Agregação], table.cell(colspan: 4)[média dos 4 cortes], table.cell(colspan: 4)[proporção global dos alertas (128 de 387)],
+    table.cell(rowspan: 2)[Por corte de 2019], [#emph[janeiro]], [#emph[abril]], [#emph[julho]], [#emph[outubro]], [#emph[janeiro]], [#emph[abril]], [#emph[julho]], [#emph[outubro]],
+    [0,463], [0,585], [0,592], [0,382], [0,310], [0,287], [0,536], [0,295],
+    [Para que serve], table.cell(colspan: 4)[avaliar a capacidade do modelo de ordenar produtos], table.cell(colspan: 4)[medir o desempenho do alerta operacional],
   )]
 
 ] <tab-7-15>
@@ -459,7 +575,7 @@ As definições estão em `src/analise/avaliacao_alertas.py`. Os resultados fica
 === Antecedência equivalente da deteção por produto
 #strong[A alternativa sem modelo é esperar.] Ordenam-se os produtos pelas unidades vendidas desde o lançamento até à origem mais #emph[k] dias, e marca-se o top-10% dessa ordenação. Para cada #emph[k] de 0 a 69 mede-se a precisão no top-10%, a mesma métrica dos modelos. Em #emph[k] = 0, a regra só usa os talões D1–14, que o M2 e o M3 também conhecem.
 
-#strong[A antecedência equivalente] de um modelo é o menor #emph[k] em que a regra iguala a precisão do modelo: são os dias de vendas que o modelo poupa. Vale 0 quando a regra, já na origem, ordena tão bem como o modelo.
+#strong[A antecedência equivalente] de um modelo é o menor #emph[k] em que a regra iguala a precisão do modelo (#ref(<eq-antecedencia>)): são os dias de vendas que o modelo poupa. Vale 0 quando a regra, já na origem, ordena tão bem como o modelo.
 
 #strong[Porquê esta medida.] A pergunta de negócio é «quanto mais cedo posso decidir?». Uma precisão isolada não lhe responde. Comparada com a curva de espera, traduz-se em dias, a unidade em que o planeamento pensa.
 
@@ -480,13 +596,13 @@ As definições estão em `src/analise/avaliacao_alertas.py`. Os resultados fica
   )]
 
 ] <tab-7-antecedencia>
-- #strong[Nos cortes de 2019, o M2 vale 14 dias de vendas.] No dia 14 de vida, ordena os produtos como a regra sem modelo depois de mais duas semanas de vendas (#ref(<fig-7-antecedencia>)). O M3 vale 8 dias.
+- #strong[Nos cortes de 2019, o M2 vale 14 dias de vendas.] No dia 14 de vida, ordena os produtos como a regra sem modelo depois de mais duas semanas de vendas (#ref(<fig-7-antecedencia>)). O M3 vale 8 dias. São estimativas pontuais; a incerteza dos 14 dias está nas ressalvas, no fim da secção.
 - #strong[Sem talões, os modelos não batem a regra simples.] O M0 e o M1 ficam abaixo de ordenar só pelos talões D1–14 (0,447). O valor da deteção precoce vem desses talões, combinados com os atributos e com o abastecimento.
 - #strong[A antecedência não é uma propriedade estável do modelo.] Nos cortes de 2018, a regra já fica à frente do M2 no top-10% em #emph[k] = 0 (H2 refutada, #ref(<sec-7-robustez>)). Pela definição, a antecedência seria aí de 0 dias.
 - #strong[Alertas:] no M2, 33,1% dos alertas acertam no top-10% real, contra 10% ao acaso, e cobrem 67,4% desse top-10%. O M0 e o M1 dão mais alertas, com menos precisão.
 
 === Persistência dos alertas por atributo
-Um alerta (|#emph[z]| ≥ 3) na semana #emph[s] é #strong[persistente] se a média do crescimento homólogo nas 4 semanas seguintes fica a pelo menos 1 MAD escalado da linha de base da semana #emph[s], no mesmo sentido. A linha de base é a do próprio #emph[z]-score (mediana das 52 semanas anteriores). A mesma medida nas semanas sem alerta dá a #strong[taxa de base], e o #emph[lift] é a razão entre as duas. Só contam as semanas cujas 4 seguintes já terminaram (`ml.persistencia_alertas`).
+Um alerta (|#emph[z]| ≥ 3) na semana #emph[s] é #strong[persistente] se a média do crescimento homólogo nas 4 semanas seguintes fica a pelo menos 1 MAD escalado da linha de base da semana #emph[s], no mesmo sentido. A linha de base é a do próprio #emph[z]-score (mediana das 52 semanas anteriores). A mesma medida nas semanas sem alerta dá a #strong[taxa de base], e o #emph[lift] é a razão entre as duas (#ref(<eq-lift>)). Só contam as semanas cujas 4 seguintes já terminaram (`ml.persistencia_alertas`).
 
 #strong[Porquê o #emph[lift].] Uma taxa de persistência sozinha diz pouco: as séries têm inércia, e muitas semanas sem alerta também são seguidas de semanas desviadas. O #emph[lift] compara com essa taxa de base e mede o que o alerta acrescenta.
 
@@ -512,7 +628,7 @@ Um alerta (|#emph[z]| ≥ 3) na semana #emph[s] é #strong[persistente] se a mé
 - #strong[As quedas persistem mais do que as subidas] (72% contra 47%).
 - #strong[Nas cores, as subidas quase não persistem] (#emph[lift] 1,2; 2 de 13), o que pede cautela ao usá-las.
 
-#strong[Ressalvas.] As medidas desta secção não têm intervalos de confiança: a antecedência vem de médias dos 4 cortes de 2019, e as diferenças entre modelos com IC estão na #ref(<sec-7-robustez>). Em #emph[k] = 11 e 12, a regra fica a 0,00004 do M2, menos do que um produto num corte: pelo critério estrito (o menor #emph[k] com precisão igual ou superior à do modelo), a antecedência é de 14 dias, mas na prática o M2 vale 11 a 14 dias de vendas. A persistência usa todas as semanas com #emph[z]-score (de meados de 2018 a fevereiro de 2020), e um episódio que dura várias semanas gera alertas em semanas seguidas, que não são independentes. Um alerta persistente não prova efeito no negócio. Por fim, o top-10% de cada corte define-se dentro da coorte, como na precisão de ordenação: a antecedência é uma comparação entre ordenações, não uma regra pronta a usar.
+#strong[Ressalvas.] As medidas desta secção não têm intervalos de confiança próprios. Os 14 dias são uma estimativa pontual, feita com médias dos 4 cortes de 2019. Em #emph[k] = 11 e 12, a regra fica a 0,00004 do M2, menos do que um produto num corte: pelo critério estrito (o menor #emph[k] com precisão igual ou superior à do modelo), a antecedência é de 14 dias, mas na prática o M2 vale 11 a 14 dias de vendas. A incerteza já publicada na #ref(<sec-7-robustez>) dá-lhe um limite inferior. A regra em #emph[k] = 0 é a referência `R_REGRA_D14` dessa secção, com os mesmos produtos e a mesma média dos 4 cortes (precisão 0,447), e a diferença M2 − regra no top-10% de 2019 é +0,059 \[−0,022; +0,143\]. Como o IC inclui valores negativos, pelo menos 2,5% das réplicas do #emph[bootstrap] põem a regra à frente do M2 já em #emph[k] = 0, e nessas réplicas a antecedência seria de 0 dias. O limite inferior de um IC de 95% da antecedência é, por isso, 0 dias; não foi calculado à parte, decorre do IC publicado. Em 2018, o resultado não se repete (ponto acima). A persistência usa todas as semanas com #emph[z]-score (de meados de 2018 a fevereiro de 2020), e um episódio que dura várias semanas gera alertas em semanas seguidas, que não são independentes. Um alerta persistente não prova efeito no negócio. Por fim, o top-10% de cada corte define-se dentro da coorte, como na precisão de ordenação: a antecedência é uma comparação entre ordenações, não uma regra pronta a usar.
 
 == Robustez da deteção: cortes de 2018 e referências simples
 <sec-7-robustez>
@@ -532,20 +648,23 @@ A experiência de robustez (P-06, `src/analise/experiencia_robustez.py`) respond
 - #strong[Isolamento:] escreve só em `ml` (`robustez_deteccao`, `robustez_leitura` e as variantes novas de `avaliacao_deteccao`); não mexe nos alertas, nos factos nem nos dashboards.
 
 === Resultados
-#figure(kind: table, caption: legenda[Médias dos 4 cortes por período][(WAPE / Spearman / precisão top-10%; `ml.avaliacao_deteccao`)])[
-
+#figure(kind: table, caption: legenda[Médias dos 4 cortes por período][(`ml.avaliacao_deteccao`; top-10%: precisão no top-10%)])[
+#show: cabecalho-duplo
 #align(center)[#table(
-    columns: 3,
-    align: (left,left,left,),
-    table.header([Modelo], [2018 (nunca usados)], [2019 (análise exploratória)],),
+    columns: 7,
+    align: left,
+    table.header(
+      table.cell(rowspan: 2)[Modelo], table.cell(colspan: 3)[2018 (nunca usados)], table.cell(colspan: 3)[2019 (análise exploratória)],
+      [WAPE], [Spearman], [Top-10%], [WAPE], [Spearman], [Top-10%],
+    ),
     table.hline(),
-    [Ingénuo], [0,574 / 0,164 / 0,139], [0,602 / 0,191 / 0,182],
-    [M0], [0,509 / 0,541 / 0,304], [0,490 / 0,552 / 0,386],
-    [M1], [0,502 / 0,543 / 0,320], [0,472 / 0,550 / 0,363],
-    [#strong[M2]], [#strong[0,434 / 0,678 / 0,456]], [#strong[0,426 / 0,649 / 0,506]],
-    [M3], [0,421 / 0,684 / 0,455], [0,431 / 0,647 / 0,481],
-    [Log-linear (talões D1–14)], [0,471 / 0,610 / 0,506], [0,449 / 0,560 / 0,447],
-    [Regra sem modelo (#emph[k] = 0)], [--- / 0,610 / 0,506], [--- / 0,560 / 0,447],
+    [Ingénuo], [0,574], [0,164], [0,139], [0,602], [0,191], [0,182],
+    [M0], [0,509], [0,541], [0,304], [0,490], [0,552], [0,386],
+    [M1], [0,502], [0,543], [0,320], [0,472], [0,550], [0,363],
+    [#strong[M2]], [#strong[0,434]], [#strong[0,678]], [#strong[0,456]], [#strong[0,426]], [#strong[0,649]], [#strong[0,506]],
+    [M3], [0,421], [0,684], [0,455], [0,431], [0,647], [0,481],
+    [Log-linear (talões D1–14)], [0,471], [0,610], [0,506], [0,449], [0,560], [0,447],
+    [Regra sem modelo (#emph[k] = 0)], [---], [0,610], [0,506], [---], [0,560], [0,447],
   )]
 
 ] <tab-7-robustez-medias>
@@ -575,10 +694,11 @@ Pela regra da P-06, cada hipótese é «confirmada», «não confirmada com sign
 
 === Leitura
 - #strong[O ganho dos talões sobre o modelo base é robusto.] Repete-se em 2018, com o IC a excluir 0 nas três métricas (WAPE, Spearman e top-10%), e em 2019.
+- #strong[O M2 não é só os talões, mas os talões fazem mais de metade da descida.] Nos cortes de 2019, a WAPE passa de 0,490 no M0 (sem talões) para 0,449 na log-linear (só os talões D1–14) e 0,426 no M2 (os talões com os atributos e o abastecimento); em 2018, de 0,509 para 0,471 e 0,434 (#ref(<tab-7-robustez-medias>)). A última descida, do M2 face à log-linear, tem o IC a excluir o 0 em 2018 e a incluí-lo em 2019 (#ref(<tab-7-leituras>)), e mistura duas mudanças: o HGB e as outras variáveis.
 - #strong[No top-10%, a vantagem sobre a regra sem modelo não é robusta.] Em 2018, ordenar pelos talões D1–14 põe mais produtos no top-10% real do que o M2 em 3 dos 4 cortes e empata no de janeiro; o M2 não fica à frente em nenhum. Em 2019, o M2 fica à frente, sem significância (+0,059 \[−0,022; +0,143\]).
 - #strong[O M2 ordena melhor o sortido todo e prevê melhor a quantidade.] No Spearman, bate a regra nos dois anos com o IC a excluir 0 (2018: +0,067 \[+0,032; +0,091\]; 2019: +0,089 \[+0,041; +0,147\]). Na WAPE, bate a log-linear com os mesmos talões.
 - #strong[O Google Trends continua sem ganho claro.] Em 2018, o M1 − M0 na WAPE dá −0,007 \[−0,023; +0,010\], e o M3 − M2 dá −0,013 \[−0,027; +0,000\], com o IC a tocar o 0.
-- #strong[Consequência para a ZAZA.] A antecedência de 14 dias (#ref(<sec-7-antecedencia>)) é um resultado dos cortes de 2019. O valor do M2 está na quantidade prevista e na ordenação de todo o sortido, que servem o planeamento e a reposição. Para escolher só os 10% de topo, uma regra simples sobre os talões D1–14 é uma alternativa à altura, e mais fácil de explicar.
+- #strong[Consequência para a ZAZA.] A antecedência de 14 dias (#ref(<sec-7-antecedencia>)) é um resultado dos cortes de 2019, e mesmo aí o IC da diferença à regra admite 0 dias. O valor do M2 está na quantidade prevista e na ordenação de todo o sortido, que servem o planeamento e a reposição. Para escolher só os 10% de topo, uma regra simples sobre os talões D1–14 é uma alternativa à altura, e mais fácil de explicar.
 
 == Google Trends: hipótese testada e resultado negativo
 <sec-7-6>
@@ -617,6 +737,15 @@ Pela regra pré-registada (P-04), o Google Trends só «ajudava» no produto se 
 - alguns termos são ambíguos;
 - a série termina em 2019-12-16.
 
+#strong[Confronto com a literatura sobre os mesmos dados.] Skenderi et al. (2022) escrevem que a eficácia do Google Trends em previsões de moda rápida «has been demonstrated before» (p. 2242) e citam dois trabalhos:
+
+- Silva et al. (2019) preveem a própria série do Google Trends da Burberry, não vendas, e reconhecem que, sem dados de vendas, não sabem se as pesquisas vêm de quem quer comprar;
+- o GTM-Transformer (Skenderi et al., 2024), do mesmo grupo de autores, prevê as vendas de produtos novos ainda sem vendas observadas. Consulta o Google Trends pelos três atributos textuais (categoria, cor e tecido), nas 52 semanas até ao lançamento, normalizado nessa janela e com a média de 10 descargas. Sem o índice, a WAPE a 6 semanas sobe de 55,2% para 56,7%: um ganho de 1,5 pontos, medido numa só partição (os 497 produtos mais recentes) e sem IC.
+
+O cenário do GTM, sem vendas observadas, corresponde ao M1 contra o M0. Aqui também há ganho na WAPE nos cortes de 2019 (−0,018 \[−0,036; −0,002\]), mas não no Spearman nem no top-10%, e a P-04 exige duas das três métricas; nos cortes de 2018, o IC da WAPE inclui o 0. Só a direção se compara: as WAPE vêm de outra fonte, outro grão, outro horizonte e outra partição (decisão D-13, #ref(<sec-9-5>)). Com os talões dos primeiros 14 dias (M3 contra M2), o Google Trends não acrescenta nada em 2019 (0 de 3 métricas), e em 2018 o IC da WAPE toca o 0. Na previsão por atributo, é pior do que o sazonal ingénuo em 8 dos 9 casos. A escala das variáveis do M1 e do M3 partilha com a do GTM a propriedade essencial, só usar semanas anteriores à previsão (ADR-0021), mas não a construção: aqui, uma só descarga, reescalada ao máximo de todas as semanas terminadas desde 2015-10-05.
+
+Uma leitura compatível com estes resultados, que não foi testada: nos exemplos de Choi e Varian (2012), o Google Trends ajuda a «prever o presente», isto é, a estimar o valor atual de indicadores agregados, como as vendas de automóveis ou os pedidos de subsídio de desemprego, contra modelos autorregressivos sazonais simples. Na deteção precoce, o único ganho com o IC a excluir o 0 apareceu sem vendas do produto; com 14 dias de talões, esse presente já é observado.
+
 O índice mantém-se no sistema #strong[só como informação descritiva]: o dashboard 5 mostra-o ao lado da procura, com a indicação explícita de que a utilidade preditiva não foi demonstrada. Mostra-o na escala da fonte, que é cópia fiel do ficheiro; só as variáveis dos modelos por produto usam a escala reescalada.
 
 == Reviews da Amazon: hipótese testada e resultado negativo
@@ -625,7 +754,7 @@ O índice mantém-se no sistema #strong[só como informação descritiva]: o das
 
 #strong[Desenho.] A experiência (`src/analise/experiencia_reviews.py`) usa os termos, as origens, os horizontes e a avaliação emparelhada da previsão por atributo (#ref(<sec-7-3>)):
 
-- #strong[sinal:] variação homóloga, em 4 semanas, da quota de reviews do atributo (reviews do atributo ÷ reviews de vestuário da semana), construída como o interesse homólogo do Google Trends. A quota retira o crescimento da própria plataforma;
+- #strong[sinal:] variação homóloga da média das quotas semanais das últimas 4 semanas (quota = reviews do atributo ÷ reviews de vestuário da semana), construída como o interesse homólogo do Google Trends. A quota retira o crescimento da própria plataforma;
 - #strong[disponibilidade:] uma review da semana #emph[s] só entra quando a semana termina, e o sinal na origem #emph[t] é o da semana #emph[t] − 7, como os outros (#ref(<sec-7-4>));
 - #strong[modelos:] sem sinal não há previsão, por isso a comparação fica com 5~853 das 6~836 linhas do momentum;
   - `A_REV`: sazonal ingénuo + sinal;
@@ -830,7 +959,8 @@ As Figuras #ref(<fig-7-3>, supplement: none) a #ref(<fig-7-9>, supplement: none)
 - #strong[Só clientes fidelizados:] as tendências e previsões descrevem a procura dos clientes com cartão, não as vendas totais.
 - #strong[Par ativo e data de lançamento aproximados] (I51, I52), com sensibilidade testada.
 - #strong[Pouco histórico:] só 2019 tem um ano anterior completo; o #emph[z]-score só existe a partir de junho de 2018; o ETS só se aplica a termos com 2 anos contíguos.
-- #strong[Intervalos de confiança aproximados:] o #emph[bootstrap] em blocos (atributo) e por conglomerado (produto) não capta toda a dependência entre termos e entre cortes; a antecedência e a persistência não têm intervalos.
+- #strong[Previsões pontuais:] cada previsão, por produto ou por atributo, é um só valor, sem intervalo de previsão. Os IC do capítulo são das métricas e das diferenças entre modelos, não das previsões, por isso o planeamento não sabe quanto pode errar num produto ou numa semana.
+- #strong[Intervalos de confiança aproximados:] o #emph[bootstrap] em blocos (atributo) e por conglomerado (produto) não capta toda a dependência entre termos e entre cortes; a antecedência e a persistência não têm intervalos próprios (da antecedência só se sabe que um IC de 95% começaria em 0 dias, #ref(<sec-7-antecedencia>)).
 - #strong[Momentum] com numerador e denominador de universos diferentes (I72).
 - #strong[Sem alertas atuais:] não há lançamentos depois de dezembro de 2019, e o DW termina em 2020-02-24.
 - #strong[Fontes externas sem utilidade preditiva demonstrada:] o Google Trends é relativo, de origem incerta e termina em 2019-12-16; as reviews ligam-se só por atributo e são de outro mercado.

@@ -5,7 +5,8 @@ Lê `visuelle_origem` e `visuelle_dw` em transações só de leitura:
     (comentários SQL);
   * contagens: count(*) de cada tabela e de cada vista.
 Junta-lhes as descrições curadas de `repositorio/A_descricoes.csv` e escreve:
-  * `A.typ`: a origem e o esquema `dw` ao nível da coluna; `raw`, `stg`, `ml` e `ctl` ao nível da tabela;
+  * `A.typ`: a origem e o esquema `dw` ao nível da coluna; `raw`, `stg`, `ml` e `ctl` ao nível da tabela; no fim,
+    inclui `repositorio/A_aditividade.typ` (A.4, aditividade das medidas), que é curado à mão;
   * `repositorio/A_dicionario_completo.typ`: todos os esquemas ao nível da coluna (não entra no PDF; compila à parte).
 
 `A_descricoes.csv` tem as colunas objeto, coluna (vazia = descrição da tabela), modo e descricao (markup Typst):
@@ -38,6 +39,7 @@ from psycopg2 import sql  # noqa: E402
 from src.config import FICHEIRO_ENV, BaseDados, carregar_config  # noqa: E402
 
 DESCRICOES = AQUI / "repositorio" / "A_descricoes.csv"
+ADITIVIDADE = AQUI / "repositorio" / "A_aditividade.typ"   # secção A.4, curada à mão (não vem dos catálogos)
 ESQUEMAS_ORIGEM = ("origem",)
 ESQUEMAS_DW = ("raw", "stg", "dw", "ml", "ctl")
 NIVEL_COLUNA_NO_ANEXO = ("origem", "dw")       # os outros esquemas aparecem no A.3, ao nível da tabela
@@ -310,6 +312,7 @@ def gerar_anexo(objetos: dict[str, Objeto], d: Descritor, lido: date, referencia
             partes.append(f"    [`{o.completo}`], [{len(o.colunas)}], [{milhares(o.linhas)}], "
                           f"[{remissoes(d.objeto(o), True)}],\n")
         partes.append("  )]\n\n")
+    partes.append(f'#include "repositorio/{ADITIVIDADE.name}"\n\n')
     partes.append("] <anexo-a>\n]\n")
     return "".join(partes), contagem
 
@@ -345,7 +348,7 @@ Gerado a {lido} pelo script `docs/relatorio/anexos/gerar_anexo_a.py`, que lê os
 
 As descrições vêm, por esta ordem: das correções curadas, quando o comentário SQL precisa de uma ressalva; dos comentários SQL das bases; da implementação (código de importação e de transformação, DDL, definição das vistas), indicada entre parênteses retos; das Tabelas #ref(<tab-6-5>, supplement: none)--#ref(<tab-6-9>, supplement: none) do #ref(<cap-6>). As descrições curadas estão em `anexos/repositorio/A_descricoes.csv`. Quando nenhuma fonte confirma o significado, a coluna fica marcada como #emph[não documentado]. Nenhum significado foi inferido só a partir do nome.
 
-O dicionário contém só a estrutura, sem valores de dados. Mostra ao nível da coluna a origem ({n_origem} tabelas) e o esquema `dw` ({n_dw_t} tabelas e {n_dw_v} vistas); as {n_tecnicas} tabelas de `raw`, `stg`, `ml` e `ctl` aparecem ao nível da tabela (A.3). O dicionário completo, com todas as colunas, fica no repositório: `docs/relatorio/anexos/repositorio/A_dicionario_completo.typ`.
+O dicionário contém só a estrutura, sem valores de dados. Mostra ao nível da coluna a origem ({n_origem} tabelas) e o esquema `dw` ({n_dw_t} tabelas e {n_dw_v} vistas); as {n_tecnicas} tabelas de `raw`, `stg`, `ml` e `ctl` aparecem ao nível da tabela (A.3). A #ref(<tab-a-aditividade>), no fim (A.4), diz como se agrega cada medida dos factos. O dicionário completo, com todas as colunas, fica no repositório: `docs/relatorio/anexos/repositorio/A_dicionario_completo.typ`.
 
 #strong[Nota.] Os comentários SQL de `origem.cliente` e de `dw.fact_compra.cliente_id` dizem \\"anonimizados\\" e reproduzem a descrição do conjunto de dados. Neste relatório, os identificadores são tratados como #strong[pseudonimizados] (#ref(<cap-2>)). Os comentários SQL ficam como estão; a ressalva fica no relatório e neste anexo.
 

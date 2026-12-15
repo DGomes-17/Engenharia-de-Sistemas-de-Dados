@@ -46,7 +46,7 @@
    - **vídeo da demonstração** (`ZAZA-plano-B.mp4`, 3 min 18 s, sem som, fora do Git, na pasta `apresentacao/` ao lado do repositório), gravado a 11/12/2026 com a stack local. Segue os 7 passos do roteiro mais o acesso por perfil: Figura 5.2; «Micro-lotes» antes do lote; terminal com `--estado`, o lote de 2019-11-04 e `--estado`; «Micro-lotes» depois; dashboard 6; documento no `mongosh` e o agregado `dw.vw_opiniao_atributo`; dashboards 1 a 4; conta `planeamento@zaza.local`, que só vê os dashboards 1, 2, 3 e 7 e não pode abrir o 6. Os terminais repetem as saídas reais, com as pausas longas encurtadas e o tempo real à vista. Foi gravado com o Edge sem janela e o `ffmpeg`, sem capturar o ambiente de trabalho (`gravar_plano_b.mjs` e `registar.mjs`, em `apresentacao/plano_b/`);
    - capturas dos 7 dashboards de 11/12/2026, `docs/relatorio/figuras/fig7_3_dashboard1_tendencias.jpg` a `fig7_9_dashboard7_loja.jpg` (refazem-se com `node docs/relatorio/figuras/capturar_dashboards.mjs .env <pasta> --micro-lotes`, que acrescenta a dashboard «Micro-lotes»);
    - consultas SQL do plano B guardadas no pgAdmin.
-6. **Ecrã:** separadores abertos (diagrama da Figura 5.2, pgAdmin no DW com a consulta a `dw.vw_opiniao_atributo` guardada, Metabase nos dashboards 1, 2, 3, 4, 6 e 7 e na dashboard «Micro-lotes»); uma janela privada do browser com a sessão da conta `planeamento@zaza.local` (palavra-passe `METABASE_DEMO_PASSWORD` do `.env`); terminal na raiz do repositório com o `.venv` ativo; letra grande; notificações desligadas.
+6. **Ecrã:** separadores abertos (diagrama da Figura 5.2, pgAdmin no DW com a consulta a `dw.vw_opiniao_atributo` e a de `cap6_percurso.sql` guardadas, Metabase nos dashboards 1, 2, 3, 4, 6 e 7 e na dashboard «Micro-lotes»); uma janela privada do browser com a sessão da conta `planeamento@zaza.local` (palavra-passe `METABASE_DEMO_PASSWORD` do `.env`); terminal na raiz do repositório com o `.venv` ativo; letra grande; notificações desligadas.
 
 ## Verificação 5 minutos antes
 
@@ -77,6 +77,8 @@ db.produtos.findOne({}, {title: 1, features: 1, details: 1})
 ```
 
 **Acesso por perfil (D-12, RO8 e RSD7; 30 s, se o tempo der, por exemplo no fim do minuto 8–9).** Na janela privada, a conta `planeamento@zaza.local` só vê os dashboards do seu perfil (1, 2, 3 e 7). Frase-chave: «Cada perfil entra com a sua conta e só vê o que precisa; o Metabase lê só objetos agregados, sem clientes.»
+
+**Percurso de um registo (opcional, 1 min, se o tempo der ou se o júri perguntar pela linhagem).** No pgAdmin, no DW, correr `docs/relatorio/figuras/cap6_percurso.sql` (só de leitura, sem `cliente_id`; tabela «Percurso de dois talões» do Capítulo 6). Guardar a consulta no pgAdmin na véspera. O talão 1840939 do produto 3929 aparece na `raw` e no facto com o mesmo `linha_id` e a execução 3. Soma 1 unidade ao painel e às tendências da semana de 2019-03-04, conta em `tal_d8_14` = 137 e chega ao cartão «Produtos em alerta» do dashboard 2 (previsto 763, percentil 97,4%). O duplicado 2502313 fica na `raw` e na quarentena (Q03) e não chega ao facto. Frase-chave: «Isto ilustra a linhagem com um registo; a prova está na reconciliação em totais.»
 
 ## Plano B
 

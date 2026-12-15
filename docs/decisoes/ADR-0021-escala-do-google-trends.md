@@ -81,6 +81,7 @@ O Google Trends dá cada termo numa escala de 0 a 100, em que 100 é o máximo d
 - **P:** Os resultados da previsão por atributo também tinham fuga? — **R:** Não: o sinal era padronizado por termo com dados anteriores a 2019, e uma escala constante por termo cancela-se. Há um teste que o prova.
 - **P:** E o índice que aparece no dashboard? — **R:** É a cópia fiel da fonte, para análise descritiva; os modelos do produto usam a escala reescalada.
 - **P:** Quanto mudaram os resultados? — **R:** Só no M1 e no M3. O M3 piorou (WAPE 0,417 → 0,430, top-10 % 0,504 → 0,459), porque a escala com o futuro o favorecia. O M0, o M2, o ingénuo e a previsão por atributo ficaram iguais bit a bit. A conclusão mantém-se: com o IC, o Google Trends não dá ganho consistente.
+- **P:** O GTM-Transformer, dos autores do Visuelle, tem ganho com o Google Trends. A vossa escala é a mesma? — **R:** Partilha a propriedade essencial: a escala só usa semanas anteriores à previsão. A construção é outra: o GTM consulta, por produto, as 52 semanas até ao lançamento, normaliza nessa janela e faz a média de 10 descargas (Skenderi et al., 2024); aqui reescala-se uma só descarga ao máximo de todas as semanas terminadas desde 2015-10-05. Não dizemos que reproduz o GTM. O ganho do GTM (1,5 pontos de WAPE a 6 semanas, numa só partição e sem IC) é num cenário sem vendas, o do nosso M1 contra o M0, onde também só a WAPE melhora (cap. 7, secção do Google Trends).
 
 ## Gatilhos de revisão
 
@@ -89,3 +90,5 @@ Uma nova descarga do Google Trends (janela ou termos diferentes); usar o índice
 ## Referências
 
 Achado ML-02 e desenho do reescalamento em `docs/auditoria/2026-12-10-auditoria-final.md`; P-04 em `docs/ideias.md`; `src/analise/variaveis.py` (`fator_escala_gt`, `_gt_por_semana`); `src/analise/previsao.py:91-94`; ADR-0004; ADR-0009.
+
+Skenderi, G., Joppi, C., Denitto, M., & Cristani, M. (2024). Well googled is half done: Multimodal forecasting of new fashion product sales with image-based Google Trends. *Journal of Forecasting*, *43*(6), 1982–1997. https://doi.org/10.1002/for.3104

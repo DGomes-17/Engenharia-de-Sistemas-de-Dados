@@ -5,7 +5,7 @@
 #inicio-anexo("B")
 #attachment(caption: [Mapeamentos fonte-destino], numbering: "A")[
 
-A #ref(<tab-b-1>) resume o percurso de cada fonte pelas camadas do sistema. #strong[Não substitui] os mapeamentos ao nível da coluna das fontes internas e do Google Trends, que estão nas Tabelas #ref(<tab-6-5>, supplement: none) a #ref(<tab-6-9>, supplement: none) do #ref(<cap-6>) e não são repetidos aqui. As reviews da Amazon, a fonte semiestruturada, têm o mapeamento campo a campo neste anexo (B.2), porque o caminho delas é diferente: passam por uma base documental antes do DW. As regras de qualidade estão no #ref(<anexo-c>).
+A #ref(<tab-b-1>) resume o percurso de cada fonte pelas camadas do sistema. #strong[Não substitui] os mapeamentos ao nível da coluna das fontes internas e do Google Trends, que estão nas Tabelas #ref(<tab-6-5>, supplement: none) a #ref(<tab-6-9>, supplement: none) do #ref(<cap-6>) e não são repetidos aqui. As reviews da Amazon, a fonte semiestruturada, têm o mapeamento campo a campo neste anexo (B.2), porque o caminho delas é diferente: passam por uma base documental antes do DW. As regras de qualidade estão no #ref(<anexo-c>), e o comportamento perante dados inválidos, por nível, na #ref(<tab-6-validacoes>).
 
 === B.1 Percurso de cada fonte
 <sec-b-1>
@@ -67,14 +67,14 @@ As reviews da categoria Amazon_Fashion (Hou et al., 2024) são documentos JSON c
     [`reviews.verified_purchase`], [`reviews_amazon.compra_verificada`], [contagem das compras verificadas], [`n_verificadas`],
     [`reviews._ocorrencias`], [`reviews_amazon.ocorrencias`], [Q11 sinaliza as reviews com mais de uma cópia; cada review conta uma vez], [`n_reviews`],
     [`produtos.title`], [`produtos_amazon.titulo`], [filtro de vestuário e procura dos termos], [reviews que entram; `n_reviews_vestuario_semana`],
-    [`categories`, `features` e `details` de `produtos`], [`categorias`, `caracteristicas` e `detalhes` (JSON) de `produtos_amazon`], [procura dos termos dos atributos], [`atributo_key`],
+    [`categories`, `features` e `details` de `produtos`], [`categorias`, `caracteristicas` e `detalhes` (JSON) de `produtos_amazon`], [procura dos termos dos atributos; `categories` vem sempre vazia, por isso só `features` e `details` contribuem], [`atributo_key`],
     [produto sem documento em `produtos`], [`tem_metadados` falso em `produtos_amazon`], [Q12 rejeita a review], [---],
   )]
 
 ] <tab-b-2>
 #strong[Regras de correspondência, iguais para os três tipos de atributo:]
 
-- #strong[Texto do produto:] título, categorias, características e detalhes (chave e valor), em minúsculas. As chaves estruturadas de `details` são raras no vestuário (Material em 0,7% dos produtos), por isso a correspondência usa o texto e não um campo próprio.
+- #strong[Texto do produto:] título, características e detalhes (chave e valor), em minúsculas; as categorias também são lidas, mas vêm sempre vazias. As chaves estruturadas de `details` são raras: Material aparece em 0,7% dos produtos de vestuário com reviews na janela (estudo de viabilidade de 08/11/2026) e em 2,7% de todos os produtos do ficheiro (#ref(<sec-5-mongodb>)). Por isso, a correspondência usa o texto e não um campo próprio.
 - #strong[Filtro de vestuário,] pelo título: uma lista de peças (#emph[dress], #emph[blouse], #emph[jeans]…) e uma lista de exclusões (calçado, joalharia, malas, roupa interior, fatos de banho…). O campo `main_category` não serve, porque tem um só valor.
 - #strong[Termos:] os 88 termos não ambíguos de `dw.dim_atributo`, com limites de palavra (#emph[lace] não apanha #emph[necklace]). Os mais longos são procurados primeiro, para #emph[long sleeve] não contar também como #emph[long]. Um produto pode ter vários termos. Os 8 termos ambíguos ficam de fora. No Google Trends não são excluídos: ficam só sinalizados em `dim_atributo.termo_ambiguo`, carregados no facto e usados nos modelos.
 - #strong[Correção de 2026-12-10 (P-07, achado MB-11):] as expressões de vestuário com uma palavra de acessório (#emph[with belt], #emph[boot cut], #emph[paper bag], #emph[scarf neck], #emph[o-ring], #emph[bra friendly]) deixaram de excluir o produto. O hífen entre duas palavras de duas ou mais letras passou a contar como espaço (#emph[long-sleeve] → #emph[long sleeve]), sem partir #emph[t-shirt]. A carga correu de novo: as reviews de vestuário passaram de 460~218 para 465~957, as correspondências review × termo de 596~458 para 605~837 (+1,6%) e as linhas do facto de 6~402 para 6~433. A Q11 e a conclusão da experiência não mudaram (#ref(<cap-7>)).
@@ -93,6 +93,6 @@ As reviews da categoria Amazon_Fashion (Hou et al., 2024) são documentos JSON c
   )]
 
 ] <tab-b-3>
-A amostra de 100 correspondências foi sorteada com semente fixa e marcada a 10/11/2026, antes da correção P-07: 23 itens pelo grupo e 77 por um modelo de linguagem, com uma justificação por item (validação assistida). Mede os falsos positivos e não foi refeita: a P-07 tratou o problema contrário, os falsos negativos. Os 4 erros vêm de termos compostos (#emph[shirt dress] dentro de #emph[T-Shirt Dress], #emph[shorts] num macacão curto) e de umas meias de liga que passaram o filtro de vestuário.
+Os intervalos são os de Wilson (1927), calculados com o `statsmodels` (`proportion_confint`, método `wilson`). A amostra de 100 correspondências foi sorteada com semente fixa e marcada a 10/11/2026, antes da correção P-07: 23 itens pelo grupo e 77 por um modelo de linguagem, com uma justificação por item (validação assistida). Mede os falsos positivos e não foi refeita: a P-07 tratou o problema contrário, os falsos negativos. Os 4 erros vêm de termos compostos (#emph[shirt dress] dentro de #emph[T-Shirt Dress], #emph[shorts] num macacão curto) e de umas meias de liga que passaram o filtro de vestuário.
 
 ] <anexo-b>

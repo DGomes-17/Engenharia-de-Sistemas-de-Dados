@@ -44,4 +44,6 @@
   caixa(116, 95, 31, 13, [*Metabase* \ só leitura: 15 objetos de `dw`], fill: rgb("f3eefa"), stroke: 0.6pt + rgb("7b68a6"))
   seta((131.5, 63), (131.5, 71.5), ponta: false)
   seta((131.5, 79.5), (131.5, 95))
+  caixa(81, 95, 31, 13, [*`metabase_app`* \ metadados do Metabase: cartões, dashboards e contas \ _outra base no mesmo servidor_], fill: rgb("f3eefa"), stroke: 0.6pt + rgb("7b68a6"))
+  seta((116, 101.5), (112, 101.5))
 })

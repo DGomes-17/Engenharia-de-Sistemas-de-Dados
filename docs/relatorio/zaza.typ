@@ -17,6 +17,24 @@
 // Nota entre a legenda e a tabela («Legenda: …»): fica presa à tabela, como a legenda (nunca sozinha no fim da página).
 #let nota(corpo) = block(sticky: true, width: 100%, corpo)
 
+// Cabeçalho em duas linhas (grupos na 1.ª, métricas em subcolunas na 2.ª, por exemplo WAPE, Spearman e top-10%):
+// as duas linhas ficam sombreadas e a negrito, como o cabeçalho simples. Uso: #show: cabecalho-duplo antes da tabela.
+#let cabecalho-duplo(corpo) = {
+  set table(fill: (_, y) => if y < 2 { rgb("e3e8f0") })
+  show table.cell.where(y: 1): set text(weight: "bold")
+  corpo
+}
+
+// Caixa de leitura (por exemplo, «Como ler os números» no cap. 7): contorno e fundo claros, inteira numa só página.
+#let caixa(corpo) = block(
+  width: 100%, breakable: false, inset: 8pt, radius: 2pt,
+  fill: rgb("f3f5f9"), stroke: 0.5pt + rgb("9aa3b2"),
+  corpo,
+)
+
+// Vírgula decimal no modo matemático: em $0,05$ a vírgula é pontuação e sai «0, 05»; $#dec("0,05")$ sai «0,05».
+#let dec(numero) = numero.split(",").join(math.class("normal", ","))
+
 // Separador horizontal (o pandoc escreve #horizontalrule para «---» no Markdown).
 #let horizontalrule = align(center, line(length: 40%, stroke: 0.5pt + gray))
 
@@ -27,6 +45,7 @@
   prefixo.update(letra)
   counter(figure.where(kind: table)).update(0)
   counter(figure.where(kind: image)).update(0)
+  counter(math.equation).update(0)
 }
 
 // Anexo em paisagem (tabelas largas e diagramas), com o texto das tabelas mais pequeno.
@@ -40,6 +59,9 @@
   if p == none { numbering("1.1", counter(heading).get().first(), n) } else { p + "." + str(n) }
 }
 
+// Equações em bloco: «(7.3)» nos capítulos, «(G.1)» nos anexos.
+#let numerar-equacao(n) = "(" + numerar-figura(n) + ")"
+
 #let zaza(corpo) = {
   // Títulos: a numeração «1.» é a do template; só os níveis 1 e 2 têm número, e o índice mostra esses dois níveis.
   // Nas remissões, «Capítulo 4» e «secção 4.1» (o Typst tira o ponto final da numeração).
@@ -50,13 +72,16 @@
   show heading.where(level: 5): set heading(numbering: none)
   set outline(depth: 2)
 
-  // Tabelas e figuras numeradas por capítulo («Tabela 4.3») ou por anexo («Tabela G.3»).
+  // Tabelas, figuras e equações numeradas por capítulo («Tabela 4.3», «(7.2)») ou por anexo («Tabela G.3»).
+  // Nas remissões, as equações aparecem como «eq. (7.2)».
   show heading.where(level: 1): it => {
     counter(figure.where(kind: table)).update(0)
     counter(figure.where(kind: image)).update(0)
+    counter(math.equation).update(0)
     it
   }
   set figure(numbering: numerar-figura)
+  set math.equation(numbering: numerar-equacao, supplement: [eq.])
   set figure.caption(separator: [ — ])
   show figure.where(kind: table): set figure.caption(position: top)
   show figure.where(kind: table): set block(breakable: true)

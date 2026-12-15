@@ -18,6 +18,11 @@ O sistema entregue corre num só computador, em quatro serviços Docker Compose 
 
 Dos 35 requisitos do #ref(<cap-4>), 30 estão implementados, 2 estão parciais (RC8 e RM9) e 3 ficam como propostas para produção (RO7, RM7 e RM8). A página «Conformidade com o enunciado», a seguir ao Abstract, liga cada exigência do enunciado à secção onde é tratada.
 
+#heading(level: 2, numbering: none)[Resposta aos objetivos e ao problema]
+A #ref(<tab-3-7>) liga cada objetivo da #ref(<tab-1-1>) ao critério fixado antes e ao resultado; os estados que se seguem são os dessa tabela. Estão cumpridos o O1, com a origem fiel aos ficheiros; o O2 e o O3, com o DW reconciliado com a origem, a carga incremental igual à carga única e nenhuma informação futura (#ref(<sec-6-8>), #ref(<sec-7-4>)); o O4, com os 660 `NULL` distintos dos zeros (#ref(<sec-6-5>)); o O5, com março de 2020 sinalizado (#ref(<sec-7-1>)); o O7 (#ref(<sec-7-7>)); e o O8 (#ref(<sec-8-4>)), com a reprodução de ponta a ponta cumprida para o sistema de 08/11, anterior ao MongoDB e aos micro-lotes (#ref(<sec-8-6>)). O O6 está cumprido em 2019, com avaliação não independente, e a H2 foi refutada em 2018 (#ref(<sec-7-robustez>)). O O9 está cumprido na integração, mas sem ganho preditivo, como o Google Trends (#ref(<sec-7-reviews>), #ref(<sec-7-6>)). O O10 está cumprido, com velocidade emulada (#ref(<sec-7-microlotes>)).
+
+Quanto às duas partes do problema (#ref(<sec-1-3>)), a previsão da procura tem resposta nos dois níveis: por produto, a partir dos talões dos primeiros 14 dias; por atributo, nas origens de 2019, o momentum melhora o sazonal ingénuo a 1 semana nos três tipos (no tecido, com o intervalo a tocar o 0) e, a 4 e 8 semanas, só na categoria (#ref(<tab-7-9>)). A deteção precoce só tem um modelo ao nível do produto: o alerta aos 14 dias (#ref(<sec-7-2>)). Ao nível do atributo, o sistema deteta subidas e quedas anómalas pelo #emph[z]-score robusto e mede se persistem: um alerta é 3,7 a 4 vezes mais provável de ser seguido por 4 semanas desviadas no mesmo sentido do que uma semana sem alerta (#ref(<sec-7-antecedencia>)). Não há um modelo que antecipe um atributo emergente: a decisão D-03 (ADR-0010) deixou essa opção de fora, porque o rótulo seria arbitrário e as séries são poucas.
+
 #heading(level: 2, numbering: none)[Resultados da engenharia de dados]
 O resultado mais sólido do trabalho continua a ser a fiabilidade da cadeia de dados:
 
@@ -32,9 +37,9 @@ A cadeia de dados e análise foi reproduzida a partir de bases vazias a 31/10/20
 Os micro-lotes processam uma semana de negócio em cerca de 52 s com as tendências e em 232 s com a deteção precoce, sem tocar no DW principal (#ref(<sec-7-microlotes>)). É velocidade emulada, não um fluxo contínuo. Para as decisões de reposição da ZAZA, que são semanais, esta latência chega.
 
 #heading(level: 2, numbering: none)[Resultados da análise]
-#strong[Resultado positivo principal:] as compras dos clientes fidelizados nos primeiros 14 dias de vida de um produto melhoram a deteção dos produtos com procura forte. O modelo com os talões (M2) melhora o modelo só com informação de lançamento (M0) nos 4 cortes de 2019: a WAPE desce de 0,490 para 0,426, e o intervalo de confiança de 95% da diferença exclui o 0 (−0,064 \[−0,097; −0,041\]). Nos 4 cortes de 2018, a vantagem repetiu-se em média nas três métricas, com o IC a excluir o 0 (WAPE −0,075 \[−0,102; −0,046\]; melhor na WAPE em 3 dos 4 cortes), o que confirma a hipótese H1 (#ref(<sec-7-robustez>)).
+#strong[Resultado positivo principal:] as compras dos clientes fidelizados nos primeiros 14 dias de vida de um produto melhoram a deteção dos produtos com procura forte. O modelo com os talões (M2) melhora o modelo sem talões (M0), que já usa a distribuição decidida pela empresa até ao dia 14, nos 4 cortes de 2019: a WAPE desce de 0,490 para 0,426, e o intervalo de confiança de 95% da diferença exclui o 0 (−0,064 \[−0,097; −0,041\]). Nos 4 cortes de 2018, a vantagem repetiu-se em média nas três métricas, com o IC a excluir o 0 (WAPE −0,075 \[−0,102; −0,046\]; melhor na WAPE em 3 dos 4 cortes), o que confirma a hipótese H1 (#ref(<sec-7-robustez>)).
 
-Também o #emph[momentum] recente dos talões melhorou a previsão por atributo a uma semana, face ao sazonal ingénuo (categoria +12%, cor +6% e tecido +5%, com o intervalo do tecido a tocar o 0). O indicador de anomalia reagiu a uma rutura real: em março de 2020, sinalizou queda anómala em 8 de 8 cores.
+Também o #emph[momentum] recente dos talões melhorou a previsão por atributo a uma semana, face ao sazonal ingénuo (categoria +12%, cor +6% e tecido +5%, com o intervalo do tecido a tocar o 0). O indicador de anomalia reagiu a uma rutura real: em março de 2020, sinalizou queda anómala em 8 de 8 cores. É um só evento, e extremo: mostra que o indicador reage a uma rutura forte, mas não mede a sua sensibilidade a mudanças menores (#ref(<sec-7-1>)).
 
 #strong[Resultados negativos,] apresentados com o mesmo destaque:
 
@@ -49,7 +54,7 @@ Os sinais, a janela de observação e os modelos foram escolhidos na análise ex
 
 Os 4 cortes de 2018 são uma #strong[validação independente parcial]. A experiência foi registada antes de correr (P-06), e esses cortes nunca serviram para escolher o desenho. Mas são coortes anteriores do mesmo retalhista: testam se a escolha se transfere para outras coortes, não se se mantém no futuro. A resposta foi dividida (H1 confirmada, H2 refutada). No único período posterior disponível, curto e atípico, o #emph[momentum] foi pior do que o sazonal ingénuo.
 
-As correções da auditoria final, à codificação e ao limiar dentro da amostra (H-02) e à escala do Google Trends, pioraram as métricas da deteção: a WAPE do M2 passou de 0,412 para 0,426, e a precisão dos alertas de 37,5% para 33,1%. Os números deste relatório são os corrigidos.
+A correção da codificação e do limiar dentro da amostra (H-02), da auditoria final, piorou as métricas da deteção: levou a WAPE do M2 de 0,412 para 0,426 e a precisão dos alertas de 37,5% para 33,1%; a da escala do Google Trends não mudou o M2, que não o usa, e só mudou o M1 e o M3 (#ref(<sec-9-fuga-gt>)). Os números deste relatório são os corrigidos.
 
 Os dados também limitam o alcance das conclusões:
 
@@ -89,6 +94,6 @@ Uma eventual adoção pela empresa dependeria ainda de condições que este trab
 
 - avaliação jurídica e medidas de proteção de dados, que são condição prévia (RC8; proposta de retenção P-03);
 - validação com os utilizadores;
-- medição do efeito do sistema nas decisões de reposição, com custos e margens.
+- medição do efeito do sistema nas decisões de reposição, num piloto como o proposto na #ref(<sec-2-5>)\; passar esse efeito a dinheiro exigiria custos e margens.
 
 O desenvolvimento recorreu de forma substancial a ferramentas de IA generativa, como declarado no #ref(<cap-3>). Uma parte substancial da implementação e das verificações foi executada com assistência de IA. O grupo acompanhou o trabalho, aprovou cada etapa e assume a responsabilidade pelo conteúdo do sistema e do relatório.

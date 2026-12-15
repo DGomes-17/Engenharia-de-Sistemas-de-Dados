@@ -5,7 +5,7 @@
 #inicio-anexo("C")
 #attachment(caption: [Regras de qualidade e quarentena], numbering: "A")[
 
-A #ref(<tab-6-10>) do #ref(<cap-6>) resume as regras e os resultados. Este anexo dá o #strong[texto exato do catálogo] guardado na base (`ctl.regra_qualidade`), onde cada regra está implementada e as #strong[contagens por regra]. Tudo foi lido no DW do grupo a 11/12/2026, com consultas só de leitura, depois da execução final de 2026-12-10 (referência 2020-02-24).
+A #ref(<tab-6-10>) do #ref(<cap-6>) resume as regras e os resultados. A #ref(<tab-6-dimensoes>) liga cada regra a uma dimensão de qualidade, e a #ref(<tab-6-validacoes>) mostra as validações que não são regras do catálogo (pressupostos, integridade dos ficheiros e verificações prévias do ETL). Este anexo dá o #strong[texto exato do catálogo] guardado na base (`ctl.regra_qualidade`), onde cada regra está implementada e as #strong[contagens por regra]. Tudo foi lido no DW do grupo a 11/12/2026, com consultas só de leitura, depois da execução final de 2026-12-10 (referência 2020-02-24).
 
 O catálogo vive na base, e não só no código, por duas razões. A quarentena (`ctl.quarentena`) guarda o código da regra em cada problema, e a chave estrangeira para `ctl.regra_qualidade` recusa um código que não esteja no catálogo. A vista `dw.vw_qualidade_quarentena` junta o texto do catálogo às contagens, para o dashboard de qualidade.
 

@@ -6,6 +6,19 @@
 
 > **Emenda de 2026-12-10 (auditoria final; LING-14):** as duas obras citadas passam a ter a entrada completa em APA 7 nas «Referências»; Hyndman e Athanasopoulos (2021) não tinha entrada em lado nenhum.
 
+> **Emenda de 2026-12-15 (programa de excelência, E02):** o relatório junta as decisões de modelação numa tabela (cap. 7, §7.5, «Decisões de modelação»). Pormenores que este ADR não dizia, confirmados no código:
+> - **Opção B não testada.** SARIMA, Prophet e LightGBM global nunca correram nos dados. As razões da tabela de opções (e o «instável» da resposta do júri) são razões dadas antes de qualquer resultado; se algum mudaria a conclusão, não se sabe.
+> - **ETS só sem tendência.** `ExponentialSmoothing(seasonal="add", seasonal_periods=52)`, sem componente de tendência; a versão com tendência não foi testada.
+> - **Forma das regressões.** Partem do sazonal ingénuo e só estimam a correção, ŷ = B0 + a + b · sinal, por mínimos quadrados sobre y − B0, com 2 ou 3 coeficientes nos modelos com sinal (1 no sazonal ingénuo com constante), comuns aos termos do tipo em cada horizonte, reestimados todos os meses (`_regressoes`).
+> - **Diebold–Mariano não calculado.** O *bootstrap* emparelhado responde a uma pergunta semelhante à do teste de Diebold e Mariano (1995), mas não à mesma: dá um IC do ganho relativo, reamostrando blocos de 4 semanas de origens com todos os termos juntos; o teste verifica se a diferença média das perdas de duas previsões é zero, com uma variância assintótica.
+> - **Comparações múltiplas.** Só as leituras pré-registadas (P-04 a P-07, H1 e H2) são confirmatórias. Os 27 IC da Tabela 7.10 do relatório são descritivos: sob a hipótese nula global, cerca de 1,4 excluiriam o 0 por acaso; 12 excluem-no, mas não são independentes (`docs/auditoria/2026-12-14-excelencia/e02_multiplicidade.sql`).
+> - **Previsões pontuais.** Cada previsão é um só valor, sem intervalo de previsão; os IC são das métricas, não das previsões.
+
+> **Emenda de 2026-12-15 (programa de excelência, E14):** fontes para três escolhas do protocolo, sem mudança de método nem de números.
+> - **Origem móvel com reajuste** (o ETS em cada origem, as regressões no início de cada mês)**:** mais fiável do que uma só origem fixa (Tashman, 2000).
+> - **WAPE:** é a razão entre o erro absoluto médio e o valor real médio, que serve com valores reais nulos ou perto de zero, ao contrário do MAPE (Kolassa & Schütz, 2007).
+> - **Bootstrap em blocos:** blocos fixos de 28 dias de origens, sem sobreposição, sorteados com reposição (`avaliacao.metricas`, `BLOCO_DIAS = 28`); é o bootstrap em blocos para dados dependentes (Davison & Hinkley, 1997, cap. 8), não o de blocos móveis sobrepostos.
+
 ## Contexto
 
 O enunciado pede séries temporais para prever a procura de produtos ou categorias e avaliação com métricas apropriadas. As séries por atributo (categoria, cor, tecido) são contínuas mas curtas: cerca de 3 ciclos anuais. O `CLAUDE.md` §7 lista cinco métricas para a previsão: MAE, RMSE, WAPE, sMAPE e MASE. Até à D-09 faltavam duas (achado C1-08).
@@ -104,6 +117,14 @@ Comparámos todos os modelos contra a referência mais difícil de bater em moda
 
 `src/analise/previsao.py`; `src/analise/avaliacao.py`; `src/analise/deteccao_precoce.py` (`smape`, `rmse`); `database/dw/10_vistas.sql`; `database/dw/14_metricas_smape_rmse.sql`; `tests/unitarios/test_metricas.py`; `docs/decisoes.md` (I59–I65).
 
+Davison, A. C., & Hinkley, D. V. (1997). *Bootstrap methods and their application*. Cambridge University Press. https://doi.org/10.1017/CBO9780511802843
+
+Diebold, F. X., & Mariano, R. S. (1995). Comparing predictive accuracy. *Journal of Business & Economic Statistics*, *13*(3), 253–263. https://doi.org/10.1080/07350015.1995.10524599
+
 Hyndman, R. J., & Athanasopoulos, G. (2021). *Forecasting: Principles and practice* (3.ª ed.). OTexts. https://otexts.com/fpp3/
 
 Hyndman, R. J., & Koehler, A. B. (2006). Another look at measures of forecast accuracy. *International Journal of Forecasting*, *22*(4), 679–688. https://doi.org/10.1016/j.ijforecast.2006.03.001
+
+Kolassa, S., & Schütz, W. (2007). Advantages of the MAD/Mean ratio over the MAPE. *Foresight: The International Journal of Applied Forecasting*, (6), 40–43. https://ideas.repec.org/a/for/ijafaa/y2007i6p40-43.html
+
+Tashman, L. J. (2000). Out-of-sample tests of forecasting accuracy: An analysis and review. *International Journal of Forecasting*, *16*(4), 437–450. https://doi.org/10.1016/S0169-2070(00)00065-0

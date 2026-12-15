@@ -6,11 +6,11 @@
 #paisagem[
 #attachment(caption: [Dicionário de dados], numbering: "A")[
 
-Gerado a 11/12/2026 pelo script `docs/relatorio/anexos/gerar_anexo_a.py`, que lê os catálogos de `visuelle_origem` e `visuelle_dw` em transações só de leitura: colunas e tipos, chaves, restrições, comentários SQL e contagens de linhas. O DW é o da execução final de 2026-12-10, com a data de referência 2020-02-24. O script corre de novo sempre que o esquema muda, por isso o anexo não se desatualiza à mão. As tabelas `ctl` e `raw` guardam o histórico de todas as execuções, e as suas contagens crescem a cada carga.
+Gerado a 15/12/2026 pelo script `docs/relatorio/anexos/gerar_anexo_a.py`, que lê os catálogos de `visuelle_origem` e `visuelle_dw` em transações só de leitura: colunas e tipos, chaves, restrições, comentários SQL e contagens de linhas. O DW é o da execução final de 2026-12-10, com a data de referência 2020-02-24. O script corre de novo sempre que o esquema muda, por isso o anexo não se desatualiza à mão. As tabelas `ctl` e `raw` guardam o histórico de todas as execuções, e as suas contagens crescem a cada carga.
 
 As descrições vêm, por esta ordem: das correções curadas, quando o comentário SQL precisa de uma ressalva; dos comentários SQL das bases; da implementação (código de importação e de transformação, DDL, definição das vistas), indicada entre parênteses retos; das Tabelas #ref(<tab-6-5>, supplement: none)--#ref(<tab-6-9>, supplement: none) do #ref(<cap-6>). As descrições curadas estão em `anexos/repositorio/A_descricoes.csv`. Quando nenhuma fonte confirma o significado, a coluna fica marcada como #emph[não documentado]. Nenhum significado foi inferido só a partir do nome.
 
-O dicionário contém só a estrutura, sem valores de dados. Mostra ao nível da coluna a origem (9 tabelas) e o esquema `dw` (12 tabelas e 9 vistas); as 38 tabelas de `raw`, `stg`, `ml` e `ctl` aparecem ao nível da tabela (A.3). O dicionário completo, com todas as colunas, fica no repositório: `docs/relatorio/anexos/repositorio/A_dicionario_completo.typ`.
+O dicionário contém só a estrutura, sem valores de dados. Mostra ao nível da coluna a origem (9 tabelas) e o esquema `dw` (12 tabelas e 9 vistas); as 38 tabelas de `raw`, `stg`, `ml` e `ctl` aparecem ao nível da tabela (A.3). A #ref(<tab-a-aditividade>), no fim (A.4), diz como se agrega cada medida dos factos. O dicionário completo, com todas as colunas, fica no repositório: `docs/relatorio/anexos/repositorio/A_dicionario_completo.typ`.
 
 #strong[Nota.] Os comentários SQL de `origem.cliente` e de `dw.fact_compra.cliente_id` dizem \"anonimizados\" e reproduzem a descrição do conjunto de dados. Neste relatório, os identificadores são tratados como #strong[pseudonimizados] (#ref(<cap-2>)). Os comentários SQL ficam como estão; a ressalva fica no relatório e neste anexo.
 
@@ -238,7 +238,7 @@ Linhas: 26
     [`modelo_key`], [integer], [PK], [não], [], [#strong[chave substituta] \[DDL\]],
     [`codigo`], [character varying(30)], [único em conjunto com nivel, versao], [não], [], [código do modelo (ex.: P\_M2\_TALOES, A\_MOMENTUM) \[catalogo\_modelos.py; conteúdo de dim\_modelo\]],
     [`nivel`], [character varying(10)], [único em conjunto com codigo, versao], [não], [valores: produto, categoria, cor, tecido], [produto, categoria, cor ou tecido (C3) \[DDL\]],
-    [`versao`], [smallint], [único em conjunto com codigo, nivel], [não], [], [versão da configuração do modelo (RM6) \[DDL; #ref(<cap-4>, supplement: [Cap.])\]],
+    [`versao`], [smallint], [único em conjunto com codigo, nivel], [não], [], [versão da configuração, prevista para um SCD tipo 2; hoje vale 1 em todas as linhas, porque as correções do catálogo foram aplicadas por reexecução, com o histórico no Git e nos ADR \[DDL; catalogo\_modelos.py; #ref(<cap-5>, supplement: [Cap.])\]],
     [`nome`], [character varying(80)], [], [não], [], [nome legível (ex.: \"M2 --- lançamento + talões dos primeiros 14 dias\") \[catalogo\_modelos.py; conteúdo de dim\_modelo\]],
     [`familia`], [character varying(20)], [], [não], [valores: ingenuo, ets, regressao, gradient\_boosting], [ingénuo, ETS, regressão ou #emph[gradient boosting] \[DDL\]],
     [`alvo`], [text], [], [não], [], [o que o modelo prevê (ex.: unidades fidelizadas entre D+14 e D+83) \[catalogo\_modelos.py; conteúdo de dim\_modelo\]],
@@ -249,7 +249,7 @@ Linhas: 26
   )]
 
 ===== `dw.dim_produto`
-Produtos (SCD tipo 1: atributos estáticos). Sem preço nem agregados de vendas (regra anti-fuga) \
+Produtos, sem preço nem agregados de vendas (regra anti-fuga). SCD tipo 1: categoria, cor e tecido só mudam por correção; `data_lancamento_ref` e `origem_data_lancamento` mudam com a data de referência e cada carga sobrescreve-as, com as versões em `raw.produto_marco` (#ref(<cap-5>, supplement: [Cap.])). O comentário SQL original diz «atributos estáticos» \[comentário SQL; loader.py; #ref(<cap-5>, supplement: [Cap.])\] \
 Linhas: 5~579
 
 #align(center)[#table(
@@ -417,7 +417,7 @@ Linhas: 13~685
     [`cobertura_suficiente`], [boolean], [], [não], [], [Pelo menos 30 pares ativos; sem cobertura os indicadores ficam NULL \[comentário SQL\]],
     [`intensidade`], [double precision], [], [sim], [], [Unidades fidelizadas por par ativo (mede a procura sem o efeito do sortido) \[comentário SQL\]],
     [`crescimento_homologo`], [double precision], [], [sim], [], [Crescimento face à mesma semana do ano anterior: log((i\_t + 0,05) / (i\_t-52 + 0,05)) \[comentário SQL\]],
-    [`momentum_14d`], [double precision], [], [sim], [], [Talões dos últimos 14 dias por par ativo face aos mesmos 14 dias do ano anterior (diferença de logaritmos) \[comentário SQL\]],
+    [`momentum_14d`], [double precision], [], [sim], [], [log(talões dos últimos 14 dias ÷ média dos pares ativos nessas 2 semanas + 0,05), menos o mesmo valor um ano antes. O numerador inclui os talões de #strong[todos] os pares do atributo, também os que já saíram da janela ativa, por isso não é uma taxa «por par ativo» em sentido estrito (I72). O comentário SQL original diz «por par ativo» \[indicadores.py; #ref(<cap-7>, supplement: [Cap.])\]],
     [`aceleracao_7d`], [double precision], [], [sim], [], [Momentum a 7 dias menos o momentum a 7 dias da semana anterior \[comentário SQL\]],
     [`residuo_sazonal`], [double precision], [], [sim], [], [Igual a crescimento\_homologo: resíduo face ao sazonal ingénuo (mesma semana do ano anterior) \[comentário SQL\]],
     [`zscore_anomalia`], [double precision], [], [sim], [], [Z-score robusto do resíduo: (r\_t - mediana) / (1,4826 x MAD) das 52 semanas ANTERIORES (mínimo 26) \[comentário SQL\]],
@@ -622,7 +622,7 @@ Linhas: 12~311
 
 === A.3 Esquemas técnicos (nível da tabela)
 <sec-a-3>
-Uma tabela por esquema, com as contagens de 11/12/2026. Nas duas secções anteriores ficaram descritas 261 colunas; nenhuma ficou marcada como #emph[não documentado].
+Uma tabela por esquema, com as contagens de 15/12/2026. Nas duas secções anteriores ficaram descritas 261 colunas; nenhuma ficou marcada como #emph[não documentado].
 
 ==== Esquema `raw`: o que cada execução extraiu das fontes
 #align(center)[#table(
@@ -651,9 +651,9 @@ Uma tabela por esquema, com as contagens de 11/12/2026. Nas duas secções anter
     table.hline(),
     [`stg.compra_cliente`], [9], [0], [área de preparação transitória de `fact_compra` (UNLOGGED): esvaziada (TRUNCATE) no início de cada carga dessa fonte; pode ficar com as linhas da última carga \[04\_stg.sql; main\_etl.py\]],
     [`stg.interesse_pesquisa`], [4], [0], [área de preparação transitória de `fact_interesse_pesquisa` (UNLOGGED): esvaziada (TRUNCATE) no início de cada carga dessa fonte; pode ficar com as linhas da última carga \[04\_stg.sql; main\_etl.py\]],
-    [`stg.loja`], [1], [0], [área de preparação transitória de `dim_loja` (UNLOGGED): esvaziada (TRUNCATE) no início de cada carga dessa fonte; pode ficar com as linhas da última carga \[04\_stg.sql; main\_etl.py\]],
+    [`stg.loja`], [1], [129], [área de preparação transitória de `dim_loja` (UNLOGGED): esvaziada (TRUNCATE) no início de cada carga dessa fonte; pode ficar com as linhas da última carga \[04\_stg.sql; main\_etl.py\]],
     [`stg.opiniao_atributo`], [8], [0], [área de preparação transitória de `fact_opiniao_atributo` (UNLOGGED), por termo e semana; esvaziada no início de cada carga das reviews \[12\_reviews.sql; main\_etl.py\]],
-    [`stg.produto`], [10], [0], [área de preparação transitória de `dim_produto` (UNLOGGED): esvaziada (TRUNCATE) no início de cada carga dessa fonte; pode ficar com as linhas da última carga \[04\_stg.sql; main\_etl.py\]],
+    [`stg.produto`], [10], [5~577], [área de preparação transitória de `dim_produto` (UNLOGGED): esvaziada (TRUNCATE) no início de cada carga dessa fonte; pode ficar com as linhas da última carga \[04\_stg.sql; main\_etl.py\]],
     [`stg.produtos_amazon`], [8], [0], [área de preparação transitória dos metadados de produto extraídos do MongoDB (UNLOGGED); esvaziada em cada bloco da carga das reviews \[12\_reviews.sql; main\_etl.py\]],
     [`stg.relatorio_vendas`], [10], [0], [área de preparação transitória de `fact_relatorio_vendas` (UNLOGGED): esvaziada (TRUNCATE) no início de cada carga dessa fonte; pode ficar com as linhas da última carga \[04\_stg.sql; main\_etl.py\]],
     [`stg.reposicao`], [7], [0], [área de preparação transitória de `fact_reposicao` (UNLOGGED): esvaziada (TRUNCATE) no início de cada carga dessa fonte; pode ficar com as linhas da última carga \[04\_stg.sql; main\_etl.py\]],
@@ -685,14 +685,16 @@ Uma tabela por esquema, com as contagens de 11/12/2026. Nas duas secções anter
     table.header([Tabela], [Colunas], [Linhas], [Descrição \[comentário SQL\]],),
     table.hline(),
     [`ctl.erro`], [7], [0], [Erros técnicos (ligações, exceções); erros de DADOS vão para ctl.quarentena],
-    [`ctl.execucao`], [13], [102], [Uma linha por execução de uma etapa do ETL ou da análise],
+    [`ctl.execucao`], [13], [114], [Uma linha por execução de uma etapa do ETL ou da análise],
     [`ctl.ficheiro_externo`], [11], [1], [Versões dos ficheiros externos lidos pelo ETL (uma linha por conteúdo distinto, identificado pelo SHA-256), com a cópia datada em data/landing. Um ficheiro igual não volta a ser copiado],
     [`ctl.quarentena`], [12], [14~631], [Registos rejeitados ou sinalizados, com o registo original em JSON para revisão],
-    [`ctl.quarentena_detecao`], [4], [32~970], [Histórico das validações: uma linha por (problema, execução que o detetou). O registo original fica uma única vez em ctl.quarentena],
+    [`ctl.quarentena_detecao`], [4], [33~858], [Histórico das validações: uma linha por (problema, execução que o detetou). O registo original fica uma única vez em ctl.quarentena],
     [`ctl.regra_qualidade`], [5], [13], [Catálogo das regras de qualidade aplicadas pelo ETL (problemas conhecidos das fontes)],
     [`ctl.script_sql`], [4], [17], [Ficheiros database/dw\/\*.sql aplicados a este DW (permite acrescentar fases sem recriar o DW)],
     [`ctl.watermark`], [5], [9], [Última data de negócio carregada por fonte (carga incremental simulada; NÃO é CDC)],
   )]
+
+#include "repositorio/A_aditividade.typ"
 
 ] <anexo-a>
 ]

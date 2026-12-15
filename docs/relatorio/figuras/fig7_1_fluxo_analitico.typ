@@ -1,9 +1,10 @@
 // Figura 7.1 — fluxo analítico (Cap. 7). Desenho em Typst nativo, sem pacotes (ADR-0022).
 // Substitui o fig7_1_fluxo_analitico.mmd (31/10/2026: «6 dashboards», sem MongoDB, reviews nem micro-lotes).
 // Gera o PNG que o capítulo inclui (na raiz do repositório):
-//   typst compile --root docs/relatorio/figuras --ppi 190 docs/relatorio/figuras/fig7_1_fluxo_analitico.typ docs/relatorio/figuras/fig7_1_fluxo_analitico.png
-// O PNG é o artefacto versionado: a compilação do relatório só copia imagens de figuras/, não ficheiros .typ.
-// Não se usa SVG porque acrescentava cerca de 1 MB ao PDF, contra menos de 300 KB do PNG.
+//   typst compile --root docs/relatorio/figuras --ppi 300 docs/relatorio/figuras/fig7_1_fluxo_analitico.typ docs/relatorio/figuras/fig7_1_fluxo_analitico.png
+// O PNG é o artefacto versionado que o capítulo inclui (300 ppi desde 15/12/2026; antes, 190 ppi).
+// Não se usa SVG porque acrescentava cerca de 1 MB ao PDF (medido com o PNG de 190 ppi, de menos de 300 KB; o de 300 ppi
+// tem cerca de 520 KB).
 
 #set page(width: 15.2cm, height: auto, margin: 0.1cm)
 #set text(font: ("Calibri", "Carlito"), size: 7pt, lang: "pt", region: "PT")

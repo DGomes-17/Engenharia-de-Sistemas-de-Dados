@@ -18,6 +18,26 @@ O capítulo termina com as decisões de modelação, cada uma com o requisito qu
 
 O processo de integração que povoa estes sistemas é descrito no #ref(<cap-6>). Os indicadores e modelos analíticos, que usam as tabelas aqui apresentadas, são descritos no #ref(<cap-7>).
 
+#strong[Os sistemas de dados do projeto.] A #ref(<tab-5-sistemas>) resume os seis sistemas de dados: para cada um, o tipo e o modelo de dados, a carga de trabalho que serve, os processos da #ref(<tab-3-6>) que o usam, os requisitos (#ref(<cap-4>)) e os ADR. Os serviços e as portas estão na #ref(<tab-3-4>), e os volumes na #ref(<tab-5-1>), na #ref(<tab-5-mongodb>) e na #ref(<tab-5-3>). A base de metadados do Metabase e a pasta dos modelos não guardam dados de negócio, por isso não têm secção neste capítulo: são descritas no #ref(<cap-7>) (#ref(<sec-7-7>) e #ref(<sec-7-2>)).
+
+#figure(kind: table, caption: [Sistemas de dados do projeto: tipo, carga de trabalho, processos, requisitos e ADR])[
+
+#align(center)[#table(
+    columns: (1.05fr, 1.25fr, 1.75fr, 1fr, 0.95fr, 0.7fr),
+    align: (left,left,left,left,left,left,),
+    table.header([Sistema (serviço)], [Tipo e modelo de dados], [Carga de trabalho], [Processos], [Requisitos], [ADR],),
+    table.hline(),
+    [Ficheiros de origem e aterragem do Google Trends (pasta externa e `data/landing/gtrends/`; sem serviço)], [ficheiros imutáveis (CSV e JSON Lines comprimido), sem restrições: a estrutura e os tipos validam-se na leitura], [só leitura: o SHA-256 é comparado com o manifesto antes de cada leitura. O ETL escreve uma cópia datada do Google Trends por conteúdo, que não é relida: é o registo do que foi recebido], [angariação; integração (Google Trends)], [RC3], [0004, 0014, 0018],
+    [`visuelle_origem` (`postgres_origem`)], [relacional (PostgreSQL 16), na 3.ª forma normal, só com restrições estruturais (#ref(<sec-5-2>))], [faz de OLTP, mas sem escritas transacionais: é escrita uma vez, numa só transação, pela importação inicial; depois, só o ETL a lê, em transações só de leitura e até à data de referência], [angariação; integração (extração)], [RO1, RO3, RC3, RC4], [0001, 0005],
+    [`reviews_amazon` (`mongo_reviews`)], [documental (MongoDB 8.0): documentos JSON tal como chegam, em 3 coleções; esquema na leitura (#ref(<sec-5-mongodb>))], [escrita em lote pela importação inicial, que se pode repetir sem duplicar; depois, o ETL lê-a semana a semana, com um índice e o #emph[pipeline] de agregação, e com um utilizador só de leitura], [angariação; integração (extração)], [RO2, RO3, RO10, RC3, RC4], [0018, 0019],
+    [`visuelle_dw` (`postgres_dw`) e `visuelle_dw_demo`, com o mesmo esquema], [relacional (PostgreSQL 16), em 5 camadas (#ref(<tab-5-3>)); modelo dimensional em estrela na camada `dw` (#ref(<sec-5-5>))], [analítica: cargas em lote por data de referência (ETL e publicação dos resultados da análise) e leituras agregadas pela análise e pelo Metabase, este só em objetos da camada `dw` (RC6). A base de demonstração é criada pelos mesmos scripts e recebe os micro-lotes semanais, sem as reviews], [integração; transformação; análise; visualização], [RSD1--RSD7; RO1, RO2, RO4, RO5, RO9; RC1, RC2, RC4--RC7; RM2], [0001, 0002, 0005, 0006, 0013],
+    [`metabase_app` (base no `postgres_dw`, usada pelo serviço `metabase`)], [relacional (PostgreSQL 16), com o esquema do próprio Metabase: cartões, dashboards, utilizadores, grupos e permissões], [transacional: só o Metabase lhe acede. `provisionar.py` cria os cartões, os dashboards e as contas pela API do Metabase, não por SQL; o ETL e a análise não lhe tocam], [visualização], [RO8, RM3; RM8 (não implementado)], [0012, 0020],
+    [`modelos/` (pasta do projeto, fora do Git; sem serviço)], [ficheiros: modelo serializado (joblib) e metadados em JSON, com o SHA-256], [escrita pela etapa de deteção, um ficheiro por base e data de referência, substituído se a etapa se repetir. Nenhum processo a lê: só os testes carregam o modelo, recusam-no se o SHA-256 não coincidir e pontuam produtos sem retreinar], [análise], [RM9 (parcial), RC8], [0010],
+  )]
+
+] <tab-5-sistemas>
+#strong[Porquê estes sistemas.] Cada um serve uma carga de trabalho diferente. O critério do ADR-0018 é que cada tecnologia entra só onde os dados a exigem. Por isso ficou de fora um #emph[lake] de objetos para a aterragem (opção E): duplicaria a pasta externa com manifesto e a camada `raw`, que já fazem esse papel. No MongoDB, decidiu a variedade de sistemas pedida pelo entregável 5, e não a forma dos documentos, que o JSONB também guardaria (#ref(<sec-5-mongodb>)). Duas escolhas trocam isolamento por simplicidade. A `metabase_app` fica no servidor do DW para não acrescentar um serviço (decisão I67); em produção, iria para um servidor próprio, com cópias de segurança (RM8, não implementado). A base de demonstração também fica nesse servidor, mas é uma base separada, e `main_microlotes.py` recusa o nome da base principal (RO9). Em `modelos/` só fica guardado o modelo operacional do M2, e não há registo de versões entre retreinos (RM9, parcial).
+
 == Fontes de dados e heterogeneidade
 <sec-5-1>
 === Origem e natureza das fontes
@@ -65,7 +85,7 @@ As fontes classificam-se pelo #strong[modelo de dados], e não pelo formato do f
     table.hline(),
     [Estruturado], [esquema fixo, definido à parte dos dados; todos os registos com os mesmos campos e valores simples; cabe diretamente em linhas e colunas], [os quatro CSV internos do Visuelle 2.0; o Google Trends],
     [Semiestruturado], [o esquema viaja com os dados: registos com campos diferentes ou opcionais, listas e objetos aninhados; esquema definido na leitura], [reviews e metadados de produto da Amazon (JSON Lines)],
-    [Não estruturado], [sem campos; o significado tem de ser extraído], [texto livre das reviews e dos produtos da Amazon. O texto dos produtos é processado por pesquisa de termos (#ref(<sec-6-reviews>)); o das reviews fica guardado mas não é analisado. As imagens dos produtos não foram integradas],
+    [Não estruturado], [sem campos; o significado tem de ser extraído], [texto livre das reviews e dos produtos da Amazon. O texto dos produtos é processado por pesquisa de termos (#ref(<sec-6-reviews>)); o das reviews fica guardado mas não é analisado: das reviews só se agregam a nota e as contagens, e só a quota foi testada como sinal (#ref(<sec-7-reviews>)). As imagens dos produtos não foram integradas],
   )]
 
 ] <tab-5-classificacao>
@@ -116,6 +136,8 @@ A importação muda apenas a #strong[forma] dos dados, nunca o conteúdo:
 - calcula a segunda-feira de cada semana;
 - converte tipos.
 
+#strong[Pressupostos da importação.] Antes de escrever, a importação confirma que os quatro CSV coincidem com o manifesto SHA-256 e que têm a estrutura de que a conversão depende (`validar_pressupostos`): as colunas esperadas; cada par produto × loja uma só vez, e os mesmos pares nas vendas e nos descontos; o mesmo produto com os mesmos atributos em todas as lojas; as 12 semanas com valores inteiros e sem falhas; datas e semanas ISO válidas. Se um pressuposto falhar, a importação aborta sem escrever nada, porque estas verificações correm antes da transação única. As chaves estrangeiras são validadas dentro da transação, e uma referência em falta anula a importação inteira. Os pressupostos não são regras de qualidade: um ficheiro que não os cumpre não é o ficheiro esperado, e nenhuma das suas linhas é de confiança. Os problemas conhecidos, como as unidades negativas, cumprem os pressupostos e ficam na origem, para o processo de integração os tratar (nível (i) da #ref(<tab-6-validacoes>)).
+
 Os problemas de qualidade das fontes são #strong[preservados], para que o processo de integração os detete e trate, tal como na base «suja» da aula PL04. Alguns exemplos:
 
 - unidades negativas no relatório;
@@ -163,13 +185,14 @@ O modelo está na terceira forma normal e reflete a estrutura das fontes:
 == Base documental das reviews: MongoDB
 <sec-5-mongodb>
 === Porque é uma fonte semiestruturada
-Cada linha dos ficheiros da Amazon é um documento JSON que traz o seu próprio esquema. Os documentos de produto não têm todos os mesmos campos:
+Cada linha dos ficheiros da Amazon é um documento JSON que traz o seu próprio esquema. O perfil dos 826~108 documentos de produto do ficheiro de metadados mostra onde está a variabilidade (`docs/auditoria/2026-12-14-excelencia/e08_perfil_meta_amazon.py`, saída de 15/12/2026):
 
-- `details` é um dicionário com chaves que mudam de produto para produto (o material, por exemplo, só aparece em 0,7% dos produtos de vestuário);
-- `categories` e `features` são listas de comprimento variável;
+- o nível de topo é fixo: os 14 campos aparecem em todos os documentos, mas vários vêm quase sempre vazios (`description`, `videos` e `price` só estão preenchidos em 6% a 7%);
+- `details` é um dicionário com 544 chaves distintas: só 2 aparecem em pelo menos metade dos produtos, e 530 em menos de 1%. O material, por exemplo, aparece em 2,7% de todos os produtos do ficheiro e em 0,7% dos produtos de vestuário com reviews na janela (estudo de viabilidade de 08/11/2026);
+- `features` é uma lista de comprimento variável, vazia em 43,9% dos produtos; `categories` existe em todos, mas vem sempre vazia;
 - o título, as características e o texto da review são texto livre.
 
-Achatar estes documentos numa tabela à entrada obrigaria a escolher já as colunas e a perder o resto. Por isso, guardam-se numa base documental, que aceita cada registo tal como chega e define o esquema só na leitura.
+Achatar `details` numa tabela à entrada obrigaria a escolher já as colunas: centenas de colunas quase vazias, uma tabela entidade-atributo-valor ou a perda das chaves raras. Por isso, os documentos guardam-se tal como chegam, e o esquema define-se só na leitura. A população do perfil é o ficheiro inteiro, de todos os anos, e não os 448~080 produtos da coleção do MongoDB, que guarda só os que têm reviews na janela. O perfil foi medido depois da decisão: mostra que a escolha é adequada à forma dos dados, mas não foi o que a decidiu (secção seguinte).
 
 === Porque MongoDB
 A escolha está registada no ADR-0019 e responde a três necessidades:
@@ -184,7 +207,26 @@ As alternativas foram:
 - #strong[Ler os ficheiros JSON Lines diretamente no ETL:] os documentos nunca ficariam num sistema consultável, e cada execução teria de reler os dois ficheiros, cerca de 517 MB comprimidos.
 - #strong[Não fazer:] os semiestruturados ficariam em falta face ao enunciado.
 
-O custo de mais um serviço foi limitado por desenho (#ref(<tab-5-mongodb>)): cache de 0,5 GB, porta só local (RO6), versão fixa e carga idempotente. A esta escala, o PostgreSQL também chegaria; a escolha é sobre o tipo de sistema adequado à forma dos dados, e a escalabilidade horizontal do MongoDB fica descrita, não demonstrada (um só nó, sem réplicas).
+O custo de mais um serviço foi limitado por desenho (#ref(<tab-5-mongodb>)): cache de 0,5 GB, porta só local (RO6), versão fixa e carga idempotente. A esta escala, o PostgreSQL também chegaria, e a escalabilidade horizontal do MongoDB fica descrita, não demonstrada (um só nó, sem réplicas). A #ref(<tab-5-criterios-mongodb>) reorganiza por critério os prós e contras das três opções técnicas do ADR-0019, registados a 09/11/2026.
+
+#figure(kind: table, caption: [Onde guardar as reviews: as três opções técnicas, critério a critério])[
+
+#align(center)[#table(
+    columns: (1fr, 1.3fr, 1.3fr, 1.3fr),
+    align: (left,left,left,left,),
+    table.header([Critério], [MongoDB (escolhida)], [JSONB no PostgreSQL do DW], [Leitura direta dos ficheiros no ETL],),
+    table.hline(),
+    [Forma dos documentos], [guarda-os tal como chegam; esquema na leitura], [também os guarda tal como chegam: empata], [não os guarda: o ETL projeta os campos e descarta o resto],
+    [Acesso pelo ETL (semana, junção ao produto)], [índices e #emph[pipeline] de agregação], [índices e SQL, na mesma base do DW], [relê os dois ficheiros (517 MB comprimidos) em cada execução],
+    [Consulta #emph[ad hoc] aos documentos], [sim (segunda linguagem de consulta)], [sim, em SQL], [não],
+    [Transações com o DW], [não partilha: a consistência vem da idempotência das duas cargas], [carga e transformação na mesma transação], [não há estado intermédio],
+    [Custo de operação], [mais um serviço: memória, arranque, credenciais, versão; a CI precisa do contentor], [nenhum serviço novo], [nenhum serviço novo],
+    [Escala no cenário (1~276~674 reviews)], [chega; a escala horizontal fica descrita, não demonstrada], [chega], [chega, com uma passagem completa por execução],
+    [Entregável 5 (tipos de sistemas de dados)], [acrescenta um sistema documental], [um só tipo de base de dados], [nenhum sistema para os documentos],
+  )]
+
+] <tab-5-criterios-mongodb>
+A leitura da tabela é a do ADR-0019: na forma dos dados, o JSONB empata, e nos custos ganha. O MongoDB só ganha no entregável 5. Em produção, o que justificaria a escolha por si só seriam várias fontes de opinião, com esquemas diferentes e em crescimento contínuo, o que este projeto não tem.
 
 #figure(kind: table, caption: [Desenho da base documental `reviews_amazon`])[
 
@@ -224,7 +266,7 @@ O Google Trends não passa pela origem: é lido diretamente pelo processo de int
 <sec-5-4>
 O DW está organizado em cinco esquemas, cada um com uma responsabilidade (#ref(<fig-5-2>), #ref(<tab-5-3>)).
 
-#figure(image("../figuras/fig5_2_camadas.svg", width: 100%), caption: legenda(sep: [. ])[Sistemas de dados e camadas do #emph[data warehouse]][A verde, a fonte semiestruturada e a base documental acrescentadas na Fase 9. As setas entre `ml` e `dw` representam a leitura dos factos pela análise e a publicação dos indicadores e das previsões. O `ctl` regista as execuções de todas as camadas. Tamanhos medidos a 2026-12-11.]) <fig-5-2>
+#figure(image("../figuras/fig5_2_camadas.svg", width: 100%), caption: legenda(sep: [. ])[Sistemas de dados e camadas do #emph[data warehouse]][A verde, a fonte semiestruturada e a base documental acrescentadas na Fase 9. As setas entre `ml` e `dw` representam a leitura dos factos pela análise e a publicação dos indicadores e das previsões. O `ctl` regista as execuções de todas as camadas. A `metabase_app`, outra base do mesmo servidor, guarda os metadados do Metabase. Tamanhos medidos a 2026-12-11.]) <fig-5-2>
 
 #figure(kind: table, caption: [Camadas de `visuelle_dw` (2026-12-11)])[
 
@@ -249,6 +291,15 @@ A cópia do Google Trends é ainda guardada na zona de aterragem em ficheiro, `d
 
 - #strong[`dw`] guarda o que é publicado e consultado: os factos, os indicadores e as previsões.
 - #strong[`ml`] guarda o que é intermédio e se pode reconstruir a partir de `dw`: o painel par × semana, as variáveis dos modelos e as tabelas de avaliação e de robustez.
+
+#strong[Correspondência com a arquitetura medalhão.] As camadas não usam os nomes #emph[bronze], #emph[silver] e #emph[gold], mas correspondem-lhes pela função que a documentação da Databricks dá a cada uma (Databricks, s.d.):
+
+- #strong[#emph[bronze]] (dados tal como chegaram, sem validação): os ficheiros originais, a `raw` e o MongoDB;
+- #strong[#emph[silver]] (dados limpos e validados): a `stg`, com uma diferença: é transitória e guarda só o último incremento;
+- #strong[#emph[gold]] (dados modelados para a análise e os dashboards): o `dw`, em modelo dimensional;
+- #strong[fora do esquema]: a `ml`, com estruturas intermédias da análise, regeneráveis a partir do `dw`, e a `ctl`, com os metadados do processo.
+
+A diferença está na tecnologia. Um #emph[lakehouse] guarda as camadas em ficheiros abertos (Parquet) num armazenamento de objetos barato, com uma camada de metadados transacional por cima, para servir o BI e os motores de ML sobre os mesmos ficheiros. Responde aos problemas da arquitetura em dois níveis, #emph[data lake] mais DW, e adequa-se sobretudo à nuvem, com armazenamento e computação separados (Armbrust et al., 2021). O sistema não tem nenhum dos dois: não há #emph[data lake], e tudo corre num só computador, sem nuvem. Os dados cabem num só PostgreSQL, e as restrições do SGBD (chaves, `CHECK`, integridade referencial) fazem parte da validação do modelo. O ADR-0002 rejeitou por isso um medalhão em ficheiros Parquet com DuckDB (opção B): duas tecnologias e menos restrições. A comparação com o #emph[lakehouse] de Armbrust et al. (2021) foi reconstruída para este relatório. Os autores trabalham na Databricks, e a página citada é documentação do fornecedor: servem para definir os termos, não como avaliação independente.
 
 #strong[Acesso do Metabase (RC6).] O Metabase acede apenas a `dw` e só a 15 objetos (I68): quatro dimensões, três factos e as oito vistas dos dashboards. Ficam de fora os factos ao nível do talão, do relatório, da reposição e das reviews, a dimensão loja e a vista das reviews. As camadas `raw`, `stg`, `ml` e `ctl` não são visíveis para os utilizadores dos dashboards.
 
@@ -316,7 +367,7 @@ O esquema `dw` segue a metodologia de modelação dimensional de Kimball nos seu
     table.header([Dimensão], [Linhas], [Chave], [Conteúdo], [Observações],),
     table.hline(),
     [`dim_data`], [2~922], [`data_key` (AAAAMMDD)], [dia de 2015-01-01 a 2022-12-31; semana e ano ISO; segunda-feira da semana; mês, trimestre; 96 feriados nacionais (12 por ano); saldos; período extraordinário], [Uma só dimensão de tempo. Os factos semanais referenciam a segunda-feira (I19). O intervalo cobre o Google Trends, desde 2015, e as reposições até 2022],
-    [`dim_produto`], [5~577 + 2], [`produto_key`], [estação (tipo e ano); categoria, cor e tecido; `atributos_conhecidos`\; data de lançamento de referência e a sua origem], [SCD tipo 1 (atributos estáticos). #strong[Sem preço nem agregados de vendas] (I21)],
+    [`dim_produto`], [5~577 + 2], [`produto_key`], [estação (tipo e ano); categoria, cor e tecido; `atributos_conhecidos`\; data de lançamento de referência e a sua origem], [SCD tipo 1; a data de lançamento muda com a data de referência (#ref(<tab-5-scd>)). #strong[Sem preço nem agregados de vendas] (I21)],
     [`dim_atributo`], [96 + 2], [`atributo_key`], [27 categorias, 10 cores, 59 tecidos; termo de pesquisa (correspondência 1:1 com o Google Trends); termo ambíguo (8); série disponível (93); qualidade da série], [Também é a tabela de correspondência atributo → termo (padrão da PL04), usada no Google Trends e na pesquisa de termos no texto dos produtos da Amazon],
     [`dim_loja`], [129], [`loja_key`], [identificador], [As fontes não trazem atributos de loja (região, tipo)],
     [`dim_modelo`], [26], [`modelo_key`], [código, nível (produto, categoria, cor, tecido), família (ingénuo, ETS, regressão, #emph[gradient boosting]), alvo, variáveis, uso de Google Trends e de talões], [Catálogo único, definido em código (I24): 5 modelos ao nível do produto e 7 por cada tipo de atributo],
@@ -328,6 +379,26 @@ O esquema `dw` segue a metodologia de modelação dimensional de Kimball nos seu
 
 - é a primeira reposição observada + 7 dias, para 5~346 produtos; para os 231 sem reposições, que incluem os 222 sem atributos, é a primeira compra;
 - calcula-se apenas com dados anteriores à data de referência (I22, I52, RC2).
+
+#strong[Política de alteração por dimensão.] Quando um atributo muda, a dimensão pode sobrescrever o valor (SCD tipo 1) ou guardar uma linha por versão, com datas de validade (tipo 2) (Kimball & Ross, 2013). A escolha faz-se por atributo, conforme o que a mudança significa na ZAZA (#ref(<tab-5-scd>)). As linhas da `dim_loja` e do termo de pesquisa são desenho para produção e não estão implementadas.
+
+#figure(kind: table, caption: [Política de alteração por dimensão (SCD)])[
+
+#align(center)[#table(
+    columns: (1.2fr, 1.3fr, 1.9fr, 1.1fr),
+    align: (left,left,left,left,),
+    table.header([Dimensão ou atributo], [Muda na ZAZA?], [Tipo e porquê], [Onde fica o histórico],),
+    table.hline(),
+    [`dim_produto`: estação, categoria, cor e tecido], [só por correção do catálogo], [tipo 1: a mudança corrige um erro, e as tendências devem usar a classificação corrigida em todo o histórico], [versões da origem em `raw.produto` (I31)],
+    [`dim_produto`: `data_lancamento_ref` e `origem_data_lancamento`], [sim, com a data de referência: NULL até ao primeiro evento; passa de `primeira_compra` a `reposicao` quando termina a semana da primeira reposição], [tipo 1, sobrescrita em cada carga (`src/etl/loaders/loader.py:59-65`): a dimensão mostra o valor da última data de referência], [`raw.produto_marco`, uma linha por mudança (I31)],
+    [`dim_loja`: região e formato], [sim, numa remodelação ou mudança de formato; as fontes não trazem estes atributos], [tipo 2 (desenho, não implementado): as vendas passadas ficam com o formato da época], [---],
+    [`dim_atributo`: termo de pesquisa], [raramente: outro termo para o mesmo atributo], [tipo 2 (desenho, não implementado): outro termo é outra série do Google Trends, logo um membro novo; obriga a mudar `UNIQUE (tipo, valor)` e o índice único do termo], [---],
+    [`dim_modelo`], [sim, quando uma configuração é corrigida], [a coluna `versao` e `UNIQUE (codigo, nivel, versao)` preveem versões, mas hoje todas as linhas têm `versao = 1`: as correções (por exemplo, o alvo, ML-07, e o limiar dos alertas, H-02) foram aplicadas por uma nova execução, que reescreve o catálogo e as previsões que mudam], [Git e ADR (por exemplo, a emenda ao ADR-0010)],
+  )]
+
+] <tab-5-scd>
+
+#strong[Porque a data de lançamento não é tipo 2.] O tipo 2 guardaria a data conhecida em cada carga, mas nenhum consumidor a pede. Os modelos precisam da data conhecida em cada origem de previsão e não leem esta coluna: recalculam-na a partir dos factos, com a mesma regra e só com informação anterior à data de referência (`src/analise/extracao.py:23-32` e `src/analise/variaveis.py:40-47`). O cartão da deteção precoce mostra o valor da última carga (`database/queries/02_deteccao_precoce.sql:105`). O tipo 2 traria o custo sem o uso: cada versão teria uma chave substituta própria, e os factos e o painel em `ml` teriam de escolher a versão certa em cada junção. O custo aceite do tipo 1 é que a data conhecida numa carga passada só se reconstrói a partir da `raw.produto_marco`. Esta comparação é reconstruída: na implementação, o tipo 1 foi escolhido para os atributos do catálogo, e a data de lançamento não foi tratada à parte. Como as versões do produto já estão na `raw`, um tipo 2 poderia ser construído a partir dela sem voltar à origem, mas isso não foi implementado nem testado.
 
 #strong[A dimensão atributo desempenha três papéis.] `dim_produto` referencia `dim_atributo` três vezes: categoria, cor e tecido. Isto é um #emph[outrigger], um pequeno floco de neve deliberado. A mesma dimensão é também usada diretamente pelos factos agregados por atributo (interesse de pesquisa, opinião online, tendência e previsão). Assim, «categoria · #emph[long dress]» tem o mesmo significado em todos os factos, e as reviews e o Google Trends ligam-se ao catálogo pelos mesmos termos.
 
@@ -344,6 +415,14 @@ O mesmo vale para o `user_id` da Amazon, que faz parte da chave das reviews no M
 
 == Os factos
 <sec-5-7>
+A coluna «Tipo» da #ref(<tab-5-6>) segue o critério de Kimball e Ross (2013), que distingue os factos pelo que representa cada linha:
+
+- #strong[transacional]: uma linha por acontecimento, e nenhuma quando nada acontece (a falta de linha é um zero);
+- #strong[instantâneo periódico]: uma linha por entidade e período, mesmo quando a atividade é nula;
+- #strong[instantâneo acumulado]: uma linha por instância de um processo com marcos, com uma data por marco, atualizada à medida que os marcos ocorrem.
+
+Duas classificações não são imediatas. `fact_opiniao_atributo` é transacional agregado à semana: só tem linha quando o atributo teve reviews nessa semana, e a falta de linha significa quota 0, como a trata a experiência das reviews (`src/analise/experiencia_reviews.py:47-53`). `fact_previsao` comporta-se como instantâneo acumulado: cada previsão tem quatro papéis de data, e `valor_real` fica NULL até o período-alvo terminar; uma execução posterior preenche-o e reescreve só as linhas que mudaram (I36).
+
 #figure(kind: table, caption: [Factos: tipo, grão e medidas])[
 
 #align(center)[#table(
@@ -355,13 +434,15 @@ O mesmo vale para o `user_id` da Amazon, que faz parte da chave das reviews no M
     [`fact_relatorio_vendas`], [instantâneo periódico], [par produto × loja × semana do ciclo (0--11)], [`unidades_reportadas`, `unidades_reportadas_validas` (negativos a 0)], [`unidades_negativas`, `desconto`, `desconto_em_falta`, `preco_normalizado`], [1~280~416],
     [`fact_reposicao`], [transacional agregado à semana], [produto × loja × semana ISO], [`unidades_repostas`], [`n_linhas_origem`, `chave_duplicada`, `fora_periodo`], [939~678],
     [`fact_interesse_pesquisa`], [instantâneo periódico], [atributo × semana], [`indice_interesse` (0--100, relativo, na escala da fonte)], [`valor_em_falta` (−1 da fonte)], [21~120],
-    [`fact_opiniao_atributo`], [instantâneo periódico], [atributo × semana, só as combinações com reviews], [`n_reviews`, `n_produtos`, `soma_notas`, `n_positivas`, `n_verificadas`, `n_reviews_vestuario_semana` (aditivas; `n_produtos` não entre semanas)], [taxas na vista `vw_opiniao_atributo`], [6~433],
+    [`fact_opiniao_atributo`], [transacional agregado à semana], [atributo × semana, só as combinações com reviews], [`n_reviews`, `n_produtos`, `soma_notas`, `n_positivas`, `n_verificadas`, `n_reviews_vestuario_semana` (aditivas entre semanas, exceto `n_produtos`)], [taxas na vista `vw_opiniao_atributo`], [6~433],
     [`fact_tendencia_atributo`], [derivado (instantâneo periódico)], [atributo × semana], [pares ativos, unidades nos pares ativos, intensidade, crescimento homólogo, #emph[momentum], aceleração, #emph[z]-score], [`cobertura_suficiente`, `alerta`\; `interesse_homologo_gt` (descritivo)], [13~685],
-    [`fact_previsao`], [derivado], [modelo × (produto #strong[ou] atributo) × data de origem × início do alvo], [`valor_previsto`, `valor_real`, `percentil_previsto`], [`classe_alerta`, `horizonte_semanas`, `medida`\; datas de corte do treino e de fim do alvo], [9~435 (produto) + 47~446 (atributo)],
+    [`fact_previsao`], [derivado; comporta-se como instantâneo acumulado], [modelo × (produto #strong[ou] atributo) × data de origem × início do alvo], [`valor_previsto`, `valor_real`, `percentil_previsto`], [`classe_alerta`, `horizonte_semanas`, `medida`\; datas de corte do treino e de fim do alvo], [9~435 (produto) + 47~446 (atributo)],
   )]
 
 ] <tab-5-6>
 Todos os factos guardam o `execucao_id` da carga que escreveu cada linha. Isto dá linhagem até ao registo de `ctl.execucao` (RC5), e uma linha só é reescrita quando algum valor muda (I36).
+
+A #ref(<tab-a-aditividade>), no #ref(<anexo-a>), diz para cada medida se é aditiva, semiaditiva ou não aditiva e como se agrega sem erro: por exemplo, a intensidade recalcula-se a partir das unidades e dos pares ativos, e não pela média das intensidades.
 
 === Talões e relatório de vendas: duas fontes que nunca se somam
 As duas fontes de vendas ficam em #strong[factos separados, com medidas de nomes distintos]:
@@ -384,7 +465,7 @@ O preço normalizado e o desconto ficam em `fact_relatorio_vendas`, porque só e
 === Opinião online: medidas aditivas e taxas na vista
 `fact_opiniao_atributo` guarda só medidas #strong[aditivas]: contagens de reviews, de produtos, de notas positivas (4 ou 5 estrelas) e de compras verificadas, a soma das notas e o total de reviews de vestuário da semana, que é o denominador da quota. A nota média, as percentagens e a quota (reviews do atributo ÷ reviews de vestuário da semana) são calculadas na vista `dw.vw_opiniao_atributo`.
 
-O porquê: uma agregação por mês ou por período tem de somar as medidas e só depois dividir. Se as taxas estivessem no facto, como previa o desenho inicial do ADR-0019, a agregação faria médias de médias. A quota normaliza o crescimento da própria plataforma, que não tem nada a ver com a procura da ZAZA. `n_produtos` é a única medida não aditiva entre semanas, porque o mesmo produto pode ter reviews em várias.
+O porquê: uma agregação por mês ou por período tem de somar as medidas e só depois dividir. Se as taxas estivessem no facto, como previa o desenho inicial do ADR-0019, a agregação faria médias de médias. Como o facto só tem linhas nas semanas com reviews do atributo, o denominador de um período soma-se sobre todas as semanas do período, e não só sobre as linhas do atributo. A quota normaliza o crescimento da própria plataforma, que não tem nada a ver com a procura da ZAZA. `n_produtos` é a única medida não aditiva entre semanas, porque o mesmo produto pode ter reviews em várias.
 
 À data de referência, o facto tem 6~433 linhas: 67 dos 88 termos não ambíguos, ao longo das 173 semanas da janela, com 605~837 correspondências review × termo. As reviews não entram nos dashboards: o seu valor preditivo foi testado e não se confirmou (#ref(<cap-7>)), e um cartão no dashboard de decisão sugeriria um uso que não têm.
 
@@ -408,7 +489,7 @@ Uma restrição `CHECK` obriga a que exatamente uma das duas chaves seja «não 
 
 `dim_data` desempenha quatro papéis neste facto: data de origem, corte do treino, início do alvo e fim do alvo. Assim, a disponibilidade da informação em cada previsão fica explícita no próprio facto.
 
-A alternativa, dois factos de previsão, foi rejeitada (ADR-0006). Daria um grão de previsão inequívoco, mas duplicaria a lógica de avaliação e os dashboards, e ambos registariam o mesmo processo (comparar previsto com observado). As métricas são calculadas pela mesma vista, `vw_avaliacao_modelo`.
+Guardar os dois níveis no mesmo facto é um #strong[desvio deliberado] à regra de um só grão por facto (Kimball & Ross, 2013): `fact_previsao` tem dois grãos, e `valor_previsto` está em duas unidades, indicadas pela `medida`. A alternativa, dois factos de previsão, daria um grão inequívoco, mas duplicaria a lógica de avaliação e os dashboards, e os dois registariam o mesmo processo: comparar o previsto com o observado, com os mesmos papéis de data e o mesmo catálogo de modelos (ADR-0006). O risco aceite é somar ou comparar os dois níveis por engano. Controlam-no a restrição `CHECK` (`database/dw/08_factos_analiticos.sql:75`) e três testes: `test_niveis_de_previsao_nunca_misturados` exige que todas as consultas dos dashboards a este facto filtrem um só nível, e `test_fact_previsao_nivel_produto` e `test_fact_previsao_nivel_atributo` confirmam que cada nível só tem a sua medida. As métricas são calculadas, por nível, pela mesma vista, `vw_avaliacao_modelo`.
 
 === Vistas
 O esquema `dw` contém nove vistas, sem tabelas de agregados redundantes:
@@ -425,7 +506,7 @@ As vistas de qualidade leem o esquema `ctl` com os privilégios do dono e devolv
 
 == Principais decisões de modelação
 <sec-5-8>
-A #ref(<tab-5-7>) resume as decisões de modelação, com o requisito que justifica cada uma (#ref(<cap-4>)) e as alternativas rejeitadas, tiradas dos ADR. Os identificadores D, C e I remetem para o registo histórico das decisões da implementação.
+A #ref(<tab-5-7>) resume as decisões de modelação, com o requisito que justifica cada uma (#ref(<cap-4>)) e as alternativas rejeitadas, tiradas dos ADR. Os identificadores D, C e I remetem para o registo histórico das decisões da implementação. Uma decisão marcada «reconstruída» não foi comparada na altura: a alternativa foi analisada depois, para este relatório. A #ref(<tab-5-desvios>) junta os dois desvios deliberados ao modelo de Kimball e os controlos que os acompanham.
 
 #figure(kind: table, caption: [Decisões de modelação: porquê, alternativas rejeitadas e registo])[
 
@@ -435,13 +516,15 @@ A #ref(<tab-5-7>) resume as decisões de modelação, com o requisito que justif
     table.header([Decisão], [Porquê (requisito)], [Alternativas rejeitadas], [Registo],),
     table.hline(),
     [Sistema operacional simulado numa base relacional própria, separada do DW e sem ligação direta], [reproduz o cenário OLTP → DW; a análise não afeta a origem; integração explícita (RO3)], [um só PostgreSQL com transformações em SQL (ELT): mistura os dois sistemas; CSV diretamente no DW: sem extração incremental], [ADR-0001; D1, I15],
-    [Reviews em MongoDB, entre os ficheiros e o DW], [documentos com esquema variável num sistema documental; variedade de sistemas (entregável 5)], [JSONB no PostgreSQL: mais simples, mas um só tipo de base; JSON Lines lidos pelo ETL: documentos não consultáveis], [ADR-0019],
+    [Reviews em MongoDB, entre os ficheiros e o DW], [variedade de sistemas pedida pelo entregável 5, que decidiu; a forma dos documentos (esquema variável) torna a escolha adequada (#ref(<tab-5-criterios-mongodb>))], [JSONB no PostgreSQL: mais simples e chegaria, mas um só tipo de base; JSON Lines lidos pelo ETL: documentos não consultáveis], [ADR-0019],
     [Origem com os problemas de qualidade preservados], [o tratamento pertence à integração e fica rastreado em quarentena (RC1)], [limpar à entrada, em silêncio: perde-se a evidência], [ADR-0013; I13],
     [Cinco camadas num só PostgreSQL, persistentes ou transitórias conforme a função], [rastreabilidade (RC4, RC5) e reprocessamento possível, não implementado; separação entre dados publicados e intermédios], [medalhão em ficheiros Parquet com DuckDB: duas tecnologias e menos restrições; Data Vault: complexidade desproporcionada], [ADR-0002; I16, I31],
+    [Modelo dimensional carregado diretamente a partir da `stg`, sem armazém normalizado intermédio], [as dimensões conformadas já integram os factos (#ref(<tab-5-4>)); uma só área de análise, a procura], [Inmon: armazém empresarial em 3FN com #emph[data marts] dependentes (Kimball & Ross, 2013, pp. 28--29); mais uma camada a manter e a reconciliar, quase igual à origem, que já está em 3FN], [ADR-0002 (nota de 2026-12-14); reconstruída],
     [Compras ao nível da linha de talão], [preserva o detalhe e a reconciliação linha a linha (RC4)], [agregar a semana × produto × loja: perde a linha e a linhagem], [ADR-0006; D8],
-    [Uma única dimensão de tempo diária; factos semanais na segunda-feira], [as semanas ISO ficam na própria `dim_data`], [uma `dim_semana` separada (desenho inicial): redundante], [I19],
+    [Uma única dimensão de tempo diária; factos semanais na segunda-feira], [as semanas ISO ficam na própria `dim_data`], [uma `dim_semana` separada (desenho inicial): grão exato, mas uma segunda dimensão de tempo a conformar (#ref(<tab-5-desvios>))], [I19],
     [Membros −1/−2 em vez de chaves nulas, só onde necessários], [integridade referencial completa; valores inválidos noutras dimensões vão para quarentena], [chaves nulas nos factos], [ADR-0006; I20],
     [Dimensões sem preço, agregados, `release_date` ou pertença ao relatório], [dependem do subconjunto selecionado ou de dados futuros (RC2)], [---], [ADR-0009; I21, I22],
+    [SCD tipo 1 em todas as dimensões, com as versões do produto na `raw` (#ref(<tab-5-scd>))], [a dimensão mostra o estado da última carga; os modelos recalculam a data de lançamento a partir dos factos (RC2)], [tipo 2 na `dim_produto`: versões que nenhum consumidor pede e uma versão a escolher em cada junção], [ADR-0002; I31; reconstruída],
     [Talões e relatório em factos separados, com medidas de nomes distintos], [fontes sobrepostas e com cobertura diferente: nunca se somam (RC7)], [usar o relatório nos modelos: fuga pela seleção; combinar as duas: dupla contagem], [ADR-0007; I35],
     [Previsões por produto e por atributo num único facto, com o nível explícito], [mesmo processo analítico; métricas sempre separadas por nível (RC7)], [dois factos de previsão: avaliação e dashboards duplicados], [ADR-0006; C3, I59],
     [Reviews num facto atributo × semana, com medidas aditivas e taxas na vista], [ligação só por atributo; agregações corretas por período], [taxas no facto (desenho inicial): médias de médias ao agregar], [ADR-0019],
@@ -452,6 +535,18 @@ A #ref(<tab-5-7>) resume as decisões de modelação, com o requisito que justif
   )]
 
 ] <tab-5-7>
+#figure(kind: table, caption: legenda[Desvios deliberados ao modelo de Kimball: risco aceite e controlo][(o porquê e a alternativa rejeitada de cada desvio estão na #ref(<tab-5-7>)).])[
+
+#align(center)[#table(
+    columns: (1.2fr, 1.4fr, 2fr),
+    align: (left,left,left,),
+    table.header([Desvio], [Risco aceite], [Controlo],),
+    table.hline(),
+    [`fact_previsao` com dois grãos (produto ou atributo) e `valor_previsto` em duas unidades], [somar ou comparar os dois níveis por engano], [`CHECK` em `database/dw/08_factos_analiticos.sql:75`\; `test_niveis_de_previsao_nunca_misturados`\; `test_fact_previsao_nivel_produto` e `test_fact_previsao_nivel_atributo`\; métricas sempre por nível],
+    [`dim_data` diária referenciada por factos semanais, na segunda-feira (I19)], [agregar um facto semanal por um atributo do dia ou do calendário civil (dia da semana, feriado, mês, trimestre), que descreve a segunda-feira e não a semana], [regra: os factos semanais agregam-se só por `ano_iso`, `semana_iso` ou `inicio_semana`. Não há teste automático; uma verificação só de leitura confirma que nenhuma consulta publicada usa esses atributos (`database/queries/` e vistas do `dw`; `docs/auditoria/2026-12-14-excelencia/e06_modelacao_dimensional.py`)],
+  )]
+
+] <tab-5-desvios>
 #strong[Diferenças face ao desenho inicial.] A proposta inicial previa 10 factos e uma dimensão de semana. No plano de implementação, as estruturas intermédias passaram para `ml`, os alertas foram integrados em `fact_previsao` e a avaliação tornou-se uma vista. A Fase 9 acrescentou a base documental e o facto da opinião online. Só o modelo implementado é descrito neste relatório.
 
 == Verificação do modelo
@@ -477,6 +572,6 @@ A correção dos sistemas de dados foi verificada de quatro formas:
 - MongoDB `reviews_amazon`: 1~276~674 reviews e 448~080 produtos, 890 MB em disco.
 - `visuelle_dw`: 50 tabelas e 9 vistas, 2,6 GB, dos quais 1,4 GB na `raw`. O maior facto é `fact_compra`, com 3,15 M linhas.
 
-#strong[Escalabilidade.] O volume cabe num único computador, e a escala superior fica descrita, não demonstrada (#ref(<cap-1>)), e as limitações são discutidas no #ref(<cap-9>). Nos sistemas de dados, o primeiro passo a 10 vezes o volume seria particionar por mês `fact_compra` e a `raw` e aplicar o prazo de conservação da P-03 à `raw`. A 100 vezes, o MongoDB passaria a vários nós e o processamento a um motor distribuído. O modelo dimensional e as regras de qualidade não mudariam.
+#strong[Escalabilidade.] O volume cabe num único computador. O caminho de escala, com a carga medida hoje e o primeiro limite de cada componente, está na #ref(<tab-1-4>), e as limitações no #ref(<cap-9>). Nos sistemas de dados, a 10 vezes o volume o DW passaria para um servidor (cerca de 26 GB, numa estimativa linear). A partição mensal de `fact_compra` e da `raw` justifica-se pela conservação da P-03, que passaria a apagar partições inteiras em vez de linhas, e pela manutenção; não acelera a análise, que relê todo o histórico. A 100 vezes, a agregação no motor e o armazenamento colunar vêm antes de distribuir: a partição horizontal do MongoDB (#emph[sharding]) e um motor distribuído só se justificam quando o conjunto de trabalho deixar de caber num nó. O modelo dimensional e as regras de qualidade não mudariam.
 
 O dicionário de dados completo fica no #ref(<anexo-a>).

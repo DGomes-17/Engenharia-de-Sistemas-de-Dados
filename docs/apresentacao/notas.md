@@ -44,7 +44,7 @@ Os ADR-0001 a ADR-0018 começaram como rascunhos retroativos da auditoria inicia
 | 7 | Google Trends | ADR-0004 | `src/main_etl.py` (etapa `google_trends`) | dashboard 5 |
 | 8 | Reviews e MongoDB | ADR-0019 | implementado a 09/11 (`docs/fase9_reviews.md`) | `verificar_fase9` 14/14; `tests/test_fase9_reviews.py`: 25 testes (15 unitários e 10 de integração) |
 | 9 | Requisitos e perfis | — (cap. 4) | `docs/relatorio/capitulos/cap4.typ` | Tabelas 4.1, 4.2 e 4.16 |
-| 10 | Indicadores e normalização | ADR-0007, ADR-0008 | `src/analise/indicadores.py` | dashboard 1 |
+| 10 | Indicadores e normalização | ADR-0007, ADR-0008, ADR-0023 | `src/analise/indicadores.py` | dashboard 1 |
 | 11 | Regras anti-fuga | ADR-0009 | `src/analise/`; testes | testes de perturbação |
 | 12 | Deteção precoce | ADR-0010 | `src/analise/deteccao_precoce.py` | dashboard 2 |
 | 13 | Previsão e avaliação | ADR-0011 | `src/analise/previsao.py`, `avaliacao.py` | dashboards 3 e 4 |
@@ -155,6 +155,12 @@ Os ADR-0001 a ADR-0018 começaram como rascunhos retroativos da auditoria inicia
 - **Resultado:** a comparação emparelhada, com intervalos de confiança, mostra ganho nulo. Por isso fica como informação descritiva (RSD5, prioridade Should), com aviso de utilidade preditiva não demonstrada.
 - **Alternativas rejeitadas:** recolher pela API do Google (termos de utilização e instabilidade); não usar.
 - **Limitações:** índices relativos, não volumes; valores calculados sobre uma amostra das pesquisas (Google, s.d.).
+- **Literatura sobre os mesmos dados (E13; cap. 7, secção do Google Trends):** dizer primeiro o veredicto da P-04 (sem ganho consistente), sem o suavizar. Depois:
+  - o artigo do Visuelle 2.0 diz que a eficácia do Google Trends «has been demonstrated before» (Skenderi et al., 2022, p. 2242), mas cita Silva et al. (2019), que preveem a série do Google Trends da Burberry e não vendas, e o GTM-Transformer (Skenderi et al., 2024);
+  - no GTM, o índice dos três atributos (52 semanas até ao lançamento, normalizado nessa janela, média de 10 descargas) baixa a WAPE a 6 semanas de 56,7% para 55,2%, sem vendas observadas, numa só partição e sem IC;
+  - é o nosso M1 contra o M0: também há ganho na WAPE em 2019 (−0,018 [−0,036; −0,002]), mas não no Spearman nem no top-10%, e a P-04 exige duas de três; com 14 dias de talões (M3 contra M2), nada. Nunca pôr as WAPE lado a lado (D-13: outra fonte, outro grão, outro horizonte, outra partição);
+  - leitura possível, não testada: o Google Trends ajuda a «prever o presente» de indicadores agregados (Choi e Varian, 2012); com 14 dias de talões, o presente do produto já se vê;
+  - a escala do ADR-0021 partilha com o GTM a propriedade essencial (só semanas anteriores à previsão), não a construção: não dizer que o reproduz.
 - **Como demonstrar:** dashboard 5.
 - **Para dominar:**
   - ler: `src/main_etl.py` (`etapa_google_trends`); `src/etl/extratores/extract_gtrends.py`; `src/etl/transforms/transform_gtrends.py` (Q09); `database/dw/07_google_trends.sql`; `src/analise/variaveis.py` (`_gt_por_semana` e `fator_escala_gt`: só semanas terminadas, também na escala; ADR-0021);
@@ -183,7 +189,7 @@ Os ADR-0001 a ADR-0018 começaram como rascunhos retroativos da auditoria inicia
 
 ## 9. Requisitos, perfis e plano de levantamento
 
-- **O que é:** 7 perfis de utilização (Tabela 4.5); 35 requisitos (7 RSD, 10 RO, 9 RC, 9 RM; os RO9, micro-lotes, e RO10, reviews, formalizados a 11/12/2026) com prioridade MoSCoW e estado; plano de levantamento em seis etapas para o sistema (Tabela 4.1) e por processo (Tabela 4.2); método efetivamente seguido, sem acesso à empresa (4.2); ligação de cada RSD ao dashboard e aos testes (Tabela 4.16).
+- **O que é:** 7 perfis de utilização (Tabela 4.5); 35 requisitos (7 RSD, 10 RO, 9 RC, 9 RM; os RO9, micro-lotes, e RO10, reviews, formalizados a 11/12/2026) com prioridade MoSCoW e estado; plano de levantamento em seis etapas para o sistema (Tabela 4.1) e por processo (Tabela 4.2); método efetivamente seguido, sem acesso à empresa (4.2); ligação de cada RSD ao dashboard, ao critério de aceitação (escrito a posteriori, a 15/12/2026) e ao teste que o verifica (Tabela 4.16); critério de frescura do RO1 e do RO9 (Tabela 4.7); aprovações propostas na matriz perfil × processo (Tabela 4.11).
 - **Porque foi feito assim:** ponto 4 do enunciado; o plano responde ao achado C2a-01.
 - **Limitações:** perfis propostos, sem utilizadores reais; RO, RC e RM formalizados depois da implementação (o capítulo di-lo); RC8 parcial; o RM1 passou a implementado depois da auditoria (C2c-01).
 - **Como demonstrar:** seguir um RSD da Tabela 4.6 até ao dashboard e ao teste (Tabela 4.16).
@@ -196,13 +202,15 @@ Os ADR-0001 a ADR-0018 começaram como rascunhos retroativos da auditoria inicia
 
 - **O que é:** indicadores por atributo × semana (`dw.fact_tendencia_atributo`): intensidade (unidades de talões de clientes fidelizados por par produto × loja ativo), crescimento e aceleração, e subidas ou quedas anómalas por z-score robusto (janela de 52 semanas, mínimo de 26, limiar 3,0): 77 subidas e 115 quedas. Um par está ativo a partir da segunda-feira da 1.ª reposição + 7 dias, durante 12 semanas (ADR-0008). Só se usam talões: o relatório de vendas é um subconjunto selecionado e nunca é somado aos talões (ADR-0007).
 - **Porque foi feito assim:** separar «a empresa comprou mais» de «os clientes querem mais». Mais produtos em loja aumentam as vendas sem aumento de procura.
-- **Alternativas rejeitadas:** vendas totais por semana (confundem sortido com procura); *sell-through* (falta o stock completo).
-- **Limitações:** só clientes fidelizados, não o total das vendas; janela de 12 semanas por par.
+- **Alternativas rejeitadas:** vendas totais por semana (confundem sortido com procura); *sell-through* (falta o stock completo). Para o crescimento e as anomalias (ADR-0023, retroativo; alternativas reconstruídas depois e não testadas): crescimento semana a semana (mistura a estação com a tendência), resíduo de STL (teria de ser reajustada todas as semanas para não usar o futuro), z-score clássico (arrastado pelos próprios picos), CUSUM ou EWMA (mais parâmetros a afinar) e Isolation Forest (pontuação sem limiar natural, difícil de explicar).
+- **Limitações:** só clientes fidelizados, não o total das vendas; janela de 12 semanas por par; ε = 0,05, 30 pares, janela de 52/26 semanas e limiar 3 fixados sem comparar alternativas (I50); o limiar não é uma probabilidade de falso alarme.
 - **Como demonstrar:** dashboard 1.
+- **Explicar um alerta com uma linha real** (relatório, §7.1, eq. (7.1) a (7.7); atributo e semana escolhidos por uma regra escrita antes, em `docs/relatorio/figuras/cap7_exemplo_indicadores.sql`): *long sleeve*, semana de 2020-01-27. Intensidade 0,409 contra 0,248 um ano antes; crescimento homólogo 0,431 (+53,9% em i + ε; +64,7% sem o ε); mediana das 52 semanas anteriores −0,028 e MAD escalado 0,145, logo z = 3,17 ≥ 3: subida anómala. O alerta vem de a subida ser grande face à variação habitual da categoria, não só do seu tamanho.
 - **Para dominar:**
-  - ler: `src/analise/indicadores.py` (docstring: regra do fim da semana; `LIMIAR_Z` e `JANELA_Z`; `_zscore_robusto`, `_taxas`, `calcular_indicadores`); `src/analise/variaveis.py` (docstring e `lancamentos`: lançamento); `database/dw/08_factos_analiticos.sql` (comentário do topo: o relatório nunca é usado aqui);
+  - ler: `docs/decisoes/ADR-0023-indicadores-de-tendencia.md` (porquê cada parâmetro e perguntas do júri); `src/analise/indicadores.py` (docstring: regra do fim da semana; `LIMIAR_Z` e `JANELA_Z`; `_zscore_robusto`, `_taxas`, `calcular_indicadores`); `src/analise/variaveis.py` (docstring e `lancamentos`: lançamento); `database/dw/08_factos_analiticos.sql` (comentário do topo: o relatório nunca é usado aqui);
   - correr: `python -m src.utils.verificar_fase5` (só leitura);
   - autoavaliação: (1) Porque dividir pelos pares ativos? (2) Porque não usaram o `sales.csv`, a fonte do artigo? (3) Porque um z-score robusto e não média e desvio-padrão?
+  - resposta à (3): a média e o desvio-padrão são arrastados pelos próprios picos (um pico na janela alarga o desvio-padrão durante um ano e esconde os seguintes); a mediana e o MAD resistem, e o 1,4826 põe o MAD na escala do desvio-padrão sob normalidade (Leys et al., 2013). O limiar 3 é mais exigente do que os 2,5 que o artigo sugere por omissão: menos alertas a rever, menos sensibilidade. Os valores foram fixados sem comparar alternativas; dizê-lo se perguntarem (ADR-0023).
 
 ## 11. Regras anti-fuga de informação
 
@@ -210,6 +218,7 @@ Os ADR-0001 a ADR-0018 começaram como rascunhos retroativos da auditoria inicia
 - **Porque foi feito assim:** sem estas regras, os resultados seriam otimistas e inválidos (ADR-0009).
 - **Como é testado:** testes de perturbação com dados reais (alterar o futuro não muda o passado) e testes de que nenhum passo incremental carrega informação futura.
 - **Limitações:** as regras são testadas, não provadas; a avaliação de 2019 não é independente, porque o desenho foi afinado com esses dados.
+- **Fontes (E14):** a definição de fuga é a de Kaufman et al. (2012): usar informação sobre o alvo que não estaria legitimamente disponível no momento da previsão. Os mesmos autores contam como fuga as decisões de desenho tomadas a olhar para os dados de avaliação, e Gelman e Loken (2014) explicam porque essas escolhas tornam os resultados otimistas mesmo sem intenção: é o caso de 2019. A H-02 foi uma fuga do alvo, não do futuro (Prokhorenkova et al., 2018), e a correção fora da dobra não é perfeita nos valores com poucos produtos. As regras P-04 a P-07 seguem a lógica do pré-registo (Nosek et al., 2018), mas o registo foi interno.
 - **Como demonstrar:** correr os testes e explicar um deles.
 - **Para dominar:**
   - ler: as docstrings de `src/analise/indicadores.py` e `src/analise/variaveis.py` (regras anti-fuga e escala do Google Trends, ADR-0021); `src/analise/deteccao_precoce.py` (`treino_e_teste`, `previsoes_fora_da_dobra`: H-02); `src/analise/avaliacao.py` (`escala_mase`: só semanas anteriores); `tests/test_fase3_factos.py` (`test_nenhum_passo_incremental_carrega_informacao_futura`); `tests/test_fase5_analise.py` (`test_variaveis_reais_nao_usam_dados_da_origem_em_diante`); `tests/unitarios/test_escala_gt.py`;
@@ -218,13 +227,14 @@ Os ADR-0001 a ADR-0018 começaram como rascunhos retroativos da auditoria inicia
 
 ## 12. Deteção precoce
 
-- **O que é:** para cada produto, aos 14 dias do lançamento, um modelo HistGradientBoosting prevê as unidades de talões dos dias 14 a 83 (10 semanas). Compara quatro conjuntos de variáveis (`P_M0` base; `P_M1_GT` com Google Trends; `P_M2_TALOES` com os talões das duas primeiras semanas; `P_M3_TALOES_GT` com ambos) e um ingénuo por categoria. Gera alerta quando a previsão fica acima do percentil 90 das previsões fora da dobra do treino (H-02, emenda de 2026-12-10 ao ADR-0010).
-- **Resultados (origens de 2019, 1 887 produtos; execução final de 2026-12-10, com a H-02):** o modelo com os talões dos primeiros 14 dias (`P_M2_TALOES`) melhora o modelo base (`P_M0`): WAPE 0,490 → 0,426 e precisão no top-10% 0,386 → 0,506. A diferença na WAPE é −0,064 [IC 95%: −0,097; −0,041], com o M2 melhor nos 4 cortes. Alertas: 387 avaliáveis, com precisão de 33,1% e cobertura de 67,4% do top-10% real, contra 10% ao acaso.
+- **O que é:** para cada produto, aos 14 dias do lançamento, um modelo HistGradientBoosting prevê as unidades de talões dos dias 14 a 83 (10 semanas). Compara quatro conjuntos de variáveis (`P_M0` base: atributos, mês e a distribuição decidida até ao dia 14, sem talões; `P_M1_GT` com Google Trends; `P_M2_TALOES` com os talões das duas primeiras semanas; `P_M3_TALOES_GT` com ambos) e um ingénuo por categoria. Gera alerta quando a previsão fica acima do percentil 90 das previsões fora da dobra do treino (H-02, emenda de 2026-12-10 ao ADR-0010).
+- **Resultados (origens de 2019, 1 887 produtos; execução final de 2026-12-10, com a H-02):** o modelo com os talões dos primeiros 14 dias (`P_M2_TALOES`) melhora o modelo base (`P_M0`), que já usa a distribuição decidida pela empresa até ao dia 14: WAPE 0,490 → 0,426 e precisão no top-10% 0,386 → 0,506. A diferença na WAPE é −0,064 [IC 95%: −0,097; −0,041], com o M2 melhor nos 4 cortes. Alertas: 387 avaliáveis, com precisão de 33,1% e cobertura de 67,4% do top-10% real, contra 10% ao acaso.
 - **Antes da H-02** (perguntas 42 e 47): WAPE 0,482 → 0,412, top-10% 0,530, 333 alertas, precisão 37,5%, 17 dias. Os números desceram porque os de antes eram otimistas.
 - **Armadilha:** 0,506 (precisão da ordenação no top-10%) e 33,1% (precisão dos alertas) são métricas diferentes.
 - **Porque foi feito assim:** o sinal útil para detetar cedo é o dos talões das primeiras semanas (ADR-0010).
 - **Alternativas rejeitadas:** classificador binário top-10% sim/não (perde a ordenação); ordenar pelos talões D1–14 mais *k* dias de espera, sem modelo (fica como referência: D-03). Desde a auditoria final há também a referência log-linear R_LOGLINEAR_D14 e os cortes de 2018 com IC (P-06, `src/analise/experiencia_robustez.py`). Em 2018, a H1 foi confirmada (o M2 bate o M0 nas três métricas, com IC) e a H2 refutada: no top-10%, a regra sem modelo fica à frente do M2 (0,506 contra 0,456; pergunta 46). O M2 bate a log-linear na WAPE em 3 de 4 cortes, em 2018 e em 2019.
-- **Limitações:** antecedência fixa por desenho (14 dias), mas medida contra a alternativa sem modelo: nos cortes de 2019, o M2 vale 14 dias de vendas, e os modelos sem talões não batem a regra simples (D-03; `docs/fase5_analise.md` §7.5); nos de 2018, a regra já fica à frente no top-10% (H2 refutada); os alertas por atributo persistem 3,7 a 4 vezes mais do que a taxa de base, exceto as subidas das cores; sem lançamentos depois de 12/2019, por isso não há alertas atuais.
+- **Limitações:** antecedência fixa por desenho (14 dias), mas medida contra a alternativa sem modelo: nos cortes de 2019, o M2 vale 14 dias de vendas, e os modelos sem talões (que já usam a distribuição decidida até ao dia 14) não batem a regra simples (D-03; `docs/fase5_analise.md` §7.5); os 14 dias são uma estimativa pontual (critério estrito): na prática, 11 a 14 dias, e, como a regra em *k* = 0 é a `R_REGRA_D14` da robustez, com a mesma média dos 4 cortes, o IC da diferença M2 − regra no top-10% de 2019 (+0,059 [−0,022; +0,143]) põe em 0 dias o limite inferior de um IC de 95% da antecedência (relatório, §7.6, ressalvas); nos de 2018, a regra já fica à frente no top-10% (H2 refutada); os alertas por atributo persistem 3,7 a 4 vezes mais do que a taxa de base, exceto as subidas das cores; sem lançamentos depois de 12/2019, por isso não há alertas atuais; o alvo inclui o efeito das reposições feitas depois do dia 14 (3929: 4 192 unidades; 5116: 1), por isso o alerta prevê vendas dada a reposição habitual da empresa, e não a procura intrínseca.
+- **Trabalho relacionado:** reagir às primeiras vendas é uma ideia conhecida (Fisher e Raman, 1996, resposta rápida na moda), mas a janela D+14 veio da análise exploratória, não da literatura. As imagens ficaram fora (D-01b); o GTM-Transformer (Skenderi et al., 2024) fica como referência multimodal, não reproduzida (relatório, cap. 1, «Trabalho relacionado e posição do grupo»; cap. 7, secção do Google Trends).
 - **Como demonstrar:** dashboard 2.
 - **Para dominar:**
   - ler: `src/analise/deteccao_precoce.py` (`CORTES_AVALIACAO`, `MODELOS`, `PERCENTIL_ALERTA`; `precisao_top`, `_codificar`, `previsoes_fora_da_dobra`, `previsoes_por_corte`, `avaliar`); `src/analise/variaveis.py` (`variaveis_d14`); `src/main_analise.py` (`HORIZONTE_PRODUTO` e `_deteccao`); `src/analise/artefactos.py` (RM9); `src/analise/experiencia_robustez.py` (P-06);
@@ -240,8 +250,9 @@ Os ADR-0001 a ADR-0018 começaram como rascunhos retroativos da auditoria inicia
   - o sMAPE confirma o MAE em todos os casos;
   - o RMSE também, exceto no tecido a 1 semana: o momentum dá +5,2 % de MAE e −1,6 % de RMSE, porque acerta mais vezes mas falha por mais em algumas semanas;
   - no nível produto, a ordem é a da WAPE: o M2 tem sMAPE 0,493 e RMSE 242,8 unidades (execução final de 2026-12-10).
-- **Alternativas rejeitadas:** Prophet, LightGBM global, SARIMA (mais modelos não mudariam a conclusão).
+- **Alternativas não testadas:** SARIMA de período 52 (com cerca de 3 ciclos anuais, poucas temporadas para a parte sazonal), Prophet e LightGBM global (mais parâmetros, mais risco de sobreajuste em séries curtas) (ADR-0011, opção B); o ETS só correu sem tendência. Não se sabe se mudariam a conclusão: são razões dadas antes de qualquer resultado, não resultados. O Holt-Winters ficou como representante dos modelos sazonais clássicos e não ganha ao sazonal ingénuo a 4 e 8 semanas. A tabela «Decisões de modelação» do cap. 7 (§7.5) junta estas opções e as da deteção (HGB, hiperparâmetros do teste 2a sem afinação, alvo em log1p, codificação pela média do alvo).
 - **Limitações:** 2019 não é independente; só dez/2019 a fev/2020 é novo e a amostra é pequena; o sMAPE e o RMSE não têm IC (o IC é só o do ganho em MAE).
+- **Fontes (E14):** origem móvel com reajuste, o ETS em cada origem e as regressões todos os meses (Tashman, 2000); WAPE = erro absoluto médio ÷ valor real médio, que serve com zeros, ao contrário do MAPE (Kolassa & Schütz, 2007); *bootstrap* em blocos fixos de 28 dias de origens, sem sobreposição, sorteados com reposição (Davison & Hinkley, 1997, cap. 8), e não em blocos móveis sobrepostos.
 - **Como demonstrar:** dashboards 3 e 4.
 - **Para dominar:**
   - ler: `src/analise/previsao.py` (`HORIZONTES`, `INICIO_TESTE`, `SINAIS`, `MODELOS`; `tabela_origens`, `_regressoes`, `ets_por_origem`, `prever`); `src/analise/avaliacao.py` (docstring e `REPLICAS`, `BLOCO_DIAS`: *bootstrap* em blocos; `escala_mase`, `metricas`); `src/analise/catalogo_modelos.py`;
@@ -313,8 +324,8 @@ Os ADR-0001 a ADR-0018 começaram como rascunhos retroativos da auditoria inicia
     - semiestruturados: JSON das reviews, em MongoDB (ADR-0019);
     - o texto das reviews fica guardado, mas não é analisado;
   - **veracidade:** regras Q01 a Q13, quarentena, manifesto SHA-256 e regras anti-fuga testadas;
-  - **valor:** nos cortes de 2019, a deteção poupa 14 dias de vendas, e os alertas acertam 33,1 % (em 2018, a regra sem modelo fica à frente no top-10 %).
-- **Escalabilidade:** o que mudaria a 10× e a 100× o volume está descrito, não medido: partições por mês, retenção da `raw`, processamento distribuído e CDC.
+  - **valor:** nos cortes de 2019, a deteção poupa 14 dias de vendas (estimativa pontual: 11 a 14 na prática, e um IC de 95% começaria em 0 dias; bloco 12), e os alertas acertam 33,1 % (em 2018, a regra sem modelo fica à frente no top-10 %).
+- **Escalabilidade:** estimada a partir das medições atuais, não medida (relatório, §1.4, tabela «Caminho de escala»): a 10×, o primeiro limite é a carga inicial dos factos em memória (1,4 GB hoje; mitigação já testada: carga inicial antiga + incrementos) e a análise, que relê o histórico em cada lote (mitigação: D1–14 no DW e painel incremental). A partição da `raw` serve a retenção (P-03), não a velocidade. Distribuir só depois de agregar no motor e usar armazenamento colunar. O CDC é velocidade, não volume.
 - **Para dominar:**
   - ler: cap. 1 e 2 do relatório; secção 3 do relatório da auditoria;
   - correr: `SELECT pg_size_pretty(pg_database_size(current_database()));` em cada base;
