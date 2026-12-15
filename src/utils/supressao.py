@@ -33,6 +33,8 @@ class ListaSupressao:
 
 def normalizar(tipo: str, identificador) -> int | str:
     """Valida o identificador e devolve-o no tipo usado nas bases (int para cliente_id, texto para user_id)."""
+    if identificador is None:                    # ex.: linha da lista sem a coluna do identificador
+        raise ValueError("identificador em falta")
     if tipo == "cliente_id":
         try:
             valor = int(str(identificador).strip())
@@ -56,9 +58,14 @@ def ler(caminho: Path | None) -> ListaSupressao:
         return ListaSupressao()
     clientes: set[int] = set()
     utilizadores: set[str] = set()
-    with Path(caminho).open(encoding="utf-8", newline="") as f:
-        for linha in csv.DictReader(f):
-            valor = normalizar(linha["tipo"], linha["identificador"])
+    with Path(caminho).open(encoding="utf-8-sig", newline="") as f:      # -sig: aceita a lista gravada à mão com BOM
+        for n, linha in enumerate(csv.DictReader(f), start=2):
+            try:
+                valor = normalizar(linha.get("tipo"), linha.get("identificador"))
+            except ValueError:
+                # sem o valor: a mensagem pode acabar em ctl.erro, e uma lista ilegível tem de parar a carga
+                raise ValueError(f"lista de supressão {caminho}, linha {n}: tipo ou identificador inválido "
+                                 f"(colunas esperadas: {', '.join(CABECALHO)})") from None
             (clientes if linha["tipo"] == "cliente_id" else utilizadores).add(valor)
     return ListaSupressao(frozenset(clientes), frozenset(utilizadores))
 

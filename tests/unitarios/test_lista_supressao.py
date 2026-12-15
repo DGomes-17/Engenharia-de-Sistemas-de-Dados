@@ -152,3 +152,17 @@ def test_etl_passa_a_lista_aos_extratores_dos_taloes(monkeypatch):
     main_etl._extrair_compras(None, date(2017, 4, 3), None, lista)
     assert recebidos == [frozenset({TITULAR})]
     assert supressao.da_config(object()).vazia                       # configuração sem lista = lista vazia
+
+
+def test_lista_editada_a_mao_com_bom_e_lida_e_uma_linha_invalida_para_sem_mostrar_o_valor(tmp_path):
+    caminho = tmp_path / "s.csv"
+    caminho.write_text(f"tipo,identificador,registado_em\ncliente_id,{TITULAR},2026-12-15\n", encoding="utf-8-sig")
+    assert supressao.ler(caminho).clientes == frozenset({TITULAR})          # com BOM, como o «CSV UTF-8» do Excel
+    assert supressao.registar(caminho, "cliente_id", TITULAR) is False
+    caminho.write_text("tipo,identificador,registado_em\ncliente_id,17O903,2026-12-15\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="linha 2") as erro:                 # o ETL para, e não ignora a lista
+        supressao.ler(caminho)
+    assert "17O903" not in str(erro.value)                                   # o ctl.erro guarda a mensagem
+    caminho.write_text("tipo,identificador,registado_em\nuser_id\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="linha 2"):                         # linha sem o identificador
+        supressao.ler(caminho)
