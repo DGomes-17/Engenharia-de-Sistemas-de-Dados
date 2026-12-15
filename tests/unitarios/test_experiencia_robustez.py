@@ -2,6 +2,8 @@
 conglomerado emparelhado e regras de leitura pré-registadas."""
 from __future__ import annotations
 
+import inspect
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -187,3 +189,68 @@ def test_leitura_loglinear_por_periodo():
     leit = er.leituras(ic)
     assert _resultado(leit, "P-06 log-linear", "2018") == "bate"
     assert _resultado(leit, "P-06 log-linear", "2019") == "não bate"
+
+
+# ====================================================================== parâmetros da P-10 (valor atual por omissão)
+# Valores de `intervalos(_previsoes_sinteticas(), "2018", replicas=30)` calculados com o código anterior aos
+# parâmetros `comparacoes` e `so_ordenacao` (commit e722cf5): o comportamento por omissão não pode mudar.
+ANTES_DOS_PARAMETROS = [
+    ("P_M2_TALOES", "P_M0", "wape", -0.5436220765922704, -0.5654689412822677, -0.5156343230374643, 4),
+    ("P_M2_TALOES", "P_M0", "spearman", 0.6602611317240991, 0.6208002940246835, 0.6939496137480992, 4),
+    ("P_M2_TALOES", "P_M0", "prec_top10", 0.71875, 0.6609588675213675, 0.818246307134894, 4),
+    ("P_M1_GT", "P_M0", "wape", 0.03840387395966416, -0.010849107147389571, 0.0784384820782707, 0),
+    ("P_M1_GT", "P_M0", "spearman", -0.003220011946770629, -0.07882999462572857, 0.05700079295437586, 3),
+    ("P_M1_GT", "P_M0", "prec_top10", 0.010416666666666685, -0.043314608549662896, 0.20107548972766362, 3),
+    ("P_M3_TALOES_GT", "P_M2_TALOES", "wape", 0.0, 0.0, 0.0, 0),
+    ("P_M3_TALOES_GT", "P_M2_TALOES", "spearman", 0.0, 0.0, 0.0, 0),
+    ("P_M3_TALOES_GT", "P_M2_TALOES", "prec_top10", 0.0, 0.0, 0.0, 0),
+    ("P_M2_TALOES", "R_REGRA_D14", "spearman", 0.5575732073384214, 0.5413138812823997, 0.6101182688840945, 4),
+    ("P_M2_TALOES", "R_REGRA_D14", "prec_top10", 0.625, 0.562681349648741, 0.7055492724867725, 4),
+    ("P_M2_TALOES", "R_LOGLINEAR_D14", "wape", -0.2454045657358232, -0.25323140077204953, -0.23581438626742157, 4),
+    ("P_M2_TALOES", "R_LOGLINEAR_D14", "spearman", 0.41562195194835416, 0.38999950485595136, 0.44685641401174575, 4),
+    ("P_M2_TALOES", "R_LOGLINEAR_D14", "prec_top10", 0.5416666666666667, 0.46833284559643257, 0.6479190589000371, 4),
+]
+
+
+def test_intervalos_por_omissao_iguais_aos_de_antes_dos_parametros():
+    ic = er.intervalos(_previsoes_sinteticas(), "2018", replicas=30)
+    assert list(zip(ic["modelo_a"], ic["modelo_b"], ic["metrica"])) == [v[:3] for v in ANTES_DOS_PARAMETROS]
+    np.testing.assert_allclose(ic[["diferenca", "ic95_inf", "ic95_sup"]].to_numpy(dtype="float64"),
+                               [v[3:6] for v in ANTES_DOS_PARAMETROS], rtol=0, atol=1e-12)
+    assert list(ic["cortes_a_melhor"]) == [v[6] for v in ANTES_DOS_PARAMETROS]
+
+
+def test_parametros_da_p10_tem_o_valor_atual_por_omissao():
+    p = inspect.signature(er.intervalos).parameters
+    assert p["comparacoes"].default is er.COMPARACOES and p["so_ordenacao"].default is er.SO_ORDENACAO
+    prev = _previsoes_sinteticas()
+    pd.testing.assert_frame_equal(er.intervalos(prev, "2018", replicas=30),
+                                  er.intervalos(prev, "2018", replicas=30, comparacoes=er.COMPARACOES,
+                                                so_ordenacao=er.SO_ORDENACAO))
+
+
+def _com_modelo_extra(prev: pd.DataFrame, codigo: str = "R_EXTRA") -> pd.DataFrame:
+    """Acrescenta um modelo só de ordenação com valor para todos os produtos (a coorte não muda)."""
+    extra = prev[prev["modelo_codigo"] == er.REGRA].assign(modelo_codigo=codigo)
+    extra["valor_previsto"] = extra["valor_real"] * 2 + extra["produto_key"] % 7
+    return pd.concat([prev, extra], ignore_index=True)
+
+
+def test_comparacoes_alargadas_mantem_as_linhas_anteriores_e_o_sorteio():
+    prev = _previsoes_sinteticas()
+    base = er.intervalos(prev, "2018", replicas=30)
+    ic = er.intervalos(_com_modelo_extra(prev), "2018", replicas=30, comparacoes=[*er.COMPARACOES, (er.M2, "R_EXTRA")],
+                       so_ordenacao={er.REGRA, "R_EXTRA"})
+    pd.testing.assert_frame_equal(ic.iloc[:len(base)].reset_index(drop=True), base)     # diferença 0
+    novas = ic.iloc[len(base):]
+    assert list(zip(novas["modelo_b"], novas["metrica"])) == [("R_EXTRA", "spearman"), ("R_EXTRA", "prec_top10")]
+
+
+def test_modelo_so_de_ordenacao_nao_tem_wape_calculada():
+    prev = _com_modelo_extra(_previsoes_sinteticas())
+    dados = er._por_corte(prev, [er.M2, "R_EXTRA"])
+    t = er._tabela(dados, [er.M2, "R_EXTRA"], so_ordenacao={"R_EXTRA"})
+    k = er.METRICAS.index("wape")
+    assert np.isnan(t[:, 1, k]).all() and not np.isnan(t[:, 0, k]).any()
+    reps = er.bootstrap(dados, [er.M2, "R_EXTRA"], replicas=3, so_ordenacao={"R_EXTRA"})
+    assert np.isnan(reps[:, :, 1, k]).all() and not np.isnan(reps[:, :, 0, k]).any()
