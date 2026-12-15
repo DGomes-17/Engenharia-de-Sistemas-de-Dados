@@ -6,6 +6,7 @@ Agendador do Windows nem mexe no crontab, e nenhum precisa de bases de dados.
 from __future__ import annotations
 
 import base64
+import os
 import subprocess
 
 import pytest
@@ -43,6 +44,33 @@ def test_linha_cron_semanal_com_aspas_percentagem_escapada_e_marca():
     assert "'/home/zaza/1ºANO 100\\%/Engenharia de Sistemas'" in linha       # espaços entre aspas
     assert all(linha[i - 1] == "\\" for i, x in enumerate(linha) if x == "%")  # no cron, % sem \ é fim de linha
     assert "/.venv/bin/python" in linha
+
+
+def test_linha_cron_escreve_o_codigo_de_saida_no_registo():
+    """O cron não guarda o código de saída do comando: a linha escreve-o no registo, a seguir à saída do micro-lote."""
+    linha = ag.linha_cron(RAIZ_LINUX, BASE_DEMO)
+    assert '>> zaza_microlotes.log 2>&1; c=$?; echo "$(date) código de saída $c" >> zaza_microlotes.log #' in linha
+
+
+def test_registar_e_remover_no_windows_sao_idempotentes():
+    """Como no cron: registar de novo substitui a tarefa, e remover uma tarefa que não existe não é um erro."""
+    assert ag.comando_windows(RAIZ_WINDOWS, BASE_DEMO).endswith(" -Force")
+    remover = ag.comando_remover_windows()
+    assert remover.startswith(f"if (Get-ScheduledTask -TaskName '{ag.NOME_TAREFA}' -ErrorAction SilentlyContinue) ")
+    assert f"Unregister-ScheduledTask -TaskName '{ag.NOME_TAREFA}' -Confirm:$false" in remover
+
+
+@pytest.mark.skipif(os.name != "nt", reason="o analisador do PowerShell só existe no Windows")
+def test_comandos_windows_sem_erros_de_sintaxe_no_powershell():
+    """Só o analisador (Parser.ParseInput): nada é executado nem registado no Agendador."""
+    for comando in (ag.comando_windows(RAIZ_WINDOWS, BASE_DEMO), ag.comando_remover_windows()):
+        literal = comando.replace("'", "''")
+        script = (f"$e = $null; [void][System.Management.Automation.Language.Parser]::ParseInput('{literal}', "
+                  "[ref]$null, [ref]$e); $e.Count")
+        r = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-EncodedCommand",
+                            base64.b64encode(script.encode("utf-16-le")).decode("ascii")],
+                           capture_output=True, text=True, check=False)
+        assert (r.returncode, r.stdout.strip()) == (0, "0"), (comando, r.stdout, r.stderr[-300:])
 
 
 def test_crontab_substitui_a_linha_da_tarefa_sem_tocar_nas_outras():
@@ -151,6 +179,20 @@ def test_verificar_sai_com_codigo_3_quando_ha_execucoes_a_rever(monkeypatch, cap
     assert "analise.previsao" in saida and "ValueError" in saida
     monkeypatch.setattr(ag, "ler_execucoes_a_rever", lambda base: [])
     assert ag.main(["--verificar", "--base", "visuelle_dw"]) == 0             # ler o DW principal é permitido
+
+
+def test_remover_diz_que_a_tarefa_ja_nao_esta_registada(monkeypatch, capsys):
+    monkeypatch.setattr(ag, "plataforma_atual", lambda: "windows")
+    monkeypatch.setattr(subprocess, "run", lambda args, **k: subprocess.CompletedProcess(args, 0))
+    assert ag.main(["--remover"]) == 0
+    assert f"A tarefa '{ag.NOME_TAREFA}' já não está registada." in capsys.readouterr().out
+
+
+def test_verificar_sem_nada_a_rever_diz_o_que_nao_ve(monkeypatch, capsys):
+    """Uma execução que não chegou a escrever no DW (Docker parado à hora da tarefa) não fica na vista."""
+    monkeypatch.setattr(ag, "ler_execucoes_a_rever", lambda base: [])
+    assert ag.main(["--verificar"]) == 0
+    assert "não chegou a escrever no DW" in capsys.readouterr().out
 
 
 def test_verificar_com_o_dw_parado_sai_com_codigo_1(monkeypatch, capsys):

@@ -6,7 +6,7 @@ Mostra (por omissão) ou regista a tarefa que corre um micro-lote por semana na 
   * Linux: uma linha no crontab do utilizador, marcada com o nome da tarefa para a poder substituir ou remover.
 
 O aviso de falhas é passivo, em três sítios: o código de saída do micro-lote (0 sucesso, 2 recusado, 1 erro), que o
-Agendador do Windows ou o cron guardam; o cartão «Aviso: execuções a rever» do dashboard 6 (dw.vw_execucoes_falhadas);
+Agendador do Windows guarda e que a linha do cron escreve no registo; o cartão «Aviso: execuções a rever» do dashboard 6 (dw.vw_execucoes_falhadas);
 e `--verificar`, que sai com o código 3 quando há execuções a rever, para um monitor externo. Não há e-mail: o projeto
 não tem servidor de correio. Com o DW ou o Docker parados nada chega a ctl.execucao, por isso o aviso dessa falha tem
 de vir de fora da base (o código de saída do micro-lote, ou o 1 de `--verificar`).
@@ -66,18 +66,22 @@ def comando_windows(raiz: Path | str, base: str = BASE_DEMO) -> str:
     acao = (f"New-ScheduledTaskAction -Execute {_ps(python)} -Argument {_ps(argumentos_microlote(base))} "
             f"-WorkingDirectory {_ps(raiz)}")
     gatilho = f"New-ScheduledTaskTrigger -Weekly -DaysOfWeek {DIA_WINDOWS} -At {_ps(HORA)}"
+    # -Force substitui uma tarefa com o mesmo nome, como a linha do cron (registar duas vezes não é erro)
     return (f"Register-ScheduledTask -TaskName {_ps(NOME_TAREFA)} -Description {_ps(DESCRICAO)} "
-            f"-Trigger ({gatilho}) -Action ({acao})")
+            f"-Trigger ({gatilho}) -Action ({acao}) -Force")
 
 
 def comando_remover_windows() -> str:
-    return f"Unregister-ScheduledTask -TaskName {_ps(NOME_TAREFA)} -Confirm:$false"
+    # sem a tarefa, o Unregister falha e o PowerShell sai com 1; remover o que não existe não é erro (como no cron)
+    return (f"if (Get-ScheduledTask -TaskName {_ps(NOME_TAREFA)} -ErrorAction SilentlyContinue) "
+            f"{{ Unregister-ScheduledTask -TaskName {_ps(NOME_TAREFA)} -Confirm:$false }}")
 
 
 def linha_cron(raiz: Path | str, base: str = BASE_DEMO) -> str:
     raiz = str(raiz).rstrip("/")
+    # o cron não guarda o código de saída: fica no registo, a seguir à saída do micro-lote
     comando = (f"cd {shlex.quote(raiz)} && {shlex.quote(raiz + '/.venv/bin/python')} {argumentos_microlote(base)} "
-               f">> {REGISTO_CRON} 2>&1")
+               f'>> {REGISTO_CRON} 2>&1; c=$?; echo "$(date) código de saída $c" >> {REGISTO_CRON}')
     comando = comando.replace("%", "\\%")
     return f"{CRON_QUANDO} {comando} # {NOME_TAREFA}"
 
@@ -147,7 +151,9 @@ def verificar(base: str) -> int:
               "não existe, aplique o script 18 com python -m src.bootstrap.criar_dw --atualizar.")
         return 1
     if not a_rever:
-        print(f"Nada a rever em '{base}': sem falhas por resolver nem execuções presas em curso.")
+        print(f"Nada a rever em '{base}': sem falhas por resolver nem execuções presas em curso. Uma execução que "
+              "não chegou a escrever no DW (por exemplo, com o Docker parado à hora da tarefa) não aparece aqui: veja "
+              f"o último resultado no Agendador do Windows ou o fim de {REGISTO_CRON}.")
         return 0
     print(f"{len(a_rever)} execução(ões) a rever em '{base}' (dw.vw_execucoes_falhadas):")
     for r in a_rever:
@@ -203,9 +209,11 @@ def main(argv: list[str] | None = None) -> int:
     else:
         linha = linha_cron(RAIZ_PROJETO, args.base) if args.registar else None
         codigo = _escrever_crontab(crontab_com_linha(_crontab_atual(), linha))
-    feito = "registada" if args.registar else "removida"
-    print(f"Tarefa '{NOME_TAREFA}' {feito}." if codigo == 0 else f"ERRO: a tarefa não foi {feito} (código {codigo}).")
-    return 0 if codigo == 0 else 1
+    if codigo != 0:
+        print(f"ERRO: a tarefa '{NOME_TAREFA}' não foi {'registada' if args.registar else 'removida'} (código {codigo}).")
+        return 1
+    print(f"Tarefa '{NOME_TAREFA}' registada." if args.registar else f"A tarefa '{NOME_TAREFA}' já não está registada.")
+    return 0
 
 
 if __name__ == "__main__":

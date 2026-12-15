@@ -283,12 +283,12 @@ python -m src.utils.eliminar_titular --user-id X --base NOME_DW --mongo NOME_MON
   - não foi aplicado ao sistema académico: numa base principal mudaria os números publicados e as reconciliações dos testes. A base jurídica e os prazos de conservação são decisões da organização, por isso o RC8 continua parcial.
 
 **Agendamento e aviso de falhas** (RO7, [ADR-0025](docs/decisoes/ADR-0025-operacao-agendamento-falhas-monitorizacao.md)):
-- `python -m src.agendamento` mostra, sem registar nada, a tarefa que corre um micro-lote por semana na base de demonstração (segunda-feira às 06:00): `Register-ScheduledTask` no Windows (com a pasta de trabalho na raiz do projeto) ou a linha do cron no Linux (`--plataforma linux`). Só `--registar` a regista e `--remover` a apaga, sempre na própria plataforma. Recusa o DW principal, que já está no fim do período.
+- `python -m src.agendamento` mostra, sem registar nada, a tarefa que corre um micro-lote por semana na base de demonstração (segunda-feira às 06:00): `Register-ScheduledTask` no Windows (com a pasta de trabalho na raiz do projeto) ou a linha do cron no Linux (`--plataforma linux`). Só `--registar` a regista (ou substitui) e `--remover` a apaga, sempre na própria plataforma; repetir qualquer um dos dois não é erro. Recusa o DW principal, que já está no fim do período.
 - O aviso de falhas é passivo, em três sítios:
-  - o código de saída do micro-lote (0 sucesso, 2 recusado, 1 erro), guardado pelo Agendador do Windows ou pelo cron (no cron, em `zaza_microlotes.log`, na raiz);
+  - o código de saída do micro-lote (0 sucesso, 2 recusado, 1 erro): no Windows, no «Último resultado da execução» do Agendador; no cron, escrito em `zaza_microlotes.log`, na raiz, a seguir à saída do micro-lote;
   - o cartão «Aviso: execuções a rever» do dashboard 6 (`dw.vw_execucoes_falhadas`: falhas sem sucesso posterior da mesma etapa e execuções presas há mais de 2 h);
   - `python -m src.agendamento --verificar`, que sai com 3 quando há execuções a rever e com 1 quando o DW não responde.
-- Não há e-mail (o projeto não tem servidor de correio). Com o DW ou o Docker parados nada chega à base: o aviso vem só dos códigos de saída. Por omissão, a tarefa do Windows só corre com a sessão iniciada e com o Docker Desktop ativo.
+- Não há e-mail (o projeto não tem servidor de correio). Com o DW ou o Docker parados nada chega à base: o aviso vem só dos códigos de saída. Se o DW voltar entretanto, `--verificar` diz «nada a rever», porque não vê uma execução que não chegou a escrever no DW; nesse caso, o que conta é o último resultado no Agendador ou o fim do registo do cron. Por omissão, a tarefa do Windows só corre com a sessão iniciada e com o Docker Desktop ativo.
 - Antes da apresentação, confirme que a tarefa não está registada (`--remover`): uma tarefa esquecida avança a base de demonstração. Depois de 2020-02-24, cada micro-lote é recusado (código 2).
 
 ## 🛠️ Stack tecnológica
