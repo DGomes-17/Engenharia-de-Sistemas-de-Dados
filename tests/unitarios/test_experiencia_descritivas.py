@@ -398,6 +398,20 @@ def test_segmentos_juntam_os_cortes_e_so_categorias_com_30():
     assert s[(s["segmentacao"] == "S2") & (s["modelo_codigo"] == ed.M0)]["n"].sum() == n
 
 
+def test_s1_inclui_a_categoria_com_30_produtos_e_exclui_a_com_29():
+    """Fronteira do S1 (P-18): «≥ 30 produtos de teste no ano», com os produtos repartidos por dois cortes."""
+    rng = np.random.default_rng(1)
+    n = 59
+    d = pd.DataFrame({"periodo": "2018", "data_corte": np.repeat(pd.to_datetime(["2018-01-01", "2018-04-01"]), [30, 29]),
+                      "categoria": ["A"] * 15 + ["B"] * 15 + ["A"] * 15 + ["B"] * 14,
+                      "tercil": rng.choice(["T1", "T2", "T3"], n), "rara": rng.choice([True, False], n),
+                      "valor_real": rng.uniform(1, 50, n), "P_M2_TALOES": rng.uniform(1, 50, n),
+                      "P_M0": rng.uniform(1, 50, n), "R_REGRA_D14": rng.uniform(1, 50, n)})
+    s1 = ed.metricas_por_segmento(d).query("segmentacao == 'S1'")
+    assert set(s1["segmento"]) == {"A"}                           # A tem 30 produtos no ano e B tem 29
+    assert set(s1["n"]) == {30}
+
+
 def test_ganho_por_termo_conta_os_termos_a_favor():
     p = _previsoes_atributo()
     p2 = p.copy()
