@@ -142,6 +142,21 @@ def test_registar_no_linux_sem_crontab_anterior(monkeypatch):
     assert escrito["texto"].splitlines() == [ag.linha_cron(RAIZ_PROJETO, BASE_DEMO)]
 
 
+def test_crontab_ilegivel_nao_e_substituido(monkeypatch, capsys):
+    """Se o `crontab -l` falhar por outra razão que não a falta de crontab, escrever um crontab novo apagava as
+    linhas do utilizador: nada se escreve e o comando sai com 1."""
+    def correr(args, **k):
+        if args == ["crontab", "-l"]:
+            return subprocess.CompletedProcess(args, 1, stdout="", stderr="crontab: Permission denied\n")
+        raise AssertionError("o crontab não devia ser escrito")
+    monkeypatch.setattr(ag, "plataforma_atual", lambda: "linux")
+    monkeypatch.setattr(subprocess, "run", correr)
+    for acao in ("--registar", "--remover"):
+        assert ag.main([acao]) == 1
+        saida = capsys.readouterr().out
+        assert "crontab -l" in saida and "Permission denied" in saida and "não foi" in saida
+
+
 def test_registar_para_outra_plataforma_recusa(monkeypatch):
     monkeypatch.setattr(ag, "plataforma_atual", lambda: "windows")
     monkeypatch.setattr(subprocess, "run", _proibido)

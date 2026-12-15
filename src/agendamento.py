@@ -115,9 +115,18 @@ def _powershell(comando: str) -> int:
                           check=False).returncode
 
 
+class CrontabIlegivel(RuntimeError):
+    """O `crontab -l` falhou por outra razão que não a falta de crontab."""
+
+
 def _crontab_atual() -> str:
     r = subprocess.run(["crontab", "-l"], capture_output=True, text=True, check=False)
-    return r.stdout if r.returncode == 0 else ""               # sem crontab anterior: o cron devolve 1
+    if r.returncode == 0:
+        return r.stdout
+    # sem crontab anterior o cron também devolve 1; noutra falha, escrever um crontab novo apagava as outras linhas
+    if "no crontab" in (r.stderr or "").lower():
+        return ""
+    raise CrontabIlegivel((r.stderr or "").strip() or f"código {r.returncode}")
 
 
 def _escrever_crontab(conteudo: str) -> int:
@@ -218,6 +227,10 @@ def main(argv: list[str] | None = None) -> int:
     except FileNotFoundError:
         programa = "powershell.exe" if plataforma == "windows" else "crontab"
         print(f"ERRO: '{programa}' não foi encontrado nesta máquina: a tarefa '{NOME_TAREFA}' não foi {feito}.")
+        return 1
+    except CrontabIlegivel as erro:
+        print(f"ERRO: o crontab -l falhou ({erro}): a tarefa '{NOME_TAREFA}' não foi {feito}, e o crontab ficou "
+              "como estava.")
         return 1
     if codigo != 0:
         print(f"ERRO: a tarefa '{NOME_TAREFA}' não foi {feito} (código {codigo}).")
