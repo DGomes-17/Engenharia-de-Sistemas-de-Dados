@@ -210,6 +210,7 @@ Parar sem remover contentores nem volumes: `docker compose --env-file .env -f do
 | `python -m src.main_microlotes --preparar --inicio AAAA-MM-DD --recriar` | apaga só a base de demonstração `visuelle_dw_demo` e prepara-a de novo |
 | reposição a partir do instantâneo (`DROP DATABASE visuelle_dw_demo WITH (FORCE)` e `CREATE DATABASE … TEMPLATE visuelle_dw_demo_inst`, passo 11) | apaga a base de demonstração, fecha as ligações abertas a ela e recria-a a partir do instantâneo |
 | `docker compose --env-file .env -f docker/docker-compose.yml down -v` | remove os contentores e os volumes de dados |
+| `python -m src.utils.eliminar_titular … --executar` | apaga um titular das bases indicadas e regista-o na lista de supressão (ver «Proteção de dados»; não usar nas bases principais do sistema académico) |
 
 **Cópias de segurança e teste de restauro** (RM8, parcial; [ADR-0024](docs/decisoes/ADR-0024-copias-de-seguranca.md)). Com a stack a correr:
 
@@ -242,6 +243,24 @@ UPDATE ctl.execucao
 SET estado = 'falha', fim = now(), mensagem = 'fechada à mão: ficou em_curso'
 WHERE estado = 'em_curso' AND inicio < now() - interval '2 hours';
 ```
+
+**Proteção de dados: eliminação de um titular e papel só de leitura na origem** (RC8 e E51; testados só em bases
+temporárias, em `tests/test_protecao_dados.py`):
+- **Papel só de leitura na origem.** O ETL lê a origem com `ORIGEM_LEITURA_USER` (`etl_leitura` no `.env.example`), que só tem `SELECT` no esquema `origem`.
+  - O `importar_origem` cria-o ou atualiza-o no fim de cada importação, porque os privilégios se perdem quando o esquema é recriado.
+  - Numa origem já importada: `python -m src.bootstrap.configurar_leitura_origem` (idempotente).
+  - Sem as variáveis `ORIGEM_LEITURA_*`, o ETL lê com `ORIGEM_USER` e avisa. Os verificadores continuam a usar o dono.
+- **Eliminação de um titular.** Por omissão só simula: conta, por tabela, o que apagaria, sem alterar nada.
+
+```powershell
+python -m src.utils.eliminar_titular --cliente-id N --base NOME_DW --origem NOME_ORIGEM          # simulação
+python -m src.utils.eliminar_titular --user-id X --base NOME_DW --mongo NOME_MONGO --executar    # apaga e regista
+```
+
+  - apaga o identificador da origem, da `raw`, da `stg` (que guarda o último incremento), de `dw.fact_compra`, da quarentena (Q03, Q05, Q08, Q11 a Q13) e do MongoDB; as bases vêm sempre da linha de comandos, nunca do `.env`;
+  - regista o titular na lista de supressão (`SUPRESSAO_FICHEIRO`, dentro de `data/`, fora do Git), que o `importar_origem`, o `importar_reviews` e a extração do ETL aplicam: o titular não volta numa recarga a partir dos ficheiros originais;
+  - não guarda o identificador em `ctl.execucao` e lista os agregados a recalcular, sem os recalcular;
+  - não foi aplicado ao sistema académico: numa base principal mudaria os números publicados e as reconciliações dos testes. A base jurídica e os prazos de conservação são decisões da organização, por isso o RC8 continua parcial.
 
 ## 🛠️ Stack tecnológica
 
