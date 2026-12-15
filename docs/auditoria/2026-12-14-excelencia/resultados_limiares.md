@@ -110,6 +110,21 @@ Resumo global, antes e depois: `4d5e6abbd11f12d8f4b6f541363171de`. **Coincidem.*
 
 As verificações passaram; as leituras aplicam-se.
 
+### O que já se sabia e o que é novo
+
+Parte destes números já estava publicada antes desta experiência, e repeti-los não acrescenta prova:
+
+- a linha P90 do M2 (387 alertas, 128 verdadeiros positivos, 33,1 %, 67,4 %) já estava em `ml.antecedencia_deteccao`,
+  e a fração de produtos marcados por corte em P = 0,90 (11,5 % a 30,0 %) já vinha no registo;
+- as 8 linhas de L = 3 (77 subidas e 115 quedas; *lift* 3,72 e 4,00; na subida das cores, 13 semanas avaliáveis e
+  *lift* 1,23) já estavam em `ml.persistencia_alertas`;
+- a cobertura semanal em L = 3 (6,4 % nas subidas e 10,1 % nas quedas) mede o que uma revisão já tinha estimado a
+  partir das taxas de base publicadas (cerca de 6 % e 10 %).
+
+São novos os valores nos outros 15 limiares do produto e nos outros 6 do atributo e a comparação com os quase-alertas.
+Tudo descreve os mesmos dados já usados (cortes de 2019; semanas com *z* de 2018-06-04 a 2020-02-17): não há dados
+novos nem validação.
+
 ### Produto: curva do M2
 
 Os 4 cortes juntos (Σ verdadeiros ÷ Σ alertas; Σ verdadeiros ÷ 190; Σ alertas ÷ 1 885), com o mínimo e o máximo por
@@ -219,14 +234,18 @@ cinco pares tipo × sentido, o *lift* fica entre 2,84 (queda nas cores) e 5,32 (
   ramo. Texto a publicar:
 
   > A frase «os alertas persistem mais do que a taxa de base» mantém-se em toda a grelha (L de 2,00 a 3,50, nos dois
-  > sentidos, todos os tipos; *lift* mínimo 3,50).
+  > sentidos, todos os tipos; *lift* mínimo 3,50). Os 14 *lifts* não são independentes: os limiares vizinhos partilham
+  > semanas, e não há IC.
 - **A2.** Condição: taxa de persistência dos alertas com |*z*| ≥ 3 maior (estritamente) do que a dos quase-alertas,
   todos os tipos, em cada sentido. Subida: 28/60 = 46,7 % contra 35/85 = 41,2 % (maior). Queda: 67/93 = 72,0 % contra
   85/145 = 58,6 % (maior). Cumpre-se nos dois sentidos, e aplica-se o primeiro ramo. Os *lifts* publicam-se ao lado e
   não decidem (3,72 contra 3,36 na subida; 4,00 contra 3,58 na queda). Texto a publicar:
 
   > Um alerta com |*z*| ≥ 3 persiste mais do que um quase-alerta (subida: 46,7 % contra 41,2 %; queda: 72,0 % contra
-  > 58,6 %).
+  > 58,6 %). Os *lifts* (3,72 contra 3,36 na subida; 4,00 contra 3,58 na queda) não decidem, porque as taxas de base
+  > são diferentes (|*z*| < 3 e |*z*| < 2). Em parte, a diferença vem da construção: a persistência mede-se face à
+  > mesma linha de base do *z*, e as séries têm inércia. Por isso, a frase não mostra que o limiar 3 seja melhor do
+  > que outro.
 
 ### O que não se conclui (do registo)
 
@@ -258,3 +277,50 @@ efeito nos números:
 2. **Testes vistos a falhar só na retoma.** Não temos registo de os testes escritos antes da interrupção terem sido
    vistos a falhar no momento da escrita. Na retoma, vimo-los falhar sem o módulo e, nos dois testes novos, com
    mutações (ver «Testes vistos a falhar (retoma)», acima).
+
+## Revisão cética (15/12)
+
+Revisão do desenho, do código (`git diff e722cf5...ce93daa`) e deste ficheiro, ponto por ponto, contra o registo P-11.
+
+### O que se verificou
+
+- **Desenho.** Os dados (5 modelos do catálogo, 4 cortes de 2019, só produtos com `valor_real`; 3 775 semanas com
+  *z* em 57 atributos), as grelhas (16 valores de P, 7 de L), o alvo fixo, as métricas, as funções publicadas e as três
+  regras de leitura são os registados. O script não tem variantes: as opções `--saida`, `--sem-gravar` e `--so-md5`
+  só mudam a pasta dos CSV, se estes se gravam e se o script só lê o resumo MD5. As decisões 1 a 11 são leituras
+  de passagens abertas e entraram no Git (`6c8a885`) antes da execução, sem mudança no código entre `6c8a885` e
+  `ce93daa`.
+- **Recálculo por outra via.**
+  - A curva do produto, recalculada em SQL puro (outra implementação: `percentile_cont(0.9)` por modelo e corte e
+    contagens por limiar), dá as 85 linhas do CSV sem nenhuma diferença, incluindo o mínimo e o máximo por corte.
+  - As contagens de alertas por L e as dos quase-alertas, contadas por SQL, coincidem com o CSV (por exemplo, 177 e
+    292 em L = 2,00; 100 e 177 quase-alertas, iguais a L = 2,00 menos L = 3,00).
+  - Refizemos, a partir dos CSV, as contas das três leituras (160/684, 105/235, 160/190, 105/190, 684/1 885,
+    235/1 885; *lift* mínimo 3,5012 em L = 3,50, subida; 28/60 contra 35/85 e 67/93 contra 85/145), a monotonia das
+    três curvas do M2 e os números por tipo citados acima. Tudo confere, e as leituras resultam mecanicamente das
+    regras.
+- **Determinismo.** Uma segunda execução do script, às 04:06 (UTC), com `--saida` numa pasta temporária, gravou CSV
+  iguais byte a byte aos publicados (mesmos MD5 de ficheiro: `c04bbcaa…` e `b81a6df3…`).
+- **Só leitura.** O resumo MD5 das 8 tabelas, recalculado por uma consulta SELECT à parte do script às 04:35 (UTC),
+  continua `4d5e6abbd11f12d8f4b6f541363171de`, e a segunda execução também o leu igual antes e depois. A última
+  linha de `ctl.execucao` é a 128, de 2026-12-11: as execuções não registaram nada. O script só se liga a
+  `visuelle_dw`, em transações READ ONLY; não toca em `visuelle_origem` nem em `reviews_amazon`.
+- **Testes.** Sem o módulo, a recolha falha; com ele, passam. Mutações (`>=` trocado por `>` na classificação, no alvo,
+  na cobertura semanal e na curva; `<` trocado por `<=` nos quase-alertas; `>` trocado por `>=` na A2): cada uma faz
+  falhar pelo menos um teste. Três mutações sobreviviam: a precisão por corte calculada sobre todos os produtos, o
+  mínimo e o máximo por corte trocados, e «*lift* ≥ 2» trocado por «*lift* > 2» na A1. O `ruff` passa.
+
+### Correções
+
+1. **Dois testes novos** (`test_minimo_e_maximo_por_corte_da_precisao_e_da_cobertura` e
+   `test_leitura_a1_aceita_lift_de_exatamente_2`), vistos a falhar com as três mutações sobreviventes (e com a troca do
+   mínimo e do máximo da precisão) e a passar com o código original: 33 testes unitários no ficheiro. O código não
+   mudou, e os números publicados não mudam (o recálculo em SQL já os confirmava).
+2. **Honestidade do texto.** Acrescentámos a subsecção «O que já se sabia e o que é novo» (a linha P90, as 8 linhas de
+   L = 3 e a estimativa anterior da cobertura semanal em L = 3 já eram conhecidas) e, nos textos a publicar da A1 e da
+   A2, as ressalvas que o próprio registo impõe: os *lifts* não são independentes e não há IC; na A2, os *lifts*
+   publicam-se ao lado e não decidem, e a diferença vem em parte da construção, por isso não mostra que o limiar 3
+   seja melhor. Os ramos aplicados e as frases fixadas não mudam.
+
+Nenhuma correção muda uma leitura: o produto, a A1 («mantém-se em toda a grelha») e a A2 («nos dois sentidos») ficam
+como estavam.

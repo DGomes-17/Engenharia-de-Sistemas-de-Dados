@@ -202,6 +202,27 @@ def test_curva_produto_conta_e_agrega_os_cortes():
         assert (np.diff(gm.sort_values("limiar")["n_alertas"].to_numpy()) <= 0).all()
 
 
+def test_minimo_e_maximo_por_corte_da_precisao_e_da_cobertura():
+    """O mínimo e o máximo por corte (decisão 1) da precisão (vp ÷ alertas do corte) e da cobertura (vp ÷ top-10 % do
+    corte), em todos os limiares e modelos."""
+    prev = _previsoes()
+    p = el.com_alvo(prev)
+    curva = el.curva_produto(prev)
+    for linha in curva[curva["regra"] == "percentil_previsto"].itertuples():
+        g = p[p["modelo_codigo"] == linha.modelo_codigo]
+        alerta = g["percentil_previsto"] >= linha.limiar
+        vp = (alerta & g["top10"]).groupby(g["data_corte"]).sum()
+        precisao = (vp / alerta.groupby(g["data_corte"]).sum().replace(0, np.nan)).dropna()
+        cobertura = vp / g["top10"].groupby(g["data_corte"]).sum()
+        assert linha.precisao_min_corte == pytest.approx(precisao.min(), nan_ok=True)   # sem alertas: indefinida
+        assert linha.precisao_max_corte == pytest.approx(precisao.max(), nan_ok=True)
+        assert linha.cobertura_min_corte == pytest.approx(cobertura.min())
+        assert linha.cobertura_max_corte == pytest.approx(cobertura.max())
+    # os cortes diferem em pelo menos uma linha, para o teste distinguir o mínimo do máximo
+    assert (curva["precisao_min_corte"] < curva["precisao_max_corte"]).any()
+    assert (curva["cobertura_min_corte"] < curva["cobertura_max_corte"]).any()
+
+
 def test_alvo_inclui_os_empates_no_quantil_como_resumo_antecedencia():
     """valor_real com empates no quantil 0,9 (8 zeros e dois 5: o quantil é 5): os dois produtos com 5 são top-10 %,
     como em avaliacao_alertas.resumo_antecedencia (valor_real >= quantil)."""
@@ -299,6 +320,12 @@ def test_leitura_a1_mantem_se_em_toda_a_grelha():
     resultado, frase = el.leitura_a1(_curva_lifts([2.1] * 7, [3.0] * 7))
     assert resultado == "mantém-se"
     assert frase.startswith("A frase «os alertas persistem mais do que a taxa de base» mantém-se em toda a grelha")
+
+
+def test_leitura_a1_aceita_lift_de_exatamente_2():
+    """A condição registada é «lift ≥ 2»: um lift igual a 2 não é falha."""
+    resultado, _ = el.leitura_a1(_curva_lifts([2.0] + [2.5] * 6, [3.0] * 7))
+    assert resultado == "mantém-se"
 
 
 def test_leitura_a1_diz_onde_falha():
