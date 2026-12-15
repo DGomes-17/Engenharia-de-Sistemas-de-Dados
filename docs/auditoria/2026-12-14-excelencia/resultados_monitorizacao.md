@@ -137,3 +137,208 @@ Ainda sem nenhuma leitura da coluna `deriva` com os dados reais:
 - o teste de integração `tests/test_experiencia_monitorizacao_dw.py::test_csv_publicados_existem` falhou, porque os
   dois CSV ainda não existiam. Os outros dois testes de integração desse ficheiro repetem o cálculo com os dados reais
   e só correm depois da execução publicada (ponto 10).
+
+## Resultados
+
+### Execução
+
+- **Comando** (na raiz do *worktree* do ramo `exp-monitorizacao`, com a stack Docker a correr; cronometrado com o
+  `time` do Git Bash):
+
+  ```sh
+  export OMP_NUM_THREADS=2
+  .venv/Scripts/python.exe -m src.analise.experiencia_monitorizacao --so-md5     # MD5 à parte, antes
+  .venv/Scripts/python.exe -m src.analise.experiencia_monitorizacao              # a execução (grava os 2 CSV)
+  .venv/Scripts/python.exe -m pytest tests/test_experiencia_monitorizacao_dw.py tests/test_operacao_monitorizacao_dw.py -v -p no:cacheprovider
+  .venv/Scripts/python.exe -m src.analise.experiencia_monitorizacao --so-md5     # MD5 à parte, depois
+  ```
+
+- **Data:** 2026-12-15; a execução correu das 10:27:53 às 10:28:01 UTC (relógio da máquina); a vista foi lida às
+  10:27:59 (hora do servidor do DW).
+- **Commit do código:** `537fd2f` (com a árvore de trabalho limpa; as decisões acima estão em `d1e9ab8`, das 10:17:35,
+  anterior ao código e à execução).
+- **Ambiente:** Python 3.14.7, NumPy 2.5.4, pandas 3.1.1, SQLAlchemy 2.1.8, psycopg2 2.9.13; PostgreSQL 16.15 no
+  contentor do DW (base `visuelle_dw`).
+- **Tempo:** 8,6 s de relógio (processo inteiro, com o arranque do Python); 4,1 s medidos dentro do script (MD5 antes,
+  leitura, cálculo, MD5 depois e gravação). Código de saída 0.
+- **Execuções com os dados reais:** uma só execução do script. Depois, o teste de integração do script repetiu o mesmo
+  cálculo sem gravar no repositório e confirmou que os CSV publicados são iguais ao recálculo. Não houve variantes,
+  nem outras janelas, margens ou métricas, nem escolha entre execuções.
+
+### Resumo MD5
+
+Quatro leituras, todas iguais: à parte antes (10:27:44, hora do servidor), dentro do script antes (10:27:59) e depois
+do cálculo (10:28:00), e à parte depois (10:28:41, já depois dos testes de integração).
+
+| Tabela | Linhas | MD5 |
+|---|---:|---|
+| dw.fact_previsao | 56 881 | `bd7b443316f1a8c7ceb2daae94bda7f9` |
+| dw.fact_tendencia_atributo | 13 685 | `4c58a7268218f0b4481e191f5c682b91` |
+| ml.avaliacao_deteccao | 76 | `866a26ee1bce789698eb2fa4b72b7a25` |
+| ml.antecedencia_deteccao | 5 | `9f9a850dd87544589a0dd9f91a87172d` |
+| ml.persistencia_alertas | 8 | `00b89116259aeb9b8b2895f3e9e9a5dc` |
+| ml.comparacao_atributo | 126 | `f58f1b1b0374ca9b5caa10092fb9e3ec` |
+| ml.robustez_deteccao | 28 | `09890f72375004b33b2d18fffd9d3040` |
+| ml.robustez_leitura | 7 | `c475e95e966534b04cd5f22b30c19733` |
+| dw.dim_modelo | 26 | `82bfe33ac5fa8539b2334b2f10506c7c` |
+| dw.dim_data | 2 922 | `9caa3a36df67f17bb0dcf4b6c9d2f29b` |
+| dw.vw_monitorizacao_modelo | 2 724 | `e82dd879653a405d2433b8076d5a8776` |
+
+Resumo global, antes e depois: `9c6ce1d7ff9ee68805966c88d05060bd`. **Coincidem.** Das 8 tabelas das regras comuns, 6
+têm os mesmos MD5 da P-11 (15/12, 03:56). `ml.avaliacao_deteccao` e `ml.antecedencia_deteccao` têm outros: foram
+reescritas pela etapa `deteccao` na execução 129 (15/12), que, segundo a coordenação, deu valores iguais
+bit a bit aos de 14/12 e só mudou o `execucao_id`. A vista não lê essas duas tabelas.
+
+### Verificações antes de ler
+
+Todas passaram (lista de falhas vazia): 2 724 janelas; 2 538 de 2019, 102 de transição e 84 do período seguinte; 54
+séries, todas com 4 origens, sem o A_B0_PURO; grupo A com 13 séries, 611 janelas em 2019 e 29 no período seguinte;
+grupo B com 41 séries, 1 927 e 55; no período seguinte, 5 janelas por série a 1 semana, 2 a 4 semanas e 0 a 8 semanas
+nos 4 modelos sem GT, e nenhuma nos modelos com GT. Como informação:
+
+- as 2 724 janelas têm `execucao_id` = 11 (nenhuma junta linhas de execuções diferentes), como diz o registo;
+- `ml.comparacao_atributo` é a da execução 127 e dá hoje as mesmas 13 séries do grupo A (limite inferior do IC de 95 %
+  do ganho acima de 0 em 2019): nenhuma a mais, nenhuma em falta;
+- 0 empates numéricos (|`mae` − `mae_b0_puro`| ≤ 1e-12) em todos os grupos e períodos: a marca da vista não depende da
+  ordem das somas.
+
+### O que já se sabia e o que é novo
+
+Já se sabia, antes desta execução: o MAE agregado de cada modelo e do sazonal ingénuo por tipo × horizonte × período
+(`ml.comparacao_atributo`, execução 127); que, no período de 2019-12-23 a 2020-02, o momentum foi pior do que o sazonal
+ingénuo a 1 e a 4 semanas nos três tipos; que as 13 séries do grupo A batem a referência no agregado de 2019 (foi
+assim que se escolheram, com as mesmas origens); as séries semana a semana de um atributo de cada vez no dashboard 3;
+e, por desenho, as contagens de janelas. São novos o MAE por janela de 4 origens, as contagens de janelas assinaladas
+(e, com elas, *a* e *s*) e as datas do primeiro alerta. Nada disto usa dados novos: as linhas são as da avaliação
+publicada.
+
+### Janelas assinaladas por grupo e período
+
+| Grupo | Período | Janelas | Assinaladas | Fração | Na regra |
+|---|---|---:|---:|---:|---|
+| A | 2019 | 611 | 100 | 0,1637 (16,4 %) | *a* |
+| A | transição | 27 | 8 | 0,2963 (29,6 %) | — (não entra) |
+| A | 2019-12-23_a_2020-02 | 29 | 17 | 0,5862 (58,6 %) | *s* |
+| B | 2019 | 1 927 | 1 226 | 0,6362 (63,6 %) | só descritivo |
+| B | transição | 75 | 53 | 0,7067 (70,7 %) | — (não entra) |
+| B | 2019-12-23_a_2020-02 | 55 | 36 | 0,6545 (65,5 %) | só descritivo |
+
+Frações exatas, com precisão total, em `G_monitorizacao_resumo.csv` (linhas `nivel = grupo`).
+
+### Aplicação mecânica da regra de leitura
+
+- *a* = 100 / 611 = 0,16366612111292964. H1 (*a* ≤ 0,25) em aritmética inteira: 4 × 100 = 400 ≤ 611. **H1
+  confirmada.** H1 só seria refutada com 153 ou mais janelas assinaladas (mais 53).
+- *s* = 17 / 29 = 0,5862068965517241. H2 (*s* ≥ 0,50): 2 × 17 = 34 ≥ 29. **H2 confirmada.** H2 seria refutada com 14
+  ou menos janelas assinaladas: a margem é de 3 janelas em 29.
+- As duas confirmadas: aplica-se a primeira linha da regra, **«o mecanismo comporta-se como descrito»**, com a frase
+  de que não é validação na mesma frase do resultado. As leituras «regra ruidosa» e «regra pouco sensível» não se
+  aplicam.
+- Grupo B: só descritivo, com a frase de que estes alertas não são deriva.
+
+### Texto exato a publicar
+
+O texto fixado no ponto 5, com os números preenchidos pelo script:
+
+> Com a regra fixa da P-08 (janelas de 4 origens; alerta quando o MAE do modelo é maior ou igual ao do sazonal ingénuo
+> nas mesmas linhas), o mecanismo comporta-se como descrito: nas 13 séries em que o modelo bate a referência no
+> agregado de 2019, ficam assinaladas 100 de 611 janelas de 2019 (16,4 %), e no período de 2019-12-23 a 2020-02 ficam
+> assinaladas 17 de 29 (58,6 %). Não é validação: o resultado agregado desse período já era conhecido (o momentum foi
+> pior do que o sazonal ingénuo a 1 e a 4 semanas nos três tipos), e são 29 janelas sobrepostas. Nada disto é prova
+> nova: as linhas são as da avaliação publicada, as origens de 2019 serviram para escolher os sinais, a referência e
+> os modelos (a taxa de 2019 é, por isso, otimista), e o resultado agregado do período seguinte já era conhecido. Nas
+> outras 41 séries (grupo B), em que o modelo já não batia a referência no agregado de 2019, ficam assinaladas 1 226
+> de 1 927 janelas de 2019 (63,6 %) e 36 de 55 do período seguinte (65,5 %); aí, um alerta quer dizer que o modelo
+> não bate a referência, e não deriva. A monitorização é retrospetiva, sobre as previsões guardadas, e não diz se a
+> rutura de março de 2020 seria assinalada: as previsões guardadas acabam nas semanas-alvo de fevereiro de 2020.
+
+### Primeiro alerta depois de 2019-12-16 (grupo A; só descrição, não é «deteção»)
+
+Data em que o alerta podia ser dado (`data_alerta`) da primeira janela assinalada com a origem final depois de
+2019-12-16, contando as de transição.
+
+| Tipo | Modelo | h | Janelas depois | Assinaladas depois | Primeiro alerta | Período dessa janela | Origem final |
+|---|---|---:|---:|---:|---|---|---|
+| categoria | A_MOMENTUM | 1 | 8 | 2 | 2020-01-13 | transição | 2019-12-30 |
+| categoria | A_MOMENTUM | 4 | 5 | 5 | 2020-01-27 | transição | 2019-12-23 |
+| categoria | A_MOMENTUM | 8 | 1 | 0 | sem alerta | — | — |
+| categoria | A_MOMENTUM_ACEL | 1 | 8 | 2 | 2020-02-17 | período seguinte | 2020-02-03 |
+| categoria | A_MOMENTUM_ACEL | 4 | 5 | 5 | 2020-01-27 | transição | 2019-12-23 |
+| categoria | A_MOMENTUM_ACEL | 8 | 1 | 0 | sem alerta | — | — |
+| categoria | A_MOMENTUM_GT | 1 | 1 | 0 | sem alerta | — | — |
+| categoria | A_MOMENTUM_GT | 4 | 1 | 1 | 2020-01-27 | transição | 2019-12-23 |
+| categoria | A_MOMENTUM_GT | 8 | 1 | 0 | sem alerta | — | — |
+| cor | A_MOMENTUM | 1 | 8 | 2 | 2020-02-17 | período seguinte | 2020-02-03 |
+| cor | A_MOMENTUM_ACEL | 1 | 8 | 3 | 2020-01-27 | período seguinte | 2020-01-13 |
+| cor | A_MOMENTUM_GT | 1 | 1 | 0 | sem alerta | — | — |
+| tecido | A_MOMENTUM_ACEL | 1 | 8 | 5 | 2020-01-27 | período seguinte | 2020-01-13 |
+
+As 5 séries sem alerta têm uma só janela depois da fronteira (de transição): os modelos com GT acabam em 2019-12-23 e,
+a 8 semanas, a última origem é também 2019-12-23.
+
+### Por série do grupo A (assinaladas / janelas)
+
+| Tipo | Modelo | h | 2019 | Transição | Período seguinte |
+|---|---|---:|---:|---:|---:|
+| categoria | A_MOMENTUM | 1 | 4 / 47 | 1 / 3 | 1 / 5 |
+| categoria | A_MOMENTUM | 4 | 4 / 47 | 3 / 3 | 2 / 2 |
+| categoria | A_MOMENTUM | 8 | 9 / 47 | 0 / 1 | — |
+| categoria | A_MOMENTUM_ACEL | 1 | 6 / 47 | 0 / 3 | 2 / 5 |
+| categoria | A_MOMENTUM_ACEL | 4 | 4 / 47 | 3 / 3 | 2 / 2 |
+| categoria | A_MOMENTUM_ACEL | 8 | 9 / 47 | 0 / 1 | — |
+| categoria | A_MOMENTUM_GT | 1 | 5 / 47 | 0 / 1 | — |
+| categoria | A_MOMENTUM_GT | 4 | 4 / 47 | 1 / 1 | — |
+| categoria | A_MOMENTUM_GT | 8 | 11 / 47 | 0 / 1 | — |
+| cor | A_MOMENTUM | 1 | 10 / 47 | 0 / 3 | 2 / 5 |
+| cor | A_MOMENTUM_ACEL | 1 | 7 / 47 | 0 / 3 | 3 / 5 |
+| cor | A_MOMENTUM_GT | 1 | 14 / 47 | 0 / 1 | — |
+| tecido | A_MOMENTUM_ACEL | 1 | 13 / 47 | 0 / 3 | 5 / 5 |
+| **total** | | | **100 / 611** | **8 / 27** | **17 / 29** |
+
+As 41 séries do grupo B, e a primeira data de alerta de cada célula, estão em `G_monitorizacao_resumo.csv`.
+
+### Observações descritivas (não mudam a leitura)
+
+- A regra lê-se no grupo, e não série a série. Em 2019, duas séries do grupo A ficam acima de 1 janela em cada 4: a
+  cor com o A_MOMENTUM_GT a 1 semana (14 de 47, 29,8 %) e o tecido com o A_MOMENTUM_ACEL a 1 semana (13 de 47, 27,7 %).
+  As outras 11 ficam entre 8,5 % e 23,4 %.
+- *s* depende de poucas séries: as 4 janelas a 4 semanas estão todas assinaladas, e a 1 semana são 13 de 25 (52,0 %),
+  das quais 5 de 5 no tecido com o A_MOMENTUM_ACEL e 1 de 5 na categoria com o A_MOMENTUM.
+- No grupo B, a fração quase não muda entre 2019 (63,6 %) e o período seguinte (65,5 %): nestas séries, o alerta diz
+  que o modelo não bate a referência nos dois períodos, como o registo previa.
+- Parte do contraste entre *a* e *s* vem da escolha do grupo: as 13 séries foram escolhidas por baterem a referência
+  nas mesmas origens de 2019, por isso *a* sai baixa por construção, e qualquer regresso à média no período seguinte
+  sobe *s*, haja ou não deriva. É mais uma razão para não ler o resultado como validação da regra.
+
+### Ficheiros gravados
+
+- `docs/relatorio/anexos/repositorio/G_monitorizacao_janelas.csv`: 2 724 janelas + cabeçalho (16 colunas), precisão
+  total; MD5 do ficheiro gravado `9432bd35be9214a8bc1e658badff80f3`.
+- `docs/relatorio/anexos/repositorio/G_monitorizacao_resumo.csv`: 162 linhas `serie` + 6 linhas `grupo` + cabeçalho;
+  MD5 `8c7f2c56fc372ef27b6b127056714b7c`.
+
+(MD5 dos ficheiros com fim de linha LF, como o script os grava; no *checkout* em Windows o Git pode convertê-los.)
+
+### Testes depois da execução
+
+`tests/test_experiencia_monitorizacao_dw.py` (3) e `tests/test_operacao_monitorizacao_dw.py` (3), às 10:28:22 UTC: **6
+aprovados** em 11,23 s. O teste dos CSV publicados, que tinha falhado antes da execução, passa agora, e o recálculo
+deu ficheiros iguais aos gravados.
+
+### Desvios ao registo
+
+Nenhum no desenho, na regra nem nos limiares. Pontos a declarar:
+
+1. **Correção de uma frase do bloco de decisões.** Ali diz-se que o bloco foi escrito «antes de qualquer leitura da
+   coluna `deriva` com os dados reais», e na subsecção dos testes, «ainda sem nenhuma leitura da coluna `deriva`». Não
+   é exato: o teste de integração do registo `test_vista_igual_ao_recalculo_em_pandas`, corrido às 10:14:44, antes do
+   commit das decisões (`d1e9ab8`, 10:17:35), lê a coluna para a comparar com o recálculo. O teste só dá aprovado ou
+   reprovado: não mostrou nenhuma marca, contagem nem fração, e nada disso foi calculado ou visto antes da execução
+   das 10:27:53. Deixamos a frase como foi registada e corrigimo-la aqui.
+2. **Resumo MD5 alargado.** Além das 8 tabelas das regras comuns, entram `dw.dim_modelo`, `dw.dim_data` e a vista
+   (decidido no ponto 9, antes de correr). Não muda nada do desenho.
+3. **Primeiro alerta.** Publica-se neste ficheiro e obtém-se do resumo (a linha de transição da série, ou, se estiver
+   vazia, a do período seguinte), como decidido no ponto 8 antes de correr; não há um terceiro CSV.
+4. **Por fazer, fora deste ramo.** A tabela curta do Anexo G (exportada pelo `gerar_anexo_g.py`) e o parágrafo do
+   cap. 9 com a leitura obtida ficam para a coordenação, que propaga os resultados; este ramo não edita o relatório, o
+   `gerar_anexo_g.py`, o `docs/ideias.md`, o `docs/diario.md` nem os ADR.
