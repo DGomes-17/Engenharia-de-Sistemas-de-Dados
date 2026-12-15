@@ -13,9 +13,9 @@ random_state=0 — resultados determinísticos (reexecutar dá as mesmas previs�
 Origem móvel (C1): para cada corte T, treino = produtos cujo alvo terminou ANTES de T; teste = produtos
 lançados em [T, T + 3 meses) com origem <= data de referência. A codificação dos atributos e o limiar do
 alerta usam só o treino. Cortes de avaliação: trimestres de 2019 (como na análise exploratória); corte
-operacional 2020-01-01 (produtos de 2020, alvo ainda desconhecido). O modelo do corte operacional é treinado mesmo
-sem lançamentos depois do corte (o caso do Visuelle 2.0, que acaba em dezembro de 2019): é o que preveria os
-lançamentos seguintes e o que o RM9 guarda.
+operacional 2020-01-01 (produtos de 2020, alvo ainda desconhecido). Os modelos do corte operacional são treinados
+mesmo sem lançamentos depois do corte (o caso do Visuelle 2.0, que acaba em dezembro de 2019): são os que preveriam
+os lançamentos seguintes e os que o RM9 guarda.
 
 Fora da dobra (H-02, emenda ao ADR-0010): o treino é partido em 5 dobras com semente fixa. Cada produto do treino
 recebe a codificação calculada nas outras dobras, para não aprender com o próprio alvo; o teste recebe a de todo o

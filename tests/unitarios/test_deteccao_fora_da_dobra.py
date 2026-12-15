@@ -385,3 +385,24 @@ def test_comando_recusa_metadados_e_registo_ilegiveis_com_mensagem_clara(tmp_pat
         artefactos.carregar(meta.with_suffix(".joblib"))
     assert artefactos.main(["--pasta", str(tmp_path)]) == 1
     assert "RECUSADO" in (saida := capsys.readouterr().out) and meta.name in saida
+
+
+def test_sem_lancamentos_depois_do_corte_os_cinco_artefactos_reproduzem_o_percentil(tmp_path):
+    """O caso do DW principal (o Visuelle 2.0 acaba em 2019): o corte operacional não tem produtos, o ajuste vem de
+    `ajuste_sem_teste`, e os 5 artefactos levam na mesma a distribuição fora da dobra e o SHA-256 do treino."""
+    v = _variaveis()
+    ajustes: dict = {}
+    avaliar(v, cortes=[], ajustes=ajustes)
+    info = ajustes[CORTE_OPERACIONAL]
+    assert info["n_teste"] == 0
+    caminhos = artefactos.guardar_corte(info, CORTE_OPERACIONAL, "base_teste", REF, 7, pasta=tmp_path)
+    for caminho in caminhos:
+        artefacto = artefactos.carregar(caminho)
+        codigo = artefacto["codigo"]
+        meta = json.loads(caminho.with_suffix(".json").read_text(encoding="utf-8"))
+        assert meta["sha256_treino"] == info["sha256_treino"][codigo]
+        assert meta["fora_da_dobra"]["n"] == info["n_treino"]
+        r = artefactos.prever(artefacto, v.head(20))
+        esperado = deteccao_precoce._percentil(info["fora_da_dobra"][codigo], r["valor_previsto"].to_numpy())
+        np.testing.assert_array_equal(r["percentil_previsto"].to_numpy(), esperado)
+        assert r["percentil_previsto"].between(0, 1).all()
