@@ -3,14 +3,16 @@
 Marcadores `integracao` e `docker` (o do MongoDB também `mongo`): precisam da stack a correr. Cada teste cria a sua
 base sintética (visuelle_dw_teste_copias_fonte_* ou reviews_teste_copias_fonte_*), faz `guardar` para uma pasta
 temporária fora do repositório e `verificar`, que restaura noutra base temporária, compara com o manifesto e a
-apaga. Nenhuma base principal é copiada nem alterada: só se liga à base de manutenção `postgres` para criar e apagar
-as temporárias.
+apaga. No PostgreSQL, uma linha escrita na fonte depois do pg_dump não entra na impressão, que se tira no mesmo
+instantâneo. Nenhuma base principal é copiada nem alterada: só se liga à base de manutenção `postgres` para criar e
+apagar as temporárias.
 """
 from __future__ import annotations
 
 import dataclasses
 import json
 import shutil
+import subprocess
 import uuid
 
 import pytest
@@ -86,8 +88,24 @@ def fonte_pg():
 
 def test_copia_e_restauro_de_uma_base_pequena_postgresql(fonte_pg, tmp_path):
     antes = _temporarias_pg()
-    pasta = copias.guardar(tmp_path / "copias", alvos=[Alvo("postgresql", "postgres_dw", fonte_pg, CFG.dw.utilizador)],
-                           cfg=CFG)
+    fonte = criar_engine(dataclasses.replace(CFG.dw, nome=fonte_pg))
+
+    def executar_e_escrever_depois_do_dump(cmd, **kwargs):
+        # Uma escrita entre o fim do pg_dump e a impressão: a impressão tem de ver a base como o dump a viu.
+        r = subprocess.run(cmd, **kwargs)
+        if "pg_dump" in cmd and "--version" not in cmd:
+            with fonte.begin() as c:
+                c.execute(text("INSERT INTO dw.produto (nome) VALUES ('depois da cópia')"))
+        return r
+
+    try:
+        pasta = copias.guardar(tmp_path / "copias", alvos=[Alvo("postgresql", "postgres_dw", fonte_pg,
+                                                               CFG.dw.utilizador)],
+                               cfg=CFG, executar=executar_e_escrever_depois_do_dump)
+        with fonte.connect() as c:
+            assert c.execute(text("SELECT count(*) FROM dw.produto")).scalar_one() == 61
+    finally:
+        fonte.dispose()
     (entrada,) = copias.ler_manifesto(pasta)["copias"]
     assert set(entrada["impressao"]) == {"dw.produto", "dw.semana", "public.vazia"}     # a vista não é tabela
     assert entrada["impressao"]["dw.produto"]["linhas"] == 60 and entrada["impressao"]["public.vazia"]["linhas"] == 0

@@ -105,9 +105,10 @@ Opção A, em `src/utils/copias.py`, como complemento da reconstrução, que con
   - no PostgreSQL: 3 tabelas com texto acentuado, `numeric`, `timestamptz`, `jsonb`, *arrays*, `double precision` aleatório, `interval` e uma sequência, mais uma vista;
   - no MongoDB: 2 coleções e um índice;
   - `guardar`, depois `verificar`: restauro igual ao manifesto e base temporária apagada;
+  - no PostgreSQL, uma linha escrita na fonte entre o fim do `pg_dump` e a impressão não entra na impressão (60 linhas, não 61): a impressão vê a base como o dump a viu;
   - com a impressão do manifesto alterada, o `verificar` dá a diferença na tabela certa. A comparação não é vazia.
 
-  Antes do módulo, `ImportError`; depois, 2 passed (cerca de 37 s).
+  Antes do módulo, `ImportError`; depois, 2 passed (cerca de 37 s com a máquina livre). Na revisão, o teste do instantâneo falhou sem o `REPEATABLE READ` da ligação que exporta o instantâneo (`assert 61 == 60`) e passou com ele.
 - **Execução real sobre as quatro bases:** por fazer. Regista-se no diário com os tamanhos e os tempos, e só depois os números entram no relatório.
 
 ## Como explicar ao professor
