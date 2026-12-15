@@ -3,9 +3,9 @@
 Experiência pré-registada em `docs/ideias.md` (secção «Pré-registo do programa de excelência (P-08 a P-23)», registo
 P-09; commits `8abf2e7` e `e722cf5`, de 14/12/2026). Código: `src/analise/experiencia_atributo_2018.py` e o parâmetro
 `inicio_teste` de `src/analise/previsao.py` (commits `dadcae9`, `dabb36d`, `ce8afee`, `79e3835` e `c53ee18`, todos
-posteriores ao registo). Testes: `tests/unitarios/test_experiencia_atributo_2018.py` e
+posteriores ao registo; `9b29ce6` só ajusta um teste). Testes: `tests/unitarios/test_experiencia_atributo_2018.py` e
 `tests/unitarios/test_previsao_inicio_teste.py` (unitários, dados sintéticos) e `tests/test_fase6_inicio_teste.py`
-(integração, só leitura do DW principal).
+(integração, só leitura do DW principal). A revisão cética está na secção final.
 
 O período de 2018-07-02 a 2018-12-31 nunca foi usado como teste nem na escolha dos sinais, mas **não é virgem**: foi
 treino e padronização das previsões de 2019, as suas intensidades são o sazonal ingénuo dos alvos de 2019, entrou nas
@@ -112,9 +112,11 @@ Comando da P-21 (`resultados_a8.md`, «Resumo MD5»), a partir da raiz do *workt
 | **resumo global** (MD5 das 8 linhas) | | `945f37b58a2cfc212ecd17a6409736da` | `945f37b58a2cfc212ecd17a6409736da` |
 
 **Os dois resumos coincidem.** Os MD5 de `ml.avaliacao_deteccao` e `ml.antecedencia_deteccao` são diferentes dos de
-`resultados_a8.md` (14/12) porque a etapa `deteccao` voltou a correr a 15/12 (execução 129); segundo o coordenador, os
-resultados ficaram iguais aos de 14/12 e só mudou o `execucao_id`. Não o verificámos aqui: a comparação que conta é a de
-antes e depois desta execução. As outras 6 tabelas têm os MD5 de 14/12. O script só abre uma sessão, em `visuelle_dw` e
+`resultados_a8.md` (14/12) porque a etapa `deteccao` voltou a correr a 15/12 (execução 129). Na revisão confirmámos,
+por SELECT, que só mudou o `execucao_id`: trocando 129 por 126 nas linhas da execução 129 (`jsonb_populate_record`),
+os MD5 das duas tabelas voltam a ser os de 14/12 (`1ba7fe8ce446834bf9900e698904c8cb` e
+`79e165cfbee2d56de86bbc3ad6f7cc30`); as 36 linhas da execução 102 de `ml.avaliacao_deteccao` não mudaram. A comparação
+que conta continua a ser a de antes e depois desta execução. As outras 6 tabelas têm os MD5 de 14/12. O script só abre uma sessão, em `visuelle_dw` e
 numa transação `READ ONLY`, e não toca na base de demonstração.
 
 ## Resultados
@@ -128,8 +130,8 @@ numa transação `READ ONLY`, e não toca na base de demonstração.
   e 460). Os modelos com GT têm as mesmas linhas do B0: o índice existe em todas as origens de 2018.
 - **Termos selecionados** (a regra de sempre, com as semanas anteriores a 2018-07-02): 22 categorias, 10 cores e 24
   tecidos, como estimava o registo. Face ao corte de 2019, entram *heavy jeans* e *marocain* e sai *plisse*. Com linhas
-  a 1 semana no período ficam 22, 10 e 22: 2 dos tecidos selecionados não têm nenhuma semana com valor real e sazonal
-  ingénuo. Estas contagens fizemo-las depois da execução, com `selecionar_termos` e `tabela_origens` sobre a mesma
+  a 1 semana no período ficam 22, 10 e 22: os 2 tecidos sem nenhuma linha (valor real e sazonal ingénuo) são
+  precisamente o *heavy jeans* e o *marocain*, os que entram com o corte de 2018. Estas contagens fizemo-las depois da execução, com `selecionar_termos` e `tabela_origens` sobre a mesma
   leitura (só leitura, sem previsões nem métricas); não mudam nada na regra.
 
 ### H3: `A_MOMENTUM` face ao `A_B0_PURO`, 1 semana (precisão total, do CSV)
@@ -232,6 +234,8 @@ coincidem.
   independente.
 - Não testámos causas da diferença face a 2019, nem nada que o registo não previsse (outras janelas, sementes, termos ou
   modelos).
+- Como na Fase 6, a amostra da padronização depende, em poucas linhas, de o alvo existir em semanas desde 2018-07-02
+  (observação da revisão cética, no fim). Não medimos o efeito nas métricas.
 
 ## Ficheiros gravados
 
@@ -248,18 +252,86 @@ vistos a falhar e depois a passar nos commits que o introduziram, como dizem as 
 `inicio_teste`, unitários e integração contra o `previsao.py` anterior), `dabb36d` e `ce8afee` (experiência e regra de
 leitura), `79e3835` (recusas de `prever`, 8 testes falhados antes da correção) e `c53ee18` (recusa da data de
 referência). Antes de correr, voltámos a correr esses testes e o `verificar_fase6` (secção «Verificações antes de
-correr»).
+correr»). Na revisão, vimos de novo os testes falhar sem a implementação e passar com ela (secção final).
 
 ## Desvios ao registo
 
-**Não houve desvios ao desenho registado.** Nenhum ponto se revelou inexequível. As passagens abertas resolveram-se
-antes de correr (secção «Decisões de interpretação», commit `0bf7ebb`). Notas, que não são desvios:
+**Um desvio de implementação, declarado antes de correr e sem efeito em nenhum número.** O registo manda chamar
+`prever` «sobre a leitura de `dw.fact_tendencia_atributo` da etapa `previsao`»; o script corta essa leitura na semana
+de 2019-02-25 antes de chamar `prever` (decisão 2, registada no commit `0bf7ebb`, antes de correr). Como a chamada não é
+literalmente a do registo, declaramo-lo como desvio, e não só como leitura de uma passagem aberta. Na revisão corremos
+o desenho literal (a mesma leitura, sem corte; `prever` produz então origens até 2020-02-10, e as de 2019-01-07 em
+diante descartam-se antes das métricas): as 22 218 previsões de 2018 saem iguais bit a bit às do script, e o CSV sai
+igual byte a byte ao publicado (MD5 `0cbdbab8175062c27de684a591c0e5e8`). Nenhum outro ponto se revelou inexequível; as
+outras passagens abertas resolveram-se antes de correr (secção «Decisões de interpretação»). Notas, que não são
+desvios:
 1. **Contagem dos termos depois da execução.** Os 22, 10 e 24 termos (e os 22, 10 e 22 com linhas) contaram-se depois
    de correr, com as funções do código e a mesma leitura, sem calcular previsões nem métricas. É só descritivo.
-2. **Formato dos zeros no CSV.** O pandas escreve os zeros exatos como `0.0` (por exemplo, `ganho_vs_b0_const` do
-   `A_B0_CONST`), e os `G_*.csv` exportados do DW pelo `gerar_anexo_g.py` escrevem `0`. O valor é o mesmo. Não mudámos o
-   script depois de ver os resultados; se o grupo quiser uniformizar, é uma mudança de formato sem efeito nos números.
-3. **Linhas citadas.** O registo cita `src/main_analise.py:228-236` para a leitura da etapa `previsao`; no código atual,
-   a consulta está em `:232-236`. O código da consulta é o mesmo.
+2. **Formato dos zeros no CSV.** O pandas escreve os 36 zeros exatos como `0.0` (o `ganho_vs_b0_const` do
+   `A_B0_CONST`, e o ganho e o IC do `A_B0_PURO` face a si próprio), e os `G_*.csv` exportados do DW pelo
+   `gerar_anexo_g.py` escrevem `0`. O valor é o mesmo. Não mudámos o script depois de ver os resultados: uniformizar
+   obrigaria a mudar o código e a gravar de novo o CSV publicado, contra a decisão 6. Se o grupo quiser uniformizar, é
+   uma mudança de formato sem efeito nos números.
+3. **Linhas citadas.** O registo cita `src/main_analise.py:228-236` para a leitura da etapa `previsao`; a consulta está
+   em `:232-236` (já estava aí no commit do registo; as linhas 228-231 são o cabeçalho da função). O código da consulta
+   é o mesmo.
 4. **Publicação.** O registo manda publicar o resultado no cap. 7 (7.3), no S3 do cap. 1, no cap. 9, nas lâminas e numa
    emenda ao ADR-0011. Não o fizemos aqui: o coordenador propaga a partir do texto acima.
+
+## Revisão cética (15/12/2026)
+
+Feita no mesmo *worktree*, sobre `0961039`, com `OMP_NUM_THREADS=2`. Comparámos ponto por ponto o registo P-09
+(`docs/ideias.md`, sem alterações desde `e722cf5`), o código (`git diff 4fad334...HEAD` só tem os 3 ficheiros de
+resultados; `src/` e `tests/` iguais a `4fad334`, com os blobs indicados na secção «Execução») e este ficheiro.
+
+**Veredito:** o desenho executado é o registado, a leitura «refutada» decorre mecanicamente dos números e o texto a
+publicar é honesto. As correções são só documentais e **a leitura não muda**: era «refutada» e continua «refutada», sem
+qualificador.
+
+- **Recontagem a partir do CSV.** Recalculámos o ganho (1 − `mae` / `mae_b0_puro`), o ganho face ao `A_B0_CONST`
+  (1 − `mae` / `mae` do `A_B0_CONST`, nas mesmas linhas), o viés do `A_B0_PURO`, as linhas, as origens e os blocos: tudo
+  coincide em precisão dupla com a tabela da H3. As tabelas descritivas e os valores publicados de 2019 e de 2019-12-23 a
+  2020-02 (`G_comparacao_atributo.csv`) também coincidem. Classes: categoria «a favor sem significância» (0,0338 > 0;
+  `ic95_inf` = −0,0387 ≤ 0), cor «contra» (−0,0594) e tecido «contra» (−0,0139). Há 0 tipos a favor com significância
+  e 1 com ganho > 0, por isso a H3 fica refutada; o qualificador não se aplica (categoria: +0,0956 face ao
+  `A_B0_CONST`).
+- **Determinismo e desenho literal.** A decisão 6 dizia que, depois de gravado o CSV, não se voltava a correr. A revisão,
+  por indicação do coordenador, voltou a correr duas vezes para confirmar o determinismo, com a saída numa pasta
+  temporária fora do repositório:
+  1. o mesmo comando, com `--saida` nessa pasta (10:26:37 a 10:26:50 UTC, 13,3 s): CSV igual byte a byte ao publicado
+     e a mesma saída de consola;
+  2. o desenho literal do registo, sem o corte da leitura (20,2 s; ver «Desvios ao registo»): previsões de 2018 iguais
+     bit a bit e CSV igual byte a byte.
+
+  O CSV publicado continua a ser o da primeira execução, e não houve resultados diferentes entre os quais escolher.
+- **Bases.** Resumo MD5 das regras comuns, com o mesmo comando, antes (10:26:03 UTC, hora do servidor) e depois de
+  todas as leituras da revisão (10:35:33 UTC): os 8 MD5 e o resumo global `945f37b58a2cfc212ecd17a6409736da` são iguais
+  aos da execução. Confirmámos também que `ml.avaliacao_deteccao` e `ml.antecedencia_deteccao` só diferem das de 14/12
+  no `execucao_id` (secção «Resumo MD5»). Todas as leituras da revisão foram feitas em transações só de leitura, em
+  `visuelle_dw`; não tocámos na base de demonstração.
+- **Testes.**
+  - Sem a implementação (cópia de `4fad334` com o `previsao.py` de `d2b07e3`, anterior a `dadcae9`, e sem
+    `experiencia_atributo_2018.py`): em `test_previsao_inicio_teste.py`, 15 testes falham e 2 dão erro (17 no total);
+    `test_experiencia_atributo_2018.py` nem chega a ser recolhido (ImportError). Com a implementação: 30 aprovados, em
+    18,8 s.
+  - `ruff check .` (ruff 0.17.4): sem problemas.
+  - `pytest -m unitario`: 546 aprovados, 1 ignorado (o pandoc não está instalado) e 254 desmarcados, em 2 min 2 s.
+  - `tests/test_fase6_inicio_teste.py` (só leitura do DW): 4 aprovados, em 112,8 s.
+  - `verificar_fase6`: 13/13.
+- **Texto.** O texto a publicar segue a frase registada para a leitura «refutada», declara o que já se sabia (2019 e
+  2019-12-23 a 2020-02) e só usa «independente» na negação. Está em português europeu e na voz do grupo.
+- **Correções feitas neste ficheiro:**
+  1. o corte da leitura passa a desvio de implementação declarado, com a prova de que não tem efeito (antes estava
+     como «não houve desvios»);
+  2. a verificação de que as tabelas da deteção só mudaram no `execucao_id`, que antes ficava por fazer;
+  3. os 2 tecidos sem linhas ficam identificados (o *heavy jeans* e o *marocain*);
+  4. as notas sobre o formato dos zeros e as linhas citadas ficam mais precisas, e `9b29ce6` entra na lista de commits;
+  5. a observação seguinte sobre a padronização.
+- **Observação sobre a padronização (propriedade do protocolo da Fase 6, não um desvio).** A padronização usa os
+  sinais das origens anteriores a 2018-07-02, mas `tabela_origens` só guarda as linhas com valor real no alvo
+  (`previsao.py:98`), e nas últimas origens antes do início o alvo cai já em 2018-07-02 ou depois. A composição da
+  amostra (não os valores dos alvos) depende, por isso, de o alvo existir nessas semanas. A 1 semana, isto tira 2
+  linhas à amostra da padronização na categoria (ficam 525), 4 no tecido (ficam 521) e nenhuma na cor (283); a 4 e a 8
+  semanas, tira 8 e 14 na categoria, 15 e 29 no tecido e nenhuma na cor. O teste anti-fuga registado muda valores, e
+  não a falta deles, por isso não o apanha. O mesmo acontece na Fase 6, com o início de 2019. Não medimos o efeito nas
+  métricas, porque isso pediria uma variante não registada. Fica como limitação, para uma versão futura do protocolo.
