@@ -212,6 +212,19 @@ e, por desenho, as contagens de janelas. São novos o MAE por janela de 4 origen
 (e, com elas, *a* e *s*) e as datas do primeiro alerta. Nada disto usa dados novos: as linhas são as da avaliação
 publicada.
 
+**Marcas que já podiam ter sido vistas (acrescentado na revisão cética).** O cartão do dashboard 4 que lê a mesma
+vista («4 · Monitorização: última janela de 4 origens face ao sazonal ingénuo», cartão 60 do Metabase, criado a
+2026-12-15 às 09:55:09 UTC, sobre `visuelle_dw`) mostra a última janela de cada série de um tipo, com a marca. Segundo
+o registo de consultas do Metabase (`metabase_app.query_execution`, lido por SELECT numa transação só de leitura), esse
+cartão correu três vezes antes desta experiência, sempre dentro do dashboard 4 e com o utilizador administrador: às
+09:59:27 (0 linhas), às 10:06:04 (18 linhas) e às 10:10:15 (18 linhas). Foram três passagens pelos 8 dashboards
+(09:58–10:02, 10:04–10:07 e 10:09–10:11). Depois das 10:11:32 não há nenhuma consulta no Metabase, e esta experiência
+começou às 10:14:44. O registo não guarda o filtro usado. Com o filtro de tipo por omissão (categoria), as 18 linhas
+incluem 4 das 29 janelas do grupo A que entram em *s*: as últimas do A_MOMENTUM e do A_MOMENTUM_ACEL a 1 e a 4 semanas,
+todas assinaladas. Incluem também 5 janelas de transição do grupo A. Não sabemos se alguém leu essa tabela. O desenho, a
+regra e os limiares vêm do registo de 14/12, anterior a tudo isto, e a leitura é mecânica, por isso nada muda. Mas a
+frase «nenhuma marca […] foi mostrada antes da execução» só vale para os testes e para o script (desvio 6).
+
 ### Janelas assinaladas por grupo e período
 
 | Grupo | Período | Janelas | Assinaladas | Fração | Na regra |
@@ -232,21 +245,25 @@ Frações exatas, com precisão total, em `G_monitorizacao_resumo.csv` (linhas `
 - *s* = 17 / 29 = 0,5862068965517241. H2 (*s* ≥ 0,50): 2 × 17 = 34 ≥ 29. **H2 confirmada.** H2 seria refutada com 14
   ou menos janelas assinaladas: a margem é de 3 janelas em 29.
 - As duas confirmadas: aplica-se a primeira linha da regra, **«o mecanismo comporta-se como descrito»**, com a frase
-  de que não é validação na mesma frase do resultado. As leituras «regra ruidosa» e «regra pouco sensível» não se
-  aplicam.
+  de que não é validação na mesma frase do resultado. No texto fixado no ponto 5, a ressalva vinha numa frase à parte;
+  a revisão juntou-a à frase do resultado, como pede o registo (desvio 5). As leituras «regra ruidosa» e «regra pouco
+  sensível» não se aplicam.
 - Grupo B: só descritivo, com a frase de que estes alertas não são deriva.
 
 ### Texto exato a publicar
 
-O texto fixado no ponto 5, com os números preenchidos pelo script:
+O texto fixado no ponto 5, com os números preenchidos pelo script. A revisão cética mudou só a pontuação da primeira
+frase, para a ressalva «não é validação» ficar na mesma frase do resultado, como pede o registo (desvio 5). O texto
+sai de `texto_publicar` com os CSV publicados:
 
 > Com a regra fixa da P-08 (janelas de 4 origens; alerta quando o MAE do modelo é maior ou igual ao do sazonal ingénuo
 > nas mesmas linhas), o mecanismo comporta-se como descrito: nas 13 séries em que o modelo bate a referência no
 > agregado de 2019, ficam assinaladas 100 de 611 janelas de 2019 (16,4 %), e no período de 2019-12-23 a 2020-02 ficam
-> assinaladas 17 de 29 (58,6 %). Não é validação: o resultado agregado desse período já era conhecido (o momentum foi
-> pior do que o sazonal ingénuo a 1 e a 4 semanas nos três tipos), e são 29 janelas sobrepostas. Nada disto é prova
-> nova: as linhas são as da avaliação publicada, as origens de 2019 serviram para escolher os sinais, a referência e
-> os modelos (a taxa de 2019 é, por isso, otimista), e o resultado agregado do período seguinte já era conhecido. Nas
+> assinaladas 17 de 29 (58,6 %); não é validação, porque o resultado agregado desse período já era conhecido (o
+> momentum foi pior do que o sazonal ingénuo a 1 e a 4 semanas nos três tipos) e são 29 janelas sobrepostas. Nada
+> disto é prova nova: as linhas são as da avaliação publicada, as origens de 2019 serviram para escolher os sinais,
+> a referência e os modelos (a taxa de 2019 é, por isso, otimista), e o resultado agregado do período seguinte já era
+> conhecido. Nas
 > outras 41 séries (grupo B), em que o modelo já não batia a referência no agregado de 2019, ficam assinaladas 1 226
 > de 1 927 janelas de 2019 (63,6 %) e 36 de 55 do período seguinte (65,5 %); aí, um alerta quer dizer que o modelo
 > não bate a referência, e não deriva. A monitorização é retrospetiva, sobre as previsões guardadas, e não diz se a
@@ -304,11 +321,12 @@ As 41 séries do grupo B, e a primeira data de alerta de cada célula, estão em
   As outras 11 ficam entre 8,5 % e 23,4 %.
 - *s* depende de poucas séries: as 4 janelas a 4 semanas estão todas assinaladas, e a 1 semana são 13 de 25 (52,0 %),
   das quais 5 de 5 no tecido com o A_MOMENTUM_ACEL e 1 de 5 na categoria com o A_MOMENTUM.
-- No grupo B, a fração quase não muda entre 2019 (63,6 %) e o período seguinte (65,5 %): nestas séries, o alerta diz
-  que o modelo não bate a referência nos dois períodos, como o registo previa.
+- No grupo B, a fração quase não muda entre 2019 (63,6 %) e o período seguinte (65,5 %). O registo não previa nenhum
+  valor para estas frações; diz só que, nestas séries, um alerta quer dizer que o modelo não bate a referência na
+  janela, e não deriva.
 - Parte do contraste entre *a* e *s* vem da escolha do grupo: as 13 séries foram escolhidas por baterem a referência
-  nas mesmas origens de 2019, por isso *a* sai baixa por construção, e qualquer regresso à média no período seguinte
-  sobe *s*, haja ou não deriva. É mais uma razão para não ler o resultado como validação da regra.
+  nas mesmas origens de 2019, por isso era de esperar que *a* saísse baixa, e qualquer regresso à média no período
+  seguinte tende a subir *s*, haja ou não deriva. É mais uma razão para não ler o resultado como validação da regra.
 
 ### Ficheiros gravados
 
@@ -333,12 +351,70 @@ Nenhum no desenho, na regra nem nos limiares. Pontos a declarar:
    coluna `deriva` com os dados reais», e na subsecção dos testes, «ainda sem nenhuma leitura da coluna `deriva`». Não
    é exato: o teste de integração do registo `test_vista_igual_ao_recalculo_em_pandas`, corrido às 10:14:44, antes do
    commit das decisões (`d1e9ab8`, 10:17:35), lê a coluna para a comparar com o recálculo. O teste só dá aprovado ou
-   reprovado: não mostrou nenhuma marca, contagem nem fração, e nada disso foi calculado ou visto antes da execução
-   das 10:27:53. Deixamos a frase como foi registada e corrigimo-la aqui.
+   reprovado: não mostrou nenhuma marca, contagem nem fração, e nenhum código desta experiência calculou ou mostrou
+   nada disso antes da execução das 10:27:53. Deixamos a frase como foi registada e corrigimo-la aqui. O cartão do
+   dashboard 4, que correu antes, é outro caso (desvio 6).
 2. **Resumo MD5 alargado.** Além das 8 tabelas das regras comuns, entram `dw.dim_modelo`, `dw.dim_data` e a vista
    (decidido no ponto 9, antes de correr). Não muda nada do desenho.
 3. **Primeiro alerta.** Publica-se neste ficheiro e obtém-se do resumo (a linha de transição da série, ou, se estiver
    vazia, a do período seguinte), como decidido no ponto 8 antes de correr; não há um terceiro CSV.
-4. **Por fazer, fora deste ramo.** A tabela curta do Anexo G (exportada pelo `gerar_anexo_g.py`) e o parágrafo do
-   cap. 9 com a leitura obtida ficam para a coordenação, que propaga os resultados; este ramo não edita o relatório, o
-   `gerar_anexo_g.py`, o `docs/ideias.md`, o `docs/diario.md` nem os ADR.
+4. **Por fazer, fora deste ramo.** Ficam para a coordenação, que propaga os resultados: a tabela curta do Anexo G
+   (exportada pelo `gerar_anexo_g.py`), o parágrafo do cap. 9 com a leitura obtida, o RM7 a passar a «parcial» e as
+   contagens de inventário que o registo indica. Este ramo não edita o relatório, o `gerar_anexo_g.py`, o
+   `docs/ideias.md`, o `docs/diario.md` nem os ADR.
+5. **Texto a publicar: a ressalva na mesma frase (correção da revisão cética).** O registo diz, para H1 e H2
+   confirmadas: «Escreve-se, na mesma frase, que não é validação». O texto fixado no ponto 5 punha um ponto final
+   antes de «Não é validação», ficando a ressalva numa frase à parte, que se pode citar sem ela. A revisão trocou
+   «(*x* %). Não é validação: o resultado […] já era conhecido (…), e são» por «(*x* %); não é validação, porque o
+   resultado […] já era conhecido (…) e são». O conteúdo não muda e a correção não depende do resultado: segue o
+   registo, que prevalece sobre o ponto 5. Mudou o modelo do texto em `leitura` e o teste
+   `test_leitura_mecanica`, visto primeiro a falhar com o texto antigo. Os CSV não mudam, porque não têm texto. O
+   ponto 5 fica como foi registado.
+6. **Marcas que já podiam ter sido vistas no Metabase (encontrado na revisão cética).** Antes desta experiência, o
+   cartão do dashboard 4 que lê a vista correu duas vezes com 18 linhas (às 10:06:04 e às 10:10:15). Com o filtro por
+   omissão, essas linhas mostram 4 das 29 janelas que entram em *s*, todas assinaladas (pormenor em «O que já se sabia
+   e o que é novo»). Não sabemos se alguém as leu. Não muda o desenho, a regra, os limiares nem a leitura, que é
+   mecânica. Muda só o que se pode dizer sobre o que já se sabia: o grupo não pode afirmar que nenhuma marca da vista
+   tinha sido mostrada antes da execução.
+
+## Revisão cética (2026-12-15)
+
+Revisão do registo P-08 (`docs/ideias.md`), do código (`git diff 4fad334...f9adf0f`) e deste ficheiro, ponto por
+ponto, no *worktree* do ramo `exp-monitorizacao`. Só SELECT, em transações só de leitura (no DW principal e no
+`metabase_app`).
+
+- **Desenho.** A vista (script 18, já integrado) segue os passos 1 a 6 da regra: emparelha cada linha com a do
+  A_B0_PURO no mesmo atributo, origem e semana-alvo; usa janelas `ROWS BETWEEN 3 PRECEDING AND CURRENT ROW` e só as
+  completas; calcula o MAE como Σ erros / n de todas as linhas, em precisão dupla (`valor_previsto` e `valor_real` são
+  `double precision`); marca `mae >= mae_b0_puro` sem margem; dá `data_alerta` = fim da semana-alvo + 1; e usa a
+  fronteira 2019-12-16. O script usa a lista fixa do grupo A, a regra em aritmética inteira (4*k* ≤ *n* e 2*k* ≥ *n*,
+  testada nos limites 152/153 e 14/15) e não corre variantes. A transição publica-se e fica fora de *a* e de *s*.
+- **Números recalculados a partir dos CSV publicados** (pandas, sem bases): 2 724 janelas (2 538 / 102 / 84); a marca
+  coincide com `mae >= mae_b0_puro` nas 2 724, e a menor |`mae` − `mae_b0_puro`| é 2,4e-6, por isso não há empates; o
+  ganho, a `data_alerta` (origem final + 7*h* + 7 dias), a origem inicial (origem final − 21 dias) e o período batem
+  nas 2 724; todas da execução 11 e com 4 origens. Grupo A: 100/611 em 2019, 8/27 na transição e 17/29 no período
+  seguinte. Grupo B: 1 226/1 927, 53/75 e 36/55. As 162 linhas por série do resumo e os 13 primeiros alertas coincidem
+  com o recálculo. Os factos citados no texto («o momentum foi pior do que o sazonal ingénuo a 1 e a 4 semanas nos três
+  tipos») confirmam-se em `ml.comparacao_atributo` (execução 127): A_MOMENTUM e A_MOMENTUM_ACEL com ganho negativo a 1 e
+  a 4 semanas nos três tipos, no período seguinte.
+- **Determinismo.** Uma segunda execução do mesmo comando, às 10:33 UTC, com `--saida` numa pasta temporária fora do
+  repositório (o mesmo desenho, sem gravar no repositório), deu ficheiros com os mesmos MD5 dos publicados
+  (`9432bd35be9214a8bc1e658badff80f3` e `8c7f2c56fc372ef27b6b127056714b7c`) e a mesma leitura. O texto antigo era
+  igual, carácter a carácter, ao bloco publicado antes da correção do desvio 5.
+- **MD5.** Resumo à parte às 10:33:25 (hora do servidor): global `9c6ce1d7ff9ee68805966c88d05060bd`, igual às quatro
+  leituras do executor, e a execução de verificação leu-o igual antes e depois. A execução 129 (`deteccao`, das 09:47
+  às 09:51 de 15/12, em `ctl.execucao`) é posterior à P-11 (03:56), o que explica os 2 MD5 diferentes da P-11.
+- **Testes.** Com um esqueleto do módulo gerado automaticamente (o corpo de cada função trocado por
+  `NotImplementedError`), os testes unitários deram 21 falhas e 1 aprovado; com o código, 22 aprovados. Os 6 testes de
+  integração da P-08 passam. `ruff check .` passa. A bateria unitária (`pytest -m unitario`) deu 568 aprovados e 1
+  ignorado (falta o pandoc) antes das correções; os números depois das correções estão no fim desta secção.
+- **Texto.** O texto não diz que o resultado é independente nem usa as palavras evitadas no projeto, e declara o que
+  já se sabia. Correções: a ressalva passa para a mesma frase (desvio 5); nas observações, tirámos «como o registo
+  previa» do grupo B (o registo não previa nenhum valor) e trocámos «sai baixa por construção» por «era de esperar que
+  saísse baixa»; no código, `actual` passou a `atual`. Acrescentámos o desvio 6 e as marcas que já podiam ter sido
+  vistas.
+- **Depois das correções:** `ruff check .` passa; `pytest -m unitario` dá 568 aprovados e 1 ignorado; os 6 testes de
+  integração da P-08 passam (10:44:46 UTC); o resumo MD5 à parte, às 10:45:05 (hora do servidor), continua
+  `9c6ce1d7ff9ee68805966c88d05060bd`; os dois CSV continuam com os mesmos MD5.
+- **Leitura.** Não muda: **«o mecanismo comporta-se como descrito»** (*a* = 100/611 = 16,4 %, H1 confirmada;
+  *s* = 17/29 = 58,6 %, H2 confirmada).
