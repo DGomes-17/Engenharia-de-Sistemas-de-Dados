@@ -228,8 +228,14 @@ def reprocessar(cfg: Config, fontes=FACTOS, base_raw: str | None = None, destino
     desconhecidas = sorted(set(fontes) - set(FACTOS))
     if desconhecidas:
         raise ValueError(f"fontes desconhecidas: {desconhecidas} (conhecidas: {', '.join(FACTOS)})")
+    if not fontes:
+        # sem factos não há nada a comparar, e o resultado vazio passaria por «todos iguais»
+        raise ValueError(f"nenhum facto a reprocessar (conhecidos: {', '.join(FACTOS)})")
     _verificar_nome(destino)
     bd_raw = dataclasses.replace(cfg.dw, nome=base_raw or cfg.dw.nome)
+    if bd_raw.nome == destino:
+        raise ValueError(f"a base temporária {destino} não pode ser a base de onde se lê a raw: seria apagada antes "
+                         "de ser lida")
     # para o ETL, a «origem» passa a ser o DW de onde se lê a raw, e o DW a base temporária
     cfg_reproc = dataclasses.replace(cfg, origem=bd_raw, dw=dataclasses.replace(cfg.dw, nome=destino))
     raw = criar_engine(bd_raw)
@@ -241,9 +247,9 @@ def reprocessar(cfg: Config, fontes=FACTOS, base_raw: str | None = None, destino
         ref_internos = [refs[f.nome] for f in FONTES_INTERNAS if f.nome in refs]
         ref_dimensoes = max(ref_internos or [refs[_FONTE_DO_FACTO[f]] for f in fontes])
 
-        _criar_base_temporaria(cfg_reproc)
         reprocessado = criar_engine(cfg_reproc.dw)
         try:
+            _criar_base_temporaria(cfg_reproc)
             etapa_dimensoes(ref_dimensoes, cfg_reproc, extrair_mestre=extract_raw.extrair_mestre)
             for fonte in FONTES_INTERNAS:
                 if fonte.etapa in fontes:
@@ -277,8 +283,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--manter", action="store_true", help="não apaga a base temporária no fim")
     args = parser.parse_args(argv)
     fontes = [f.strip() for f in args.fontes.split(",") if f.strip()]
-    if sorted(set(fontes) - set(FACTOS)):
-        parser.error(f"fontes desconhecidas; use {','.join(FACTOS)}")
+    if not fontes or set(fontes) - set(FACTOS):
+        parser.error(f"fontes vazias ou desconhecidas; use {','.join(FACTOS)}")
+    if args.reviews_primeira_extracao and FONTE_REVIEWS.etapa not in fontes:
+        parser.error(f"--reviews-primeira-extracao só se aplica a {FONTE_REVIEWS.etapa}; inclua-o em --fontes")
     cfg = carregar_config()
     nome_raw = args.base_raw or cfg.dw.nome
     ate = None
@@ -288,6 +296,8 @@ def main(argv: list[str] | None = None) -> int:
             ate = primeira_extracao_reviews(engine)
         finally:
             engine.dispose()
+        if ate is None:
+            parser.error(f"{nome_raw} não tem reviews na raw: não há primeira extração a reprocessar")
         print(f"Reviews: só a primeira extração guardada na raw (execucao_id {ate})")
     print(f"Reprocessamento a partir da raw de {nome_raw}, sem a origem nem o MongoDB, na base {args.destino}")
     comparacoes = reprocessar(cfg, fontes, nome_raw, args.destino, ate, args.manter)

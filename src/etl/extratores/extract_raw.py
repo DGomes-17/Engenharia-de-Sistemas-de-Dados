@@ -4,7 +4,8 @@ Cada função devolve o mesmo que o extrator que substitui (mesmas colunas, tipo
 ]watermark, referência[ e a mesma regra de disponibilidade (D6/C1). Por isso liga-se ao código de carga do ETL
 (`carregar_fonte`, `etapa_dimensoes`) sem mudar nada a jusante:
   * incrementos (talões, reposições, relatório, descontos, Google Trends, reviews): uma chave extraída mais de uma
-    vez, como as reviews na recarga de 2026-12-10, conta pela última cópia (maior execucao_id);
+    vez, como as reviews na recarga de 2026-12-10, conta pela última cópia (maior execucao_id). A raw não regista
+    ausências: uma chave que uma extração posterior já não trouxe continua a contar, e a comparação com o DW mostra-o;
   * dados versionados (produtos, lojas, marcos, preços dos pares, produtos da Amazon): a última versão de cada chave.
 Todas as leituras correm numa transação só de leitura: o DW de onde se lê a raw nunca é alterado.
 """
@@ -135,7 +136,11 @@ def extrair_reviews(raw: Engine, inicio: date | None, fim: date, ate_execucao: i
 
 def extrair_produtos_amazon(raw: Engine, inicio: date | None, fim: date,
                             ate_execucao: int | None = None) -> pd.DataFrame:
-    """Produtos das reviews de [início, fim), na última versão guardada até `ate_execucao`."""
+    """Produtos das reviews de [início, fim), na última versão guardada até `ate_execucao`.
+
+    raw.produtos_amazon guarda uma linha por conteúdo distinto, com o execucao_id da primeira extração desse conteúdo
+    (ON CONFLICT DO NOTHING): um produto que mudasse e voltasse depois a um conteúdo anterior seria lido com o
+    conteúdo intermédio, e a comparação com o DW mostraria a diferença."""
     das_reviews = f"SELECT r.parent_asin FROM raw.reviews_amazon r WHERE {_JANELA_REVIEWS.format(t='r')}"
     sql = _ultima("parent_asin", "parent_asin, tem_metadados, titulo, categorias, caracteristicas, detalhes",
                   "raw.produtos_amazon p",

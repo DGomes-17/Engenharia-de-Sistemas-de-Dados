@@ -2,10 +2,13 @@
 
 Testes:
   * unitários: as reviews e os produtos lidos da raw voltam à forma que o extrator do MongoDB devolve, e a
-    transformação dá o mesmo resultado; projeção dos factos por chaves naturais; resumo da comparação;
+    transformação dá o mesmo resultado; projeção dos factos por chaves naturais; resumo da comparação; recusas
+    antes de qualquer ligação (destino sem o prefixo ou igual à base da raw, nenhum facto, primeira extração sem
+    reviews);
   * integração, em bases TEMPORÁRIAS `visuelle_dw_teste_reprocessamento_*` no servidor do DW (criadas e apagadas
-    pelos próprios testes; nunca escrevem no DW principal nem na origem). A configuração da origem aponta para uma
-    porta onde não há nada: qualquer ligação à origem durante o reprocessamento faria o teste falhar;
+    pelos próprios testes, também quando a criação falha; nunca escrevem no DW principal nem na origem). A
+    configuração da origem aponta para uma porta onde não há nada, e no reprocessamento a «origem» do ETL passa a ser
+    o DW lido, que não tem o esquema origem: um extrator da origem esquecido faria o teste falhar;
   * `completo`: a primeira extração das reviews do DW principal (só lido), com a regra atual (P-07), reproduz o facto.
 """
 from __future__ import annotations
@@ -153,6 +156,44 @@ def test_resumo_da_comparacao():
     assert not diferente.ok and diferente.iguais == 9 and diferente.diferentes == 3
     so_a_mais = vr.Comparacao("fact_compra", n_dw=10, n_reprocessado=11, so_no_dw=0, so_no_reprocessado=1)
     assert not so_a_mais.ok and so_a_mais.iguais == 10
+
+
+def _nao_chamar(*args, **kwargs):
+    raise AssertionError("não devia chegar às bases")
+
+
+@pytest.mark.unitario
+def test_base_temporaria_so_com_o_prefixo_e_diferente_da_raw():
+    """Recusas antes de qualquer ligação: o destino é recriado com DROP DATABASE, por isso nunca pode ser uma base
+    principal nem a base de onde se lê a raw."""
+    for nome in (CFG.dw.nome, CFG.origem.nome, "visuelle_dw_demo"):
+        with pytest.raises(ValueError, match=PREFIXO):
+            vr.reprocessar(CFG, ["fact_compra"], destino=nome)
+        with pytest.raises(ValueError, match=PREFIXO):
+            vr.apagar_base_temporaria(dataclasses.replace(CFG.dw, nome=nome))
+    with pytest.raises(ValueError, match="fontes desconhecidas"):
+        vr.reprocessar(CFG, ["fact_previsao"])
+    with pytest.raises(ValueError, match="nenhum facto"):
+        vr.reprocessar(CFG, [], base_raw=PREFIXO + "inexistente", destino=PREFIXO + "nenhum")
+    with pytest.raises(ValueError, match="de onde se lê a raw"):
+        vr.reprocessar(CFG, ["fact_compra"], base_raw=PREFIXO + "mesma", destino=PREFIXO + "mesma")
+
+
+@pytest.mark.unitario
+def test_primeira_extracao_recusada_sem_reviews(monkeypatch, capsys):
+    """--reviews-primeira-extracao sem fact_opiniao_atributo nas fontes, ou sem reviews na raw, termina com uma
+    mensagem em vez de reprocessar outra coisa."""
+    monkeypatch.setattr(vr, "carregar_config", _nao_chamar)
+    with pytest.raises(SystemExit) as erro:
+        vr.main(["--fontes", "fact_compra", "--reviews-primeira-extracao"])
+    assert erro.value.code == 2 and "fact_opiniao_atributo" in capsys.readouterr().err
+
+    monkeypatch.setattr(vr, "carregar_config", lambda: CFG)
+    monkeypatch.setattr(vr, "primeira_extracao_reviews", lambda engine: None)
+    monkeypatch.setattr(vr, "reprocessar", _nao_chamar)
+    with pytest.raises(SystemExit) as erro:
+        vr.main(["--base-raw", PREFIXO + "vazia", "--fontes", "fact_opiniao_atributo", "--reviews-primeira-extracao"])
+    assert erro.value.code == 2 and "não tem reviews" in capsys.readouterr().err
 
 
 class DwTemporario:
@@ -321,6 +362,24 @@ def reprocessado(fonte_interna):
     finally:
         engine.dispose()
         apagar("destino")
+
+
+@integracao
+def test_base_temporaria_apagada_se_a_criacao_falhar(monkeypatch):
+    """Uma falha ao criar a estrutura da base temporária não a deixa no servidor."""
+    def falhar(cfg):
+        raise RuntimeError("falha simulada ao criar a estrutura")
+
+    monkeypatch.setattr(vr, "_referencias", lambda raw: {f.nome: REF_FONTE for f in FONTES_INTERNAS})
+    monkeypatch.setattr(vr, "criar", falhar)
+    servidor = criar_engine(CFG.dw)
+    try:
+        with pytest.raises(RuntimeError, match="falha simulada"):
+            vr.reprocessar(SEM_ORIGEM, ["fact_compra"], base_raw=PREFIXO + "sem_raw", destino=PREFIXO + "falha")
+        assert q(servidor, "SELECT count(*) FROM pg_database WHERE datname = :d", d=PREFIXO + "falha") == [(0,)]
+    finally:
+        servidor.dispose()
+        apagar("falha")
 
 
 @integracao
