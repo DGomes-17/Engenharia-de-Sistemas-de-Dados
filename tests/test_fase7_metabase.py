@@ -215,8 +215,8 @@ def test_cartoes_de_operacao_e_monitorizacao():
     onde = {c["chave"]: d["requisito"] for d, c in _cartoes()}
     assert onde["q_execucoes_a_rever"] == "RSD6" and onde["a_monitorizacao"] == "RSD4"
     assert "vw_execucoes_falhadas" in CONSULTAS["q_execucoes_a_rever"].sql
-    assert "vw_monitorizacao_modelos" in CONSULTAS["a_monitorizacao"].sql
-    assert {"vw_execucoes_falhadas", "vw_monitorizacao_modelos"} <= set(OBJETOS_LEITURA)
+    assert "vw_monitorizacao_modelo" in CONSULTAS["a_monitorizacao"].sql
+    assert {"vw_execucoes_falhadas", "vw_monitorizacao_modelo"} <= set(OBJETOS_LEITURA)
     assert "deriva" in CONSULTAS["a_monitorizacao"].descricao and "2 h" in CONSULTAS["q_execucoes_a_rever"].descricao
 
 

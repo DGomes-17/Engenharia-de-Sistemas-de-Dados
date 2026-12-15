@@ -4,8 +4,9 @@ A base `visuelle_dw_teste_operacao_vistas` é criada no servidor do DW com o esq
 src/bootstrap/criar_dw.py), recebe dados sintéticos pequenos e é apagada no fim. Nunca toca no DW principal, na
 base de demonstração nem na origem. Verifica:
   * dw.vw_execucoes_falhadas (RO7): falhas sem sucesso posterior e execuções presas «em curso» há mais de 2 h;
-  * dw.vw_monitorizacao_modelos (RM7): igual a um recálculo em pandas (últimas 4 origens com alvo observado,
-    nas mesmas linhas do sazonal ingénuo) e a marca «deriva» só com a janela completa;
+  * dw.vw_monitorizacao_modelo (RM7, regra da P-08 em docs/ideias.md): igual a um recálculo em pandas (janelas de 4
+    origens consecutivas com alvo observado, nas mesmas linhas do sazonal ingénuo), só janelas completas, com o
+    período da janela e a data do alerta;
   * dw.vw_loja_semana: a coluna nova produtos_vendidos_em_alerta (dashboard 7);
   * as consultas dos dashboards (E28, E29 e os 2 cartões novos): todas correm no esquema 01–18, e as alteradas dão o
     resultado esperado nos dados sintéticos.
@@ -66,7 +67,9 @@ def dk(d: date) -> int:
 # ====================================================================== dados sintéticos
 ATRIBUTOS = [(1, "categoria", "long dress"), (2, "categoria", "skirt"), (3, "cor", "blue"), (4, "tecido", "cotton")]
 MODELOS = [("A_B0_PURO", "ingenuo"), ("A_MOMENTUM", "regressao"), ("A_GT", "regressao")]
-ORIGENS = [date(2019, 9, 2) + timedelta(weeks=k) for k in range(8)]       # 8 segundas-feiras
+# 8 segundas-feiras, de 2019-11-25 a 2020-01-13: atravessam a fronteira dos períodos da avaliação (2019-12-16)
+ORIGENS = [date(2019, 11, 25) + timedelta(weeks=k) for k in range(8)]
+FRONTEIRA = pd.Timestamp("2019-12-16")
 
 
 def _execucoes(c) -> int:
@@ -243,7 +246,7 @@ def base():
                               {"c": codigo, "n": nivel, "f": familia, "g": codigo == "A_GT"})
             c.execute(text("""INSERT INTO dw.dim_modelo (codigo, nivel, nome, familia, alvo, variaveis, usa_gt, usa_taloes)
                               VALUES ('P_M2_TALOES', 'produto', 'M2', 'gradient_boosting', 'unidades', '-', false, true)"""))
-            ex = _execucoes(c)
+            ex = b.execucao = _execucoes(c)
             b.detalhe = _previsoes_atributo(c, ex)
             _lojas_e_produtos(c, ex)
             _tendencias(c, ex)
@@ -258,11 +261,11 @@ def test_script_18_aplicado_com_as_vistas_novas(base):
     assert FICHEIROS_SQL[-1] == SCRIPT_18
     assert SCRIPT_18 in {r[0] for r in q(base.engine, "SELECT nome FROM ctl.script_sql")}
     vistas = {r[0] for r in q(base.engine, "SELECT viewname FROM pg_views WHERE schemaname = 'dw'")}
-    assert {"vw_execucoes_falhadas", "vw_monitorizacao_modelos", "vw_loja_semana"} <= vistas
+    assert {"vw_execucoes_falhadas", "vw_monitorizacao_modelo", "vw_loja_semana"} <= vistas
     comentarios = dict(q(base.engine, """SELECT c.relname, obj_description(c.oid) FROM pg_class c
                                          JOIN pg_namespace n ON n.oid = c.relnamespace
                                          WHERE n.nspname = 'dw' AND c.relname IN ('vw_execucoes_falhadas',
-                                                                                 'vw_monitorizacao_modelos')"""))
+                                                                                 'vw_monitorizacao_modelo')"""))
     assert all(comentarios.values()) and len(comentarios) == 2
 
 
@@ -283,6 +286,8 @@ def test_execucoes_falhadas_e_presas(base):
 
 # ====================================================================== RM7: monitorização retrospetiva
 def _recalculo(detalhe: pd.DataFrame, engine) -> pd.DataFrame:
+    """Regra da P-08 calculada linha a linha, sem funções de janela: em cada série, cada janela de 4 origens
+    consecutivas (as 3 primeiras não fecham janela); MAE = soma dos erros de todas as linhas ÷ número de linhas."""
     modelos = pd.DataFrame(q(engine, "SELECT modelo_key, codigo, nivel FROM dw.dim_modelo"),
                            columns=["modelo_key", "codigo", "tipo"])
     d = detalhe.merge(modelos, on="modelo_key").dropna(subset=["real"])
@@ -291,45 +296,56 @@ def _recalculo(detalhe: pd.DataFrame, engine) -> pd.DataFrame:
     b0 = d[d["codigo"] == "A_B0_PURO"][["atributo_key", "origem", "alvo", "horizonte", "erro"]]
     pares = d[d["codigo"] != "A_B0_PURO"].merge(b0, on=["atributo_key", "origem", "alvo", "horizonte"],
                                                 suffixes=("", "_b0"))
-    pares["recencia"] = pares.groupby(["tipo", "codigo", "horizonte"])["origem"].rank(method="dense", ascending=False)
-    janela = pares[pares["recencia"] <= 4]
-    r = janela.groupby(["tipo", "codigo", "horizonte"]).agg(
-        mae=("erro", "mean"), mae_b0=("erro_b0", "mean"), n=("erro", "size"), n_origens=("origem", "nunique"),
-        primeira=("origem", "min"), ultima=("origem", "max")).reset_index()
-    r["ganho"] = 1 - r["mae"] / r["mae_b0"]
-    r["deriva"] = [None if n < 4 else bool(m >= b) for n, m, b in zip(r["n_origens"], r["mae"], r["mae_b0"])]
-    return r
+    janelas = []
+    for (tipo, codigo, h), serie in pares.groupby(["tipo", "codigo", "horizonte"]):
+        origens = sorted(set(serie["origem"]))
+        for k in range(3, len(origens)):
+            j = serie[serie["origem"].isin(origens[k - 3:k + 1])]
+            mae, mae_b0 = j["erro"].sum() / len(j), j["erro_b0"].sum() / len(j)
+            inicial, final = origens[k - 3], origens[k]
+            periodo = ("2019" if final <= FRONTEIRA else "2019-12-23_a_2020-02" if inicial > FRONTEIRA
+                       else "transição")
+            janelas.append(dict(tipo=tipo, codigo=codigo, horizonte=h, inicial=inicial, final=final,
+                                alerta=final + pd.Timedelta(days=7 * h + 7), n=len(j), mae=mae, mae_b0=mae_b0,
+                                ganho=1 - mae / mae_b0, deriva=bool(mae >= mae_b0), periodo=periodo))
+    return pd.DataFrame(janelas)
 
 
 def test_monitorizacao_igual_ao_recalculo_em_pandas(base):
     vista = pd.DataFrame(q(base.engine, """
-        SELECT tipo, modelo_codigo AS codigo, horizonte, mae, mae_b0_puro AS mae_b0, n, n_origens,
-               primeira_origem AS primeira, ultima_origem AS ultima, ganho_vs_b0_puro AS ganho, deriva, sinal
-        FROM dw.vw_monitorizacao_modelos"""))
-    vista[["primeira", "ultima"]] = vista[["primeira", "ultima"]].apply(pd.to_datetime)
+        SELECT tipo, modelo_codigo AS codigo, horizonte, origem_inicial AS inicial, origem_final AS final,
+               data_alerta AS alerta, n_origens, n, mae, mae_b0_puro AS mae_b0, ganho_vs_b0_puro AS ganho, deriva,
+               periodo, execucao_id
+        FROM dw.vw_monitorizacao_modelo"""))
+    vista[["inicial", "final", "alerta"]] = vista[["inicial", "final", "alerta"]].apply(pd.to_datetime)
     esperado = _recalculo(base.detalhe, base.engine)
-    assert len(vista) == len(esperado) == 8              # 2 tipos x (A_MOMENTUM em h 1 e 4 + A_GT em h 1 e 4)
-    m = vista.merge(esperado, on=["tipo", "codigo", "horizonte"], suffixes=("", "_py"))
+    # categoria: 5 janelas a 1 e a 4 semanas; cor: 4 a 1 semana (a última origem não tem referência) e 5 a 4 semanas;
+    # o A_GT, com 3 origens, não fecha nenhuma
+    assert len(vista) == len(esperado) == 19
+    assert set(vista["n_origens"]) == {4} and set(vista["codigo"]) == {"A_MOMENTUM"}
+    m = vista.merge(esperado, on=["tipo", "codigo", "horizonte", "final"], suffixes=("", "_py"))
     assert len(m) == len(esperado)
     for col in ("mae", "mae_b0", "ganho"):
         assert np.allclose(m[col].astype(float), m[f"{col}_py"].astype(float), atol=1e-9, rtol=0), col
-    for col in ("n", "n_origens", "primeira", "ultima"):
+    for col in ("inicial", "alerta", "n", "deriva", "periodo"):
         assert (m[col] == m[f"{col}_py"]).all(), col
-    assert [None if pd.isna(x) else bool(x) for x in m["deriva"]] == list(m["deriva_py"])
-    assert "A_B0_PURO" not in set(vista["codigo"])
+    assert set(vista["execucao_id"]) == {base.execucao}                       # linhagem das linhas da janela
 
 
-def test_monitorizacao_marca_deriva_so_com_a_janela_completa(base):
-    linhas = {(r.tipo, r.modelo_codigo, r.horizonte): r for r in q(base.engine, """
-        SELECT tipo, modelo_codigo, horizonte, deriva, sinal, n_origens, ultima_origem
-        FROM dw.vw_monitorizacao_modelos""")}
-    melhora = linhas[("categoria", "A_MOMENTUM", 1)]
-    assert (melhora.deriva, melhora.sinal, melhora.ultima_origem) == (False, "bate a referência", ORIGENS[-1])
-    assert (linhas[("categoria", "A_MOMENTUM", 4)].deriva, linhas[("categoria", "A_MOMENTUM", 4)].sinal) == (True, "deriva")
-    piora = linhas[("cor", "A_MOMENTUM", 1)]
-    assert (piora.deriva, piora.ultima_origem) == (True, ORIGENS[-2])       # a última origem não tem referência
-    incompleta = linhas[("categoria", "A_GT", 1)]
-    assert (incompleta.deriva, incompleta.sinal, incompleta.n_origens) == (None, "janela incompleta", 3)
+def test_monitorizacao_so_janelas_completas_com_periodo_e_data_do_alerta(base):
+    janelas = {}
+    for r in q(base.engine, """SELECT tipo, modelo_codigo, horizonte, origem_final, deriva, periodo, data_alerta
+                               FROM dw.vw_monitorizacao_modelo ORDER BY origem_final"""):
+        janelas.setdefault((r.tipo, r.modelo_codigo, r.horizonte), []).append(r)
+    melhora = janelas[("categoria", "A_MOMENTUM", 1)]
+    assert [r.origem_final for r in melhora] == ORIGENS[3:]                   # as 3 primeiras não fecham janela
+    assert [r.periodo for r in melhora] == ["2019", "transição", "transição", "transição", "2019-12-23_a_2020-02"]
+    assert (melhora[0].deriva, melhora[-1].deriva) == (True, False)           # erro alto nas 4 primeiras, baixo depois
+    assert melhora[-1].data_alerta == ORIGENS[-1] + timedelta(days=14)        # fim do alvo da última origem + 1 dia
+    assert all(r.deriva for r in janelas[("categoria", "A_MOMENTUM", 4)])     # empate: MAE igual = deriva
+    piora = janelas[("cor", "A_MOMENTUM", 1)]
+    assert (piora[-1].origem_final, piora[-1].deriva) == (ORIGENS[-2], True)  # a última origem não tem referência
+    assert ("categoria", "A_GT", 1) not in janelas                            # só 3 origens: nenhuma janela completa
 
 
 # ====================================================================== dashboard 7: vendidos em alerta
@@ -419,9 +435,12 @@ def test_cartao_de_aviso_de_execucoes(base):
 
 
 def test_cartao_de_monitorizacao(base):
+    """O cartão mostra, para o tipo escolhido, a última janela completa de cada modelo × horizonte."""
     colunas, linhas = correr(base, "a_monitorizacao", horizonte=None)
-    sinais = {(r[colunas.index("Modelo")], r[colunas.index("Horizonte (sem.)")]): r[colunas.index("Sinal")] for r in linhas}
-    assert sinais == {("A_MOMENTUM", 1): "bate a referência", ("A_MOMENTUM", 4): "deriva",
-                      ("A_GT", 1): "janela incompleta", ("A_GT", 4): "janela incompleta"}
+    ultima = {(r[colunas.index("Modelo")], r[colunas.index("Horizonte (sem.)")]):
+              (r[colunas.index("Última origem")], r[colunas.index("Período da janela")], r[colunas.index("Sinal")])
+              for r in linhas}
+    assert ultima == {("A_MOMENTUM", 1): (ORIGENS[-1], "2019-12-23_a_2020-02", "bate a referência"),
+                      ("A_MOMENTUM", 4): (ORIGENS[-1], "2019-12-23_a_2020-02", "deriva")}
     _, h4 = correr(base, "a_monitorizacao", horizonte=4)
-    assert len(h4) == 2
+    assert len(h4) == 1

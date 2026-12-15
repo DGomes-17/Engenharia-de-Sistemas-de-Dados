@@ -145,7 +145,7 @@ TEXTO_AVALIACAO = f"""## Avaliação e comparação dos modelos
 
 **Resultados principais (2019):** o momentum dos talões melhora o sazonal ingénuo a 1 semana nos três tipos; o Google Trends piora; o ETS e a constante não batem a referência a 4 e 8 semanas. No período seguinte, o momentum foi **pior** a 1 e 4 semanas.
 
-**Monitorização (RM7, só retrospetiva):** para cada modelo, o MAE das últimas 4 origens com alvo observado contra o do sazonal ingénuo nas mesmas linhas. «Deriva» quer dizer que o modelo deixou de bater a referência; não é um teste estatístico nem compara o modelo com o seu desempenho anterior (na cor e no tecido, o ganho do momentum já desaparecia a 4 semanas em 2019)."""
+**Monitorização (RM7, só retrospetiva; regra pré-registada na P-08):** para cada modelo e horizonte, a última janela de 4 origens consecutivas com alvo observado, com o MAE do modelo contra o do sazonal ingénuo nas mesmas linhas. «Deriva» quer dizer que o modelo deixou de bater a referência; não é um teste estatístico nem compara o modelo com o seu desempenho anterior (na cor e no tecido, o ganho do momentum já desaparecia a 4 semanas em 2019)."""
 
 TEXTO_EXPLORATORIO = """### Exploratório vs DW (validado)
 | | Análise exploratória (notebooks) | DW (validado no computador do grupo) |

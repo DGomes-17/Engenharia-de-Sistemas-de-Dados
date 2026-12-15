@@ -22,7 +22,7 @@ vw_avaliacao_modelo e ml a tabela comparacao_atributo; acresce o watermark anali
 Adaptação na Fase 7 (docs/fase7_metabase.md): dw passa a ter as 6 vistas de 11_vistas_bi.sql (sem tabelas novas).
 
 Adaptação do ADR-0025 (18_operacao_monitorizacao_e_lojas.sql): dw passa a ter as vistas vw_execucoes_falhadas (RO7)
-e vw_monitorizacao_modelos (RM7). Falha num DW onde o 18 ainda não foi aplicado (criar_dw --atualizar).
+e vw_monitorizacao_modelo (RM7). Falha num DW onde o 18 ainda não foi aplicado (criar_dw --atualizar).
 """
 from datetime import date, timedelta
 
@@ -124,7 +124,7 @@ DW_D12 = {"vw_loja_semana"}
 ML_ROBUSTEZ = {"robustez_deteccao", "robustez_leitura"}
 # Acrescentadas pelo ADR-0025 (18_operacao_monitorizacao_e_lojas.sql): aviso de falhas (RO7) e monitorização (RM7);
 # o 18 redefine também vw_loja_semana, que já estava no conjunto
-DW_OPERACAO = {"vw_execucoes_falhadas", "vw_monitorizacao_modelos"}
+DW_OPERACAO = {"vw_execucoes_falhadas", "vw_monitorizacao_modelo"}
 
 
 def test_tabelas_de_controlo(dw):

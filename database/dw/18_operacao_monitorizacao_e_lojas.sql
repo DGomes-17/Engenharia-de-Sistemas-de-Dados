@@ -3,9 +3,10 @@
 --
 -- 1. dw.vw_execucoes_falhadas (RO7): execuções que pedem atenção, a partir de ctl.execucao e ctl.erro. Alimenta o
 --    cartão de aviso do dashboard 6 e o código de saída de `python -m src.agendamento --verificar`.
--- 2. dw.vw_monitorizacao_modelos (RM7, só retrospetiva): por tipo × modelo × horizonte do nível atributo, o MAE nas
---    últimas 4 origens com alvo observado contra o do sazonal ingénuo nas mesmas linhas. Alimenta um cartão do
---    dashboard 4. Não cria tabela nem reexecuta a análise.
+-- 2. dw.vw_monitorizacao_modelo (RM7, só retrospetiva; regra da P-08 em docs/ideias.md): por tipo × modelo ×
+--    horizonte do nível atributo, cada janela de 4 origens consecutivas com alvo observado, com o MAE do modelo e o
+--    do sazonal ingénuo nas mesmas linhas. O cartão do dashboard 4 mostra a última janela de cada série. Não cria
+--    tabela nem reexecuta a análise.
 -- 3. dw.vw_loja_semana ganha a coluna produtos_vendidos_em_alerta (dashboard 7: «% dos produtos vendidos em
 --    alerta»). O script 15 já está aplicado e não se edita (ETL-09): a vista é redefinida aqui, com as colunas
 --    antigas na mesma ordem e a nova no fim.
@@ -46,13 +47,16 @@ COMMENT ON VIEW dw.vw_execucoes_falhadas IS
 COMMENT ON COLUMN dw.vw_execucoes_falhadas.horas IS 'Duração até ao fim, ou até agora se ainda está em_curso';
 
 -- ---------------------------------------------------------- 2. RM7: monitorização retrospetiva dos modelos
--- «deriva» quer dizer só que o modelo deixou de bater o sazonal ingénuo nas últimas 4 origens; não é um teste
--- estatístico nem compara o modelo com o seu próprio desempenho anterior. A janela de 4 origens e a regra foram
--- fixadas sem consultar o resultado no DW; a leitura dos resultados pede um pré-registo em docs/ideias.md (ADR-0025).
-CREATE VIEW dw.vw_monitorizacao_modelos AS
+-- Regra da P-08, fixa e sem parâmetros livres: a janela que termina na origem o_k junta as origens o_k-3 a o_k da
+-- série (as 3 primeiras origens não fecham janela); o MAE é a soma dos erros de todas as linhas das 4 origens a
+-- dividir pelo número de linhas, e não a média dos MAE por origem. «deriva» quer dizer só que o modelo deixou de
+-- bater o sazonal ingénuo na janela; não é um teste estatístico nem compara o modelo com o seu desempenho anterior.
+-- O período usa a fronteira da avaliação publicada (origem <= 2019-12-16 é «2019», como no script 10).
+CREATE VIEW dw.vw_monitorizacao_modelo AS
 WITH pares AS (
     SELECT m.nivel AS tipo, m.codigo AS modelo_codigo, m.nome AS modelo_nome, f.horizonte_semanas AS horizonte,
-           o.data AS origem, abs(f.valor_previsto - f.valor_real) AS erro, abs(b.valor_previsto - b.valor_real) AS erro_b0
+           o.data AS origem, fa.data AS alvo_fim, f.execucao_id,
+           abs(f.valor_previsto - f.valor_real) AS erro, abs(b.valor_previsto - b.valor_real) AS erro_b0
     FROM dw.fact_previsao f
     JOIN dw.dim_modelo m ON m.modelo_key = f.modelo_key AND m.nivel <> 'produto' AND m.versao = 1
                         AND m.codigo <> 'A_B0_PURO'
@@ -62,35 +66,50 @@ WITH pares AS (
     JOIN dw.dim_modelo mb ON mb.modelo_key = b.modelo_key AND mb.codigo = 'A_B0_PURO' AND mb.nivel = m.nivel
                          AND mb.versao = 1
     JOIN dw.dim_data o ON o.data_key = f.data_origem_key
+    JOIN dw.dim_data fa ON fa.data_key = f.data_alvo_fim_key
     WHERE f.valor_real IS NOT NULL AND b.valor_real IS NOT NULL
 ),
-janela AS (
-    SELECT p.*, dense_rank() OVER (PARTITION BY tipo, modelo_codigo, horizonte ORDER BY origem DESC) AS recencia
-    FROM pares p
+por_origem AS (
+    SELECT tipo, modelo_codigo, min(modelo_nome) AS modelo_nome, horizonte, origem, max(alvo_fim) AS alvo_fim,
+           sum(erro) AS soma_erro, sum(erro_b0) AS soma_erro_b0, count(*) AS linhas,
+           min(execucao_id) AS execucao_min, max(execucao_id) AS execucao_max
+    FROM pares
+    GROUP BY tipo, modelo_codigo, horizonte, origem
 ),
-agregado AS (
-    SELECT tipo, modelo_codigo, min(modelo_nome) AS modelo_nome, horizonte,
-           min(origem) AS primeira_origem, max(origem) AS ultima_origem,
-           count(DISTINCT origem)::integer AS n_origens, count(*)::integer AS n,
-           avg(erro) AS mae, avg(erro_b0) AS mae_b0_puro
-    FROM janela WHERE recencia <= 4
-    GROUP BY tipo, modelo_codigo, horizonte
+janelas AS (
+    SELECT p.*, count(*) OVER w AS n_origens, min(origem) OVER w AS origem_inicial,
+           sum(linhas) OVER w AS n, sum(soma_erro) OVER w AS soma_janela, sum(soma_erro_b0) OVER w AS soma_janela_b0,
+           min(execucao_min) OVER w AS janela_execucao_min, max(execucao_max) OVER w AS janela_execucao_max
+    FROM por_origem p
+    WINDOW w AS (PARTITION BY tipo, modelo_codigo, horizonte ORDER BY origem ROWS BETWEEN 3 PRECEDING AND CURRENT ROW)
+),
+mae AS (
+    SELECT j.*, soma_janela / n AS mae_modelo, soma_janela_b0 / n AS mae_referencia
+    FROM janelas j WHERE n_origens = 4
 )
-SELECT tipo, modelo_codigo, modelo_nome, horizonte, primeira_origem, ultima_origem, n_origens, n, mae, mae_b0_puro,
-       1 - mae / nullif(mae_b0_puro, 0) AS ganho_vs_b0_puro,
-       CASE WHEN n_origens < 4 THEN NULL ELSE mae >= mae_b0_puro END AS deriva,
-       CASE WHEN n_origens < 4 THEN 'janela incompleta'
-            WHEN mae >= mae_b0_puro THEN 'deriva' ELSE 'bate a referência' END::varchar(20) AS sinal
-FROM agregado;
+SELECT tipo, modelo_codigo, modelo_nome, horizonte, origem_inicial, origem AS origem_final,
+       alvo_fim + 1 AS data_alerta, n_origens::integer AS n_origens, n::integer AS n,
+       mae_modelo AS mae, mae_referencia AS mae_b0_puro, 1 - mae_modelo / nullif(mae_referencia, 0) AS ganho_vs_b0_puro,
+       mae_modelo >= mae_referencia AS deriva,
+       CASE WHEN origem <= DATE '2019-12-16' THEN '2019'
+            WHEN origem_inicial > DATE '2019-12-16' THEN '2019-12-23_a_2020-02'
+            ELSE 'transição' END::varchar(25) AS periodo,
+       CASE WHEN janela_execucao_min = janela_execucao_max THEN janela_execucao_min END AS execucao_id
+FROM mae;
 
-COMMENT ON VIEW dw.vw_monitorizacao_modelos IS
-  'Monitorização RETROSPETIVA do nível atributo (RM7, ADR-0025): por tipo x modelo x horizonte, MAE (escala log) '
-  'nas últimas 4 origens com alvo observado e MAE do sazonal ingénuo (A_B0_PURO) nas mesmas linhas (atributo, '
-  'origem, semana-alvo). deriva = o MAE do modelo é >= ao da referência (o modelo deixou de a bater); NULL com '
-  'menos de 4 origens. Não é um teste estatístico nem compara o modelo com o seu desempenho anterior. Não há '
-  'previsões prospetivas: o nível atributo só guarda previsões com o alvo já observado';
-COMMENT ON COLUMN dw.vw_monitorizacao_modelos.ultima_origem IS
-  'Última origem da janela do próprio modelo (os modelos com Google Trends acabam em 2019-12-23)';
+COMMENT ON VIEW dw.vw_monitorizacao_modelo IS
+  'Monitorização RETROSPETIVA do nível atributo (RM7, ADR-0025, regra da P-08): por tipo x modelo x horizonte, uma '
+  'linha por janela de 4 origens consecutivas com alvo observado (só janelas completas). MAE (escala log) = soma dos '
+  'erros das linhas da janela / número de linhas, para o modelo e para o sazonal ingénuo (A_B0_PURO) nas mesmas '
+  'linhas (atributo, origem, semana-alvo). deriva = MAE do modelo >= MAE da referência, sem margem. Não é um teste '
+  'estatístico nem compara o modelo com o seu desempenho anterior. Não há previsões prospetivas: o nível atributo só '
+  'guarda previsões com o alvo já observado';
+COMMENT ON COLUMN dw.vw_monitorizacao_modelo.data_alerta IS
+  'Dia seguinte ao fim da semana-alvo da última origem: a 1.ª data em que o alerta podia ser dado';
+COMMENT ON COLUMN dw.vw_monitorizacao_modelo.periodo IS
+  '2019 (as 4 origens até 2019-12-16), 2019-12-23_a_2020-02 (as 4 depois) ou transição (misturam os dois)';
+COMMENT ON COLUMN dw.vw_monitorizacao_modelo.execucao_id IS
+  'Execução das linhas da janela; NULL se a janela juntar linhas de mais do que uma execução';
 
 -- ---------------------------------------------------------- 3. dashboard 7: produtos vendidos em alerta
 -- Igual à vista do script 15, com a origem de cada atividade marcada (venda ou reposição) para contar à parte os

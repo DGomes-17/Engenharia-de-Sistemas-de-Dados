@@ -33,7 +33,7 @@ OBJETOS_LEITURA = (
     "vw_avaliacao_modelo", "vw_taloes_semanais_atributo", "vw_relatorio_semanal_atributo",
     "vw_comparacao_modelos", "vw_qualidade_quarentena", "vw_qualidade_cargas", "vw_qualidade_watermark",
     "vw_loja_semana",                         # D-12: loja x semana, agregada e sem identificadores de cliente
-    "vw_execucoes_falhadas", "vw_monitorizacao_modelos",   # ADR-0025: aviso de falhas (RO7) e monitorização (RM7)
+    "vw_execucoes_falhadas", "vw_monitorizacao_modelo",    # ADR-0025: aviso de falhas (RO7) e monitorização (RM7)
 )
 
 

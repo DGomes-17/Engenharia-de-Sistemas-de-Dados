@@ -1,8 +1,8 @@
 -- =====================================================================================
 -- Dashboard 4 — Avaliação e comparação dos modelos (RSD4)
 -- Fontes: dw.vw_comparacao_modelos (Fase 6, nível atributo: comparação emparelhada com o sazonal ingénuo e IC 95%)
---         e dw.vw_avaliacao_modelo (nível produto, Fase 5; nível atributo, Fase 6); dw.vw_monitorizacao_modelos
---         (RM7, ADR-0025: últimas 4 origens face ao sazonal ingénuo, sem o filtro de período).
+--         e dw.vw_avaliacao_modelo (nível produto, Fase 5; nível atributo, Fase 6); dw.vw_monitorizacao_modelo
+--         (RM7, ADR-0025 e P-08: janelas de 4 origens face ao sazonal ingénuo, sem o filtro de período).
 -- Validade: as origens de 2019 foram usadas na análise exploratória (não é validação independente); o período
 -- 2019-12-23 a 2020-02 ficou fora dela, mas tem poucas origens.
 -- Variáveis: {{tipo}} (obrigatória), {{periodo}} (obrigatória: '2019' ou '2019-12-23_a_2020-02'), {{horizonte}} (opcional).
@@ -55,15 +55,22 @@ SELECT modelo_codigo AS "Modelo", round(wape::numeric, 3) AS "WAPE", round(vies:
 FROM dw.vw_avaliacao_modelo WHERE nivel = 'produto'
 ORDER BY wape;
 
--- [a_monitorizacao] Monitorização: últimas 4 origens face ao sazonal ingénuo
--- descrição: RM7, só retrospetiva (dw.vw_monitorizacao_modelos): MAE de cada modelo nas últimas 4 origens com alvo observado e MAE do sazonal ingénuo nas mesmas linhas. "deriva" = o modelo deixou de bater a referência (MAE ≥ ao do sazonal ingénuo); não é um teste estatístico nem compara o modelo com o seu desempenho anterior. Com menos de 4 origens, "janela incompleta". Os modelos com Google Trends acabam em 2019-12-23. Não depende do filtro de período.
-SELECT modelo_nome AS "Modelo", horizonte AS "Horizonte (sem.)", primeira_origem AS "1.ª origem da janela",
-       ultima_origem AS "Última origem", n_origens AS "Origens", n AS "Previsões", round(mae::numeric, 3) AS "MAE (log)",
-       round(mae_b0_puro::numeric, 3) AS "MAE sazonal ingénuo", round(ganho_vs_b0_puro::numeric, 3) AS "Ganho",
-       sinal AS "Sinal"
-FROM dw.vw_monitorizacao_modelos
-WHERE tipo = {{tipo}} [[AND horizonte = {{horizonte}}]]
-ORDER BY horizonte, ganho_vs_b0_puro;
+-- [a_monitorizacao] Monitorização: última janela de 4 origens face ao sazonal ingénuo
+-- descrição: RM7, só retrospetiva (dw.vw_monitorizacao_modelo, regra pré-registada na P-08): para cada modelo e horizonte, a última janela de 4 origens consecutivas com alvo observado, com o MAE do modelo e o do sazonal ingénuo nas mesmas linhas. "deriva" = o modelo deixou de bater a referência (MAE ≥ ao do sazonal ingénuo); não é um teste estatístico nem compara o modelo com o seu desempenho anterior. Os modelos com Google Trends acabam em 2019-12-23. Não depende do filtro de período.
+SELECT "Modelo", "Horizonte (sem.)", "1.ª origem da janela", "Última origem", "Período da janela", "Previsões",
+       "MAE (log)", "MAE sazonal ingénuo", "Ganho", "Sinal"
+FROM (
+    SELECT DISTINCT ON (modelo_nome, horizonte)
+           modelo_nome AS "Modelo", horizonte AS "Horizonte (sem.)", origem_inicial AS "1.ª origem da janela",
+           origem_final AS "Última origem", periodo AS "Período da janela", n AS "Previsões",
+           round(mae::numeric, 3) AS "MAE (log)", round(mae_b0_puro::numeric, 3) AS "MAE sazonal ingénuo",
+           round(ganho_vs_b0_puro::numeric, 3) AS "Ganho",
+           CASE WHEN deriva THEN 'deriva' ELSE 'bate a referência' END AS "Sinal", ganho_vs_b0_puro AS ordem
+    FROM dw.vw_monitorizacao_modelo
+    WHERE tipo = {{tipo}} [[AND horizonte = {{horizonte}}]]
+    ORDER BY modelo_nome, horizonte, origem_final DESC
+) ultima_janela
+ORDER BY "Horizonte (sem.)", ordem;
 
 -- [a_mase] MASE por modelo e horizonte (nível atributo)
 -- descrição: Média de |erro| ÷ erro histórico do sazonal ingénuo antes de cada origem (dw.vw_avaliacao_modelo). Abaixo de 1 = melhor do que essa referência. Atenção: o ETS e os modelos com Google Trends só cobrem parte das semanas.
