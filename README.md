@@ -169,6 +169,21 @@ python -m src.utils.relatorio compilar             # gera docs/relatorio/build/r
 python -m src.utils.relatorio verificar            # compila e verifica: avisos, remissões, citações, regras de escrita, glifos, páginas e tamanho
 ```
 
+**Reprocessamento a partir da `raw`** (E50). Reconstrói os factos numa base temporária só a partir da `raw` do DW,
+com o código de carga do ETL (dimensões e fontes internas pela `etapa_dimensoes` e pelo `carregar_fonte`, com um
+extrator da `raw` no lugar do da origem), e compara-os com os do DW por chaves naturais (EXCEPT nos dois sentidos).
+Precisa só do contentor do DW: a origem e o MongoDB podem estar parados. O DW só é lido; a base temporária
+`visuelle_dw_teste_reprocessamento_verificacao` é recriada e apagada no fim (`--manter` guarda-a).
+
+```powershell
+python -m src.utils.verificar_reprocessamento      # os cinco factos; por facto, «iguais N | diferentes M»
+python -m src.utils.verificar_reprocessamento --fontes fact_opiniao_atributo --reviews-primeira-extracao
+                                                   # só a 1.ª extração das reviews (anterior à recarga de 2026-12-10),
+                                                   # com a regra da P-07: as mesmas 6 433 linhas (≈ 5 min)
+```
+
+Com diferenças, o comando termina com o código 1 e as diferenças reportam-se, sem ajustar nada (ADR-0009).
+
 **Testes, CI e *hook*** (D-08, [ADR-0016](docs/decisoes/ADR-0016-estrategia-de-testes.md)):
 - **Pirâmide de testes:**
   - na base, os testes unitários (`tests/unitarios/` e os marcados `unitario` nas fases), com dados sintéticos;
