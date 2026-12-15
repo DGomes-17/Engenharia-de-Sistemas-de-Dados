@@ -144,6 +144,31 @@ def test_ets_usa_as_origens_desde_o_inicio(monkeypatch):
     assert (e["previsto"] == e["horizonte"] + 1).all()          # alvo h = passo h + 1 desde a última semana observada
 
 
+# ====================================================================== recusas
+@pytest.mark.parametrize("inicio", [T("2018-07-01"), "2018-07-04", previsao.INICIO_ORIGENS, T("2017-06-05")])
+def test_inicio_fora_das_origens_e_recusado(inicio):
+    """Um início que não é uma origem semanal depois da 1.ª deixaria o ETS sem previsões (as chaves da cache não
+    coincidiriam com as origens) ou as regressões sem treino nem padronização: recusa-se antes de calcular."""
+    with pytest.raises(ValueError, match="inicio_teste"):
+        previsao.prever(_tendencia(), com_ets=False, inicio_teste=inicio, periodos=PERIODOS_2018)
+
+
+def test_inicio_como_data_igual_ao_timestamp():
+    t = _tendencia()
+    pd.testing.assert_frame_equal(
+        previsao.prever(t, com_ets=False, inicio_teste=INICIO_2018.date(), periodos=PERIODOS_2018),
+        previsao.prever(t, com_ets=False, inicio_teste=INICIO_2018, periodos=PERIODOS_2018), check_exact=True)
+
+
+@pytest.mark.parametrize("periodos", [((FIM_2018, "a"), (T("2019-06-24"), "b")),
+                                      ((T("2019-06-24"), "a"), (FIM_2018, "b"), (None, "c")),
+                                      ((None, "a"), (None, "b"))])
+def test_periodos_mal_formados_sao_recusados(periodos):
+    """O último período fica sem limite e os outros vêm por ordem; de outro modo, o rótulo sairia trocado sem erro."""
+    with pytest.raises(ValueError, match="periodos"):
+        previsao.prever(_tendencia(), com_ets=False, inicio_teste=INICIO_2018, periodos=periodos)
+
+
 # ====================================================================== anti-fuga
 def test_selecao_nao_usa_semanas_desde_o_inicio():
     """Apagar ou mudar as semanas desde 2018-07-02 não muda os termos escolhidos com esse início. Com o início por

@@ -164,6 +164,20 @@ def _ets(d: pd.DataFrame, cache: dict, inicio_teste: pd.Timestamp = INICIO_TESTE
     return t.assign(modelo_codigo="A_ETS", previsto=prev, corte=t["origem"])     # ETS reajustado em cada origem
 
 
+def _validar_teste(inicio_teste, periodos) -> pd.Timestamp:
+    """O início do teste como Timestamp, se for uma origem semanal depois da 1.ª; os períodos, por ordem e com o
+    último sem limite. Fora da grelha, as chaves do ETS não coincidiriam com as origens e o modelo ficaria sem
+    previsões sem nenhum erro."""
+    inicio = pd.Timestamp(inicio_teste)
+    if inicio <= INICIO_ORIGENS or (inicio - INICIO_ORIGENS) % W != pd.Timedelta(0):
+        raise ValueError(f"inicio_teste = {inicio:%Y-%m-%d}: tem de ser uma origem semanal (segunda-feira, a um "
+                         f"múltiplo de 7 dias de {INICIO_ORIGENS:%Y-%m-%d}) depois da 1.ª origem.")
+    limites = [fim for fim, _ in periodos[:-1]]
+    if periodos[-1][0] is not None or None in limites or limites != sorted(limites):
+        raise ValueError("periodos: os limites vêm por ordem crescente e só o último período fica sem limite (None).")
+    return inicio
+
+
 def rotular_periodos(origem: pd.Series, periodos=PERIODOS) -> np.ndarray:
     """Rótulo de cada origem: o do primeiro período que a inclui (origem <= última origem do período)."""
     *com_limite, (_, ultimo) = periodos
@@ -181,6 +195,7 @@ def prever(tendencia: pd.DataFrame, com_ets: bool = True, sinais: dict[str, list
     Por omissão, os modelos de produção da Fase 6. `sinais`, `obrigatorios` e `extra` permitem experiências
     com outros sinais (Fase 9, reviews) sem alterar esses modelos; `inicio_teste` e `periodos`, com outro
     período de teste (E24, origens de 2018)."""
+    inicio_teste = _validar_teste(inicio_teste, periodos)
     saida = []
     for tipo, m in series(tendencia, extra).items():
         termos = selecionar_termos(m, inicio_teste)
