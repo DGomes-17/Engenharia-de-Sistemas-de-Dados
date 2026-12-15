@@ -108,6 +108,14 @@ gera a partir da regra:
 > +0,043; +0,116]; melhor em 4 de 4 cortes); 2019, precisão no top-10 %: o M2 ordena melhor do que a decisão revelada
 > (diferença +0,092 [IC 95 % +0,004; +0,184]; melhor em 3 de 4 cortes).
 
+Contexto que acompanha sempre o texto, onde quer que se publique. É fixo, vem do registo («O que já se sabe e o que é
+novo» e «Ressalvas») e não depende do resultado:
+
+> Os cortes não são novos: os de 2019 orientaram o desenho e os de 2018 já tinham sido usados na P-06, com o M0 e o M2
+> publicados. O M2 também usa o stock e as lojas abastecidas entre as suas variáveis, por isso o resultado era o
+> provável; só a ordenação pelo stock é nova. O stock até D+14 inclui reposições das duas primeiras semanas, que já
+> podem reagir às vendas.
+
 Sem células refutadas, nada entra no cap. 9 como limitação por esta regra. O número de cortes em que o M2 é melhor
 (4, 4, 4 e 3 de 4) publica-se ao lado, só como descrição.
 
@@ -124,7 +132,7 @@ células; só no Spearman de 2018 o IC exclui 0.
 - A célula de 2019 no top-10 % cumpre a regra com margem pequena: o limite inferior do IC fica em +0,0039, e o M2 é
   melhor em 3 dos 4 cortes. A leitura segue a regra registada e não muda por isso.
 - Os cortes não são novos (os de 2019 orientaram o desenho; os de 2018 foram usados na P-06), e o resultado era o
-  provável, como o registo declarava. Não se descreve como validação independente.
+  provável, como o registo declarava. Por isso, não se apresenta como validação em dados novos.
 
 ## Desvios ao registo
 
@@ -152,6 +160,32 @@ Notas de execução e de implementação, sem efeito no desenho:
    importação sem o módulo; o teste do formato dos reais no CSV foi escrito e visto a falhar antes da alteração. O teste
    de integração passou a chamar-se `tests/test_fase5_empresa_d14.py`, porque o nome anterior repetia o do teste
    unitário e o pytest recusava a recolha.
+
+## Revisão cética (2026-12-15)
+
+Feita depois da execução, sobre os commits `4a19751` e `dc19ea2`, sem mudar o código, o CSV nem a leitura.
+
+- **Desenho:** comparado ponto a ponto com o registo (dados, cortes, referência, comparações, métricas, bootstrap,
+  verificações, saída e regra). Não há desvio não declarado nem variante extra. As comparações da P-06 calculam-se só
+  para a verificação 1 e não se publicam.
+- **Números:** recalculados por outro caminho, sem as funções do script, a partir de `ml.variaveis_produto_d14` e das
+  métricas por corte do M2 e do M0 em `ml.avaliacao_deteccao` (variantes `retroativo_2018` e `oficial`). As 16
+  métricas por corte da referência e os produtos de teste ficam iguais aos do CSV (diferença 0). As médias, as
+  diferenças e os cortes com o modelo melhor das 8 linhas de diferenças também ficam iguais. O P90 do stock marca 34 a
+  54 produtos por corte, como o registo previa.
+- **Determinismo:** o script correu outra vez com o mesmo comando, mas com o CSV num ficheiro temporário (423 s). O
+  CSV saiu igual byte a byte ao publicado (MD5 do ficheiro `73f5185e5c5c7ab389dc7b2d1cdb49eb`), com a mesma leitura.
+  Como o resultado é determinista, não havia execuções entre as quais escolher.
+- **Bases:** o resumo MD5 das 8 tabelas, recalculado por SELECT numa transação só de leitura (pelo `psql` no
+  contentor e pela segunda execução), é igual ao publicado; o global continua `15dacb1f8eb6a7022c3df8bc25b130b0`. A
+  última linha de `ctl.execucao` é de 2026-12-11: nenhuma execução ficou registada.
+- **Testes:** contra o código de `e722cf5`, três dos quatro testes novos de `test_experiencia_robustez.py` falham e
+  `test_experiencia_empresa_d14.py` falha na importação; com o módulo novo mas com o `experiencia_robustez.py` de
+  `e722cf5`, os 5 testes que dependem do cálculo com os parâmetros novos dão erro. Com a implementação,
+  `pytest -m unitario` dá 275 aprovados e 1 ignorado, e o `ruff check .` passa.
+- **Correções:** só neste ficheiro. Acrescentou-se o contexto fixo que acompanha o texto a publicar, porque o texto
+  gerado pela regra não dizia o que já se sabia. A frase sobre a validação passou a dizer «validação em dados novos».
+  A leitura não muda: **«Confirmada»**.
 
 ## Onde se publica (pelo coordenador)
 
