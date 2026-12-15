@@ -143,7 +143,8 @@ def test_qualificador_so_nos_tipos_a_favor_sem_ganho_face_a_constante():
 
 
 def test_saida_e_um_so_csv_com_precisao_total(met, tmp_path):
-    caminho = ex.gravar(met, tmp_path)
+    # pasta por nome: com uma assinatura diferente, a chamada falha em vez de gravar na pasta do Anexo G
+    caminho = ex.gravar(met, pasta=tmp_path)
     assert caminho.name == "G_previsao_atributo_2018s2.csv"
     assert [p.name for p in tmp_path.iterdir()] == [caminho.name]
     lido = pd.read_csv(caminho)
