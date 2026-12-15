@@ -102,6 +102,9 @@ def validar_base(base: str) -> str:
     if not base.startswith(PREFIXOS_DEMO):
         raise AgendamentoRecusado(f"'{base}' não é uma base de demonstração: a tarefa só avança bases cujo nome "
                                   f"começa por {' ou '.join(PREFIXOS_DEMO)} (o DW principal já está no fim do período).")
+    if base.endswith("_inst"):                 # o prefixo da demonstração também apanha o instantâneo do README
+        raise AgendamentoRecusado(f"'{base}' é o instantâneo da demonstração, que serve para a repor (README): uma "
+                                  "tarefa agendada alterava-o.")
     return base
 
 
@@ -147,8 +150,9 @@ def verificar(base: str) -> int:
               "este código de saída é o aviso que vem de fora da base.")
         return 1
     except SQLAlchemyError as erro:
-        print(f"ERRO: não foi possível ler dw.vw_execucoes_falhadas em '{base}' ({type(erro).__name__}); se a vista "
-              "não existe, aplique o script 18 com python -m src.bootstrap.criar_dw --atualizar.")
+        print(f"ERRO: não foi possível ler dw.vw_execucoes_falhadas em '{base}' ({type(erro).__name__}). Se a vista "
+              "não existe, aplique o script 18 a essa base: python -m src.bootstrap.criar_dw --atualizar, com "
+              f"DW_DB={base} no ambiente (numa base de demonstração, o próximo micro-lote também o aplica).")
         return 1
     if not a_rever:
         print(f"Nada a rever em '{base}': sem falhas por resolver nem execuções presas em curso. Uma execução que "
@@ -204,13 +208,19 @@ def main(argv: list[str] | None = None) -> int:
     except AgendamentoRecusado as erro:
         print(f"AGENDAMENTO RECUSADO: {erro}")
         return 2
-    if plataforma == "windows":
-        codigo = _powershell(comando_windows(RAIZ_PROJETO, args.base) if args.registar else comando_remover_windows())
-    else:
-        linha = linha_cron(RAIZ_PROJETO, args.base) if args.registar else None
-        codigo = _escrever_crontab(crontab_com_linha(_crontab_atual(), linha))
+    feito = "registada" if args.registar else "removida"
+    try:
+        if plataforma == "windows":
+            codigo = _powershell(comando_windows(RAIZ_PROJETO, args.base) if args.registar else comando_remover_windows())
+        else:
+            linha = linha_cron(RAIZ_PROJETO, args.base) if args.registar else None
+            codigo = _escrever_crontab(crontab_com_linha(_crontab_atual(), linha))
+    except FileNotFoundError:
+        programa = "powershell.exe" if plataforma == "windows" else "crontab"
+        print(f"ERRO: '{programa}' não foi encontrado nesta máquina: a tarefa '{NOME_TAREFA}' não foi {feito}.")
+        return 1
     if codigo != 0:
-        print(f"ERRO: a tarefa '{NOME_TAREFA}' não foi {'registada' if args.registar else 'removida'} (código {codigo}).")
+        print(f"ERRO: a tarefa '{NOME_TAREFA}' não foi {feito} (código {codigo}).")
         return 1
     print(f"Tarefa '{NOME_TAREFA}' registada." if args.registar else f"A tarefa '{NOME_TAREFA}' já não está registada.")
     return 0

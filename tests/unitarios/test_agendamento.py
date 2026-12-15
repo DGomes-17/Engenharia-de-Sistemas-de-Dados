@@ -10,7 +10,7 @@ import os
 import subprocess
 
 import pytest
-from sqlalchemy.exc import OperationalError
+from sqlalchemy.exc import OperationalError, ProgrammingError
 
 from src import agendamento as ag
 from src.config import RAIZ_PROJETO
@@ -201,3 +201,33 @@ def test_verificar_com_o_dw_parado_sai_com_codigo_1(monkeypatch, capsys):
     monkeypatch.setattr(ag, "ler_execucoes_a_rever", parado)
     assert ag.main(["--verificar"]) == 1
     assert "fora da base" in capsys.readouterr().out
+
+
+# ====================================================================== revisão: recusas e erros claros
+def test_instantaneo_da_demonstracao_recusado(monkeypatch, capsys):
+    """O instantâneo (visuelle_dw_demo_inst, README) serve para repor a demonstração: uma tarefa não o pode avançar."""
+    monkeypatch.setattr(subprocess, "run", _proibido)
+    assert ag.main(["--registar", "--base", f"{BASE_DEMO}_inst"]) == 2
+    assert "instantâneo" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("plataforma, programa", [("linux", "crontab"), ("windows", "powershell.exe")])
+def test_sem_o_agendador_na_maquina_sai_com_erro_claro(monkeypatch, capsys, plataforma, programa):
+    """Sem o crontab (por exemplo, num WSL sem cron) ou sem o PowerShell: uma linha de erro, não um traceback."""
+    def sem_programa(args, **k):
+        raise FileNotFoundError(2, "programa inexistente")
+    monkeypatch.setattr(ag, "plataforma_atual", lambda: plataforma)
+    monkeypatch.setattr(subprocess, "run", sem_programa)
+    for acao in ("--registar", "--remover"):
+        assert ag.main([acao]) == 1
+        assert f"'{programa}' não foi encontrado" in capsys.readouterr().out
+
+
+def test_verificar_sem_a_vista_diz_como_aplicar_o_18_a_essa_base(monkeypatch, capsys):
+    """O criar_dw --atualizar só atualiza a base do DW_DB: na base de demonstração, a vista chega com o micro-lote."""
+    def sem_vista(base):
+        raise ProgrammingError("SELECT", {}, Exception('relation "dw.vw_execucoes_falhadas" does not exist'))
+    monkeypatch.setattr(ag, "ler_execucoes_a_rever", sem_vista)
+    assert ag.main(["--verificar"]) == 1
+    saida = capsys.readouterr().out
+    assert f"DW_DB={BASE_DEMO}" in saida and "micro-lote" in saida
