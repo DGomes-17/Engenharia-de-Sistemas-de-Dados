@@ -56,19 +56,25 @@ FROM dw.vw_avaliacao_modelo WHERE nivel = 'produto'
 ORDER BY wape;
 
 -- [a_monitorizacao] Monitorização: última janela de 4 origens face ao sazonal ingénuo
--- descrição: RM7, só retrospetiva (dw.vw_monitorizacao_modelo, regra pré-registada na P-08): para cada modelo e horizonte, a última janela de 4 origens consecutivas com alvo observado, com o MAE do modelo e o do sazonal ingénuo nas mesmas linhas. "deriva" = o modelo deixou de bater a referência (MAE ≥ ao do sazonal ingénuo); não é um teste estatístico nem compara o modelo com o seu desempenho anterior. Os modelos com Google Trends acabam em 2019-12-23. Não depende do filtro de período.
+-- descrição: RM7, só retrospetiva (dw.vw_monitorizacao_modelo, regra pré-registada na P-08): para cada modelo e horizonte, a última janela de 4 origens consecutivas com alvo observado, com o MAE do modelo e o do sazonal ingénuo nas mesmas linhas. "deriva (batia em 2019)" = o modelo, que batia a referência nas origens de 2019 com IC 95% > 0, deixou de a bater na janela (MAE ≥ ao do sazonal ingénuo); "não bate (sem ganho claro em 2019)" = a mesma marca numa série em que o modelo já não tinha ganho claro em 2019, por isso não é deriva. Não é um teste estatístico nem compara o modelo com o seu desempenho anterior. Os modelos com Google Trends acabam em 2019-12-23. Não depende do filtro de período.
 SELECT "Modelo", "Horizonte (sem.)", "1.ª origem da janela", "Última origem", "Período da janela", "Previsões",
        "MAE (log)", "MAE sazonal ingénuo", "Ganho", "Sinal"
 FROM (
-    SELECT DISTINCT ON (modelo_nome, horizonte)
-           modelo_nome AS "Modelo", horizonte AS "Horizonte (sem.)", origem_inicial AS "1.ª origem da janela",
-           origem_final AS "Última origem", periodo AS "Período da janela", n AS "Previsões",
-           round(mae::numeric, 3) AS "MAE (log)", round(mae_b0_puro::numeric, 3) AS "MAE sazonal ingénuo",
-           round(ganho_vs_b0_puro::numeric, 3) AS "Ganho",
-           CASE WHEN deriva THEN 'deriva' ELSE 'bate a referência' END AS "Sinal", ganho_vs_b0_puro AS ordem
-    FROM dw.vw_monitorizacao_modelo
-    WHERE tipo = {{tipo}} [[AND horizonte = {{horizonte}}]]
-    ORDER BY modelo_nome, horizonte, origem_final DESC
+    SELECT DISTINCT ON (v.modelo_codigo, v.horizonte)
+           v.modelo_nome AS "Modelo", v.horizonte AS "Horizonte (sem.)", v.origem_inicial AS "1.ª origem da janela",
+           v.origem_final AS "Última origem", v.periodo AS "Período da janela", v.n AS "Previsões",
+           round(v.mae::numeric, 3) AS "MAE (log)", round(v.mae_b0_puro::numeric, 3) AS "MAE sazonal ingénuo",
+           round(v.ganho_vs_b0_puro::numeric, 3) AS "Ganho",
+           CASE WHEN NOT v.deriva THEN 'bate a referência'
+                WHEN c.melhor_que_b0_com_ic THEN 'deriva (batia em 2019)'
+                WHEN c.melhor_que_b0_com_ic IS NOT NULL THEN 'não bate (sem ganho claro em 2019)'
+                ELSE 'não bate a referência' END AS "Sinal",
+           v.ganho_vs_b0_puro AS ordem
+    FROM dw.vw_monitorizacao_modelo v
+    LEFT JOIN dw.vw_comparacao_modelos c ON c.tipo = v.tipo AND c.modelo_codigo = v.modelo_codigo
+                                        AND c.horizonte = v.horizonte AND c.periodo = '2019'
+    WHERE v.tipo = {{tipo}} [[AND v.horizonte = {{horizonte}}]]
+    ORDER BY v.modelo_codigo, v.horizonte, v.origem_final DESC
 ) ultima_janela
 ORDER BY "Horizonte (sem.)", ordem;
 

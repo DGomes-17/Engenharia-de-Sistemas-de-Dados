@@ -230,6 +230,21 @@ def _previsoes_produto(c, ex: int) -> pd.DataFrame:
     return pd.DataFrame(linhas, columns=["produto", "corte", "origem", "real", "alerta"])
 
 
+COMPARACAO_2019 = [  # tipo, horizonte, limite inferior do IC do ganho em 2019 (> 0 = grupo A da P-08)
+    ("categoria", 1, 0.05), ("categoria", 4, 0.02), ("cor", 1, -0.01),          # cor a 4 semanas: sem linha
+]
+
+
+def _comparacao_2019(c, ex: int) -> None:
+    """Linhas de ml.comparacao_atributo de 2019 para o A_MOMENTUM: dizem se a série batia a referência com IC."""
+    for tipo, h, ic_inf in COMPARACAO_2019:
+        c.execute(text("""
+            INSERT INTO ml.comparacao_atributo (tipo, horizonte, modelo_codigo, periodo, n, n_origens, mae, mae_b0_puro,
+                ganho_vs_b0_puro, ganho_vs_b0_const, ic95_inf, ic95_sup, execucao_id)
+            VALUES (:t, :h, 'A_MOMENTUM', '2019', 40, 20, 0.4, 0.45, 0.1, 0.1, :i, 0.2, :ex)"""),
+            {"t": tipo, "h": h, "i": ic_inf, "ex": ex})
+
+
 @pytest.fixture(scope="module")
 def base():
     b = DwTemporario(NOME)
@@ -251,6 +266,7 @@ def base():
             _lojas_e_produtos(c, ex)
             _tendencias(c, ex)
             b.produtos = _previsoes_produto(c, ex)
+            _comparacao_2019(c, ex)
         yield b
     finally:
         b.apagar()
@@ -435,12 +451,18 @@ def test_cartao_de_aviso_de_execucoes(base):
 
 
 def test_cartao_de_monitorizacao(base):
-    """O cartão mostra, para o tipo escolhido, a última janela completa de cada modelo × horizonte."""
-    colunas, linhas = correr(base, "a_monitorizacao", horizonte=None)
-    ultima = {(r[colunas.index("Modelo")], r[colunas.index("Horizonte (sem.)")]):
-              (r[colunas.index("Última origem")], r[colunas.index("Período da janela")], r[colunas.index("Sinal")])
-              for r in linhas}
-    assert ultima == {("A_MOMENTUM", 1): (ORIGENS[-1], "2019-12-23_a_2020-02", "bate a referência"),
-                      ("A_MOMENTUM", 4): (ORIGENS[-1], "2019-12-23_a_2020-02", "deriva")}
-    _, h4 = correr(base, "a_monitorizacao", horizonte=4)
-    assert len(h4) == 1
+    """O cartão mostra, para o tipo escolhido, a última janela completa de cada modelo × horizonte. Pela P-08, a marca
+    só se lê como «deriva» nas séries em que o modelo batia a referência em 2019 com IC > 0 (grupo A); nas outras, quer
+    dizer só que o modelo não bate a referência."""
+    def ultima(tipo, horizonte=None):
+        colunas, linhas = correr(base, "a_monitorizacao", tipo=tipo, horizonte=horizonte)
+        return {(r[colunas.index("Modelo")], r[colunas.index("Horizonte (sem.)")]):
+                (r[colunas.index("Última origem")], r[colunas.index("Período da janela")], r[colunas.index("Sinal")])
+                for r in linhas}
+    assert ultima("categoria") == {
+        ("A_MOMENTUM", 1): (ORIGENS[-1], "2019-12-23_a_2020-02", "bate a referência"),
+        ("A_MOMENTUM", 4): (ORIGENS[-1], "2019-12-23_a_2020-02", "deriva (batia em 2019)")}      # grupo A, empate
+    assert ultima("cor") == {
+        ("A_MOMENTUM", 1): (ORIGENS[-2], "transição", "não bate (sem ganho claro em 2019)"),             # grupo B
+        ("A_MOMENTUM", 4): (ORIGENS[-1], "2019-12-23_a_2020-02", "não bate a referência")}       # sem comparação
+    assert len(ultima("categoria", 4)) == 1
