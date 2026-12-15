@@ -33,6 +33,7 @@
     [GT], [Google Trends (nos códigos dos modelos)],
     [H-02], [achado da auditoria inicial: codificação dos atributos e limiar do alerta dentro da amostra, corrigidos a 10/12/2026],
     [H1, H2], [hipóteses pré-registadas da experiência de robustez com os cortes de 2018 (P-06)],
+    [H3], [hipótese pré-registada da previsão por atributo no 2.º semestre de 2018 (P-09)],
     [I1--I75], [decisões de implementação (`docs/decisoes.md`)],
     [IA], [inteligência artificial],
     [IC], [intervalo de confiança],

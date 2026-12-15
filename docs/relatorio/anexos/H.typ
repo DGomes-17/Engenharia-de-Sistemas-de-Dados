@@ -5,7 +5,7 @@
 #attachment(caption: [Guia de instalação e execução], numbering: "A")[
 #show raw.where(block: true): set text(size: 7pt)
 
-Este guia reproduz a secção «Utilização» do `README.md` tal como está no repositório depois da auditoria final (10/12/2026). Os passos e os comandos são os mesmos; aqui acrescenta-se o porquê de cada passo. O README foi corrigido a 01/11/2026 (H.4) e atualizado depois com a fonte semiestruturada (Fase 9), os micro-lotes (Fase 10), os testes unitários e o _hook_ (D-08) e as portas novas (D-07).
+Este guia reproduz a secção «Utilização» do `README.md` tal como está no repositório depois da auditoria final (10/12/2026) e do código do programa de excelência (14--15/12/2026). Os passos e os comandos são os mesmos; aqui acrescenta-se o porquê de cada passo. O README foi corrigido a 01/11/2026 (H.4) e atualizado depois com a fonte semiestruturada (Fase 9), os micro-lotes (Fase 10), os testes unitários e o _hook_ (D-08), as portas novas (D-07) e, a 14--15/12/2026, com os comandos de operação, que aqui se juntam no passo 12.
 
 Os comandos usam só scripts, opções e serviços que existem no repositório. Os serviços são os quatro do `docker/docker-compose.yml`: `postgres_origem`, `postgres_dw`, `metabase` e `mongo_reviews`. As credenciais e os segredos aparecem só como marcadores (`<...>`): os valores reais ficam no `.env` de cada instalação, que não é versionado.
 
@@ -29,6 +29,7 @@ O ficheiro `.env` é criado a partir de `.env.example` e lido pelo Docker Compos
     table.header([Variável], [Função], [Valor],),
     table.hline(),
     [`ORIGEM_DB`, `ORIGEM_USER`, `ORIGEM_PASSWORD`, `ORIGEM_HOST`, `ORIGEM_PORT`], [base de origem], [`<nome>`, `<utilizador>`, `<palavra-passe>`, `<servidor>`, `<porta>` (por omissão, 15434)],
+    [`ORIGEM_LEITURA_USER`, `ORIGEM_LEITURA_PASSWORD`], [papel PostgreSQL só de leitura com que o ETL lê a origem (E51); sem estas variáveis, o ETL lê com `ORIGEM_USER` e avisa], [`<utilizador>`, `<palavra-passe>`],
     [`DW_DB`, `DW_USER`, `DW_PASSWORD`, `DW_HOST`, `DW_PORT`], [#emph[data warehouse]], [`<nome>`, `<utilizador>`, `<palavra-passe>`, `<servidor>`, `<porta>` (por omissão, 15433)],
     [`METABASE_PORT`], [porta do Metabase], [`<porta>` (por omissão, 13000)],
     [`METABASE_LEITURA_USER`, `METABASE_LEITURA_PASSWORD`], [papel PostgreSQL só de leitura usado pelo Metabase], [`<utilizador>`, `<palavra-passe>`],
@@ -40,6 +41,7 @@ O ficheiro `.env` é criado a partir de `.env.example` e lido pelo Docker Compos
     [`MONGO_HOST`, `MONGO_PORT`, `MONGO_DB`], [MongoDB das reviews (Fase 9, ADR-0019)], [`<servidor>`, `<porta>` (por omissão, 17017), `<nome>`],
     [`MONGO_ROOT_*`, `MONGO_ESCRITA_*`, `MONGO_LEITURA_*` (`USER` e `PASSWORD`)], [administrador criado no 1.º arranque; carregador (escreve); ETL e verificador (só leitura)], [`<utilizador>`, `<palavra-passe>`],
     [`DADOS_REVIEWS_DIR`], [pasta dos dois ficheiros do Amazon Reviews 2023], [`../amazon_reviews_2023`],
+    [`SUPRESSAO_FICHEIRO`], [opcional: lista de supressão dos titulares eliminados (RC8), que a importação e a extração aplicam], [por omissão, `data/privado/supressao_titulares.csv`, fora do Git],
   )]
 
 ] <tab-h-1>
@@ -81,6 +83,8 @@ docker compose --env-file .env -f docker/docker-compose.yml `
 docker compose --env-file .env -f docker/docker-compose.yml ps   # ambos "healthy"
 ```
 
+As duas bases usam a imagem `postgres:16.15`, com a versão exata desde 14/12/2026. Se a imagem não estiver na máquina, o `up -d` vai buscá-la à rede; o digest validado está em comentário no `docker-compose.yml`, para comparar.
+
 ==== 3. Verificações iniciais
 ```powershell
 python -m src.config                         # configuração e CSV encontrados
@@ -93,11 +97,11 @@ python -m src.utils.bd                       # ligação às duas bases
 python -m src.bootstrap.importar_origem      # cria e povoa visuelle_origem
 ```
 
-A opção `--recriar` apaga e reimporta a origem (H.5).
+A opção `--recriar` apaga e reimporta a origem (H.5). No fim de cada importação, o `importar_origem` cria ou atualiza o papel só de leitura `ORIGEM_LEITURA_USER`, com que o ETL lê a origem (E51), porque os privilégios se perdem quando o esquema é recriado. Numa origem já importada, `python -m src.bootstrap.configurar_leitura_origem` faz o mesmo e pode repetir-se.
 
 ==== 5. Data warehouse e dimensões (Fase 2)
 ```powershell
-# estrutura completa: aplica database/dw/01–17 (recusa se o DW já existir)
+# estrutura completa: aplica database/dw/01–18 (recusa se o DW já existir)
 python -m src.bootstrap.criar_dw
 python -m src.main_etl --etapa dimensoes --data-referencia 2020-02-24
 ```
@@ -127,6 +131,8 @@ python -m src.main_analise --etapa todas --data-referencia 2020-02-24
 python -m src.utils.verificar_fase5          # verificação só de leitura
 # só de leitura + comparação com o sazonal ingénuo
 python -m src.utils.verificar_fase6
+# 5 modelos guardados do corte operacional (RM9): lista e confere o SHA-256
+python -m src.analise.artefactos
 # cortes de 2018, IC e leituras pré-registadas
 python -m src.analise.experiencia_robustez --data-referencia 2020-02-24
 ```
@@ -195,7 +201,53 @@ docker exec visuelle-postgres_dw-1 psql -U dw -d postgres `
 
 O acento grave (#raw("`")) no fim da linha continua o comando na linha seguinte em PowerShell; em Linux e macOS usa-se `\`.
 
-==== 12. Testes, CI e _hook_ (D-08, ADR-0016)
+==== 12. Operação: agendamento, cópias de segurança, reprocessamento e eliminação de um titular
+#strong[Agendamento e aviso de falhas] (RO7, parcial; ADR-0025). A tarefa semanal corre um micro-lote na base de demonstração, à segunda-feira às 06:00. O comando recusa o DW principal, que já está no fim do período, e o instantâneo `visuelle_dw_demo_inst`, que serve para repor a demonstração.
+
+```powershell
+# mostra a tarefa do Agendador do Windows, sem a registar (--plataforma linux: a linha do cron)
+python -m src.agendamento
+# regista ou substitui a tarefa; --remover apaga-a (repetir qualquer dos dois não é erro)
+python -m src.agendamento --registar
+# aviso de falhas: 0 = nada a rever, 3 = execuções a rever, 1 = DW inacessível
+python -m src.agendamento --verificar
+```
+
+O aviso é passivo: além do `--verificar`, fica no código de saída do micro-lote (no Agendador ou no registo do cron) e no cartão «Aviso: execuções a rever» do dashboard 6. Não há e-mail. Antes da apresentação, corre-se `--remover`, porque uma tarefa esquecida avança a base de demonstração.
+
+#strong[Cópias de segurança e teste de restauro] (RM8, parcial; ADR-0024). Correm com a stack ligada. O destino é obrigatório e é recusado dentro do repositório, de outro repositório Git ou do OneDrive, porque os ficheiros têm os identificadores pseudónimos dos clientes.
+
+```powershell
+# cópias lógicas da origem, do DW, do metabase_app e do MongoDB, com manifesto SHA-256
+python -m src.utils.copias guardar --destino <pasta>
+# só uma base (repetível): os passos pesados correm um de cada vez
+python -m src.utils.copias guardar --destino <pasta> --base metabase_app
+# restaura em bases temporárias, compara com a impressão do manifesto e apaga-as
+python -m src.utils.copias verificar --origem <pasta>\zaza_copia_AAAAMMDDTHHMMSSZ
+```
+
+O `verificar` sai com 0 se tudo conferir, com 1 se houver diferenças e com 2 se o pedido for recusado ou se um comando ou uma base falharem. O restauro de teste do DW ocupa por momentos cerca de 2,6 GB no disco do Docker. As cópias ficam no mesmo disco, salvo se a pasta for levada para outro suporte, e a 15/12/2026 os tamanhos e os tempos sobre as bases principais ainda não tinham sido medidos. A recuperação de uma base perdida é manual e está descrita no ADR-0024.
+
+#strong[Reprocessamento a partir da `raw`] (E50). Reconstrói os factos numa base temporária só a partir da `raw` do DW, com o código de carga do ETL, e compara-os com os do DW por chaves naturais, nos dois sentidos. O DW só é lido, e o comando não abre a origem nem o MongoDB.
+
+```powershell
+# os cinco factos; por facto, «iguais N | diferentes M»
+python -m src.utils.verificar_reprocessamento
+# só a 1.ª extração das reviews, com a regra da P-07 (cerca de 5 min)
+python -m src.utils.verificar_reprocessamento `
+  --fontes fact_opiniao_atributo --reviews-primeira-extracao
+```
+
+Com diferenças, o comando termina com o código 1, e as diferenças reportam-se sem ajustar nada (ADR-0009). A comparação dos cinco factos cria uma base temporária grande e carrega todos os talões em memória; a 15/12/2026, com os dados reais, só tinha corrido a das reviews.
+
+#strong[Eliminação de um titular] (RC8, parcial). Por omissão, o comando só simula: conta, por tabela, o que apagaria, sem alterar nada. Com `--executar`, apaga o titular das bases indicadas e regista-o na lista de supressão (H.5).
+
+```powershell
+# simulação (as bases vêm sempre da linha de comandos, nunca do .env)
+python -m src.utils.eliminar_titular --cliente-id N --base NOME_DW --origem NOME_ORIGEM
+```
+
+==== 13. Testes, CI e _hook_ (D-08, ADR-0016)
 Por omissão, o `pytest.ini` deixa de fora os testes `lento` e `completo`; um `-m` na linha de comandos substitui esse filtro. As contagens e os resultados estão no #ref(<anexo-e>).
 
 ```powershell
@@ -212,7 +264,7 @@ git config core.hooksPath .githooks
 
 Os testes rápidos #strong[não escrevem na base de origem]. Também #strong[não são estritamente só de leitura] sobre o DW principal. Os 5 testes de idempotência (Fases 3 a 6 e 9) repetem as cargas e a análise no DW principal, à mesma data de referência. Confirmam que os dados de negócio não mudam, mas deixam registos técnicos: novas linhas em `ctl.execucao`, por exemplo (#ref(<cap-6>)).
 
-==== 13. Parar os serviços
+==== 14. Parar os serviços
 ```powershell
 docker compose --env-file .env -f docker/docker-compose.yml stop
 ```
@@ -249,6 +301,8 @@ Registo das correções de 01/11/2026 à secção «Utilização» (alteração 
     [`python -m src.main_microlotes --preparar --inicio AAAA-MM-DD --recriar`], [apaga só a base de demonstração `visuelle_dw_demo` e prepara-a de novo], [para mudar o início da demonstração],
     [reposição a partir do instantâneo (`DROP DATABASE visuelle_dw_demo WITH (FORCE)` e `CREATE DATABASE … TEMPLATE visuelle_dw_demo_inst`, passo 11)], [apaga a base de demonstração, fecha as ligações abertas a ela e recria-a a partir do instantâneo], [antes de repetir a demonstração],
     [`docker compose … down -v`], [remove os contentores #strong[e os volumes de dados]], [nunca sobre uma instalação que se queira manter],
+    [`python -m src.utils.eliminar_titular … --executar`], [apaga um titular das bases indicadas (origem, `raw`, `stg`, `dw.fact_compra`, quarentena e MongoDB) e regista-o na lista de supressão; recusa as bases principais, salvo com `--permitir-base-principal`], [só em bases temporárias; a opção `--permitir-base-principal` não se usa no sistema académico (RC8)],
+    [`python -m src.agendamento --registar`], [regista uma tarefa que avança a base de demonstração uma semana por semana], [só para mostrar o agendamento; `--remover` antes da apresentação],
   )]
 
 #strong[Carga inicial interrompida.] Repete-se `--modo inicial` à mesma data de referência: a carga retoma as fontes em falta (I75).

@@ -27,6 +27,8 @@ Gandomi, A., & Haider, M. (2015). Beyond the hype: Big data concepts, methods, a
 
 Gelman, A., & Loken, E. (2014). The statistical crisis in science. #emph[American Scientist], #emph[102]\(6), 460--465. #link("https://doi.org/10.1511/2014.111.460")
 
+Gneiting, T., & Raftery, A. E. (2007). Strictly proper scoring rules, prediction, and estimation. #emph[Journal of the American Statistical Association], #emph[102]\(477), 359--378. #link("https://doi.org/10.1198/016214506000001437")
+
 Google. (s.d.). #emph[Perguntas frequentes sobre os dados do Google Trends] \[Ajuda do Google Trends\]. Consultado em 31 de outubro de 2026, em #link("https://support.google.com/trends/answer/4365533")
 
 Grupo de trabalho NextByte. (s.d.). #emph[NextByte: relatório e repositório do trabalho prático de Engenharia de Sistemas de Dados] \[Trabalho académico não publicado, Universidade do Minho, ano letivo 2025/2026\].

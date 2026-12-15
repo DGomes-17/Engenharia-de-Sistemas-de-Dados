@@ -1,15 +1,17 @@
 // Convertido de docs/relatorio/anexos/F_auditoria_validacao.md (ADR-0022); F.4 e F.5 acrescentados a 11/12/2026
-// (auditoria final e reexecução de 2026-12-10). A partir da conversão, a fonte é este ficheiro.
+// (auditoria final e reexecução de 2026-12-10); F.6 acrescentado a 15/12/2026 (verificação P-21, a8).
+// A partir da conversão, a fonte é este ficheiro.
 #import "../zaza.typ": *
 
 #inicio-anexo("F")
 #attachment(caption: [Evidências essenciais das auditorias e das validações], numbering: "A")[
 
-Este anexo reúne só as evidências essenciais de quatro verificações, por ordem de data:
+Este anexo reúne só as evidências essenciais de cinco verificações, por ordem de data:
 
 - F.1 a F.3: a auditoria interna da Fase 8 e a validação de ponta a ponta, ambas de 31/10/2026, e o material de ambas no repositório (#ref(<tab-f-6>)). Verificaram o sistema dessa data, ainda sem as reviews em MongoDB (Fase 9) nem os micro-lotes (Fase 10).
 - F.4: a auditoria final de 10/12/2026, a todo o repositório, e o modo como os 184 achados foram tratados.
 - F.5: a validação da reexecução final de 10/12/2026, que produziu os números deste relatório e verifica o sistema entregue.
+- F.6: a verificação de dois números finais por outro caminho de código (P-21, 14/12/2026), com a regra de leitura registada antes de escrever o script.
 
 Os relatórios completos, os scripts, os registos de execução e os ficheiros de comparação ficam no repositório.
 
@@ -17,7 +19,7 @@ Os relatórios completos, os scripts, os registos de execução e os ficheiros d
 <sec-f-1>
 #strong[Âmbito da comparação com o DW do grupo.] O papel `metabase_leitura` #strong[não] tem acesso a `raw`, `stg`, `ml`, `ctl` nem a `fact_compra`, `fact_relatorio_vendas` e `fact_reposicao`. Por isso, a comparação com o DW do grupo cobriu só os 14 objetos autorizados. A quarentena e os #emph[watermarks] foram comparados através das vistas agregadas (`vw_qualidade_quarentena`, `vw_qualidade_watermark`); os talões e o relatório, através das vistas semanais por atributo. As tabelas `ml` não foram comparadas diretamente.
 
-#strong[Natureza.] A auditoria é #strong[interna]: foi feita no âmbito do próprio projeto, com apoio de IA, e não por uma entidade externa. Os scripts `a1`--`a6` recalculam os resultados de forma independente da lógica de implementação das fases, a partir dos CSV ou dos factos de base. O script `a7` é uma verificação posterior, acrescentada na revisão do #ref(<cap-7>) (teste anti-fuga dentro do período-alvo). Todos os scripts são só de leitura.
+#strong[Natureza.] A auditoria é #strong[interna]: foi feita no âmbito do próprio projeto, com apoio de IA, e não por uma entidade externa. Os scripts `a1`--`a6` recalculam os resultados por um caminho de código separado da lógica de implementação das fases, a partir dos CSV ou dos factos de base. O script `a7` é uma verificação posterior, acrescentada na revisão do #ref(<cap-7>) (teste anti-fuga dentro do período-alvo). Todos os scripts são só de leitura.
 
 #figure(kind: table, caption: legenda[Verificações e resultados][\(referência 2020-02-24)])[
 
@@ -141,7 +143,7 @@ As correções foram validadas no computador do grupo a 31/10/2026: 43 cartões 
 <sec-f-4>
 #strong[Âmbito.] Todo o repositório no commit `6ca6eef` (o `main` com os PR #1 a #10): código, SQL, testes, CI, documentação, ADR, materiais da defesa e relatório. Os dados brutos não foram alterados.
 
-#strong[Método.] A auditoria correu só de leitura, com assistência de IA (#ref(<cap-3>)), e nenhum ficheiro do repositório mudou durante ela. Nove revisores independentes viram uma dimensão cada. Um verificador cético por dimensão reabriu cada evidência, tentou refutar o achado e reviu a severidade e a correção proposta. O verificador existe porque um revisor sozinho tende a exagerar: só fica o achado que resiste a uma segunda leitura da evidência. O Docker estava em pausa, por isso os testes de integração não correram. Os 107 testes unitários passaram, e o `ruff check src tests` não deu erros. No relatório da auditoria, os nomes de pessoas foram substituídos pelo papel.
+#strong[Método.] A auditoria correu só de leitura, com assistência de IA (#ref(<cap-3>)), e nenhum ficheiro do repositório mudou durante ela. Nove revisores viram uma dimensão cada. Um verificador cético por dimensão reabriu cada evidência, tentou refutar o achado e reviu a severidade e a correção proposta. O verificador existe porque um revisor sozinho tende a exagerar: só fica o achado que resiste a uma segunda leitura da evidência. O Docker estava em pausa, por isso os testes de integração não correram. Os 107 testes unitários passaram, e o `ruff check src tests` não deu erros. No relatório da auditoria, os nomes de pessoas foram substituídos pelo papel.
 
 #figure(kind: table, caption: legenda[Achados por dimensão e severidade][\(depois da verificação)])[
 
@@ -250,4 +252,26 @@ Evidência completa: `docs/auditoria/2026-12-10-auditoria-final.md` (os 184 acha
 - P-07: as reviews continuam a #strong[não] melhorar a previsão (0 de 9 combinações).
 
 Evidência: as entradas de 2026-12-10 em `docs/diario.md`, as tabelas `ml.robustez_deteccao` e `ml.robustez_leitura` no DW e as saídas dos verificadores (`src/utils/verificar_fase*.py`).
+
+=== F.6 Verificação dos números finais por outro caminho de código (P-21, 14/12/2026)
+<sec-f-6>
+#strong[Natureza e âmbito.] O registo P-21 (`docs/ideias.md`) fixou o desenho, a previsão e a regra de leitura antes de o script ser escrito e corrido. O script `docs/auditoria/a8_numeros_finais.py` só lê o `visuelle_dw`, numa transação `REPEATABLE READ READ ONLY`, e importa do projeto só `src.config` e `src.utils.bd`. A execução publicada é a de 14/12/2026 (3 min 16 s); uma segunda execução, na revisão cética, deu os mesmos CSV, byte a byte, e o resumo MD5 das 8 tabelas de resultados ficou igual antes e depois de cada uma. Verifica a implementação, não as definições nem o desenho. Não houve desvios ao registo.
+
+#strong[Texto publicado.] Recalculámos dois números por um caminho de código separado: SQL e NumPy, sem importar `src.analise` e sem voltar a treinar. Os valores publicados já eram conhecidos, por isso a verificação só os podia reproduzir ou não. A bateria já confirmava que `valor_real` = `alvo_d14_d84` e que `diferenca` = `media_a` − `media_b`. O alvo de cada produto, recalculado em SQL a partir de `dw.fact_compra`, é #strong[igual] ao do DW nas 9~435 linhas de nível produto de `dw.fact_previsao`, nos 5~577 produtos de `ml.variaveis_produto_d14` e nas datas de lançamento (0 diferenças, nulos incluídos). Refeito a partir das previsões guardadas no DW, o IC de 95 % de M2 − M0 na WAPE de 2019 tem #strong[reprodução exata]: −0,064 \[−0,097; −0,041\], com |Δ| = 0 em `diferenca`, `ic95_inf` e `ic95_sup` e os inteiros iguais. O IC é #strong[estável à semente] (leitura descritiva): com as sementes 1 a 20, o limite superior fica sempre abaixo de 0, entre −0,0430 e −0,0407. As 28 linhas de `ml.robustez_deteccao` são #strong[coerentes] com as métricas por corte de `ml.avaliacao_deteccao`. O IC de 2018 não foi refeito, porque as previsões de 2018 não estão no DW. Esta verificação não é independente: usa as mesmas definições e foi escrita pelo grupo, que conhece o código que verifica.
+
+#figure(kind: table, caption: [Verificação P-21: regra de leitura registada e aplicação mecânica])[
+
+#align(center)[#table(
+    columns: (auto, 1.5fr, 1.7fr, 0.8fr),
+    align: (left,left,left,left,),
+    table.header([Parte], [Condição registada], [Números], [Leitura],),
+    table.hline(),
+    [A --- alvo e datas], [«igual» se não houver nenhuma diferença, nem nos valores nem nos nulos (tolerância 0)], [0 diferentes em 9~435 linhas de `dw.fact_previsao` (nulos 10 = 10); 0 em 1~887 produtos (5 modelos iguais); 0 em 5~577 linhas de `ml.variaveis_produto_d14` (nulos 2 = 2); 0 em 5~577 datas], [#strong[igual]],
+    [B --- IC de M2 − M0 na WAPE de 2019 (semente 0, 2~000 réplicas)], [«reprodução exata» se |Δ| = 0 em `diferenca`, `ic95_inf` e `ic95_sup` e os três inteiros coincidirem], [|Δ| = 0 nos três reais; `n_cortes` 4 = 4, `n_teste` 1~885 = 1~885, `cortes_a_melhor` 4 = 4], [#strong[reprodução exata]],
+    [C --- sementes 1 a 20 (descritiva)], [«IC estável à semente» se o limite superior ficar abaixo de 0 nas 20 sementes], [abaixo de 0 em 20 de 20; o maior é −0,0407 (semente 11)], [#strong[IC estável à semente]],
+    [D --- 28 linhas de `ml.robustez_deteccao` (coerência, não recálculo)], [«coerente» se as 28 linhas cumprirem (reais com |Δ| ≤ 10#super[−9], inteiros exatos)], [28 de 28; máx. |Δ| = 0 nos 140 números], [#strong[coerente]],
+  )]
+
+] <tab-f-11>
+Evidência: `docs/auditoria/2026-12-14-excelencia/resultados_a8.md` (comando, ambiente, resumo MD5 antes e depois, resultados e revisão cética) e, em `docs/auditoria/evidencias/`, `a8_verificacao.csv` (152 números: valor no DW, valor recalculado e diferença máxima), `a8_estado_lido.csv`, `a8_sementes.csv`, `a8_alvo_discrepancias.csv` (só o cabeçalho: não houve discrepâncias) e `a8_saida_execucao.out`.
 ] <anexo-f>

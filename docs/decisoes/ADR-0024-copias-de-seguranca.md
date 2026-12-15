@@ -2,11 +2,16 @@
 
 **Estado:** Aceite a 2026-12-14 (programa de excelência, item C03, parte a) · **Decisores:** o grupo · **Completa:** o ADR-0012 (metadados do Metabase no servidor do DW), o ADR-0014 (dados fora do Git) e o ADR-0018 (componentes mínimos) · **Requisito:** RM8 (Could), que passa de «não implementado» a «parcial»
 
+> **Emenda de 2026-12-15 (programa de excelência; integração com o RC8 e balanço):**
+> - **Restauro e eliminação de titulares:** um restauro do DW, da origem ou do MongoDB traz de volta um titular já eliminado, porque a lista de supressão do RC8 (emenda de 2026-12-15 ao ADR-0014) só se aplica na importação e na extração. No passo 6 da «Recuperação a sério» acrescenta-se um passo: antes de reabrir o acesso, correr `python -m src.utils.eliminar_titular` para cada entrada da lista.
+> - **Balanço dos requisitos:** com os outros itens do programa (RM9 implementado; RO7, RM7 e RC8 parciais), o balanço fica em 31 implementados, 4 parciais (RC8, RO7, RM7 e RM8) e 0 não implementados; a linha «Contagens publicadas que mudam» lê-se com esta.
+> - **Execução real sobre as quatro bases:** continua por fazer; os tamanhos e os tempos ficam no diário antes de entrarem no relatório.
+
 ## Contexto
 
 Até aqui o sistema recuperava-se por reconstrução, sem cópias:
 - as fontes são imutáveis e conferidas por SHA-256 (`data/sources/manifesto_sha256.csv` e `manifesto_reviews_sha256.csv`), e o código e os scripts SQL estão no Git;
-- o `provisionar` recria o administrador, a ligação, os 7 dashboards e os 47 cartões, as contas por perfil e as permissões do Metabase (459 s, Anexo H);
+- o `provisionar` recria o administrador, a ligação, os 7 dashboards e os 49 cartões (47 até 14/12/2026), as contas por perfil e as permissões do Metabase (459 s, Anexo H);
 - os instantâneos `visuelle_dw_antes` e `visuelle_dw_demo_inst` estão no mesmo servidor do DW: servem para comparar antes e depois, não para recuperar (cap. 4, linha do RM8).
 
 A reconstrução não devolve tudo:

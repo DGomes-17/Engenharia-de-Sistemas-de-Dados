@@ -115,6 +115,16 @@ dw.vw_comparacao_modelos,usa_gt,complementa,`dim_modelo.usa_gt` \[11\_vistas\_bi
 dw.vw_comparacao_modelos,validade,complementa,rótulo de validade do período (2019 não é validação independente) \[11\_vistas\_bi.sql\]
 dw.vw_comparacao_modelos,vies,complementa,viés relativo na escala da intensidade \[`ml.comparacao_atributo`\; avaliacao.py\]
 dw.vw_comparacao_modelos,wape,complementa,WAPE na escala da intensidade \[`ml.comparacao_atributo`\; avaliacao.py\]
+dw.vw_execucoes_falhadas,execucao_id,complementa,`ctl.execucao.execucao_id` \[18\_operacao\_monitorizacao\_e\_lojas.sql\]
+dw.vw_execucoes_falhadas,processo,complementa,"processo da execução (`etl` ou `analise`), como em `ctl.execucao` \[18\_operacao\_monitorizacao\_e\_lojas.sql\]"
+dw.vw_execucoes_falhadas,etapa,complementa,"etapa da execução, como em `ctl.execucao` \[18\_operacao\_monitorizacao\_e\_lojas.sql\]"
+dw.vw_execucoes_falhadas,modo,complementa,"modo da execução, como em `ctl.execucao` \[18\_operacao\_monitorizacao\_e\_lojas.sql\]"
+dw.vw_execucoes_falhadas,data_referencia,complementa,"data de referência da execução, como em `ctl.execucao` \[18\_operacao\_monitorizacao\_e\_lojas.sql\]"
+dw.vw_execucoes_falhadas,inicio,complementa,início da execução \[18\_operacao\_monitorizacao\_e\_lojas.sql\]
+dw.vw_execucoes_falhadas,fim,complementa,fim da execução; vazio se ainda está em\_curso \[18\_operacao\_monitorizacao\_e\_lojas.sql\]
+dw.vw_execucoes_falhadas,situacao,complementa,"`falha`, ou `presa em curso` (em\_curso há mais de 2 h) \[18\_operacao\_monitorizacao\_e\_lojas.sql\]"
+dw.vw_execucoes_falhadas,tipo_erro,complementa,"tipo do último erro da execução em `ctl.erro`, sem mensagem \[18\_operacao\_monitorizacao\_e\_lojas.sql\]"
+dw.vw_execucoes_falhadas,por_resolver,complementa,"verdadeiro se a execução está presa, ou se é uma falha sem sucesso posterior da mesma etapa \[18\_operacao\_monitorizacao\_e\_lojas.sql\]"
 dw.vw_loja_semana,linhas_taloes,complementa,linhas de talão nessas condições \[15\_vista\_loja\_semana.sql\]
 dw.vw_loja_semana,loja_id,complementa,#strong[chave natural] da loja (`dim_loja.loja_id`) \[15\_vista\_loja\_semana.sql\]
 dw.vw_loja_semana,produtos_em_alerta,complementa,"produtos com alerta do `P_M2_TALOES` que a loja vendeu ou repôs nessa semana, contados só entre a origem do alerta (dia 14) e o fim do alvo (dia 83) \[15\_vista\_loja\_semana.sql\]"
@@ -123,6 +133,18 @@ dw.vw_loja_semana,produtos_vendidos,complementa,produtos distintos nesses talõe
 dw.vw_loja_semana,semana,complementa,segunda-feira da semana ISO \[15\_vista\_loja\_semana.sql\]
 dw.vw_loja_semana,unidades_repostas,complementa,"unidades repostas na semana (`fact_reposicao`, sem semanas fora do período) \[15\_vista\_loja\_semana.sql\]"
 dw.vw_loja_semana,unidades_vendidas,complementa,unidades dos talões de clientes fidelizados (sem clientes anómalos nem linhas fora do período); 0 sem talões \[15\_vista\_loja\_semana.sql\]
+dw.vw_monitorizacao_modelo,tipo,complementa,"nível da previsão: categoria, cor ou tecido (`dim_modelo.nivel`) \[18\_operacao\_monitorizacao\_e\_lojas.sql\]"
+dw.vw_monitorizacao_modelo,modelo_codigo,complementa,`dim_modelo.codigo` \[18\_operacao\_monitorizacao\_e\_lojas.sql\]
+dw.vw_monitorizacao_modelo,modelo_nome,complementa,`dim_modelo.nome` \[18\_operacao\_monitorizacao\_e\_lojas.sql\]
+dw.vw_monitorizacao_modelo,horizonte,complementa,horizonte em semanas (`fact_previsao.horizonte_semanas`) \[18\_operacao\_monitorizacao\_e\_lojas.sql\]
+dw.vw_monitorizacao_modelo,origem_inicial,complementa,primeira das 4 origens da janela \[18\_operacao\_monitorizacao\_e\_lojas.sql\]
+dw.vw_monitorizacao_modelo,origem_final,complementa,última das 4 origens da janela \[18\_operacao\_monitorizacao\_e\_lojas.sql\]
+dw.vw_monitorizacao_modelo,n_origens,complementa,origens da janela (sempre 4: só entram janelas completas) \[18\_operacao\_monitorizacao\_e\_lojas.sql\]
+dw.vw_monitorizacao_modelo,n,complementa,linhas da janela (atributo × origem × semana-alvo) com alvo observado \[18\_operacao\_monitorizacao\_e\_lojas.sql\]
+dw.vw_monitorizacao_modelo,mae,complementa,"MAE do modelo na janela, na escala log: soma dos erros ÷ n \[18\_operacao\_monitorizacao\_e\_lojas.sql\]"
+dw.vw_monitorizacao_modelo,mae_b0_puro,complementa,MAE do sazonal ingénuo (A\_B0\_PURO) nas mesmas linhas \[18\_operacao\_monitorizacao\_e\_lojas.sql\]
+dw.vw_monitorizacao_modelo,ganho_vs_b0_puro,complementa,1 − mae ÷ mae\_b0\_puro \[18\_operacao\_monitorizacao\_e\_lojas.sql\]
+dw.vw_monitorizacao_modelo,deriva,complementa,"verdadeiro se mae ≥ mae\_b0\_puro (regra da P-08, sem margem) \[18\_operacao\_monitorizacao\_e\_lojas.sql\]"
 dw.vw_opiniao_atributo,atributo_key,complementa,igual a `fact_opiniao_atributo.atributo_key` \[12\_reviews.sql\]
 dw.vw_opiniao_atributo,n_produtos,complementa,igual a `fact_opiniao_atributo.n_produtos` (não aditivo entre semanas) \[12\_reviews.sql\]
 dw.vw_opiniao_atributo,n_reviews,complementa,igual a `fact_opiniao_atributo.n_reviews` \[12\_reviews.sql\]

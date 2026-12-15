@@ -56,13 +56,13 @@
   caixa(c.at(2), 6.6, w, 1.0, fundo: cores.python)[`main_microlotes.py` \ uma semana de negócio por lote (Fase 10)]
   seta(11.1, 7.1, 11.7, 7.1)
 
-  caixa(c.at(1), 5.3, w, 1.0, fundo: cores.ficheiro)[`modelos/` (fora do Git) \ M2 treinado, com SHA-256 (RM9)]
+  caixa(c.at(1), 5.3, w, 1.0, fundo: cores.ficheiro)[`modelos/` (fora do Git) \ 5 modelos do corte operacional, SHA-256 e registo de versões (RM9)]
   seta(7.8, 5.8, 7.2, 5.8)
 
   caixa(0, 6.6, 7.2, 1.0, fundo: white, tracejado: true)[*Verificação transversal:* `pytest` (unitários, integração e aceitação), \ `verificar_faseN` e CI no GitHub com os testes unitários]
 
   // Linha 3: visualização e utilizadores
-  caixa(c.at(3), 8.2, w, 1.1, fundo: cores.docker)[`metabase` · porta 13000 \ Metabase v0.58.38; papel `metabase_leitura`: só `SELECT` em 15 objetos de `dw`]
+  caixa(c.at(3), 8.2, w, 1.1, fundo: cores.docker)[`metabase` · porta 13000 \ Metabase v0.58.38; papel `metabase_leitura`: só `SELECT` em 17 objetos de `dw`]
   seta(13.35, 7.6, 13.35, 8.2)
   texto(13.45, 7.68, 1.55, [só leitura], cor: tinta, tam: 5.8pt)
   caixa(c.at(2), 8.2, w, 1.1, fundo: cores.python)[`provisionar.py` \ dashboards como código, pela API REST]

@@ -47,23 +47,26 @@ Engenharia-de-Sistemas-de-Dados/
 │   └── landing/gtrends/      # cópias datadas do CSV do Google Trends (uma por conteúdo; Fase 4)
 ├── database/
 │   ├── sources/              # origem_schema.sql, origem_indices.sql (Fase 1)
-│   ├── dw/                   # 01–05 (Fase 2), 06 factos internos (3), 07 Google Trends (4), 08 analíticos e 09 ml (5), 10 vistas (6), 11 vistas BI (7), 12 reviews (9), 13 avaliação dos alertas (D-03), 14 sMAPE e RMSE (D-09), 15 vista loja × semana (D-12), 16 robustez e correções (auditoria final), 17 comentário do Google Trends (verificação final)
+│   ├── dw/                   # 01–05 (Fase 2), 06 factos internos (3), 07 Google Trends (4), 08 analíticos e 09 ml (5), 10 vistas (6), 11 vistas BI (7), 12 reviews (9), 13 avaliação dos alertas (D-03), 14 sMAPE e RMSE (D-09), 15 vista loja × semana (D-12), 16 robustez e correções (auditoria final), 17 comentário do Google Trends (verificação final), 18 operação, monitorização e lojas (programa de excelência, ADR-0025);
+│   │                         # manifesto_sha256.csv: SHA-256 de cada script aplicado (ETL-09, verificado por teste sem DW)
 │   └── queries/              # consultas dos 7 dashboards do Metabase (Fase 7; o 7.º da D-12)
 ├── docker/docker-compose.yml # postgres_origem, postgres_dw, metabase (Fase 7), mongo_reviews (Fase 9)
 ├── docs/                     # proposta, plano, decisões, documentação por fase, diagramas, relatório
 ├── notebooks/analise_exploratoria/   # testes exploratórios que fundamentaram as decisões
 ├── src/
 │   ├── config.py             # configuração central (.env)
-│   ├── bootstrap/            # importar_origem.py (Fase 1), criar_dw.py (Fase 2), configurar_metabase.py (Fase 7), configurar_mongo.py e importar_reviews.py (Fase 9)
+│   ├── bootstrap/            # importar_origem.py (Fase 1), criar_dw.py (Fase 2), configurar_metabase.py (Fase 7), configurar_mongo.py e importar_reviews.py (Fase 9); configurar_leitura_origem.py (papel só de leitura na origem, E51)
 │   ├── main_etl.py           # orquestrador do ETL (etapas dimensoes, factos_internos, google_trends e reviews)
 │   ├── main_analise.py       # orquestrador da análise: tendências, deteção, sensibilidade e previsão (Fases 5 e 6)
 │   ├── main_microlotes.py    # micro-lotes semanais numa base de demonstração (Fase 10, D-02)
+│   ├── agendamento.py        # tarefa semanal dos micro-lotes e aviso de falhas (RO7, ADR-0025)
 │   ├── etl/{extratores,transforms,loaders}/
-│   ├── analise/              # painel, indicadores, variáveis D+14, deteção precoce (Fase 5); previsão e avaliação (Fase 6); experiência das reviews (Fase 9); experiência de robustez e artefacto do modelo (auditoria final)
+│   ├── analise/              # painel, indicadores, variáveis D+14, deteção precoce (Fase 5); previsão e avaliação (Fase 6); experiência das reviews (Fase 9); experiência de robustez (auditoria final); artefactos dos 5 modelos do corte operacional (RM9) e experiências pré-registadas do programa de excelência (experiencia_*.py)
 │   ├── metabase/             # dashboards como código: especificação e provisionamento pela API (Fase 7)
 │   ├── reviews/              # configuração do MongoDB das reviews: ligação, utilizadores, janela (Fase 9)
 │   └── utils/                # bd.py, integridade.py, controlo.py, quarentena.py, verificar_faseN.py; antes_do_commit.py (hook, D-08);
-│                             # relatorio.py e relatorio_conversao.py (relatório em Typst, ADR-0022)
+│                             # relatorio.py e relatorio_conversao.py (relatório em Typst, ADR-0022); copias.py (cópias com teste de
+│                             # restauro, RM8); eliminar_titular.py e supressao.py (RC8); verificar_reprocessamento.py (E50)
 ├── modelos/                  # fora do Git: os 4 HistGradientBoosting e o ingénuo do corte operacional (joblib + JSON com
 │                             # SHA-256, commit, parâmetros e SHA-256 do treino) e o registo de versões (registo.jsonl),
 │                             # gravados pela etapa deteccao (RM9); os modelos dos cortes de avaliação são treinados em
@@ -107,11 +110,13 @@ python -m src.bootstrap.importar_origem      # cria e povoa visuelle_origem (≈
                                              # (--recriar apaga e reimporta a origem: ver "Comandos destrutivos")
 
 # 5. Data Warehouse (Fase 2)
-python -m src.bootstrap.criar_dw             # estrutura completa: aplica database/dw/01–17 (recusa se o DW já existir)
+python -m src.bootstrap.criar_dw             # estrutura completa: aplica database/dw/01–18 (recusa se o DW já existir)
 python -m src.main_etl --etapa dimensoes --data-referencia 2020-02-24
 # Num DW criado numa versão anterior, `criar_dw --atualizar` aplica só os ficheiros SQL em falta, sem apagar dados.
 # Recusa (código 2) se um ficheiro já aplicado mudou, porque não o volta a executar (ETL-09): a mudança vai para um
 # script novo. Se só mudaram comentários ou formatação, `--atualizar --aceitar-alterados` regista o SHA-256 atual.
+# Sem DW, tests/unitarios/test_scripts_sql_aplicados.py compara os scripts com database/dw/manifesto_sha256.csv (CI e hook);
+# um script novo acrescenta lá a sua linha (a mensagem do teste dá-a).
 
 # 6. Factos internos (Fase 3) — carga incremental simulada
 python -m src.bootstrap.criar_dw --atualizar # só num DW anterior à Fase 3; numa instalação nova não há nada a aplicar
@@ -132,6 +137,14 @@ python -m src.analise.experiencia_robustez --data-referencia 2020-02-24   # robu
 python -m src.analise.experiencia_atributo_2018 --data-referencia 2020-02-24   # previsão por atributo nas origens
                                              # de 2018-07-02 a 2018-12-31 (E24, P-09; experiência isolada, só
                                              # depois do pré-registo): só lê o DW e grava um CSV do Anexo G
+# Outras experiências pré-registadas do programa de excelência (docs/ideias.md, P-08 a P-21): só leem o DW, gravam
+# CSV (Anexo G ou docs/auditoria/) e imprimem o resumo MD5 das tabelas de resultados antes e depois
+python -m src.analise.experiencia_empresa_d14       # P-10: M2 contra a decisão revelada da empresa (stock até D+14)
+python -m src.analise.experiencia_limiares          # P-11: curva de limiares dos alertas (produto e atributo)
+python -m src.analise.experiencia_intervalos        # P-12: intervalos de previsão empíricos do M2 (demorado)
+python -m src.analise.experiencia_descritivas --parte a   # P-14 a P-18: uma parte de cada vez (a, b, c, d, e)
+python -m src.analise.experiencia_monitorizacao     # P-08: monitorização retrospetiva (precisa do script 18)
+python docs/auditoria/a8_numeros_finais.py          # P-21: recálculo do alvo e do bootstrap, sem src.analise
 
 # 9. Metabase e dashboards (Fase 7) — http://localhost:13000 (porta METABASE_PORT do .env)
 python -m src.bootstrap.configurar_metabase  # utilizador só de leitura + base de metadados (ANTES do 1.º arranque)
@@ -177,7 +190,7 @@ python -m src.utils.relatorio verificar            # compila e verifica: avisos,
 **Reprocessamento a partir da `raw`** (E50). Reconstrói os factos numa base temporária só a partir da `raw` do DW,
 com o código de carga do ETL (dimensões e fontes internas pela `etapa_dimensoes` e pelo `carregar_fonte`, com um
 extrator da `raw` no lugar do da origem), e compara-os com os do DW por chaves naturais (EXCEPT nos dois sentidos).
-Precisa só do contentor do DW: a origem e o MongoDB podem estar parados. O DW só é lido; a base temporária
+Não abre a origem nem o MongoDB (nos testes, a origem é inalcançável): precisa só do contentor do DW. O DW só é lido; a base temporária
 `visuelle_dw_teste_reprocessamento_verificacao` é recriada e apagada no fim (`--manter` guarda-a).
 
 ```powershell
@@ -215,7 +228,7 @@ Parar sem remover contentores nem volumes: `docker compose --env-file .env -f do
 
 **Inspeção com o pgAdmin 4 desktop** (opcional; D-05, [ADR-0012](docs/decisoes/ADR-0012-metabase-como-visualizacao.md)). Os dashboards são o Metabase; o pgAdmin serve para inspecionar as bases.
 - Registar dois servidores com host `localhost` e as portas do `.env` (`ORIGEM_PORT` e `DW_PORT`).
-- Para ver os 15 objetos agregados do esquema `dw` que o Metabase lê (sem talões, lojas, reposições nem opiniões), usar o utilizador só de leitura `metabase_leitura`.
+- Para ver os 17 objetos agregados do esquema `dw` que o Metabase lê (sem talões, lojas, reposições nem opiniões), usar o utilizador só de leitura `metabase_leitura`.
 - Para o resto do `dw` e para as camadas `raw`, `stg`, `ml` e `ctl`, o utilizador `dw`, que pode escrever: usar com cuidado.
 - Em Windows, se a ligação falhar por GSSAPI, pôr *GSS encryption mode* = `disable` (separador *Parameters*).
 
@@ -282,7 +295,7 @@ python -m src.utils.eliminar_titular --user-id X --base NOME_DW --mongo NOME_MON
   - não guarda o identificador em `ctl.execucao` e lista os agregados a recalcular, sem os recalcular;
   - não foi aplicado ao sistema académico: numa base principal mudaria os números publicados e as reconciliações dos testes. A base jurídica e os prazos de conservação são decisões da organização, por isso o RC8 continua parcial.
 
-**Agendamento e aviso de falhas** (RO7, [ADR-0025](docs/decisoes/ADR-0025-operacao-agendamento-falhas-monitorizacao.md)):
+**Agendamento e aviso de falhas** (RO7, parcial: aviso passivo, sem notificação ativa; [ADR-0025](docs/decisoes/ADR-0025-operacao-agendamento-falhas-monitorizacao.md)):
 - `python -m src.agendamento` mostra, sem registar nada, a tarefa que corre um micro-lote por semana na base de demonstração (segunda-feira às 06:00): `Register-ScheduledTask` no Windows (com a pasta de trabalho na raiz do projeto) ou a linha do cron no Linux (`--plataforma linux`). Só `--registar` a regista (ou substitui) e `--remover` a apaga, sempre na própria plataforma; repetir qualquer um dos dois não é erro. Recusa o DW principal, que já está no fim do período, e o instantâneo `visuelle_dw_demo_inst`, que serve para repor a demonstração.
 - O aviso de falhas é passivo, em três sítios:
   - o código de saída do micro-lote (0 sucesso, 2 recusado, 1 erro): no Windows, no «Último resultado da execução» do Agendador; no cron, escrito em `zaza_microlotes.log`, na raiz, a seguir à saída do micro-lote;
@@ -291,14 +304,14 @@ python -m src.utils.eliminar_titular --user-id X --base NOME_DW --mongo NOME_MON
 - Não há e-mail (o projeto não tem servidor de correio). Com o DW ou o Docker parados nada chega à base: o aviso vem só dos códigos de saída. Se o DW voltar entretanto, `--verificar` diz «nada a rever», porque não vê uma execução que não chegou a escrever no DW; nesse caso, o que conta é o último resultado no Agendador ou o fim do registo do cron. Por omissão, a tarefa do Windows só corre com a sessão iniciada e com o Docker Desktop ativo.
 - Antes da apresentação, confirme que a tarefa não está registada (`--remover`): uma tarefa esquecida avança a base de demonstração. Depois de 2020-02-24, cada micro-lote é recusado (código 2).
 
-**Monitorização retrospetiva dos modelos** (RM7, [ADR-0025](docs/decisoes/ADR-0025-operacao-agendamento-falhas-monitorizacao.md), regra do pré-registo P-08 em [`docs/ideias.md`](docs/ideias.md)): `dw.vw_monitorizacao_modelo` tem uma linha por janela de 4 origens consecutivas de cada tipo × modelo × horizonte do nível atributo, com o MAE do modelo e o do sazonal ingénuo nas mesmas linhas, a marca `deriva` (MAE do modelo ≥ MAE da referência), o período da janela e a data do alerta. O cartão «Monitorização» do dashboard 4 mostra a última janela de cada série e só escreve «deriva» quando o modelo batia a referência em 2019 com IC 95% > 0 (grupo A da P-08). Só lê `dw.fact_previsao`: não há previsões prospetivas, porque o nível atributo só guarda previsões com o alvo já observado.
+**Monitorização retrospetiva dos modelos** (RM7, parcial: sem previsões prospetivas; [ADR-0025](docs/decisoes/ADR-0025-operacao-agendamento-falhas-monitorizacao.md), regra do pré-registo P-08 em [`docs/ideias.md`](docs/ideias.md)): `dw.vw_monitorizacao_modelo` tem uma linha por janela de 4 origens consecutivas de cada tipo × modelo × horizonte do nível atributo, com o MAE do modelo e o do sazonal ingénuo nas mesmas linhas, a marca `deriva` (MAE do modelo ≥ MAE da referência), o período da janela e a data do alerta. O cartão «Monitorização» do dashboard 4 mostra a última janela de cada série e só escreve «deriva» quando o modelo batia a referência em 2019 com IC 95% > 0 (grupo A da P-08). Só lê `dw.fact_previsao`: não há previsões prospetivas, porque o nível atributo só guarda previsões com o alvo já observado.
 
 ## 🛠️ Stack tecnológica
 
 | Componente | Tecnologia |
 |---|---|
 | Linguagem | Python 3.14 (suportado e testado; versões exatas em `requirements.lock`) |
-| Bases de dados | PostgreSQL 16 (origem e Data Warehouse); MongoDB 8.0 (reviews da Amazon, Fase 9) |
+| Bases de dados | PostgreSQL 16.15 (origem e Data Warehouse); MongoDB 8.0 (reviews da Amazon, Fase 9) |
 | ETL | pandas, SQLAlchemy, psycopg2, pymongo |
 | Modelos | scikit-learn, statsmodels |
 | Visualização | Metabase v0.58 (Fase 7) |

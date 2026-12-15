@@ -164,7 +164,7 @@ Os valores absolutos (MAE, MASE, WAPE e viés de todos os modelos) estão em `ml
 
 ### 5.3 Leitura
 
-1. **O momentum dos talões** melhora o sazonal ingénuo a **1 semana** nos três tipos (categoria +12%, cor +6%, tecido +5%; no tecido o IC toca o 0).
+1. **O momentum dos talões** melhora o sazonal ingénuo a **1 semana** nos três tipos (categoria +12%, cor +6%, tecido +5%; no tecido o IC toca o 0). É um resultado das origens de 2019, que orientaram o desenho: no 2.º semestre de 2018 o ganho não se repete (P-09, §6.1), e de dezembro de 2019 a fevereiro de 2020 o momentum perde (§6).
    - Na **categoria**, o ganho mantém-se, menor, a 4 e 8 semanas.
    - Na **cor e no tecido** desaparece a 4 semanas e fica ligeiramente negativo a 8 semanas no tecido.
    - É a mesma ordem de grandeza da análise exploratória (S2, categoria: +0,114 / +0,051 / +0,024).
@@ -206,6 +206,37 @@ São 8 origens a h = 1, 5 a h = 4 e **1 a h = 8**. Os blocos de bootstrap são s
 - Sem índice GT depois de 2019-12-16, as variantes com GT só têm a origem de 2019-12-23.
 - **Conclusão honesta:** o ganho do momentum a curto prazo está demonstrado **apenas** nas origens de 2019, que não são uma validação independente (§7).
 
+### 6.1 Origens do 2.º semestre de 2018: avaliação retroativa (P-09, 2026-12-15)
+
+O início do teste passou a parâmetro de `previsao.prever` (`inicio_teste`, por omissão 2019-01-07; o rótulo vem de `periodos`). Com os valores por omissão, as 47 446 previsões por atributo de `dw.fact_previsao` e as 126 linhas de `ml.comparacao_atributo` saem iguais bit a bit (`tests/test_fase6_inicio_teste.py`; o A_ETS só na máquina que gerou o DW), e o `verificar_fase6` dá 13/13. A P-09 (`docs/ideias.md`), registada antes de correr, repetiu o protocolo com o início do teste em 2018-07-02, sem ETS (`src/analise/experiencia_atributo_2018.py`; CSV `G_previsao_atributo_2018s2.csv`). A regra pedia, para «confirmada», o ganho do momentum a 1 semana face ao sazonal ingénuo com o IC acima de 0 em pelo menos 2 dos 3 tipos e, para «não confirmada com significância», um ganho positivo em pelo menos 2; nos outros casos, «refutada». A H3 foi **refutada**. Texto fixado pela regra (`docs/auditoria/2026-12-14-excelencia/resultados_atributo_2018.md`):
+
+> Repetimos o protocolo da Fase 6 com o início do teste em 2018-07-02, sem ETS, e avaliámos as 27 origens de 2018-07-02 a 2018-12-31: um período nunca usado como teste nem na escolha dos sinais. O período não é virgem: foi treino e padronização das previsões de 2019, as suas intensidades são o sazonal ingénuo dos alvos de 2019, entrou nas regressões explicativas do Google Trends e na persistência dos alertas por atributo, e os cortes de 2018 já tinham sido usados ao nível do produto. Antes de correr, já se sabia que, com o mesmo critério, o momentum a 1 semana bate o sazonal ingénuo com o IC de 95 % acima de 0 em 2 dos 3 tipos nas origens de 2019 (categoria +0,121 [0,065; 0,171]; cor +0,060 [0,026; 0,089]; tecido +0,052 [−0,002; 0,099]), e que o ganho é negativo nos três tipos nas 8 origens de 2019-12-23 a 2020-02. No 2.º semestre de 2018, o ganho de MAE do momentum face ao sazonal ingénuo, nas mesmas linhas, é de +0,034 [−0,039; 0,083] na categoria, −0,059 [−0,186; 0,030] na cor e −0,014 [−0,089; 0,048] no tecido (IC por *bootstrap* em blocos de 28 dias; com 7 blocos, o IC é aproximado). Só a categoria tem ganho positivo, e sem significância: a hipótese é **refutada**. O ganho do momentum a 1 semana medido em 2019 não se repete neste período anterior, e fica demonstrado só nas origens que orientaram o desenho. No período, o viés do sazonal ingénuo a 1 semana é de +0,072 na categoria, −0,064 na cor e +0,026 no tecido. Este resultado não é uma validação independente. Os horizontes de 4 e 8 semanas, os outros modelos e as outras métricas ficam no Anexo G (`G_previsao_atributo_2018s2.csv`), como descritivos. Os resultados da Fase 6 e das P-04 a P-07 não mudam.
+
+- **O que muda na leitura da §5.3:** o ponto 1 («o momentum dos talões melhora o sazonal ingénuo a 1 semana nos três tipos») vale para as origens de 2019, que orientaram o desenho; o ganho não se repete no 2.º semestre de 2018 nem de dezembro de 2019 a fevereiro de 2020. Os números de 2019 não mudam.
+- **Desvio declarado, sem efeito:** o script corta a leitura em 2019-02-25 antes de chamar `prever`; o desenho literal, sem corte, deu as mesmas 22 218 previsões de 2018 e o mesmo CSV.
+- **Limitação herdada:** a amostra da padronização depende de o alvo existir, e não do seu valor, nas semanas desde 2018-07-02 (a 1 semana, menos 2 linhas na categoria e 4 no tecido); o efeito nas métricas não foi medido.
+
+### 6.2 Descritivos por origem e monitorização (P-14, P-16 e P-08, 2026-12-15)
+
+- **Ganho por origem (P-14; `docs/auditoria/2026-12-14-excelencia/E52a_ganho_por_origem.csv` e a figura):** «em *x* de *n* origens, o `A_MOMENTUM` erra menos do que o sazonal ingénuo».
+
+| Tipo | h | 2019 | 2019-12-23 a 2020-02 |
+|---|---:|---:|---:|
+| categoria | 1 | 42 de 50 | 5 de 8 |
+| categoria | 4 | 39 de 50 | 1 de 5 |
+| categoria | 8 | 35 de 50 | 1 de 1 |
+| cor | 1 | 39 de 50 | 4 de 8 |
+| cor | 4 | 34 de 50 | 1 de 5 |
+| cor | 8 | 24 de 50 | 1 de 1 |
+| tecido | 1 | 35 de 50 | 2 de 8 |
+| tecido | 4 | 27 de 50 | 1 de 5 |
+| tecido | 8 | 18 de 50 | 0 de 1 |
+
+  As médias por período e os IC já estavam publicados (§5.2 e §6); só a série por origem é nova. Não há IC por origem nem regra de deriva.
+- **Autocorrelação a 52 semanas (P-16; `E52c_*.csv`):** na população A, a mediana dá «sazonalidade anual moderada» nos três tipos (categoria 0,333, n = 22; cor 0,268, n = 9; tecido 0,375, n = 21). Está ligada por construção ao erro do sazonal ingénuo, por isso não é uma prova à parte de que ele é a referência certa.
+- **Ganho por termo (P-18, e2):** a 1 semana, no período «2019», o momentum tem ganho > 0 em 17 de 22 categorias, 10 de 10 cores e 16 de 22 tecidos.
+- **Monitorização retrospetiva (P-08, `dw.vw_monitorizacao_modelo`; ADR-0025):** com janelas de 4 origens, «o mecanismo comporta-se como descrito»: nas 13 séries que batiam a referência em 2019, ficam assinaladas 100 de 611 janelas de 2019 (16,4 %) e 17 de 29 de 2019-12-23 a 2020-02 (58,6 %); não é validação, porque o resultado agregado desse período já era conhecido e são 29 janelas sobrepostas.
+
 ## 7. Validade da avaliação — o que NÃO é validação independente
 
 | Escolha | Como foi feita | Consequência |
@@ -216,7 +247,7 @@ São 8 origens a h = 1, 5 a h = 4 e **1 a h = 8**. Os blocos de bootstrap são s
 | Regra de seleção de termos | alterada de "cobertura em todo o período" (exploratória) para "cobertura antes de 2019" | correção para não usar informação futura; 2 categorias e 1 tecido saem e outro tecido entra |
 | Escala log, ε = 0,05, ≥ 30 pares, par ativo e lançamento + 7 | definidos a priori (I50–I52) | sem escolha pelo teste |
 
-**Única avaliação fora da amostra exploratória:** as origens de 2019-12-23 a 2020-02 (§6), pequenas e desfavoráveis ao momentum.
+**Única avaliação fora da amostra exploratória:** as origens de 2019-12-23 a 2020-02 (§6), pequenas e desfavoráveis ao momentum. Desde 2026-12-15 há também a avaliação retroativa do 2.º semestre de 2018 (P-09, §6.1): nunca usado como teste nem na escolha dos sinais, mas usado no treino e na padronização; aí o ganho do momentum a 1 semana não se repete.
 
 O dataset não tem um ano completo posterior que permita uma validação independente a sério. Essa limitação é do dataset e fica declarada.
 
@@ -274,7 +305,7 @@ No tecido, a seleção exploratória incluía um conjunto ligeiramente diferente
 
 ## 11. Limitações
 
-- **Avaliação não independente em 2019 (§7).** O único período fora da amostra exploratória é pequeno e desfavorável.
+- **Avaliação não independente em 2019 (§7).** O único período fora da amostra exploratória é pequeno e desfavorável, e o 2.º semestre de 2018 (P-09, §6.1) refuta a repetição do ganho a 1 semana.
 - **Pouco histórico:** só um ano anterior completo para o sazonal ingénuo; o ETS só se aplica a termos com 2 anos contíguos.
 - **Intervalos de confiança aproximados:** bootstrap por blocos de 4 semanas, que não capta toda a dependência entre termos do mesmo tipo.
 - **Escala do alvo:** o MAE em log mede erro relativo. O WAPE e o viés na intensidade são de uma previsão mediana retransformada, sem correção de viés.
@@ -304,6 +335,6 @@ Nenhum destes comandos altera `visuelle_origem`, os CSV, os factos das Fases 3 e
   - anti-fuga testado por perturbação sobre dados reais;
   - métricas calculadas no DW (vista) e verificadas contra o Python.
 - **Análise crítica:**
-  - o momentum dos talões ajuda a 1 semana, mas o ganho de 2019 não é independente e não se confirmou nas poucas origens seguintes;
+  - o momentum dos talões ajudou a 1 semana nas origens de 2019, que orientaram o desenho; o ganho não vem de uma avaliação independente, não se confirmou nas poucas origens seguintes e não se repete no 2.º semestre de 2018 (P-09, H3 refutada, §6.1);
   - o Google Trends piora;
   - o ETS e a constante não batem o sazonal ingénuo a médio prazo.

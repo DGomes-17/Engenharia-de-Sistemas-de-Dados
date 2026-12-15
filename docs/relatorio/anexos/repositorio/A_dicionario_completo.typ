@@ -805,8 +805,30 @@ Linhas: 126
     [`rmse`], [double precision], [], [sim], [], [RMSE na escala da intensidade \[`ml.comparacao_atributo`\; 14\_metricas\_smape\_rmse.sql\]],
   )]
 
+#heading(level: 5, numbering: none)[`dw.vw_execucoes_falhadas` (vista)]
+Execuções do ETL e da análise que pedem atenção (RO7): estado falha, ou em\_curso há mais de 2 h (presa: o processo morreu sem escrever no DW). por\_resolver = presa, ou falha sem sucesso posterior da mesma etapa. Só o tipo do erro, sem mensagem, parâmetros nem traceback (ficam em ctl.erro). Aviso passivo: com o DW parado nada chega aqui \
+Linhas: 1
+
+#align(center)[#table(
+    columns: 6,
+    align: (left,left,left,left,left,left,),
+    table.header([Coluna], [Tipo], [Chave], [Nulo], [Domínio], [Descrição \[fonte\]],),
+    table.hline(),
+    [`execucao_id`], [bigint], [], [sim], [], [`ctl.execucao.execucao_id` \[18\_operacao\_monitorizacao\_e\_lojas.sql\]],
+    [`processo`], [character varying(40)], [], [sim], [], [processo da execução (`etl` ou `analise`), como em `ctl.execucao` \[18\_operacao\_monitorizacao\_e\_lojas.sql\]],
+    [`etapa`], [character varying(40)], [], [sim], [], [etapa da execução, como em `ctl.execucao` \[18\_operacao\_monitorizacao\_e\_lojas.sql\]],
+    [`modo`], [character varying(20)], [], [sim], [], [modo da execução, como em `ctl.execucao` \[18\_operacao\_monitorizacao\_e\_lojas.sql\]],
+    [`data_referencia`], [date], [], [sim], [], [data de referência da execução, como em `ctl.execucao` \[18\_operacao\_monitorizacao\_e\_lojas.sql\]],
+    [`inicio`], [timestamp with time zone], [], [sim], [], [início da execução \[18\_operacao\_monitorizacao\_e\_lojas.sql\]],
+    [`fim`], [timestamp with time zone], [], [sim], [], [fim da execução; vazio se ainda está em\_curso \[18\_operacao\_monitorizacao\_e\_lojas.sql\]],
+    [`situacao`], [character varying(14)], [], [sim], [], [`falha`, ou `presa em curso` (em\_curso há mais de 2 h) \[18\_operacao\_monitorizacao\_e\_lojas.sql\]],
+    [`horas`], [numeric], [], [sim], [], [Duração até ao fim, ou até agora se ainda está em\_curso \[comentário SQL\]],
+    [`tipo_erro`], [character varying(80)], [], [sim], [], [tipo do último erro da execução em `ctl.erro`, sem mensagem \[18\_operacao\_monitorizacao\_e\_lojas.sql\]],
+    [`por_resolver`], [boolean], [], [sim], [], [verdadeiro se a execução está presa, ou se é uma falha sem sucesso posterior da mesma etapa \[18\_operacao\_monitorizacao\_e\_lojas.sql\]],
+  )]
+
 #heading(level: 5, numbering: none)[`dw.vw_loja_semana` (vista)]
-Loja x semana (segunda-feira) para o planeamento e a reposição (D-12, RSD7): unidades dos TALÕES de clientes fidelizados (sem anómalos nem fora do período), reposições e produtos com alerta do M2 ativos na loja (vendidos ou repostos, entre a origem e o fim do alvo do alerta). Sem identificadores de cliente. Não é o total de vendas \
+Loja x semana (segunda-feira) para o planeamento e a reposição (D-12, RSD7): unidades dos TALÕES de clientes fidelizados (sem anómalos nem fora do período), reposições e produtos com alerta do M2 ativos na loja (vendidos ou repostos, entre a origem e o fim do alvo do alerta). Sem identificadores de cliente. Não é o total de vendas. Redefinida no script 18 (produtos\_vendidos\_em\_alerta) \
 Linhas: 13~732
 
 #align(center)[#table(
@@ -822,6 +844,33 @@ Linhas: 13~732
     [`unidades_repostas`], [bigint], [], [sim], [], [unidades repostas na semana (`fact_reposicao`, sem semanas fora do período) \[15\_vista\_loja\_semana.sql\]],
     [`produtos_repostos`], [integer], [], [sim], [], [produtos distintos repostos na semana \[15\_vista\_loja\_semana.sql\]],
     [`produtos_em_alerta`], [integer], [], [sim], [], [produtos com alerta do `P_M2_TALOES` que a loja vendeu ou repôs nessa semana, contados só entre a origem do alerta (dia 14) e o fim do alvo (dia 83) \[15\_vista\_loja\_semana.sql\]],
+    [`produtos_vendidos_em_alerta`], [integer], [], [sim], [], [Dos produtos\_em\_alerta, os que a loja vendeu nos talões dessa semana (os outros só foram repostos) \[comentário SQL\]],
+  )]
+
+#heading(level: 5, numbering: none)[`dw.vw_monitorizacao_modelo` (vista)]
+Monitorização RETROSPETIVA do nível atributo (RM7, ADR-0025, regra da P-08): por tipo x modelo x horizonte, uma linha por janela de 4 origens consecutivas com alvo observado (só janelas completas). MAE (escala log) = soma dos erros das linhas da janela / número de linhas, para o modelo e para o sazonal ingénuo (A\_B0\_PURO) nas mesmas linhas (atributo, origem, semana-alvo). deriva = MAE do modelo \>= MAE da referência, sem margem. Não é um teste estatístico nem compara o modelo com o seu desempenho anterior. Não há previsões prospetivas: o nível atributo só guarda previsões com o alvo já observado \
+Linhas: 2~724
+
+#align(center)[#table(
+    columns: 6,
+    align: (left,left,left,left,left,left,),
+    table.header([Coluna], [Tipo], [Chave], [Nulo], [Domínio], [Descrição \[fonte\]],),
+    table.hline(),
+    [`tipo`], [character varying(10)], [], [sim], [], [nível da previsão: categoria, cor ou tecido (`dim_modelo.nivel`) \[18\_operacao\_monitorizacao\_e\_lojas.sql\]],
+    [`modelo_codigo`], [character varying(30)], [], [sim], [], [`dim_modelo.codigo` \[18\_operacao\_monitorizacao\_e\_lojas.sql\]],
+    [`modelo_nome`], [text], [], [sim], [], [`dim_modelo.nome` \[18\_operacao\_monitorizacao\_e\_lojas.sql\]],
+    [`horizonte`], [smallint], [], [sim], [], [horizonte em semanas (`fact_previsao.horizonte_semanas`) \[18\_operacao\_monitorizacao\_e\_lojas.sql\]],
+    [`origem_inicial`], [date], [], [sim], [], [primeira das 4 origens da janela \[18\_operacao\_monitorizacao\_e\_lojas.sql\]],
+    [`origem_final`], [date], [], [sim], [], [última das 4 origens da janela \[18\_operacao\_monitorizacao\_e\_lojas.sql\]],
+    [`data_alerta`], [date], [], [sim], [], [Dia seguinte ao fim da semana-alvo da última origem: a 1.ª data em que o alerta podia ser dado \[comentário SQL\]],
+    [`n_origens`], [integer], [], [sim], [], [origens da janela (sempre 4: só entram janelas completas) \[18\_operacao\_monitorizacao\_e\_lojas.sql\]],
+    [`n`], [integer], [], [sim], [], [linhas da janela (atributo × origem × semana-alvo) com alvo observado \[18\_operacao\_monitorizacao\_e\_lojas.sql\]],
+    [`mae`], [double precision], [], [sim], [], [MAE do modelo na janela, na escala log: soma dos erros ÷ n \[18\_operacao\_monitorizacao\_e\_lojas.sql\]],
+    [`mae_b0_puro`], [double precision], [], [sim], [], [MAE do sazonal ingénuo (A\_B0\_PURO) nas mesmas linhas \[18\_operacao\_monitorizacao\_e\_lojas.sql\]],
+    [`ganho_vs_b0_puro`], [double precision], [], [sim], [], [1 − mae ÷ mae\_b0\_puro \[18\_operacao\_monitorizacao\_e\_lojas.sql\]],
+    [`deriva`], [boolean], [], [sim], [], [verdadeiro se mae ≥ mae\_b0\_puro (regra da P-08, sem margem) \[18\_operacao\_monitorizacao\_e\_lojas.sql\]],
+    [`periodo`], [character varying(25)], [], [sim], [], [2019 (as 4 origens até 2019-12-16), 2019-12-23\_a\_2020-02 (as 4 depois) ou transição (misturam os dois) \[comentário SQL\]],
+    [`execucao_id`], [bigint], [], [sim], [], [Execução das linhas da janela; NULL se a janela juntar linhas de mais do que uma execução \[comentário SQL\]],
   )]
 
 #heading(level: 5, numbering: none)[`dw.vw_opiniao_atributo` (vista)]
@@ -1215,7 +1264,7 @@ Linhas: 0
 
 #heading(level: 5, numbering: none)[`ctl.execucao`]
 Uma linha por execução de uma etapa do ETL ou da análise \
-Linhas: 114
+Linhas: 115
 
 #align(center)[#table(
     columns: 6,
@@ -1317,7 +1366,7 @@ Linhas: 13
 
 #heading(level: 5, numbering: none)[`ctl.script_sql`]
 Ficheiros database/dw\/\*.sql aplicados a este DW (permite acrescentar fases sem recriar o DW) \
-Linhas: 17
+Linhas: 18
 
 #align(center)[#table(
     columns: 6,
@@ -1346,4 +1395,4 @@ Linhas: 9
     [`data_referencia`], [date], [], [sim], [], [Data de referência simulada da última carga bem-sucedida (nunca recua) \[comentário SQL\]],
   )]
 
-Total de colunas: 572; #emph[não documentado]: 161.
+Total de colunas: 599; #emph[não documentado]: 161.

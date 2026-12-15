@@ -4,6 +4,8 @@
 
 > **Nota de 2026-11-10 (D-07):** O rascunho descrevia o estado inicial (opção A). A D-07 escolheu a opção B, que passa a ser a decisão. A mudança está em «Validação».
 
+> **Emenda de 2026-12-15 (programa de excelência; E32):** as duas bases passam a `postgres:16.15` (Debian 13) no `docker-compose.yml`, a versão confirmada em uso com `SELECT version()` e `docker image inspect` (PG_VERSION 16.15-1.pgdg13+2); o `tests/test_fase0_docker.py` falha se a tag mudar. A -bookworm foi recusada (outra glibc, outras versões de collation). O digest validado fica só em comentário, para não prender os pacotes do Debian: a tag fixa a versão do PostgreSQL, não esses pacotes. Os contentores em execução a 2026-12-15 ainda usam a imagem `postgres:16` (o mesmo digest) e recriam-se no próximo `up -d`, com os mesmos volumes. A tag `postgres:16.15` não existe localmente: sem rede, `docker tag postgres:16 postgres:16.15` antes do `up`; com um `docker pull`, comparar o digest com o comentário do Compose.
+
 ## Contexto
 
 Pelo menos parte do grupo usa Windows, só CPU e 8–16 GB de RAM. Os laboratórios da UC usam as portas 5432 e 5433. O `CLAUDE.md` pede versões fixadas e portas configuráveis, com um projeto Compose próprio. A auditoria encontrou três problemas:

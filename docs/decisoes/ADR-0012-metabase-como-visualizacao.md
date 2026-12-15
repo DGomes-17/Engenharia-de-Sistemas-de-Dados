@@ -6,6 +6,8 @@
 
 > **Emenda de 2026-12-10 (auditoria final; DOC-08, MB-07):** este ADR não tinha sido revisto depois da D-12 ([ADR-0020](ADR-0020-vista-loja-e-perfis-metabase.md), 2026-11-10), que resolveu os dois pontos de «Mais difícil». Estado atual: 7 dashboards e 47 cartões; o papel `metabase_leitura` lê 15 objetos (os 14 e a `dw.vw_loja_semana`); há um grupo e uma conta de demonstração por perfil. «Validação» mantém os valores da aceitação, com a nota do que mudou; «Como explicar ao professor», as respostas do júri e os gatilhos foram atualizados. A D-05 (pgAdmin desktop para inspeção, ligação no README) fica referida na «Decisão».
 
+> **Emenda de 2026-12-15 (programa de excelência; ADR-0025):** o `metabase_leitura` passa a ler 17 objetos (mais `dw.vw_execucoes_falhadas` e `dw.vw_monitorizacao_modelo`, do script 18), e os dashboards passam a 49 cartões (mais «Aviso: execuções a rever» no 6 e «Monitorização» no 4). O dashboard 1 passa a ordenar pelo alerta, e cada dashboard ganha um bloco «Como usar» (pergunta → ação → limite) com números já publicados (E28, E29). Os 15 objetos e os 47 cartões de «Validação» e das respostas do júri são o estado de 10 e 11/12. As capturas do relatório são de 11/12 e não mostram estas mudanças.
+
 ## Contexto
 
 O entregável 7 pede um sistema de visualização e análise para os perfis de utilização. A base recomendada nas aulas é Docker + PostgreSQL + pgAdmin 4; o pgAdmin é uma ferramenta de administração, não de dashboards.

@@ -8,6 +8,8 @@
 
 > **Emenda de 2026-12-15 (revisão de 12/2026, escala):** só o ETL das reviews corre em blocos (de 13 semanas; `src/main_etl.py`, etapa `reviews`). O ETL dos factos internos extrai a janela inteira para a memória (`extract_origem._copiar_para_dataframe` e `loader.copiar`): na carga inicial, o pico foi de 1,4 GB a 08/11/2026, e a 10× seria da ordem de 14 GB (estimativa linear). A resposta sobre o Spark nas perguntas do júri fica corrigida. O caminho de escala, com a carga medida e o primeiro limite de cada componente, está no relatório (§1.4, tabela «Caminho de escala»; `docs/auditoria/2026-12-14-excelencia/e16_escala.py`). A decisão não muda.
 
+> **Emenda de 2026-12-15 (programa de excelência; ADR-0025):** o agendamento do RO7 usa o agendador do sistema operativo (o Agendador de Tarefas do Windows ou o cron), por um comando do projeto (`src/agendamento.py`) que mostra a tarefa e só a regista quando se pede. A rejeição do orquestrador mantém-se: para um lote por semana, seria mais um serviço e outra base de metadados. As cópias de segurança (ADR-0024) correm com as ferramentas que já vêm nas imagens (`pg_dump` e `mongodump`), sem serviço novo.
+
 ## Contexto
 
 As propostas iniciais previam MinIO, MongoDB, Redpanda/Kafka, Debezium, Spark e Airflow ou Prefect. O volume real é moderado:

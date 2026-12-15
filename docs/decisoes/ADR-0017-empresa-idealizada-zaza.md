@@ -4,6 +4,8 @@
 
 > **Nota de 2026-11-11:** A D-04 escolheu a opção A. Está aplicada ao README, ao Metabase e à configuração; o relatório muda quando chegar o modelo do docente. **Atualização de 2026-12-11:** aplicada também ao relatório, já no modelo do docente (cap. 1, §1.2; ADR-0022).
 
+> **Emenda de 2026-12-15 (programa de excelência):** desde o ADR-0025, os dashboards têm 49 cartões, e não 47 como em «Validação» (estado de 11/12). Os nomes da ZAZA não mudam.
+
 ## Contexto
 
 O enunciado pede uma «empresa a idealizar» com acesso a fontes heterogéneas. Os dados reais são da Nuna Lie, através do Visuelle 2.0. Na auditoria, o repositório e o relatório tratavam a Nuna Lie como a empresa do caso: havia 73 ocorrências em 25 ficheiros, e o e-mail e a palavra-passe do administrador do Metabase tinham o nome da marca. O grupo decidiu chamar ZAZA à empresa idealizada.

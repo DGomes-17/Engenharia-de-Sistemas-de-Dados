@@ -72,7 +72,7 @@ As decisões ficaram em quatro séries, com prefixos diferentes, guardadas em tr
 - #strong[D1--D10, C1--C3 e I1--I75] (`docs/decisoes.md`, até 31/10/2026): decisões iniciais, critérios transversais (como a regra anti-fuga, C1) e decisões de implementação. Ficam como registo histórico.
 - #strong[D-01 a D-14] (`docs/ideias.md`; auditoria inicial, aprovadas a 08/11/2026): respostas às lacunas que a auditoria encontrou (#ref(<tab-3-decisoes>)). Não se confundem com a série anterior: por exemplo, a D9 deixa as imagens de fora, e a D-09 acrescenta o sMAPE e o RMSE.
 - #strong[ADR-0001 a ADR-0022] (`docs/decisoes/`, desde 09/11/2026): um registo por decisão estrutural, com as opções consideradas, o #emph[trade-off] que decidiu e as consequências. Os primeiros documentam, depois de tomadas, decisões das séries D, C e I, e remetem para elas. Os restantes registam decisões novas, saídas das duas auditorias.
-- #strong[P-01 a P-07] (`docs/ideias.md`): propostas que esperam aprovação antes de serem implementadas. As P-04 a P-07 são o pré-registo das correções metodológicas da auditoria final. As regras de leitura foram fixadas antes da reexecução, e os resultados são apresentados como saíram, mesmo os desfavoráveis (#ref(<cap-7>)).
+- #strong[P-01 a P-07] (`docs/ideias.md`): propostas que esperam aprovação antes de serem implementadas. As P-04 a P-07 são o pré-registo das correções metodológicas da auditoria final. As regras de leitura foram fixadas antes da reexecução, e os resultados são apresentados como saíram, mesmo os desfavoráveis (#ref(<cap-7>)). As P-08 a P-23 (a partir de 14/12/2026) registam do mesmo modo, antes de correr, as experiências e as verificações do programa de excelência; a P-13 foi retirada antes do registo.
 
 #figure(kind: table, caption: [Decisões da auditoria inicial (D-01 a D-14), aprovadas a 08/11/2026])[
 
@@ -99,6 +99,49 @@ As decisões ficaram em quatro séries, com prefixos diferentes, guardadas em tr
   )]
 
 ] <tab-3-decisoes>
+#strong[Mapa das decisões estruturais.] A #ref(<tab-3-mapa-adr>) dá uma linha por ADR, agrupada por área: a decisão, a alternativa principal rejeitada, quando foram comparadas as alternativas e onde a decisão se explica. O #emph[trade-off] não se repete aqui: está no ADR e na secção indicada. Na coluna «Alternativas», «depois» quer dizer que a decisão foi tomada durante a implementação e que as alternativas foram reconstruídas mais tarde, nos rascunhos retroativos da auditoria inicial ou na revisão de 12/2026 (#ref(<sec-8-2>)). Quando uma decisão da auditoria inicial (#ref(<tab-3-decisoes>)) completou o ADR, as opções dessa decisão foram comparadas antes de a implementar, e a linha indica-a. «Na altura» quer dizer que as alternativas foram comparadas antes de decidir.
+
+#figure(kind: table, caption: [Mapa das decisões estruturais (ADR-0001 a ADR-0025), por área])[
+
+#align(center)[#table(
+    columns: (auto, 1.55fr, 1.25fr, 0.95fr, 0.85fr),
+    align: (left,left,left,left,left,),
+    table.header([ADR], [Decisão], [Alternativa principal rejeitada], [Alternativas], [Onde se explica],),
+    table.hline(),
+    table.cell(colspan: 5)[#strong[Arquitetura e tecnologias]],
+    [0001], [dois servidores PostgreSQL, a origem simulada e o DW, sem ligação direta], [um só PostgreSQL, com ELT em SQL], [depois], [#ref(<sec-5-3>), #ref(<tab-8-alternativas>)],
+    [0018], [componentes mínimos, MongoDB para os documentos e micro-lotes com o ETL existente], [um #emph[lake] de objetos, o Spark, o Kafka e um orquestrador], [depois; a D-01a e a D-02, na altura], [#ref(<sec-8-2>)],
+    [0019], [reviews da Amazon em MongoDB, entre os ficheiros e o DW], [JSONB no PostgreSQL do DW], [na altura], [#ref(<sec-5-mongodb>)],
+    [0012], [Metabase, com dashboards provisionados por código e um papel só de leitura], [Streamlit; Superset ou Power BI], [depois; o pgAdmin, na D-05], [#ref(<sec-7-7>), #ref(<tab-8-alternativas>)],
+    table.cell(colspan: 5)[#strong[Fontes e cenário]],
+    [0017], [a ZAZA na narrativa e na interface; identificadores técnicos `visuelle_*` mantidos], [renomeação total (bases, contentores, SQL e testes)], [depois; a D-04, na altura], [#ref(<sec-1-2>), #ref(<sec-3-1>)],
+    [0003], [fontes internas e Google Trends (estruturadas) e reviews da Amazon (semiestruturadas); sem imagens nem meteorologia], [imagens dos produtos (D-01b)], [depois; a D-01a e a D-01b, na altura], [#ref(<sec-5-1>)],
+    [0004], [Google Trends lido do CSV do dataset, com SHA-256 e cópia datada], [recolher séries novas (pytrends ou exportação manual)], [depois], [#ref(<sec-6-5>)],
+    [0007], [talões dos clientes fidelizados como medida da procura; relatório de vendas fora dos modelos], [usar o relatório de vendas, como o artigo do Visuelle 2.0], [depois], [#ref(<sec-5-7>)],
+    [0014], [dados fora do Git, verificados por manifestos SHA-256; binários do relatório em #emph[releases]], [dados no Git LFS, que os redistribuiria], [depois; a D-06, na altura], [#ref(<sec-2-4>), #ref(<sec-8-1>)],
+    table.cell(colspan: 5)[#strong[Integração e qualidade]],
+    [0005], [carga incremental por data de referência e #emph[watermark]\; velocidade em micro-lotes semanais], [#emph[streaming] com CDC (Kafka ou Redpanda e Debezium)], [depois; a D-02, na altura], [#ref(<sec-6-2>), #ref(<sec-7-microlotes>)],
+    [0013], [catálogo de regras de qualidade, com quarentena e sem apagar dados], [contratos declarativos (Great Expectations ou pandera)], [depois], [#ref(<sec-6-4>)],
+    table.cell(colspan: 5)[#strong[Modelação dimensional]],
+    [0002], [cinco camadas num só PostgreSQL (`raw`, `stg`, `dw`, `ml` e `ctl`) e estrela de Kimball], [medalhão em ficheiros Parquet, com DuckDB], [depois], [#ref(<sec-5-4>), #ref(<tab-5-7>)],
+    [0006], [um facto por grão natural; um só facto de previsões, com dois níveis], [agregar tudo à semana × produto × loja], [depois], [#ref(<sec-5-7>)],
+    [0020], [vista agregada loja × semana e acesso por perfil, com uma coleção por dashboard], [filtragem por linha, só nas edições pagas do Metabase], [na altura (D-12)], [#ref(<sec-4-7>), #ref(<sec-7-7>)],
+    table.cell(colspan: 5)[#strong[Análise e modelos]],
+    [0008], [lançamento na 1.ª reposição + 7 dias; par ativo durante 12 semanas], [usar o `release_date`, que só existe no subconjunto selecionado], [depois], [#ref(<sec-7-1>)],
+    [0023], [crescimento homólogo em log e #emph[z]-score robusto, com alerta se |#emph[z]| ≥ 3], [resíduo de uma decomposição STL; #emph[z]-score clássico], [depois; nenhuma testada], [#ref(<sec-7-1>)],
+    [0009], [regra anti-fuga (C1) em todas as camadas, com testes de perturbação], [divisão treino/teste sem regras de disponibilidade], [depois], [#ref(<sec-7-4>)],
+    [0021], [escala do Google Trends reconstituída em cada origem, só com as semanas terminadas], [descarregar de novo o Google Trends em cada origem], [na altura (P-04)], [#ref(<sec-9-fuga-gt>)],
+    [0010], [regressão por produto aos 14 dias; alerta pelo percentil 90 das previsões fora da dobra], [classificador de «atributo emergente»], [depois; a D-03, na altura], [#ref(<sec-7-2>), #ref(<tab-7-decisoes>)],
+    [0011], [sazonal ingénuo, ETS e regressões com momentum; origem móvel e comparação emparelhada, com #emph[bootstrap]], [SARIMA, Prophet ou LightGBM global], [depois; a D-09, na altura], [#ref(<sec-7-3>), #ref(<sec-7-5>)],
+    table.cell(colspan: 5)[#strong[Ambiente, testes, operação e documentação]],
+    [0015], [lock de versões, portas próprias e sem nomes de contentor fixos], [intervalos de versões, o estado inicial], [depois; a D-07, na altura], [#ref(<sec-3-4>), #ref(<tab-8-alternativas>)],
+    [0016], [pirâmide de testes: unitários, CI e #emph[hook] sobre os testes por fase], [só testes de aceitação por fase, o estado inicial], [depois; a D-08, na altura], [#ref(<sec-8-3>)],
+    [0024], [cópias lógicas por base, com teste de restauro em bases temporárias], [cópia física com arquivo de WAL (pgBackRest)], [na altura], [#ref(<tab-4-7>), #ref(<tab-8-alternativas>)],
+    [0025], [tarefa semanal no agendador do sistema operativo, aviso passivo de falhas e monitorização retrospetiva], [orquestrador (Airflow, Prefect ou Dagster)], [na altura], [#ref(<tab-4-5>), #ref(<tab-8-alternativas>)],
+    [0022], [relatório em Typst, com o modelo do docente intacto], [manter o Markdown, montado com pandoc], [na altura], [#ref(<sec-8-7>)],
+  )]
+
+] <tab-3-mapa-adr>
 === Auditorias
 A Fase 8 começou por uma #strong[auditoria técnica interna] do sistema completo (`docs/auditoria_fase8.md`). Os dados, os indicadores e as métricas foram recalculados e reconciliados com scripts próprios (`docs/auditoria/a1` a `a6`), que só usam a configuração e a ligação às bases e não reutilizam o código do ETL nem dos modelos. O script `a7`, acrescentado na revisão do #ref(<cap-7>), é diferente: testa por perturbação o próprio código das variáveis D+14. As correções aprovadas foram aplicadas antes de escrever o relatório.
 
@@ -221,7 +264,7 @@ O plano de 30/10/2026 não tinha registo de riscos, e a proposta técnica també
     [R10], [o relatório descreve algo que o código não faz (baixa)], [`docs/rastreabilidade.md` com a evidência de cada requisito; revisão do relatório contra o código], [a rastreabilidade foi mantida; a auditoria final (10/12) e a verificação final (11/12) confrontaram o texto com o código e os dados, e deram origem a correções; ambas foram feitas com IA, não por uma entidade externa], [#ref(<sec-4-9>)\; #ref(<anexo-f>)\; `docs/auditoria/`],
     [R11], [a renomeação para ZAZA introduz regressões (baixa)], [renomear só a narrativa e a interface (D-04)], [feita a 11/11 na interface e depois no relatório; os identificadores técnicos mantêm o prefixo `visuelle`\; a bateria de 10/12 passou], [ADR-0017; #ref(<sec-3-1>)],
     [R12], [falta de memória ou interrupções em execuções longas, já observadas na auditoria (média)], [correr as baterias por ficheiro; não lançar duas execuções pesadas ao mesmo tempo], [a medida com efeito medido foi outra: o ETL das reviews passou a ler em blocos de 13 semanas, e o pico de memória do processo desceu de 2,7 GB para 0,6 GB (09/11); a análise continua em memória e, a 10×, teria de agregar na base], [#ref(<tab-1-4>)],
-    [R13], [a explicação das decisões não mostra alternativas nem #emph[trade-off] (alta)], [aprovar os ADR retroativos e passá-los para os capítulos; perguntas do júri sobre cada ADR nos ensaios], [materializou-se em parte: os ADR retroativos, com as opções e o #emph[trade-off], foram aprovados a 10--11/11, mas a auditoria final ainda encontrou os Capítulos #ref(<cap-5>, supplement: none) e #ref(<cap-6>, supplement: none) sem citar nenhum ADR; as decisões passaram depois para tabelas de alternativas nos capítulos], [«Registo das decisões» (#ref(<sec-3-2>)); #ref(<tab-5-7>), #ref(<tab-7-decisoes>), #ref(<tab-8-alternativas>)],
+    [R13], [a explicação das decisões não mostra alternativas nem #emph[trade-off] (alta)], [aprovar os ADR retroativos e passá-los para os capítulos; perguntas do júri sobre cada ADR nos ensaios], [materializou-se em parte: os ADR retroativos, com as opções e o #emph[trade-off], foram aprovados a 10--11/11, mas a auditoria final ainda encontrou os Capítulos #ref(<cap-5>, supplement: none) e #ref(<cap-6>, supplement: none) sem citar nenhum ADR; as decisões passaram depois para tabelas de alternativas nos capítulos], [«Registo das decisões» (#ref(<sec-3-2>)); #ref(<tab-3-mapa-adr>), #ref(<tab-5-7>), #ref(<tab-7-decisoes>), #ref(<tab-8-alternativas>)],
     [N1], [fuga de escala do Google Trends nas variáveis do produto: cada termo vinha normalizado ao máximo de toda a janela], [--- (fora do registo; a auditoria inicial não encontrou fugas)], [encontrada pela auditoria final (ML-02) e corrigida a 10/12: a escala passou a usar só as semanas terminadas; a regra de leitura foi registada antes de reexecutar (P-04)], [#ref(<sec-9-fuga-gt>)\; ADR-0021; `test_escala_gt.py`],
     [N2], [otimismo dentro da amostra na deteção: o limiar do alerta (achado H-02 da auditoria inicial, que o registo de riscos não incluiu) e a codificação dos atributos (ML-10, auditoria final)], [--- (o H-02 ficou como dívida conhecida)], [corrigido a 10/12 com previsões fora da dobra; a precisão dos alertas desceu de 37,5% para 33,1%; a regra de leitura foi registada antes (P-05); fica o risco de algumas escolhas terem sido feitas a olhar para o período de avaliação], [#ref(<sec-9-2>)\; #ref(<sec-7-5>)\; `test_deteccao_fora_da_dobra.py`],
   )]
@@ -231,10 +274,10 @@ Dos treze riscos do registo, materializaram-se o R5 e, em parte, o R13; nos outr
 
 == Arquitetura global e tecnologias
 <sec-3-4>
-A #ref(<fig-3-2>) mostra os componentes do sistema e os serviços de que dependem. Todo o sistema corre num único computador:
+As quatro decisões que dão forma a esta arquitetura estão nas linhas dos ADR-0001 (dois servidores PostgreSQL), ADR-0002 (camadas num só PostgreSQL), ADR-0018 (componentes mínimos) e ADR-0019 (MongoDB para as reviews) da #ref(<tab-3-mapa-adr>). A #ref(<fig-3-2>) mostra os componentes do sistema e os serviços de que dependem. Todo o sistema corre num único computador:
 
 - as bases de dados (dois PostgreSQL e um MongoDB) e o Metabase correm em contentores Docker, com as portas publicadas apenas em `127.0.0.1`\;
-- os processos de carga, análise e micro-lotes são programas em Python, executados a pedido.
+- os processos de carga, análise e micro-lotes são programas em Python, executados a pedido; na base de demonstração, o micro-lote pode também correr numa tarefa semanal do agendador do sistema operativo (ADR-0025).
 
 #figure(include "../figuras/fig3_2_arquitetura_global.typ", kind: image, caption: [Arquitetura global: componentes, serviços e portas por omissão]) <fig-3-2>
 
@@ -245,8 +288,8 @@ A #ref(<fig-3-2>) mostra os componentes do sistema e os serviços de que depende
     align: (left,left,left,left,),
     table.header([Serviço (Compose)], [Tecnologia], [Função], [Porta por omissão],),
     table.hline(),
-    [`postgres_origem`], [PostgreSQL 16 (Docker)], [sistema operacional simulado: os 4 CSV internos em modelo relacional (#ref(<cap-5>)), na base `visuelle_origem`], [15434],
-    [`postgres_dw`], [PostgreSQL 16 (Docker)], [#emph[data warehouse] em 5 camadas (base `visuelle_dw`), base de demonstração dos micro-lotes (`visuelle_dw_demo`) e base de metadados do Metabase (`metabase_app`)], [15433],
+    [`postgres_origem`], [PostgreSQL 16.15 (Docker)], [sistema operacional simulado: os 4 CSV internos em modelo relacional (#ref(<cap-5>)), na base `visuelle_origem`], [15434],
+    [`postgres_dw`], [PostgreSQL 16.15 (Docker)], [#emph[data warehouse] em 5 camadas (base `visuelle_dw`), base de demonstração dos micro-lotes (`visuelle_dw_demo`) e base de metadados do Metabase (`metabase_app`)], [15433],
     [`mongo_reviews`], [MongoDB 8.0 (Docker)], [base documental das reviews da Amazon (`reviews_amazon`: coleções `reviews`, `produtos` e `cargas`); o ETL só a lê (ADR-0019)], [17017],
     [`metabase`], [Metabase v0.58.38 (Docker)], [dashboards; lê o DW com o papel `metabase_leitura`], [13000],
   )]
@@ -263,23 +306,24 @@ As portas ficam fora das dos laboratórios da UC e da gama dinâmica do Windows,
     table.hline(),
     [Preparação (#emph[bootstrap])], [`src/bootstrap/`], [importação única dos CSV para a origem e dos ficheiros das reviews para o MongoDB; criação e atualização do DW; papel e base do Metabase],
     [ETL], [`src/main_etl.py`, `src/etl/`], [carga das dimensões, dos factos internos, do Google Trends e das reviews (#ref(<cap-6>))],
-    [Análise], [`src/main_analise.py`, `src/analise/`], [indicadores, deteção precoce, previsão e avaliação; modelo de deteção guardado em `modelos/` (`artefactos.py`); experiências das reviews e da robustez (#ref(<cap-7>))],
+    [Análise], [`src/main_analise.py`, `src/analise/`], [indicadores, deteção precoce, previsão e avaliação; os 5 modelos de deteção do corte operacional guardados em `modelos/`, com registo de versões (`artefactos.py`); experiências das reviews e da robustez (#ref(<cap-7>))],
     [Micro-lotes], [`src/main_microlotes.py`], [uma semana de negócio por lote, com o mesmo ETL e a mesma análise, na base de demonstração (Fase 10)],
-    [Dashboards como código], [`database/queries/`, `src/metabase/`], [47 consultas SQL em 7 ficheiros e a sua publicação pela API do Metabase],
+    [Operação], [`src/agendamento.py`, `src/utils/`], [tarefa semanal no agendador do sistema operativo e aviso passivo de falhas (RO7); cópias de segurança com teste de restauro (RM8); eliminação de um titular (RC8); reprocessamento a partir da `raw`, verificado numa base temporária],
+    [Dashboards como código], [`database/queries/`, `src/metabase/`], [49 consultas SQL em 7 ficheiros e a sua publicação pela API do Metabase],
     [Controlo e verificação], [`src/utils/`, `tests/`], [execuções, #emph[watermarks] e quarentena; testes de aceitação e verificações só de leitura],
   )]
 
 ] <tab-3-5>
 #strong[Tecnologias:]
 
-- #strong[Bases de dados:] PostgreSQL 16 (relacional) e MongoDB 8.0 (documental).
-- #strong[Python:] pandas, NumPy e SciPy (transformação e cálculo), SQLAlchemy e psycopg2 (acesso ao PostgreSQL), pymongo (acesso ao MongoDB), scikit-learn e statsmodels (modelos), joblib (modelo guardado), python-dotenv (configuração), pytest (testes).
+- #strong[Bases de dados:] PostgreSQL 16.15 (relacional) e MongoDB 8.0 (documental).
+- #strong[Python:] pandas, NumPy e SciPy (transformação e cálculo), SQLAlchemy e psycopg2 (acesso ao PostgreSQL), pymongo (acesso ao MongoDB), scikit-learn e statsmodels (modelos), joblib (modelos guardados), python-dotenv (configuração), pytest (testes).
 - #strong[Visualização:] Metabase v0.58.38.
 - #strong[Execução:] Docker Compose.
 
 Ficaram de fora, por não haver necessidade concreta:
 
-- Spark, Kafka, um orquestrador e um #emph[lake] de objetos: o volume cabe num PostgreSQL num só computador, e a velocidade demonstra-se com micro-lotes (ADR-0018);
+- Spark, Kafka, um orquestrador e um #emph[lake] de objetos: o volume cabe num PostgreSQL num só computador, e a velocidade demonstra-se com micro-lotes (ADR-0018); a tarefa semanal usa o agendador do sistema operativo (ADR-0025);
 - as imagens dos produtos (D9, confirmada como «não fazer» na D-01b; ADR-0003) e a meteorologia (D10);
 - a geração de dados sintéticos.
 
@@ -303,12 +347,12 @@ O enunciado pede que o plano considere os processos de angariação, transforma�
     [Angariação], [CSV do Visuelle 2.0 → `visuelle_origem`\; JSON Lines da Amazon → MongoDB; CSV do Google Trends → cópia datada], [importação inicial (`src/bootstrap/`); ETL (cópia do Google Trends)], [uma vez, com verificação SHA-256], [as fontes seriam os sistemas da ZAZA (#ref(<sec-4-integracao-si>))], [#ref(<cap-5>, supplement: [Cap.])],
     [Integração], [origem, MongoDB e CSV externo → `raw`], [`main_etl.py` (extração)], [a pedido, com data de referência simulada; em micro-lotes semanais na base de demonstração], [semanal, depois do fecho da semana], [#ref(<cap-6>, supplement: [Cap.])],
     [Transformação], [`raw` → `stg` → `dw`, com as regras Q01--Q13 e a quarentena], [`main_etl.py` (transformação e carga)], [na mesma execução], [idem], [#ref(<cap-6>, supplement: [Cap.])],
-    [Análise], [factos do DW → `dw` e `ml`\; modelo de deteção → `modelos/`], [`main_analise.py`], [a pedido, depois do ETL, à mesma referência], [semanal, depois do ETL], [#ref(<cap-7>, supplement: [Cap.])],
+    [Análise], [factos do DW → `dw` e `ml`\; modelos de deteção do corte operacional → `modelos/`], [`main_analise.py`], [a pedido, depois do ETL, à mesma referência], [semanal, depois do ETL], [#ref(<cap-7>, supplement: [Cap.])],
     [Visualização], [`dw` → 7 dashboards], [Metabase + `provisionar.py`], [consulta interativa; um grupo por perfil], [idem], [#ref(<cap-7>, supplement: [Cap.])],
   )]
 
 ] <tab-3-6>
-A coluna «proposta num sistema em produção» descreve um funcionamento que #strong[não foi implementado]. No projeto, as cargas e as análises são executadas manualmente, com uma data de referência que simula o dia da execução (#ref(<cap-6>)). Não há agendamento automático. Os micro-lotes da Fase 10 mostram como seria a execução semanal: cada lote avança uma semana de negócio, com o mesmo ETL e a mesma análise. Medem a latência de uma semana, mas não substituem um agendador (RO7).
+A coluna «proposta num sistema em produção» descreve um funcionamento que #strong[não foi implementado] no DW principal. No projeto, as cargas e as análises do DW principal foram executadas manualmente, com uma data de referência que simula o dia da execução (#ref(<cap-6>)). Os micro-lotes da Fase 10 mostram como seria a execução semanal: cada lote avança uma semana de negócio, com o mesmo ETL e a mesma análise, e mede a latência de uma semana. Desde 14/12/2026, `python -m src.agendamento` mostra e, com `--registar`, regista uma tarefa semanal que corre um micro-lote na base de demonstração, no Agendador de Tarefas do Windows ou no cron; o DW principal fica de fora, porque já está no fim do período. As falhas ficam visíveis num cartão do dashboard 6 e no código de saída, sem notificação ativa, e o registo real da tarefa não foi ensaiado: por isso o RO7 é parcial (ADR-0025; #ref(<tab-4-5>)).
 
 == Objetivos mensuráveis
 <sec-3-6>
@@ -332,7 +376,7 @@ A coluna «ID» liga cada linha aos objetivos da #ref(<tab-1-1>)\; uma linha pod
     [O5], [Deteção de situações extraordinárias], [o indicador de anomalia sinaliza março de 2020], [plano, Fase 5], [8 de 8 cores em queda anómala (base temporária)], [cumprido],
     [O6], [Revalidação da deteção precoce], [resultados exploratórios reproduzidos ou diferenças explicadas], [plano, Fase 5; leituras P-05 e P-06], [em 2019, WAPE do M2 de 0,426 contra 0,490 do M0, melhor nos 4 cortes; diferença −0,064, IC de 95 % \[−0,097; −0,041\] (P-05). Em 2018, H1 confirmada e H2 refutada: a regra sem modelo tem mais precisão no top-10 % do que o M2 (0,506 contra 0,456; P-06)], [cumprido em 2019, com avaliação não independente; H2 refutada em 2018],
     [O6], [Reprodução da referência de previsão], [sazonal ingénuo com o MAE exploratório], [plano, Fase 6], [igual (categoria e cor); diferença \< 0,001 (tecido)], [cumprido],
-    [O7], [Visualização], [um dashboard por requisito; todas as consultas com dados], [plano, Fase 7; ADR-0020 (perfis)], [7 dashboards (o 7.º da D-12); 47 cartões com dados; acesso por perfil verificado com cada conta], [cumprido],
+    [O7], [Visualização], [um dashboard por requisito; todas as consultas com dados], [plano, Fase 7; ADR-0020 (perfis)], [7 dashboards (o 7.º da D-12); 47 cartões com dados a 10/12/2026 e 49 desde 15/12/2026 (ADR-0025); acesso por perfil verificado com cada conta], [cumprido],
     [O8], [Validação no computador do grupo], [testes de todas as fases aprovados], [plano, testes de aceitação de cada fase], [444 dos 445 testes aprovados e 1 ignorado (falta o pandoc), incluindo os 6 `lento` e os 5 `completo` (Windows, Docker Desktop; 11/12/2026)], [cumprido],
     [O8], [Reprodutibilidade de ponta a ponta], [recriar tudo a partir de bases vazias], [plano, Fase 8], [cadeia de dados e análise reproduzida a partir de bases vazias, igual ao DW de referência do ambiente de desenvolvimento nos dados de negócio (31/10/2026); sistema completo de então, incluindo o Metabase, recriado num clone limpo em Windows, numa stack Docker Compose isolada (auditoria de 07--08/11/2026)], [cumprido para o sistema de 08/11; as reproduções são anteriores ao MongoDB e aos micro-lotes (#ref(<cap-10>))],
     [O10], [Velocidade], [processar uma semana de negócio em minutos], [D-02; ADR-0005], [lote de uma semana: cerca de 52 s com as tendências e 232 s com a deteção], [cumprido (velocidade emulada)],

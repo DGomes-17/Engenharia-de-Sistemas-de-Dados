@@ -166,6 +166,25 @@ Classifica-se pelo **modelo de dados**, não pelo formato do ficheiro nem pela q
 
 O RC8 continua **parcial**, agora com uma proposta concreta para produção.
 
+**Emenda de 2026-12-15 (programa de excelência; item C05, parte técnica, e RM9).** O procedimento de eliminação foi implementado e testado em bases temporárias; a janela de retenção (opção B) continua por implementar. O texto acima e a emenda de 2026-12-14 mantêm-se como foram escritos, com estes acréscimos:
+- **O que foi feito:** `python -m src.utils.eliminar_titular (--cliente-id N | --user-id X) --base NOME_DW [--origem NOME] [--mongo NOME] [--executar] [--permitir-base-principal]` (emenda de 2026-12-15 ao ADR-0014).
+  - Por omissão só simula: conta por tabela, numa transação só de leitura.
+  - Recusa executar numa base principal sem `--permitir-base-principal`; com `--executar`, lê primeiro todas as bases indicadas e, se alguma falhar, não altera nada.
+  - Depois regista o titular na lista de supressão e apaga, uma transação por base e com o trinco do ETL da fonte:
+    - na origem: `compra_cliente` e `cliente`;
+    - no DW: quarentena Q03, Q05, Q08 e Q11 a Q13, `raw`, `stg`, `dw.fact_compra` e `raw.reviews_amazon`;
+    - no MongoDB.
+  - A lista de supressão (`SUPRESSAO_FICHEIRO`, fora do Git) guarda só o tipo, o identificador e a data, e o `importar_origem`, o `importar_reviews` e a extração do ETL aplicam-na: é a lista que o ponto 3 da emenda de 2026-12-14 pedia. Recusa o cliente 0 (o cliente desconhecido, partilhado por muitas linhas).
+  - O identificador não fica em `ctl.execucao` nem em `ctl.erro`.
+  - O passo 4 (lista dos clientes anómalos no código) continua manual, e o comando avisa. Os agregados do passo 3 são listados para recalcular, mas não são recalculados.
+  - Testes: 40 unitários e 5 de integração em bases temporárias, vistos primeiro a falhar. O titular desaparece de todas as camadas e não volta depois de reimportar a origem e recriar o DW, nem depois de reimportar o MongoDB; o `--simular` não muda nada.
+  - Não foi aplicado ao sistema académico, porque mudaria os números publicados e as reconciliações dos testes.
+  - Um restauro de uma cópia de segurança (ADR-0024) traz o titular de volta: depois de restaurar, corre-se de novo a eliminação para cada entrada da lista.
+- **Passo 3, modelos guardados:** os modelos guardados pelo RM9 passaram a ser os 4 HistGradientBoosting e o ingénuo do corte operacional (`src/analise/artefactos.py`, em `modelos/`). Não contêm dados de clientes: só árvores, médias por atributo, o limiar e previsões fora da dobra sem identificação do produto. O registo de versões (`modelos/registo.jsonl`) só tem metadados.
+- **Retenção e reprocessamento:** desde o E50, o reprocessamento a partir da `raw` está implementado e testado (`python -m src.utils.verificar_reprocessamento`; emenda de 2026-12-15 ao ADR-0002). Uma janela de retenção deixaria de o permitir nas semanas apagadas: é mais um custo da opção B.
+
+O RC8 continua **parcial**: a base jurídica, os prazos de conservação e a resposta aos titulares são decisões da organização.
+
 ---
 
 ## Pré-registo das correções metodológicas da auditoria final (P-04 a P-07)
@@ -228,6 +247,21 @@ O RC8 continua **parcial**, agora com uma proposta concreta para produção.
 **O que fica de fora, e porquê:** recalibrar o limiar oficial dos alertas e escolher um momentum novo (cortes já vistos); sentimento do texto das reviews e imagens (hipóteses novas depois de um resultado nulo); replicar o protocolo SO-fore (a partição dos autores viola a regra C1, e a comparação seria enganadora); CDC emulado (cerca de 44 h e risco para a cadeia validada); servidor próprio para os metadados do Metabase (no mesmo disco, não separa a falha).
 
 **Como se testa:** cada componente novo tem testes vistos primeiro a falhar e depois a passar; a bateria completa (por omissão, `completo` e `lento`) e os verificadores correm no fim; as tabelas de resultados do DW principal têm de ficar iguais às de 11/12, exceto onde um pré-registo diga o contrário; `python -m src.utils.relatorio verificar` sem falhas.
+
+**Estado a 2026-12-15** (o texto acima fica como foi aprovado; cada item foi revisto por um revisor cético antes de entrar no ramo):
+- **Explicação das decisões no relatório (Etapa 1):** feita (commit `9d1bc5b`); o mapa das ADR no cap. 3 (E04) ficou feito a 15/12/2026 (Tabela 3.3, ADR-0001 a ADR-0025).
+- **RM9:** feito; o RM9 passa a implementado para os modelos de produto do corte operacional (emenda de 2026-12-15 ao ADR-0010).
+- **RM8 (só as cópias):** `src/utils/copias.py` (ADR-0024); fica parcial, sem servidor próprio para os metadados, sem agendamento e sem cifra. A execução real sobre as quatro bases está por fazer.
+- **RC8 (eliminação de um titular):** procedimento técnico feito e testado em bases temporárias (emenda à P-03, acima, e ao ADR-0014); fica parcial: faltam a base jurídica, os prazos de conservação e a retenção.
+- **RO7:** `src/agendamento.py`, com aviso de falhas passivo (código de saída, `dw.vw_execucoes_falhadas` e cartão no dashboard 6, `--verificar`) e sem notificação ativa; fica parcial (ADR-0025 e a sua emenda).
+- **RM7:** `dw.vw_monitorizacao_modelo` e cartão no dashboard 4; a P-08 correu. Fica parcial: faltam as previsões prospetivas imutáveis e uma regra de revisão validada.
+- **Endurecimento:**
+  - manifesto SHA-256 dos scripts SQL verificado na CI e no *hook*, e PostgreSQL fixado na 16.15 no Compose (E32); os contentores ainda correm com a tag `postgres:16` (o mesmo digest) até ao próximo `up -d`;
+  - papel só de leitura na origem (E51): código e testes feitos; a ativação na origem principal (variáveis no `.env` e `configurar_leitura_origem`) está por fazer;
+  - reprocessamento a partir da `raw` (E50): feito e demonstrado nas reviews (6 433 linhas); a comparação dos cinco factos com o DW principal está por correr.
+- **Experiências pré-registadas,** corridas uma vez e revistas: P-08 («o mecanismo comporta-se como descrito»), P-09 (H3 **refutada**), P-10 (confirmada), P-11 e P-14 a P-18 (descritivas), P-12 (intervalo de 80 % calibrado em 2018 e a cobrir menos do que o nominal em 2019) e P-21 (A igual, B reprodução exata, C estável à semente, D coerente). Resultados em `docs/auditoria/2026-12-14-excelencia/resultados_*.md`. A P-13 foi retirada antes do registo. A P-19, a P-20, a P-22 e a P-23 estão por correr.
+- **Dashboards (E28, E29):** feitos (49 cartões; `verificar_fase7` 13/13). As capturas novas (E30) estão por fazer.
+- **Requisitos:** 31 implementados, 4 parciais (RC8, RO7, RM7 e RM8) e 0 não implementados, em 35.
 
 ---
 
@@ -299,6 +333,8 @@ O RC8 continua **parcial**, agora com uma proposta concreta para produção.
 - Para cada série do grupo A com janelas depois de 2019-12-16, a data do primeiro alerta (contando as de transição), só como descrição, nunca como «deteção».
 - Uma tabela curta no Anexo G, exportada por `gerar_anexo_g.py` e nunca escrita à mão, e um parágrafo no cap. 9 com a leitura obtida.
 - O RM7 passa a «parcial»: a monitorização retrospetiva fica feita; faltam as previsões prospetivas imutáveis e uma regra de revisão validada. Mudam as contagens de inventário (scripts, vistas, testes e requisitos: só por este item, 30/2/3 → 30/3/2; os outros itens do programa mudam outros requisitos), não os resultados.
+
+**Nota de implementação (2026-12-15).** A vista ficou em `database/dw/18_operacao_monitorizacao_e_lojas.sql` (ADR-0025). Colunas: `origem_inicial`, `origem_final`, `data_alerta`, `n_origens`, `n`, `mae`, `mae_b0_puro`, `ganho_vs_b0_puro`, `deriva`, `periodo`, `execucao_id` (NULL se a janela juntar execuções diferentes). O teste com dados sintéticos está em `tests/test_operacao_monitorizacao.py`. A regra e as leituras não mudam.
 
 ### P-09 — Previsão por atributo no 2.º semestre de 2018, avaliação retroativa (E24; emenda ao ADR-0011)
 
@@ -835,7 +871,7 @@ Cinco registos separados, executados por esta ordem e só se sobrar tempo. Cada 
 - **O que se publica:**
   - Em `docs/auditoria/e2e-2026-12-XX/`: o commit; o log da guarda (comandos, durações, códigos de saída e memória); as saídas dos passos e dos verificadores; os dois `pip freeze`; as impressões digitais de antes e de depois; o JSON da comparação; e o diagnóstico, se houver.
   - Uma secção nova em `docs/validacao_e2e.md`.
-  - No relatório: Tab. 8.11 e 8.13, §8.6, §9.2.5, cap10:30, Tab. 3.7, Resumo e Abstract, F.6 e H.2.
+  - No relatório: Tab. 8.11 e 8.13, §8.6, §9.2.5, cap10:30, Tab. 3.7, Resumo e Abstract, F.6 e H.2. (Nota de 2026-12-15, só de numeração, sem mudar a regra: no PDF de 14/12, a «Tab. 3.7» era a dos processos, mas a reprodução é o critério O8 da tabela dos objetivos (`tab-3-7`), que no PDF de 15/12/2026 é a Tabela 3.10; a decidir pelo grupo ao publicar. A F.6 passou a ser a da P-21, por isso o texto desta experiência vai para uma F.7 nova.)
   - No README, uma caixa de requisitos com o que se mediu (RAM, disco e tempo, com a data e a máquina) e com o caminho sem dados (só a bateria unitária).
   - A frase do relatório é «reprodução de raiz no computador do grupo, a partir de um clone limpo, em bases temporárias nos mesmos servidores».
 - **Exequibilidade (verificada a 2026-12-14, só leitura):**
@@ -943,7 +979,7 @@ Detalhe das opções na secção 9 de `docs/auditoria/2026-11-08-auditoria-inici
 |---|---|---|
 | D-01a | Fonte semiestruturada: reviews Amazon_Fashion com MongoDB (P-01) | ADR-0019 aceite e implementado a 2026-11-09 (`docs/fase9_reviews.md`); amostra de correspondências validada a 2026-11-10 (precisão de 96 %) |
 | D-01b | Imagens do Visuelle como fonte não estruturada (prioridade 2) | **fechada a 2026-11-11: não fazer** (ADR-0003). O enunciado já está cumprido com fontes de três naturezas, e o tempo que resta vai para o relatório e para a defesa. O `caminho_imagem` fica como metadado |
-| D-02 | Velocidade demonstrada em micro-lotes com o ETL existente (data de referência a avançar), sem Kafka | feito a 2026-11-10 (Fase 10, `docs/fase10_microlotes.md`): `src/main_microlotes.py` numa base de demonstração separada; um lote de uma semana demora cerca de 93 s com as tendências (17–28 s de ETL) e 182 s com a deteção (52 s, 13–14 s e 232 s na execução final de 2026-12-10, §4.1); dashboard «Micro-lotes» no Metabase; tabela dos 5 V em `docs/enquadramento_5v.md`; ADR-0005 aceite. Texto no cap. 1 (§1.4) e no cap. 7 (§7.11) |
+| D-02 | Velocidade demonstrada em micro-lotes com o ETL existente (data de referência a avançar), sem Kafka | feito a 2026-11-10 (Fase 10, `docs/fase10_microlotes.md`): `src/main_microlotes.py` numa base de demonstração separada; um lote de uma semana demora cerca de 93 s com as tendências (17–28 s de ETL) e 182 s com a deteção (52 s, 13–14 s e 232 s na execução final de 2026-12-10, §4.1); dashboard «Micro-lotes» no Metabase; tabela dos 5 V em `docs/enquadramento_5v.md`; ADR-0005 aceite. Texto no cap. 1 (§1.4) e no cap. 7 (§7.12) |
 | D-03 | Manter a deteção por produto e medir a antecedência; avaliar os alertas por z-score | feito a 2026-11-10 (`docs/fase5_analise.md` §7.5): o M2 vale 17 dias de vendas face à regra sem modelo (14 dias depois da H-02, 2026-12-10; em 2018 a regra fica à frente no top-10 %, P-06); os alertas por atributo persistem 3,7 a 4 vezes mais do que a taxa de base. ADR-0010 aceite a 2026-11-10. Texto no cap. 7 (§7.6) |
 | D-04 | Renomear para ZAZA só na narrativa e na interface; manter os identificadores técnicos | feito na interface a 2026-11-11: README, Metabase (site, coleção e administrador `admin@zaza.local`), `.env.example` e glossário (`docs/glossario.md`); ADR-0017 aceite. Aplicada também ao relatório (cap. 1, §1.2) |
 | D-05 | Manter o Metabase; documentar o pgAdmin desktop para inspeção | feito a 2026-11-10: ADR-0012 aceite e ligação do pgAdmin no README |

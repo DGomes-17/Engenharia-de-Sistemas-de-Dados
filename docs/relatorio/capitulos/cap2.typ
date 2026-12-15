@@ -1,6 +1,7 @@
 // Gerado uma vez por src/utils/relatorio_conversao.py a partir de docs/relatorio/cap2_viabilidade.md (ADR-0022).
 // A partir da conversão, a fonte é este ficheiro: edita-se aqui, não no Markdown.
 // Revisto a 2026-12-11 com o sistema entregue e a execução final de 2026-12-10 (auditoria final, Bloco 4).
+// Revisto a 2026-12-15 com a P-09 e a P-10 (docs/auditoria/2026-12-14-excelencia/resultados_*.md), o RO7, RM7, RM8, RM9 e RC8 (ADR-0024, ADR-0025) e o catálogo do DW lido por SELECT.
 #import "../zaza.typ": *
 
 = Análise de Viabilidade
@@ -26,7 +27,7 @@ O protótipo usa apenas software de código aberto ou de utilização gratuita n
     align: (left,left,left,left,),
     table.header([Componente], [Versão], [Papel], [Licença],),
     table.hline(),
-    [PostgreSQL], [16], [base de origem e #emph[data warehouse]], [PostgreSQL License (permissiva)],
+    [PostgreSQL], [16.15], [base de origem e #emph[data warehouse]], [PostgreSQL License (permissiva)],
     [MongoDB (Community Server)], [8.0.34], [base documental das reviews], [Server Side Public License (SSPL)],
     [Metabase (edição #emph[open source])], [v0.58.38], [dashboards], [AGPL],
     [Docker / Docker Compose], [---], [contentores das bases e do Metabase], [Docker Desktop: gratuito para uso pessoal, educação e pequenas empresas],
@@ -46,7 +47,7 @@ O sistema completo corre num #strong[único computador] com Docker, em quatro se
 O volume de dados é compatível com esta infraestrutura (#ref(<sec-1-5v>)):
 
 - `visuelle_origem`: 9 tabelas, cerca de 863 MB;
-- `visuelle_dw`: 50 tabelas e 9 vistas, cerca de 2,6 GB, dos quais 1,4 GB na camada `raw`; o maior facto tem cerca de 3,15 milhões de linhas;
+- `visuelle_dw`: 50 tabelas e 11 vistas (catálogo a 15/12/2026), cerca de 2,6 GB, dos quais 1,4 GB na camada `raw`; o maior facto tem cerca de 3,15 milhões de linhas;
 - MongoDB: 1~276~674 reviews e os metadados de 448~080 produtos, com 890 MB em disco (09/11/2026);
 - base de demonstração dos micro-lotes (`visuelle_dw_demo`), quando existe: cerca de 1,6 GB.
 
@@ -79,14 +80,14 @@ Estes números indicam que o volume do Visuelle 2.0 não exige infraestrutura di
 
 ] <tab-2-2>
 === O que falta para produção
-O protótipo demonstra a viabilidade técnica da cadeia completa: fontes relacionais e documentais, integração, #emph[data warehouse], modelos, dashboards por perfil e micro-lotes semanais. Também foi recriado do zero, a partir dos scripts e incluindo o Metabase, num ambiente isolado (#ref(<cap-8>)). Não demonstra a operação contínua. Para produção faltariam, pelo menos (#ref(<cap-4>)):
+O protótipo demonstra a viabilidade técnica da cadeia completa: fontes relacionais e documentais, integração, #emph[data warehouse], modelos, dashboards por perfil e micro-lotes semanais. Também foi recriado do zero, a partir dos scripts e incluindo o Metabase, num ambiente isolado (#ref(<cap-8>)). Não demonstra a operação contínua. Desde 14--15/12/2026, a operação tem uma primeira versão, num só computador: uma tarefa semanal com aviso passivo de falhas e uma monitorização retrospetiva da previsão por atributo (ADR-0025), cópias lógicas com teste de restauro (ADR-0024), os modelos do corte operacional guardados com um registo de versões e um procedimento de eliminação de titulares. Para produção faltariam, pelo menos (#ref(<cap-4>)):
 
 - #strong[ligação a sistemas reais:] a carga incremental é simulada sobre ficheiros históricos e não usa captura de alterações (CDC); os micro-lotes avançam uma data de referência, não leem um fluxo;
-- #strong[agendamento e notificação de falhas] (RO7);
-- #strong[monitorização do desempenho dos modelos e decisão de retreinos] (RM7);
-- #strong[cópias de segurança e servidor próprio para os metadados do Metabase] (RM8);
-- #strong[um registo de versões dos modelos:] desde 10/12/2026, o M2 do corte operacional fica guardado em `modelos/`, com metadados e SHA-256 (RM9), mas nada acompanha as versões ao longo dos retreinos;
-- #strong[retenção da `raw` e pedidos de eliminação] (proposta P-03, RC8; #ref(<sec-2-4>)).
+- #strong[notificação ativa de falhas] (RO7, parcial): `python -m src.agendamento` mostra e regista a tarefa semanal no agendador do sistema operativo, e as falhas ficam visíveis no código de saída, na vista `dw.vw_execucoes_falhadas` e num cartão do dashboard 6; mas ninguém é avisado, e o registo real da tarefa ainda não foi exercitado;
+- #strong[monitorização prospetiva dos modelos e decisão de retreinos] (RM7, parcial): a vista `dw.vw_monitorizacao_modelo` e um cartão do dashboard 4 aplicam a regra da P-08 às previsões por atributo guardadas, mas faltam previsões prospetivas imutáveis e uma regra de revisão validada;
+- #strong[cópias agendadas, cifradas e fora do computador, e servidor próprio para os metadados do Metabase] (RM8, parcial): `src/utils/copias.py` faz cópias lógicas por base, com manifesto SHA-256 e teste de restauro em bases temporárias, mas é manual, foi testado só em bases sintéticas e guarda as cópias no mesmo disco;
+- #strong[os artefactos que o registo de versões não cobre:] desde 14/12/2026, os 5 modelos de produto do corte operacional ficam guardados em `modelos/`, com o commit, os parâmetros e o SHA-256, e cada gravação entra no registo de versões (RM9, implementado para esses modelos); os modelos da previsão por atributo não se guardam, e repetir a mesma data substitui o ficheiro anterior;
+- #strong[retenção da `raw` e base jurídica] (RC8, parcial; #ref(<sec-2-4>)): a eliminação de um titular está implementada e testada em bases temporárias, mas a janela de retenção continua proposta (P-03), e a base jurídica, os prazos e a resposta aos titulares são decisões da organização.
 
 #strong[Conclusão:] tecnicamente viável como protótipo, com quatro serviços num só computador. Em produção, é plausível com a mesma pilha tecnológica, mas depende dos pontos acima e de fontes reais da empresa.
 
@@ -109,7 +110,7 @@ Por isso, esta secção identifica as #strong[categorias] de custo e de benefíc
     table.header([Categoria], [Protótipo], [Protótipo (medido)], [Produção (hipotética)],),
     table.hline(),
     [Licenças de software], [sem custo de licença (#ref(<tab-2-1>))], [nenhuma licença paga], [a confirmar: as condições gratuitas do Docker Desktop dependem da dimensão da empresa; a edição comercial do Metabase é paga, se as funcionalidades da edição livre não chegarem; o MongoDB continua sem custo de licença num uso interno],
-    [Infraestrutura], [um computador do grupo], [4 serviços; em disco, 863 MB na origem, 2,6 GB no DW e 890 MB no MongoDB; pico de memória de 1,4 GB na carga inicial dos factos internos e de 0,6 GB na das reviews em blocos (#ref(<sec-2-1>), #ref(<tab-1-4>))], [servidor ou serviço na nuvem, cópias de segurança e um ambiente de testes separado],
+    [Infraestrutura], [um computador do grupo], [4 serviços; em disco, 863 MB na origem, 2,6 GB no DW e 890 MB no MongoDB; pico de memória de 1,4 GB na carga inicial dos factos internos e de 0,6 GB na das reviews em blocos (#ref(<sec-2-1>), #ref(<tab-1-4>))], [servidor ou serviço na nuvem, cópias de segurança agendadas e guardadas fora desse servidor (no protótipo, manuais e no mesmo disco: ADR-0024) e um ambiente de testes separado],
     [Integração com sistemas reais], [não aplicável], [---], [extração das bases da empresa e de fontes externas atualizadas],
     [Pessoas], [esforço do grupo, com apoio de IA (#ref(<cap-3>))], [não medido: as horas de trabalho não foram registadas], [engenharia de dados, ciência de dados e BI (#ref(<sec-2-3>))],
     [Manutenção], [operação semanal emulada em micro-lotes (#ref(<sec-1-5v>))], [por semana de negócio, cerca de 52 s com as tendências e 232 s com a deteção; análise completa em 470 s; bateria de testes por omissão em 30 min 19 s], [operação semanal das cargas, monitorização e retreino dos modelos, evolução dos dashboards],
@@ -143,7 +144,7 @@ A adoção do sistema implicaria um ciclo semanal:
 O passo 3 é essencial. A precisão dos alertas de aceleração foi de 33,1%, com uma cobertura de 67,4% (#ref(<cap-7>)): dois em cada três produtos sinalizados não acabaram no top-10% real. A #ref(<sec-1-cenarios>) segue um acerto e um falso positivo de ponta a ponta. Os alertas servem para priorizar a atenção, não para decidir automaticamente. A carga de revisão que criam, em alertas por semana, está na #ref(<sec-2-5>).
 
 === Riscos organizacionais
-- #strong[Confiança nos resultados:] os ganhos foram medidos em origens de 2019, que orientaram o desenho. Nos cortes de 2018, nunca usados, o M2 voltou a ter um erro menor do que o M0, mas a regra sem modelo ficou à frente no top-10% (#ref(<cap-7>)). Uma adoção prudente começaria por um piloto, com semanas de lançamento alternadas com e sem o sistema (#ref(<sec-2-5>)).
+- #strong[Confiança nos resultados:] os ganhos foram medidos em origens de 2019, que orientaram o desenho. Nos cortes de 2018, nunca usados, o M2 voltou a ter um erro menor do que o M0, mas a regra sem modelo ficou à frente no top-10% (#ref(<cap-7>)). Na previsão por atributo, o ganho do momentum a 1 semana não se repetiu no 2.º semestre de 2018 (P-09, #ref(<sec-7-3>)). Uma adoção prudente começaria por um piloto, com semanas de lançamento alternadas com e sem o sistema (#ref(<sec-2-5>)).
 - #strong[Interpretação das medidas:] talões, relatório de vendas, Google Trends e reviews medem coisas diferentes. Os dashboards mostram textos de validade (RC9), mas os utilizadores precisariam de formação.
 - #strong[Dependência de competências técnicas:] a operação exige conhecimentos de SQL, Python, MongoDB e modelação, que a empresa teria de ter ou contratar.
 
@@ -181,15 +182,15 @@ O `user_id` não chega ao esquema `dw` nem ao Metabase: o facto das reviews tem 
     table.header([Questão (RGPD)], [Implementado no protótipo], [Proposto para produção],),
     table.hline(),
     [Minimização dos dados (art. 5.º, n.º 1, al. c))], [o identificador de cliente não é enriquecido com outros dados; o cliente não tem dimensão própria (#ref(<cap-5>)); das reviews, o DW só recebe agregados por atributo e semana], [rever se os identificadores são necessários depois da agregação e da carga],
-    [Proteção de dados desde a conceção e por defeito (art. 25.º)], [o papel `metabase_leitura` só tem `SELECT` em 15 objetos autorizados de `dw` (dimensões de data, atributo, produto e modelo; factos analíticos de tendência, previsão e interesse de pesquisa; vistas de avaliação, de BI e de qualidade; a vista agregada por loja e semana); não acede às linhas individuais de talão (`fact_compra`), aos identificadores de cliente nem às reviews; os dashboards mostram só agregados], [---],
-    [Segurança do tratamento (art. 32.º)], [portas ligadas só ao próprio computador; papel de leitura no Metabase; partilha pública desligada; no MongoDB, um utilizador de carga e um só de leitura], [gestão de credenciais, cifra, controlo de acessos por perfil, registo de acessos],
+    [Proteção de dados desde a conceção e por defeito (art. 25.º)], [o papel `metabase_leitura` só tem `SELECT` em 17 objetos autorizados de `dw` (catálogo a 15/12/2026: dimensões de data, atributo, produto e modelo; factos analíticos de tendência, previsão e interesse de pesquisa; vistas de avaliação, de BI e de qualidade; a vista agregada por loja e semana; as vistas das execuções falhadas e da monitorização dos modelos); não acede às linhas individuais de talão (`fact_compra`), aos identificadores de cliente nem às reviews; os dashboards mostram só agregados], [---],
+    [Segurança do tratamento (art. 32.º)], [portas ligadas só ao próprio computador; papel de leitura no Metabase; partilha pública desligada; no MongoDB, um utilizador de carga e um só de leitura; na origem relacional, um papel só com `SELECT` para a extração (`etl_leitura`), testado numa base temporária, mas ainda não criado na instalação do grupo, onde o ETL lê com o dono, numa transação só de leitura], [gestão de credenciais, cifra, controlo de acessos por perfil, registo de acessos],
     [Licitude e limitação das finalidades (art. 5.º e 6.º)], [#strong[não determinado:] a base jurídica do tratamento não foi determinada nem documentada no projeto. A disponibilização pública dos dados e a finalidade académica não dispensam, por si, uma base jurídica para o tratamento de dados eventualmente pessoais], [determinar e documentar a base jurídica e a finalidade],
-    [Limitação da conservação (art. 5.º, n.º 1, al. e))], [#strong[não implementado:] a `raw` guarda cada extração sem prazo], [janela de retenção nos incrementos da `raw` (proposta P-03): 13 semanas por omissão, as 12 semanas de vida de cada série mais uma de margem],
-    [Direitos dos titulares (art. 15.º a 17.º)], [#strong[não implementado]], [procedimento da P-03: apagar pelo `cliente_id` na `raw`, na `stg`, em `fact_compra` e na quarentena, e recalcular os agregados na execução seguinte; para as reviews, apagar pelo `user_id` no MongoDB, na `raw` e na quarentena (Q11)],
+    [Limitação da conservação (art. 5.º, n.º 1, al. e))], [#strong[não implementado:] a `raw` guarda cada extração sem prazo], [janela de retenção nos incrementos da `raw` (proposta P-03): 13 semanas por omissão, as 12 semanas de vida de cada série mais uma de margem. Só na `raw` não chega: `dw.fact_compra` guarda o `cliente_id` sem prazo, e o prazo teria de o abranger, ou o identificador teria de sair do facto depois da agregação],
+    [Direitos dos titulares (art. 15.º a 17.º)], [#strong[procedimento técnico implementado, testado só em bases temporárias:] `python -m src.utils.eliminar_titular` apaga um titular (`cliente_id` ou `user_id`) da origem, da `raw`, da `stg`, de `dw.fact_compra`, da quarentena e do MongoDB; por omissão só simula, e só apaga nas bases principais com uma opção explícita. Como a aterragem é imutável, uma reimportação traria o titular de volta: o pedido fica numa lista de supressão, fora do Git, que a importação e a extração aplicam. Não foi aplicado ao sistema académico], [a resposta aos titulares, com os seus prazos, que é uma decisão da organização; o recálculo dos agregados, que o comando lista mas não faz; voltar a aplicar a lista depois de restaurar uma cópia de segurança, que traria o titular de volta],
   )]
 
 ] <tab-2-4>
-Isto corresponde ao estado #strong[parcial] do requisito RC8 (#ref(<cap-4>)). A P-03 é uma proposta documentada, não implementada: aplicada ao sistema académico, mudaria o que os testes reconciliam e os números publicados; testada só numa base temporária, não mudaria, mas não coube no prazo do projeto (#ref(<sec-9-4>)). Os prazos de conservação dependem de uma base jurídica que o projeto não avalia.
+Isto corresponde ao estado #strong[parcial] do requisito RC8 (#ref(<cap-4>)). O procedimento de eliminação existe e está testado em bases temporárias: o titular desaparece de todas as camadas e não volta depois de reimportar a origem e recriar o DW, nem depois de reimportar o MongoDB. Não foi aplicado ao sistema académico, porque mudaria os números publicados. O procedimento expõe as complicações reais da eliminação: a aterragem é imutável, por isso uma reimportação traria o titular de volta (daí a lista de supressão); os agregados têm de ser recalculados, e o comando só os lista; e a lista fechada dos clientes anómalos (Q05) está no código e continua a ser editada à mão. A janela de retenção da P-03 continua proposta (#ref(<sec-9-4>)). Falta o que não é técnico: a base jurídica, os prazos de conservação e a resposta aos titulares são decisões da organização, que o projeto não avalia.
 
 O sistema não toma decisões sobre pessoas. Os alertas e as previsões incidem sobre produtos e atributos, não sobre clientes nem autores de reviews, e não há perfis de pessoas individuais.
 
@@ -204,11 +205,11 @@ O sistema não toma decisões sobre pessoas. Os alertas e as previsões incidem 
 - #strong[Opinião de terceiros:] as reviews são opiniões de consumidores de outro mercado. Usam-se só agregadas por atributo e semana; o texto não é analisado nem mostrado nos dashboards.
 - #strong[Utilização de IA generativa:] declarada na #ref(<sec-3-2>).
 
-#strong[Conclusão:] o protótipo tem medidas técnicas que limitam o acesso e a exposição dos dados individuais: não há identificadores diretos, as linhas de talão, os identificadores de cliente e as reviews não estão acessíveis ao Metabase, e os dashboards mostram só agregados. A avaliação de conformidade jurídica ficou, no entanto, incompleta: a base jurídica não foi determinada, a retenção e os pedidos de eliminação têm só uma proposta (P-03), e os termos de utilização dos dados não foram confirmados com os autores. Estas questões teriam de ser resolvidas antes de qualquer utilização em produção.
+#strong[Conclusão:] o protótipo tem medidas técnicas que limitam o acesso e a exposição dos dados individuais: não há identificadores diretos, as linhas de talão, os identificadores de cliente e as reviews não estão acessíveis ao Metabase, e os dashboards mostram só agregados. A avaliação de conformidade jurídica ficou, no entanto, incompleta: a base jurídica não foi determinada, a retenção tem só uma proposta (P-03), o procedimento de eliminação foi testado só em bases temporárias, e os termos de utilização dos dados não foram confirmados com os autores. Estas questões teriam de ser resolvidas antes de qualquer utilização em produção.
 
 == Ganhos esperados e ganhos demonstrados
 <sec-2-5>
-Os ganhos operacionais esperados resultam dos requisitos de suporte à decisão (#ref(<cap-4>)). Só alguns foram medidos, e apenas sobre dados históricos. Os números são os da execução final de 10/12/2026 (#ref(<cap-7>)).
+Os ganhos operacionais esperados resultam dos requisitos de suporte à decisão (#ref(<cap-4>)). Só alguns foram medidos, e apenas sobre dados históricos. Os números são os da execução final de 10/12/2026 (#ref(<cap-7>)), salvo os das experiências pré-registadas P-09 e P-10, de 15/12/2026, que não mudam nenhum número anterior.
 
 #figure(kind: table, caption: [Ganhos esperados e evidência disponível])[
 
@@ -218,7 +219,8 @@ Os ganhos operacionais esperados resultam dos requisitos de suporte à decisão 
     table.header([Ganho esperado (RSD)], [Evidência no protótipo], [Estado],),
     table.hline(),
     [Identificar cedo os produtos com procura forte (RSD2)], [M2 com talões dos primeiros 14 dias, nos 4 cortes de 2019: WAPE 0,490 → 0,426 face ao M0, que já usa a distribuição decidida pela empresa até ao dia 14 (#ref(<sec-2-2>)); precisão no top-10% 0,386 → 0,506; alertas com precisão de 33,1% e cobertura de 67,4%; vale 14 dias de vendas face à regra sem modelo (estimativa pontual; #ref(<sec-7-antecedencia>)). Nos 4 cortes de 2018: o M2 volta a bater o M0 na WAPE, em média (melhor em 3 de 4), mas a regra sem modelo fica à frente no top-10%], [#strong[medido]\; 2019 não é validação independente; 2018 confirma o ganho face ao M0; face à regra, só no Spearman, não no top-10%],
-    [Prever a procura de curto prazo por atributo (RSD3)], [momentum dos talões melhora o sazonal ingénuo a 1 semana (categoria +12%, cor +6%, tecido +5%; no tecido o intervalo toca o 0)], [#strong[medido], só nas origens de 2019; a 4 e 8 semanas só se mantém na categoria; nas origens de 23/12/2019 a fevereiro de 2020, sem ganho],
+    [Ordenar os produtos novos melhor do que a distribuição decidida pela empresa (RSD2)], [referência «decisão revelada» (P-10, 15/12/2026): ordenar os produtos pelo stock que a empresa lhes deu até ao dia 14. Diferença M2 − decisão revelada, com IC de 95%: no top-10%, +0,110 \[+0,037; +0,184\] em 2018 e +0,092 \[+0,004; +0,184\] em 2019; no Spearman, +0,100 \[+0,062; +0,135\] e +0,077 \[+0,043; +0,116\]; o M2 é melhor em todos os cortes, salvo um de 2019 no top-10%. O M2 também usa o stock e as lojas abastecidas, por isso o resultado era o provável; só a ordenação pelo stock é nova. O stock até ao dia 14 inclui reposições das duas primeiras semanas, que já podem reagir às vendas], [#strong[medido]: a hipótese pré-registada fica confirmada nos dois anos e nas duas métricas, com margem pequena no top-10% de 2019; os cortes não são novos (os de 2019 orientaram o desenho e os de 2018 serviram à P-06), por isso não é validação em dados novos],
+    [Prever a procura de curto prazo por atributo (RSD3)], [nas origens de 2019, que orientaram o desenho, o momentum dos talões melhora o sazonal ingénuo a 1 semana (categoria +12%, cor +6%, tecido +5%; no tecido o intervalo toca o 0). No 2.º semestre de 2018 (P-09, 15/12/2026): categoria +3,4% \[−3,9; 8,3\], cor −5,9%, tecido −1,4%], [#strong[medido só nas origens de 2019]: não se repete no 2.º semestre de 2018 (hipótese refutada, P-09) nem nas origens de 23/12/2019 a fevereiro de 2020; em 2019, a 4 e 8 semanas, só se mantém na categoria],
     [Detetar subidas e quedas anómalas por atributo (RSD1)], [192 alertas em 3~775 semanas de atributo (5,1%); persistem 3,7 a 4 vezes mais do que a taxa de base; março de 2020 sinalizado como queda anómala (um só evento, extremo)], [#strong[medido] como persistência; a utilidade dos alertas para decisões não foi avaliada],
     [Usar o interesse de pesquisa para antecipar a procura (RSD5)], [sem ganho consistente na deteção nem na previsão, também depois de corrigida a escala do Google Trends], [#strong[não demonstrado]: o Google Trends fica só descritivo],
     [Usar a opinião online para antecipar a procura (decisão D-01a)], [juntas ao momentum, as reviews melhoram o MAE em 0 das 9 combinações de atributo e horizonte], [#strong[não demonstrado]: as reviews ficam fora dos dashboards],
@@ -235,9 +237,9 @@ Sem preços nem custos, a pergunta «compensa?» não tem resposta em dinheiro (
 
 #strong[Três opções.] A ZAZA poderia escolher entre:
 
-- #strong[A, sem sistema:] o processo atual. Não tem custos novos, mas o seu desempenho não se pode medir com estes dados, que não têm as decisões da empresa nem as suas vendas totais (#ref(<tab-2-2>)).
+- #strong[A, sem sistema:] o processo atual. Não tem custos novos, mas o seu desempenho não se pode medir com estes dados, que não têm as vendas totais da empresa e só mostram as suas decisões pelos efeitos, no stock e nas reposições (#ref(<tab-2-2>)). A aproximação possível é a «decisão revelada», ordenar os produtos pelo stock que a empresa lhes deu até ao dia 14: o M2 ordena melhor do que ela nos dois anos (P-10, #ref(<tab-2-5>)), mas isso não mede o processo atual, que via também as vendas aos clientes sem cartão.
 - #strong[B, sistema de dados com a regra:] o DW, os dashboards e a ordenação dos produtos novos pelos talões dos dias 1 a 14, sem modelos. Um micro-lote semanal com as tendências demorou cerca de 52 s.
-- #strong[C, sistema completo com o M2:] a opção B com a deteção precoce e os seus alertas. O micro-lote com a deteção demorou 232 s, e o modelo tem de ser retreinado, guardado e acompanhado (RM7, RM9).
+- #strong[C, sistema completo com o M2:] a opção B com a deteção precoce e os seus alertas. O micro-lote com a deteção demorou 232 s. Os modelos do corte operacional são retreinados e guardados em cada execução da deteção (RM9), e teriam de ser acompanhados semana a semana; hoje, a monitorização é só retrospetiva e só cobre a previsão por atributo (RM7).
 
 Em tempo de máquina, B e C custam minutos por semana (#ref(<tab-2-3>)). A diferença que pesa está nas pessoas: C precisa de competências de ciência de dados para manter os modelos (#ref(<sec-2-3>)), e as duas opções precisam de tempo para rever o que sinalizam.
 
@@ -254,7 +256,7 @@ Em tempo de máquina, B e C custam minutos por semana (#ref(<tab-2-3>)). A difer
     [M0, sem talões], [acertos no top-10%; diferença de precisão e IC 95%], [98 contra 73, em 190 (+25); +0,120 \[+0,020; +0,203\]], [81 contra 55, em 179 (+26); +0,152 \[+0,083; +0,223\]],
     [Regra sem modelo (opção B)], [acertos no top-10%; diferença de precisão e IC 95%], [98 contra 88 (+10); +0,059 \[−0,022; +0,143\]], [81 contra cerca de 90 (cerca de −9); −0,051 \[−0,117; +0,022\]],
     [Regra sem modelo (opção B)], [Spearman: diferença e IC 95%], [+0,089 \[+0,041; +0,147\]], [+0,067 \[+0,032; +0,091\]],
-    [Processo atual (opção A)], [---], [não medido: os dados não têm as decisões da empresa], [não medido],
+    [Processo atual (opção A)], [---], [não medido; a decisão revelada, só uma aproximação, fica atrás do M2 (#ref(<tab-2-5>))], [idem],
   )]
 
 ] <tab-2-opcoes>
@@ -287,11 +289,11 @@ Em tempo de máquina, B e C custam minutos por semana (#ref(<tab-2-3>)). A difer
     align: (left,left,left,),
     table.header([Dimensão], [Protótipo académico], [Condição para produção],),
     table.hline(),
-    [Técnica], [viável e demonstrada: cadeia completa com quatro serviços, micro-lotes semanais medidos, 444 testes aprovados], [ligação a fontes reais; agendamento, monitorização, cópias de segurança e registo de versões dos modelos (RO7, RM7, RM8, RM9)],
+    [Técnica], [viável e demonstrada: cadeia completa com quatro serviços, micro-lotes semanais medidos, 444 testes aprovados; tarefa semanal com aviso passivo de falhas, monitorização retrospetiva, cópias lógicas com teste de restauro e modelos do corte operacional versionados], [ligação a fontes reais; notificação ativa de falhas (RO7), monitorização prospetiva (RM7), cópias agendadas fora do computador e servidor próprio para os metadados do Metabase (RM8)],
     [Económica], [custo de licenças nulo], [dados de custos e margens; teste com decisões reais],
     [Organizacional], [perfis e processos propostos, coerentes com o sistema; contas de demonstração por perfil], [validação com a empresa; formação; piloto com semanas alternadas],
-    [Legal e ética], [medidas técnicas de limitação de acesso implementadas; identificadores pseudonimizados de clientes e de autores de reviews fora do Metabase; avaliação jurídica incompleta; RC8 parcial], [base jurídica; retenção e pedidos de eliminação (P-03); termos de utilização dos dados],
-    [Ganhos], [ganhos de exatidão medidos em 2019, não independentes; em 2018, o M2 bate o M0, mas não a regra sem modelo no top-10%], [validação em dados novos e medição do efeito nas decisões],
+    [Legal e ética], [medidas técnicas de limitação de acesso implementadas; identificadores pseudonimizados de clientes e de autores de reviews fora do Metabase; eliminação de titulares testada em bases temporárias; avaliação jurídica incompleta; RC8 parcial], [base jurídica; retenção (P-03) e resposta aos titulares; termos de utilização dos dados],
+    [Ganhos], [ganhos de exatidão medidos em 2019, não independentes; em 2018, o M2 bate o M0 e a decisão revelada da empresa, mas não a regra sem modelo no top-10%; o ganho do momentum não se repete no 2.º semestre de 2018], [validação em dados novos e medição do efeito nas decisões],
   )]
 
 ] <tab-2-6>

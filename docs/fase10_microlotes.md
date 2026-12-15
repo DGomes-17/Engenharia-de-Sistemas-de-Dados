@@ -20,7 +20,7 @@
   - O script recusa o nome do DW e o da origem do `.env`, por isso o DW principal nunca é tocado.
   - A configuração é a do `.env`, só com outro nome de base (`config_demo`).
 - **Preparação (`--preparar --inicio AAAA-MM-DD`):**
-  - cria a base e aplica o esquema completo (todos os ficheiros de `database/dw/` em `criar_dw.FICHEIROS_SQL`: 13 a 2026-11-10, 16 desde a auditoria final);
+  - cria a base e aplica o esquema completo (todos os ficheiros de `database/dw/` em `criar_dw.FICHEIROS_SQL`: 13 a 2026-11-10, 16 desde a auditoria final, 18 desde 2026-12-15);
   - dá a leitura ao utilizador do Metabase (`configurar_metabase`);
   - faz a carga inicial das 4 fontes e a análise completa à data de início.
 - **Cada micro-lote (`--semanas N`):**
@@ -141,6 +141,7 @@ Resultados em «Verificação», no fim deste documento.
   - a análise recalcula sobre todo o histórico, porque não é incremental.
 - **Espaço:** a base de demonstração ocupa cerca de 1,6 GB.
 - **Medições de uma só máquina,** com outros programas abertos.
+- **Agendamento não exercitado:** a tarefa semanal (§8) mostra-se e regista-se por um comando, mas o registo real no Agendador e no cron não foi exercitado, e o aviso de falhas é passivo.
 
 ## 7. Evolução para produção
 
@@ -149,6 +150,24 @@ Resultados em «Verificação», no fim deste documento.
 - **Watermark:** passa a ser a posição no *log*.
 - **O que não muda:** o modelo de dados (raw → stg → dw) e as regras de qualidade.
 - **Custo estimado (não medido):** 2 a 3 serviços novos e 2 a 3 GB de RAM.
+
+## 8. Agendamento semanal e aviso de falhas (RO7, 2026-12-15)
+
+[ADR-0025](decisoes/ADR-0025-operacao-agendamento-falhas-monitorizacao.md). O micro-lote semanal pode correr sozinho, pelo agendador do sistema operativo, sem orquestrador:
+
+```powershell
+python -m src.agendamento                    # mostra a tarefa desta plataforma (segunda-feira às 06:00), sem registar nada
+python -m src.agendamento --plataforma linux # mostra a linha do cron
+python -m src.agendamento --registar         # regista (ou substitui) a tarefa: micro-lote de uma semana em visuelle_dw_demo
+python -m src.agendamento --remover          # apaga a tarefa (não é erro se não existir)
+python -m src.agendamento --verificar        # 0 = nada a rever; 3 = execuções a rever; 1 = DW inacessível
+```
+
+- **Windows:** `Register-ScheduledTask` com um gatilho semanal e a pasta de trabalho na raiz do projeto (o `python -m src...` precisa dela). **Linux:** uma linha no crontab, marcada com o nome da tarefa, que escreve a saída e o código de saída em `zaza_microlotes.log`.
+- **Recusas:** o DW principal (já está no fim do período) e o instantâneo `visuelle_dw_demo_inst`, que serve para repor a demonstração.
+- **Aviso de falhas, passivo:** o código de saída do lote (0 sucesso, 2 recusado, 1 erro); o cartão «Aviso: execuções a rever» do dashboard 6 (`dw.vw_execucoes_falhadas`: falhas sem sucesso posterior da mesma etapa e execuções presas há mais de 2 h); e o código 3 de `--verificar`. Sem e-mail: o RO7 fica parcial. A 2026-12-15, `--verificar` dá 0 na base de demonstração e no DW principal.
+- **Limites:** com o Docker parado nada chega à base, e o aviso só existe fora dela; a tarefa do Windows só corre com a sessão iniciada e o Docker Desktop ativo; depois de 2020-02-24, cada lote é recusado (código 2). **Antes da apresentação, confirmar que a tarefa não está registada:** uma tarefa esquecida avançava a base de demonstração.
+- **Script 18:** aplicado à base de demonstração e ao instantâneo a 2026-12-15, por isso o lote ao vivo não imprime a linha «Esquema … atualizado». Os testes estão em `tests/unitarios/test_agendamento.py` (com o `subprocess` substituído: nada é registado) e em `tests/test_operacao_monitorizacao.py` (base temporária).
 
 ## Verificação
 
