@@ -156,13 +156,15 @@ As quatro previsões registadas confirmaram-se: A sem diferenças, B igual bit a
 
 **Texto a publicar** (uma linha no §8.5 e outra no F.6, como prevê o registo; o coordenador adapta-o ao sítio):
 
-> Verificação P-21 (`a8`, 14/12/2026). Recalculámos dois números por um caminho de código separado: SQL e NumPy, sem importar `src.analise` e sem voltar a treinar. O alvo de cada produto, recalculado em SQL a partir de `dw.fact_compra`, é **igual** ao do DW nas 9 435 linhas de nível produto de `dw.fact_previsao`, nos 5 577 produtos de `ml.variaveis_produto_d14` e nas datas de lançamento (0 diferenças, nulos incluídos). O IC de 95 % de M2 − M0 na WAPE de 2019 tem **reprodução exata**: −0,064 [−0,097; −0,041], com |Δ| = 0 em `diferenca`, `ic95_inf` e `ic95_sup` e os inteiros iguais. O IC é **estável à semente**: com as sementes 1 a 20, o limite superior fica sempre abaixo de 0, entre −0,0430 e −0,0407. As 28 linhas de `ml.robustez_deteccao` são **coerentes** com as métricas por corte de `ml.avaliacao_deteccao`. Esta verificação não é independente: usa as mesmas definições e foi escrita pelo grupo.
+> Verificação P-21 (`a8`, 14/12/2026). Recalculámos dois números por um caminho de código separado: SQL e NumPy, sem importar `src.analise` e sem voltar a treinar. Os valores publicados já eram conhecidos, por isso a verificação só os podia reproduzir ou não. A bateria já confirmava que `valor_real` = `alvo_d14_d84` e que `diferenca` = `media_a` − `media_b`. O alvo de cada produto, recalculado em SQL a partir de `dw.fact_compra`, é **igual** ao do DW nas 9 435 linhas de nível produto de `dw.fact_previsao`, nos 5 577 produtos de `ml.variaveis_produto_d14` e nas datas de lançamento (0 diferenças, nulos incluídos). Refeito a partir das previsões guardadas no DW, o IC de 95 % de M2 − M0 na WAPE de 2019 tem **reprodução exata**: −0,064 [−0,097; −0,041], com |Δ| = 0 em `diferenca`, `ic95_inf` e `ic95_sup` e os inteiros iguais. O IC é **estável à semente** (leitura descritiva): com as sementes 1 a 20, o limite superior fica sempre abaixo de 0, entre −0,0430 e −0,0407. As 28 linhas de `ml.robustez_deteccao` são **coerentes** com as métricas por corte de `ml.avaliacao_deteccao`. O IC de 2018 não foi refeito, porque as previsões de 2018 não estão no DW. Esta verificação não é independente: usa as mesmas definições e foi escrita pelo grupo, que conhece o código que verifica.
+
+**O que mais se publica** (pelo registo, «O que se publica»; o coordenador propaga): no ponto «Pré-registo interno» do §9.2.5, uma frase sobre o carimbo do PR #11. O conteúdo está no registo: criado a 2026-12-10 às 18:33:58 UTC, num repositório privado, antes do commit `3aa22b5` e da execução 92. Essa frase não é resultado desta verificação: o carimbo já era conhecido.
 
 ## 4. Testes do script
 
 O registo diz que o `a8` não entra na bateria de testes. Por isso, as funções puras (segunda-feira da semana, numeração dos grupos pela primeira ocorrência, linhas por grupo, WAPE, *bootstrap*, estimativa pontual, IC, comparação com nulos, contagem de cortes melhores, escolha da variante e as quatro regras de leitura) têm um `--autoteste` no próprio script, só com dados sintéticos e sem bases. O autoteste não compara com `src.analise`: verifica o que o registo descreve.
 - **Visto a falhar:** commit `777e35a`, com as funções por implementar, falhou nos 21 casos (`NotImplementedError`; saída 1). Na retoma, antes desse commit, voltámos a correr o autoteste dessa versão e vimos as mesmas 21 falhas.
-- **Depois a passar:** commit `d024f6f` passa nos 21 casos. Na primeira execução depois de implementar as funções, um caso ainda falhou: um grupo sintético com y = 0 dava NaN, e NaN ≠ NaN em `np.array_equal`. O defeito estava nos dados sintéticos do teste, não no código: corrigiram-se os dados e o código ficou igual.
+- **Depois a passar:** commit `d024f6f` passa nos 21 casos. Na primeira execução depois de implementar as funções, um caso ainda falhou: um grupo sintético com y = 0 dava NaN, e NaN ≠ NaN em `np.array_equal`. O defeito estava nos dados sintéticos do teste, não no código: corrigiram-se os dados e o código ficou igual. A correção vê-se no diff de `777e35a` para `d024f6f`: no primeiro corte sintético, o segundo valor de `y` passou de 0 para 2.
 
 ## 5. Desvios ao registo
 
@@ -179,3 +181,34 @@ O registo diz que o `a8` não entra na bateria de testes. Por isso, as funções
 - não se acrescentaram testes à bateria.
 
 **Nota de procedimento** (não é um desvio ao desenho nem às regras comuns): a execução, a 14/12 às 23:43 UTC, é anterior aos commits do código, feitos na retoma a 15/12 (ver «Comando e ambiente»). As regras pedem só que o registo entre num commit anterior ao primeiro commit do código, e isso cumpre-se (`e722cf5` antes de `777e35a`). O registo também é anterior à execução. A ligação entre a execução e o código guardado faz-se pelo blob `e3aa4107a063743e55b5874da0b8d6bc5ef6dafc`. A mensagem do commit `777e35a` foi corrigida com `--amend`, sem mudar o conteúdo: o ficheiro da mensagem, numa pasta temporária partilhada, foi substituído pelo de outra experiência enquanto o *hook* corria, e o commit tinha ficado com a mensagem da P-12.
+
+## 6. Revisão cética (15/12/2026)
+
+Revimos a execução ponto por ponto contra o registo, sem mudar o desenho, o código nem as saídas.
+- **Desenho igual ao registado.** Não encontrámos desvios não declarados nem variantes extra. Verificámos:
+  - a sessão só de leitura em `visuelle_dw`;
+  - os imports: o script importa só `src.config` e `src.utils.bd`, e estes não carregam o pandas nem `src.analise` (`sys.modules`);
+  - o NumPy 2.5.4, o SQLAlchemy 2.1.8 e o psycopg2 2.9.13 do `requirements.lock`;
+  - na parte A, a janela em `data_hora`, que é `timestamp without time zone` e por isso não depende do fuso da sessão;
+  - na parte B, a ordem dos cortes e dos produtos, o conglomerado e a numeração pela primeira ocorrência, comparados com `experiencia_robustez.py:125-163`. O gerador é um só para as réplicas e os cortes, e o sorteio não depende dos modelos;
+  - na parte C, as sementes 1 a 20 com 2 000 réplicas;
+  - na parte D, as 28 linhas e as variantes registadas.
+
+  Os 10 nulos de `valor_real` estão todos no corte de 2019-10-01 (SELECT: 340 produtos nesse corte, 338 com alvo).
+- **Leitura mecânica.** Recalculámos os números-chave a partir dos CSV:
+  - 152 linhas (A 6, B 6, D 140) e 0 diferentes em todas;
+  - na parte B, os três reais e os três inteiros são iguais como texto, e |Δ| = 0;
+  - na parte C, `ic95_sup` < 0 em 20 de 20 sementes, entre −0.042988877720889634 (semente 2) e −0.040689886030084194 (semente 11); `ic95_inf` vai de −0.09811492570101457 (semente 11) a −0.09234769156731663 (semente 12);
+  - na parte D, 28 linhas com 4 cortes cada e máx. |Δ| = 0.
+
+  As leituras A «igual», B «reprodução exata», C «IC estável à semente» e D «coerente» resultam da regra.
+- **Determinismo.** Voltámos a correr o script a 15/12, das 04:09:05 às 04:09:59 UTC (53 s de relógio; pelas contas do script, 48,8 s, com a máquina menos carregada). Os quatro CSV ficaram iguais byte a byte (`git status` sem alterações). A saída de consola também ficou igual, tirando a hora do servidor e os tempos. Esta segunda execução não substitui a publicada. Como a verificação não tem escolhas nem aleatoriedade fora das sementes fixadas, escolher entre execuções não mudaria nada.
+- **MD5 das regras comuns na revisão:** antes (04:08:15 UTC, hora do servidor) e depois (04:10:12 UTC), os 8 MD5 e o resumo global `abfccb820b90f610d6f875550562a7fd` são iguais aos da execução de 14/12. O comando é o mesmo da secção «Resumo MD5». O estado lido (`a8_estado_lido.csv`) também ficou igual: `dw.fact_compra`, `dw.dim_produto`, `dw.dim_modelo`, `dw.dim_data` e `ml.variaveis_produto_d14` não mudaram. O script só abre uma sessão, em `visuelle_dw` e só de leitura, por isso não toca em `visuelle_origem` nem nas reviews.
+- **Testes:**
+  - o autoteste da versão de `777e35a` falha nos 21 casos, com saída 1, e o de `d024f6f` passa nos 21, com saída 0;
+  - `ruff check` passa no script, passado explicitamente na linha de comandos: o `ruff.toml` exclui `docs/auditoria`, por isso o *hook* não o verifica;
+  - `pytest -m unitario` (15/12, com outras experiências a correr em paralelo): 249 aprovados, 1 ignorado (o pandoc não está instalado) e 196 desmarcados, em 39 min 11 s. O `a8` não acrescenta testes à bateria nem muda módulos, e o resultado coincide com o dos *hooks* dos dois commits do código.
+- **Correções da revisão** (só neste ficheiro; as leituras não mudam):
+  - o texto a publicar passa a dizer o que já se sabia: os valores publicados eram conhecidos, e a bateria já confirmava `valor_real` = `alvo_d14_d84` e `diferenca` = `media_a` − `media_b`. Passa também a dizer que o IC de 2018 não foi refeito e que a parte C é descritiva;
+  - lembramos a frase do §9.2.5 que o registo também manda publicar;
+  - a secção 4 passa a dizer onde se vê a correção dos dados sintéticos.
