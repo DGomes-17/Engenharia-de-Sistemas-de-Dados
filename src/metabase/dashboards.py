@@ -117,10 +117,11 @@ TEXTO_DETECAO = f"""## Deteção precoce: produtos promissores
 
 USO_PREVISOES_ATR = como_usar(
     "quanto se espera vender por par ativo de um atributo nas próximas semanas?",
-    "rever a reposição de curto prazo (1 a 2 semanas) só onde o modelo bate o sazonal ingénuo no dashboard 4.",
-    "a semana em curso não é prevista, e as previsões guardadas são retrospetivas (todas já com o valor "
-    "observado). A conclusão com IC está no dashboard 4: a 1 semana, o momentum melhora o MAE da categoria em "
-    "12,1% nas origens de 2019, mas fica atrás do sazonal ingénuo nas origens de 2019-12-23 a 2020-02.")
+    "rever a reposição da semana seguinte só onde o modelo bate o sazonal ingénuo no dashboard 4.",
+    "as previsões guardadas são retrospetivas (todas já com o valor observado): não há previsão para as "
+    "semanas que ainda não terminaram. A conclusão com IC está no dashboard 4: a 1 semana, o momentum melhora "
+    "o MAE da categoria em 12,1% nas origens de 2019, mas fica atrás do sazonal ingénuo nas origens de "
+    "2019-12-23 a 2020-02.")
 TEXTO_PREVISOES_ATR = f"""## Previsões vs valores observados — nível ATRIBUTO
 Intensidade semanal (unidades dos talões por par ativo) prevista a **1, 4 ou 8 semanas** (filtro *Horizonte*). Cada previsão foi feita só com semanas terminadas antes da origem. A linha *Sazonal ingénuo* é a referência (mesma semana do ano anterior). Origens de 2019-01-07 a 2020-02-10; os modelos com Google Trends só existem até 2019-12-23.
 
@@ -131,9 +132,10 @@ Unidades dos talões de clientes fidelizados entre o dia 14 e o dia 83 de cada p
 
 USO_AVALIACAO = como_usar(
     "que modelo usar em cada tipo de atributo e horizonte?",
-    "rever a escolha quando o IC não exclui o zero ou quando a monitorização (tabela no fim) mostra «deriva».",
+    "rever a escolha quando o IC não exclui o zero ou quando a tabela da monitorização, mais abaixo, mostra «deriva».",
     "o ganho mais claro é o do momentum na categoria a 1 semana nas origens de 2019 (12,1%, IC 95% [6,5; "
-    "17,1]), que não é validação independente; nas origens seguintes ficou em −7,7%, com o IC a incluir o zero.")
+    "17,1]), que não é validação independente; nas origens seguintes ficou em −7,7%, com poucas origens e IC "
+    "sem significado.")
 TEXTO_AVALIACAO = f"""## Avaliação e comparação dos modelos
 {USO_AVALIACAO}
 
