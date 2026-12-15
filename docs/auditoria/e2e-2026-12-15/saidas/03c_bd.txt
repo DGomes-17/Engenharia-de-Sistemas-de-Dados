@@ -1,0 +1,3 @@
+$ python -m src.utils.bd
+origem  origem@localhost:15434/visuelle_origem_e2e_20261215 -> visuelle_origem_e2e_20261215 | PostgreSQL 16.15 (Debian 16.15-1.pgdg13+2) on x86_64-pc-linux-gnu | TZ=UTC
+dw      dw@localhost:15433/visuelle_dw_e2e_20261215 -> visuelle_dw_e2e_20261215 | PostgreSQL 16.15 (Debian 16.15-1.pgdg13+2) on x86_64-pc-linux-gnu | TZ=UTC

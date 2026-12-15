@@ -1,0 +1,16 @@
+$ python -m src.main_etl --etapa google_trends --modo inicial --data-referencia 2020-02-24
+[   2.4s] vis2_gtrends_data.csv: 220 semanas x 96 termos, SHA-256 confere; cópia nova em vis2_gtrends_data_20261215_f87881f5956913fd.csv
+[   2.4s] gtrends.vis2_gtrends_data: 21,120 valores na janela (watermark None, referência 2020-02-24)
+[   5.9s] dw.fact_interesse_pesquisa: 21,120 linhas inseridas/alteradas, 9 deteções na quarentena (COMMIT)
+
+Resumo:
+  valores_ficheiro                             21,120
+  copia_landing_nova                                1
+  lidas                                        21,120
+  raw                                          21,120
+  stg                                          21,120
+  facto                                        21,120
+  quarentena                                        9
+  q_Q09                                             3
+  q_Q10                                             6
+  q_Q08                                             0

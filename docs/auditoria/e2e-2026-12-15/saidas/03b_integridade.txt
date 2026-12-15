@@ -1,0 +1,2 @@
+$ python -m src.utils.integridade verificar
+OK — os 5 CSV coincidem com o manifesto.
