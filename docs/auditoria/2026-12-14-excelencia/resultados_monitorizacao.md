@@ -122,3 +122,18 @@ está declarado aqui, antes do resultado.
 10. **Uma só execução.** O script corre uma vez com os dados reais e grava os CSV. Depois corre o teste de integração
     do script, que repete o mesmo cálculo sem gravar e compara com os CSV gravados. Não há variantes, nem outras
     janelas, margens ou métricas.
+
+### Testes do código novo, vistos a falhar e depois a passar
+
+Ainda sem nenhuma leitura da coluna `deriva` com os dados reais:
+
+- com um esqueleto de `src/analise/experiencia_monitorizacao.py` (as funções levantam `NotImplementedError`), os testes
+  unitários de `tests/unitarios/test_experiencia_monitorizacao.py` falharam: 21 falhas e 1 aprovado (o que só confere
+  a lista de tabelas do resumo MD5); com o código, passam os 22;
+- uma verificação por mutação mostrou que os testes apanham cada uma de seis mudanças (H1 com `<` em vez de `<=`; H2
+  com `>` em vez de `>=`; sem a verificação das janelas do período seguinte por série; sem a contagem dos empates;
+  primeiro alerta só no período seguinte, sem as janelas de transição; marca recalculada pelo MAE em vez de lida da
+  vista): 1 falha em cada caso, e 22 aprovados com o código original;
+- o teste de integração `tests/test_experiencia_monitorizacao_dw.py::test_csv_publicados_existem` falhou, porque os
+  dois CSV ainda não existiam. Os outros dois testes de integração desse ficheiro repetem o cálculo com os dados reais
+  e só correm depois da execução publicada (ponto 10).
