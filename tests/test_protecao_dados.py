@@ -5,7 +5,8 @@ Só bases TEMPORÁRIAS, criadas e apagadas pelos próprios testes, com dados sin
   * origem `visuelle_origem_teste_eliminacao_*` (servidor da origem), povoada por `importar_origem` a partir de CSV
     sintéticos e de um manifesto próprio, como numa reimportação a partir da aterragem;
   * DW `visuelle_dw_teste_eliminacao_*` (servidor do DW), com a estrutura completa (`criar_dw`);
-  * MongoDB `reviews_teste_eliminacao_*` (marcador `mongo`; salta se o serviço não estiver acessível).
+  * MongoDB `reviews_teste_eliminacao_*` (marcador `mongo`; salta se o serviço não estiver acessível);
+  * papel `etl_leitura_teste_eliminacao_*` no servidor da origem (E51), apagado no fim.
 Nunca tocam nas bases principais. Precisam de permissão CREATEDB (os utilizadores dos contentores são superutilizadores).
 """
 from __future__ import annotations
@@ -20,8 +21,11 @@ from pathlib import Path
 import pandas as pd
 import pytest
 from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
 
-from src.bootstrap import importar_origem
+from src import main_etl
+
+from src.bootstrap import configurar_leitura_origem, importar_origem
 from src.bootstrap.configurar_mongo import preparar
 from src.bootstrap.criar_dw import criar
 from src.bootstrap.importar_reviews import importar as importar_reviews
@@ -103,7 +107,8 @@ class Ambiente:
         self.lista = tmp_path / "privado" / "supressao.csv"
         self.cfg = dataclasses.replace(CFG, origem=dataclasses.replace(CFG.origem, nome=self.nomes["origem"]),
                                        dw=dataclasses.replace(CFG.dw, nome=self.nomes["dw"]),
-                                       dados_origem_dir=pasta, lista_supressao=self.lista)
+                                       dados_origem_dir=pasta, lista_supressao=self.lista,
+                                       origem_leitura=None)        # o papel do .env não é tocado nos testes
         self._admin = {k: criar_engine(dataclasses.replace(getattr(CFG, k), nome="postgres"), isolation_level="AUTOCOMMIT")
                        for k in self.nomes}
         self.origem, self.dw = criar_engine(self.cfg.origem), criar_engine(self.cfg.dw)
@@ -357,3 +362,53 @@ def test_simular_e_executar_apagam_o_utilizador_do_mongo_e_do_dw(ambiente, mongo
     importar_reviews(CFG_REV, db=db, pasta=pasta, manifesto=manifesto, supressao=supressao.ler(a.lista))
     assert db.reviews.count_documents({"user_id": "u6"}) == 0                         # não volta na recarga
     assert set(el.eliminar(titular, a.cfg.dw, mongo_db=db, lista=a.lista, executar=True).linhas.values()) == {0}
+
+
+# ====================================================================== 3. papel só de leitura na origem (E51)
+@pytest.fixture()
+def papel_temporario():
+    """Papel de teste no servidor da origem (os papéis são do servidor, não da base). Pedir ANTES de `ambiente`,
+    para a base temporária, onde o papel tem privilégios, ser apagada primeiro."""
+    nome, palavra_passe = f"etl_leitura_teste_eliminacao_{uuid.uuid4().hex[:6]}", uuid.uuid4().hex
+    yield nome, palavra_passe
+    admin = criar_engine(dataclasses.replace(CFG.origem, nome="postgres"), isolation_level="AUTOCOMMIT")
+    with admin.connect() as c:
+        c.execute(text(f'DROP ROLE IF EXISTS "{nome}"'))
+    admin.dispose()
+
+
+def test_papel_so_de_leitura_le_a_origem_mas_nao_a_altera(papel_temporario, ambiente, monkeypatch):
+    nome, palavra_passe = papel_temporario
+    a = ambiente("papel")
+    with pytest.raises(configurar_leitura_origem.PapelRecusado):
+        configurar_leitura_origem.configurar(a.cfg.origem, a.cfg.origem.utilizador, "x")
+    assert configurar_leitura_origem.configurar(a.cfg.origem, nome, palavra_passe)["papel"] == "criado"
+    r = configurar_leitura_origem.configurar(a.cfg.origem, nome, palavra_passe)                # idempotente
+    assert r == {"papel": "atualizado", "tabelas": "9"}
+
+    leitor = criar_engine(dataclasses.replace(a.cfg.origem, utilizador=nome, palavra_passe=palavra_passe))
+    try:
+        assert um(leitor, "SELECT count(*) FROM origem.compra_cliente") == len(TALOES)
+        with leitor.connect() as c, pytest.raises(DBAPIError, match="read-only transaction"):
+            c.execute(text("INSERT INTO origem.loja (loja_id) VALUES (999)"))
+        for sql, objeto in (("INSERT INTO origem.loja (loja_id) VALUES (999)", "table loja"),
+                            ("DELETE FROM origem.compra_cliente", "table compra_cliente"),
+                            ("TRUNCATE origem.cliente", "table cliente"),
+                            ("CREATE TABLE origem.intrusa (x int)", "schema origem"),
+                            ("CREATE TABLE public.intrusa (x int)", "schema public")):
+            with leitor.connect() as c:
+                c.exec_driver_sql("SET TRANSACTION READ WRITE")       # mesmo que um erro desligue o modo só de leitura
+                with pytest.raises(DBAPIError, match=f"permission denied for {objeto}"):
+                    c.execute(text(sql))
+    finally:
+        leitor.dispose()
+
+    usados = []
+    original = main_etl.criar_engine
+    monkeypatch.setattr(main_etl, "criar_engine", lambda base, **k: usados.append(base.utilizador) or original(base, **k))
+    cfg = dataclasses.replace(a.cfg, origem_leitura=(nome, palavra_passe))
+    etapa_factos_internos(REF, "inicial", cfg)
+    importar_origem.importar(cfg, recriar=True, manifesto=a.manifesto)     # DROP SCHEMA ... CASCADE leva os GRANT
+    etapa_factos_internos(REF2, "incremental", cfg)                      # e o fim da importação volta a dá-los
+    assert um(a.dw, "SELECT count(*) FROM dw.fact_compra") == len(TALOES) - 1          # menos o duplicado (Q03)
+    assert nome in usados and a.cfg.origem.utilizador not in usados

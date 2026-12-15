@@ -14,7 +14,8 @@ Carga incremental SIMULADA (decisão D6 — não é CDC): cada fonte tem um wate
 extrai a janela entre o watermark e a data de referência; raw, stg, facto, quarentena e watermark
 são escritos na MESMA transação (uma por fonte). Se algo falhar, nada fica carregado e o watermark
 não avança; a execução fica registada como 'falha' em ctl.execucao e o erro em ctl.erro.
-Os titulares da lista de supressão (RC8; SUPRESSAO_FICHEIRO) não são extraídos da origem nem do MongoDB.
+Os titulares da lista de supressão (RC8; SUPRESSAO_FICHEIRO) não são extraídos da origem nem do MongoDB. A origem é
+lida com o papel só de leitura ORIGEM_LEITURA_USER (E51); sem ele, com ORIGEM_USER e um aviso.
 
 Uso (a partir da raiz do projeto):
     python -m src.main_etl --etapa dimensoes --data-referencia 2020-02-24
@@ -41,7 +42,7 @@ from sqlalchemy import text
 from sqlalchemy.engine import Connection, Engine
 
 from src.analise.catalogo_modelos import catalogo
-from src.config import RAIZ_PROJETO, Config, carregar_config
+from src.config import RAIZ_PROJETO, Config, base_leitura_origem, carregar_config
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -103,7 +104,7 @@ def etapa_dimensoes(data_referencia: date, cfg: Config | None = None, _dentro_do
     """Extrai dados mestre da origem e carrega as 5 dimensões numa única transação no DW."""
     t0 = time.perf_counter()
     cfg = cfg or carregar_config()
-    origem, dw = criar_engine(cfg.origem), criar_engine(cfg.dw)
+    origem, dw = criar_engine(base_leitura_origem(cfg)), criar_engine(cfg.dw)
     try:
         verificar_referencia_dimensoes(dw, data_referencia, permitir_avanco=_dentro_dos_factos)
     except CargaRecusada:
@@ -270,7 +271,7 @@ def carregar_fonte(fonte: FonteInterna, modo: str, ref: date, cfg: Config,
     `apos_carga` permite aos testes simular uma falha depois de o facto ter sido escrito.
     """
     t0 = time.perf_counter()
-    origem, dw = criar_engine(cfg.origem), criar_engine(cfg.dw)
+    origem, dw = criar_engine(base_leitura_origem(cfg)), criar_engine(cfg.dw)
     execucao_id = controlo.iniciar_execucao(dw, "etl", fonte.etapa, modo, ref,
                                             {"data_referencia": ref.isoformat(), "fonte": fonte.nome})
     try:

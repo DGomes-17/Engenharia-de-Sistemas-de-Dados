@@ -10,7 +10,8 @@ Garantias:
   * com `--recriar`, apaga e recria o esquema `origem` dentro da mesma transação;
   * os problemas de qualidade das fontes são PRESERVADOS (tratados pelo ETL na Fase 3);
   * os titulares da lista de supressão (RC8; `src.utils.supressao`) ficam de fora, para não voltarem numa
-    reimportação a partir dos CSV, que nunca mudam (D5).
+    reimportação a partir dos CSV, que nunca mudam (D5);
+  * no fim, volta a dar os privilégios ao papel só de leitura do ETL (E51), que se perdem com o esquema.
 
 Uso (a partir da raiz do projeto):
     python -m src.bootstrap.importar_origem              # primeira importação
@@ -26,7 +27,9 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import psycopg2
 
+from src.bootstrap import configurar_leitura_origem
 from src.config import RAIZ_PROJETO, Config, carregar_config, verificar_ficheiros_fonte
 from src.utils.bd import criar_engine
 from src.utils import supressao
@@ -51,6 +54,10 @@ class ImportacaoJaExiste(RuntimeError):
 
 class PressupostoFalhou(RuntimeError):
     """Uma fonte não tem a estrutura esperada; nada foi escrito na base."""
+
+
+class PapelLeituraFalhou(RuntimeError):
+    """A origem foi importada, mas o papel só de leitura do ETL não ficou configurado."""
 
 
 def _log(msg: str, t0: float) -> None:
@@ -302,7 +309,25 @@ def importar(cfg: Config | None = None, recriar: bool = False, manifesto: Path =
     if erros:
         raise PressupostoFalhou("CSV alterados durante a importação: " + "; ".join(erros))
     _log("CSV originais verificados novamente: intactos", t0)
+    configurar_papel_leitura(cfg, t0)
     return {nome: len(df) for nome, df in tabelas.items()}
+
+
+def configurar_papel_leitura(cfg: Config, t0: float | None = None) -> dict[str, str] | None:
+    """E51: os GRANT do papel só de leitura pertencem ao esquema, que a importação acabou de recriar."""
+    t0 = time.perf_counter() if t0 is None else t0
+    if cfg.origem_leitura is None:
+        print("AVISO: ORIGEM_LEITURA_USER não está definido: o papel só de leitura do ETL não foi configurado e o ETL "
+              "lê a origem com ORIGEM_USER (ver .env.example).")
+        return None
+    utilizador, palavra_passe = cfg.origem_leitura
+    try:
+        r = configurar_leitura_origem.configurar(cfg.origem, utilizador, palavra_passe)
+    except (psycopg2.Error, configurar_leitura_origem.PapelRecusado) as erro:
+        raise PapelLeituraFalhou(f"a origem foi importada (COMMIT), mas o papel '{utilizador}' não ficou configurado: "
+                                 f"{erro}. Corrija e corra python -m src.bootstrap.configurar_leitura_origem.") from erro
+    _log(f"Papel só de leitura '{utilizador}' {r['papel']}: SELECT em {r['tabelas']} tabelas do esquema origem", t0)
+    return r
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -317,6 +342,9 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     except PressupostoFalhou as erro:
         print(f"IMPORTAÇÃO CANCELADA (nada foi escrito): {erro}")
+        return 1
+    except PapelLeituraFalhou as erro:
+        print(f"AVISO: {erro}")
         return 1
     print("\nImportação concluída:")
     for nome, n in contagens.items():
