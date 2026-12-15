@@ -58,3 +58,135 @@ e de qualquer execução com os dados reais (não havia CSV gravado). Na retoma,
 testes unitários correram contra um esqueleto do módulo, com as mesmas constantes e o corpo de cada função substituído
 por `raise NotImplementedError`: 23 falharam e 1 passou (`test_desenho_registado`, que só confere as constantes do
 desenho, mantidas no esqueleto). Com o módulo completo, passam todos.
+
+## Execução
+
+- **Comando** (Git Bash, na raiz do worktree, com o DW a correr):
+  `env -u OMP_NUM_THREADS PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe -m src.analise.experiencia_intervalos`
+  (`PYTHONIOENCODING` só muda a codificação da saída no ecrã; o comando correu dentro de `time`).
+- **Data:** 2026-12-15, das 03:41:29 às 05:25:32 (UTC). Uma só execução com os dados reais.
+- **Commit:** `41aebfd` (ramo `exp-intervalos`), com a árvore de trabalho limpa; a única alteração depois da execução
+  é o CSV gravado.
+- **Tempo de execução:** 6210 s (104 min), numa máquina partilhada com várias outras execuções em paralelo; o tempo
+  não mede o custo do método.
+- **Saída:** `docs/relatorio/anexos/repositorio/G_intervalos_previsao.csv` (16 linhas: 2 períodos × 4 cortes × 2
+  níveis; precisão total).
+
+### Resumo MD5 antes e depois (regras comuns)
+
+Igual antes e depois, tabela a tabela (global `e1b7e003106cdd135a521030701aa6e7`). Uma consulta à parte, depois da
+execução (05:26 UTC), deu o mesmo resumo global.
+
+| Tabela | Linhas | MD5 (antes = depois) |
+|---|---:|---|
+| `dw.fact_previsao` | 56 881 | `cac251f7a45ed1e88875d60cee525a6d` |
+| `dw.fact_tendencia_atributo` | 13 685 | `3783d3396d876b7938a40d55c68a6d5f` |
+| `ml.avaliacao_deteccao` | 76 | `1ba7fe8ce446834bf9900e698904c8cb` |
+| `ml.antecedencia_deteccao` | 5 | `79e165cfbee2d56de86bbc3ad6f7cc30` |
+| `ml.persistencia_alertas` | 8 | `387c39ce770818b06178ee53bc0b37f2` |
+| `ml.comparacao_atributo` | 126 | `0b30416b4e9c2c9bd915fe452e35e0ab` |
+| `ml.robustez_deteccao` | 28 | `78733fe332bdd754ca6720f8711d9517` |
+| `ml.robustez_leitura` | 7 | `ea53884d1f46db05165617af3c9cbca8` |
+
+### Verificações antes de ler (registadas)
+
+Passaram todas, e só por isso o CSV foi gravado e a regra aplicada.
+
+- **2019, previsões pontuais:** 1 887 produtos do M2 nos 4 cortes, nenhum em falta de nenhum dos lados; diferença
+  absoluta máxima face a `dw.fact_previsao` = 0,0 (limite registado: 1e-9).
+- **2019, classes:** a classe ŷ ≥ `np.quantile(previsões fora da dobra, 0.9)` é igual a `classe_alerta` nos 1 887
+  produtos (0 diferenças). Os resíduos vêm, portanto, das mesmas previsões fora da dobra da execução oficial.
+- **2018, métricas:** `n_teste`, WAPE, Spearman, precisão no top-10 %, sMAPE e RMSE do M2 recalculados são iguais aos
+  de `ml.avaliacao_deteccao`, variante `retroativo_2018`, nos 4 cortes (diferença ≤ 1e-9).
+- **Teste de integração** (`tests/test_experiencia_intervalos_dw.py`, só leitura): passou depois da execução (`n` e
+  `n_treino` iguais aos de `ml.avaliacao_deteccao`; cobertura = 1 − falhas/n; o intervalo de 95 % contém o de 80 %).
+
+## Resultados
+
+Por corte e nível (arredondado para leitura; o CSV tem a precisão total). Largura, média de y e *interval score* (IS)
+em unidades fidelizadas D+14..D+83; q em log1p.
+
+| Período | Corte | Nível | n (treino) | n (teste) | q_inf | q_sup | e^q_inf | e^q_sup | Cobertura | Falhas acima | Falhas abaixo | Largura média | Média de y | IS médio | IS ÷ média de y |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2018 | 2018-01-01 | 80 % | 1583 | 384 | -0,762 | 0,685 | 0,467 | 1,984 | 82,0 % | 57 | 12 | 352,1 | 282,9 | 662,9 | 2,34 |
+| 2018 | 2018-01-01 | 95 % | 1583 | 384 | -1,430 | 1,184 | 0,239 | 3,269 | 91,9 % | 28 | 3 | 703,1 | 282,9 | 1262,9 | 4,46 |
+| 2018 | 2018-04-01 | 80 % | 1932 | 431 | -0,705 | 0,700 | 0,494 | 2,014 | 82,8 % | 38 | 36 | 516,5 | 390,0 | 840,5 | 2,15 |
+| 2018 | 2018-04-01 | 95 % | 1932 | 431 | -1,336 | 1,175 | 0,263 | 3,238 | 96,3 % | 11 | 5 | 1011,2 | 390,0 | 1329,4 | 3,41 |
+| 2018 | 2018-07-01 | 80 % | 2316 | 481 | -0,730 | 0,686 | 0,482 | 1,985 | 77,5 % | 52 | 56 | 328,2 | 247,3 | 538,4 | 2,18 |
+| 2018 | 2018-07-01 | 95 % | 2316 | 481 | -1,289 | 1,216 | 0,276 | 3,375 | 94,8 % | 16 | 9 | 676,6 | 247,3 | 886,7 | 3,59 |
+| 2018 | 2018-10-01 | 80 % | 2767 | 470 | -0,654 | 0,647 | 0,520 | 1,909 | 76,6 % | 42 | 68 | 502,9 | 344,1 | 797,9 | 2,32 |
+| 2018 | 2018-10-01 | 95 % | 2767 | 470 | -1,245 | 1,149 | 0,288 | 3,154 | 96,0 % | 8 | 11 | 1037,7 | 344,1 | 1232,6 | 3,58 |
+| 2019 | 2019-01-01 | 80 % | 3286 | 537 | -0,669 | 0,630 | 0,512 | 1,878 | 55,9 % | 51 | 186 | 385,2 | 238,1 | 715,0 | 3,00 |
+| 2019 | 2019-01-01 | 95 % | 3286 | 537 | -1,248 | 1,141 | 0,287 | 3,131 | 73,9 % | 20 | 120 | 802,0 | 238,1 | 1235,7 | 5,19 |
+| 2019 | 2019-04-01 | 80 % | 3847 | 524 | -0,658 | 0,637 | 0,518 | 1,892 | 77,5 % | 68 | 50 | 555,4 | 474,6 | 1049,9 | 2,21 |
+| 2019 | 2019-04-01 | 95 % | 3847 | 524 | -1,283 | 1,226 | 0,277 | 3,409 | 94,7 % | 20 | 8 | 1266,0 | 474,6 | 1823,5 | 3,84 |
+| 2019 | 2019-07-01 | 80 % | 4312 | 486 | -0,655 | 0,650 | 0,520 | 1,915 | 77,8 % | 76 | 32 | 389,6 | 346,1 | 698,0 | 2,02 |
+| 2019 | 2019-07-01 | 95 % | 4312 | 486 | -1,231 | 1,228 | 0,292 | 3,416 | 93,4 % | 26 | 6 | 872,1 | 346,1 | 1272,2 | 3,68 |
+| 2019 | 2019-10-01 | 80 % | 4789 | 338 | -0,645 | 0,639 | 0,524 | 1,895 | 86,7 % | 17 | 28 | 497,3 | 364,9 | 573,0 | 1,57 |
+| 2019 | 2019-10-01 | 95 % | 4789 | 338 | -1,191 | 1,184 | 0,304 | 3,267 | 98,8 % | 1 | 3 | 1074,8 | 364,9 | 1090,5 | 2,99 |
+
+Médias dos 4 cortes de cada período (a cobertura média é a que a regra lê; o resto é descritivo):
+
+| Período | Nível | Cobertura média | Cortes na banda | Falhas acima / abaixo (4 cortes) | % acima | Largura média | IS médio | IS ÷ média de y | e^q_inf | e^q_sup |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2018 | 80 % | 79,8 % | 4 de 4 | 189 / 172 | 52,4 % | 424,9 | 709,9 | 2,25 | 0,491 | 1,973 |
+| 2018 | 95 % | 94,7 % | 3 de 4 | 63 / 28 | 69,2 % | 857,1 | 1177,9 | 3,76 | 0,266 | 3,259 |
+| 2019 | 80 % | 74,5 % | 2 de 4 | 212 / 296 | 41,7 % | 456,9 | 759,0 | 2,20 | 0,519 | 1,895 |
+| 2019 | 95 % | 90,2 % | 2 de 4 | 67 / 137 | 32,8 % | 1003,8 | 1355,5 | 3,92 | 0,290 | 3,306 |
+
+## Aplicação mecânica da regra de leitura (parte A)
+
+A regra lê a média das coberturas dos 4 cortes, em cada período, com as bandas fechadas e frações exatas (decisões 2
+e 3).
+
+- **2018, intervalo de 80 %.** Coberturas 315/384, 357/431, 373/481 e 360/470 (82,0 %, 82,8 %, 77,5 % e 76,6 %); média
+  79,75 % ∈ [75 %; 85 %] → **«calibrado»**; 4 de 4 cortes na banda. Como não cobre menos, a ligação à deriva não se
+  aplica.
+- **2019, intervalo de 80 %.** Coberturas 300/537, 406/524, 378/486 e 293/338 (55,9 %, 77,5 %, 77,8 % e 86,7 %); média
+  74,45 % < 75 % → **«cobre menos do que o nominal»**; 2 de 4 cortes na banda (2019-04-01 e 2019-07-01). Ligação à
+  deriva: 508 falhas nos 4 cortes, 212 acima e 296 abaixo; 212/508 = 41,7 %, entre 1/3 e 2/3 → **«cobre menos, sem
+  assimetria clara: a ligação à deriva não se sustenta»**.
+- **2018, intervalo de 95 % (leitura secundária).** Coberturas 91,9 %, 96,3 %, 94,8 % e 96,0 %; média 94,74 % ∈
+  [92,5 %; 97,5 %] → **«calibrado»**; 3 de 4 cortes na banda (2018-01-01 fica abaixo).
+- **2019, intervalo de 95 % (leitura secundária).** Coberturas 73,9 %, 94,7 %, 93,4 % e 98,8 %; média 90,20 % < 92,5 %
+  → **«cobre menos do que o nominal»**; 2 de 4 cortes na banda (2019-01-01 fica abaixo e 2019-10-01 acima). Ligação à
+  deriva: 204 falhas, 67 acima e 137 abaixo; 67/204 = 32,8 % ≤ 1/3 → **«cobre menos, sobretudo por vendas abaixo do
+  intervalo: a deriva de nível não explica a falta de cobertura»**.
+
+### Texto a publicar (conforme a regra)
+
+> Intervalo empírico pelos resíduos fora da dobra, M2 (parte A). 2018, intervalo de 80 %: calibrado (cobertura média
+> de 79,8 %; 4 de 4 cortes em [75 %; 85 %]). 2019, intervalo de 80 %: cobre menos do que o nominal (cobertura média de
+> 74,5 %; 2 de 4 cortes em [75 %; 85 %]); das 508 falhas dos 4 cortes, 212 ficam acima e 296 abaixo do intervalo
+> (41,7 % acima): cobre menos, sem assimetria clara: a ligação à deriva não se sustenta. Leitura secundária, intervalo
+> de 95 %: em 2018, calibrado (cobertura média de 94,7 %; 3 de 4 cortes em [92,5 %; 97,5 %]); em 2019, cobre menos do
+> que o nominal (cobertura média de 90,2 %; 2 de 4 cortes na banda); das 204 falhas, 67 ficam acima e 137 abaixo
+> (32,8 % acima): cobre menos, sobretudo por vendas abaixo do intervalo: a deriva de nível não explica a falta de
+> cobertura. A parte B (atributo) não foi executada.
+
+O registo não atribui a falta de cobertura a uma só causa, e este texto também não o faz. A largura e o *interval
+score* são só descritivos; entre 2018 e 2019 lê-se a versão dividida pela média de y (2,25 e 2,20 no intervalo de
+80 %; 3,76 e 3,92 no de 95 %).
+
+### Observações descritivas (não mudam a leitura)
+
+- A expectativa escrita no registo antes de correr (cobertura abaixo da nominal em 2019) verifica-se nos dois níveis,
+  mas não pelo lado que a deriva de nível faria esperar: as falhas abaixo do intervalo são mais do que as de cima.
+- A falta de cobertura de 2019 concentra-se no corte de 2019-01-01 (55,9 % no intervalo de 80 %, com 186 das 237
+  falhas abaixo). Os outros três cortes de 2019 ficam entre 77,5 % e 86,7 %. A regra lê a média dos 4 cortes e não
+  exclui nenhum; a observação não é uma leitura.
+- Os quantis dos resíduos mudam pouco entre cortes: no intervalo de 80 %, o fator inferior vai de 0,47 a 0,52 e o
+  superior de 1,88 a 2,01, isto é, um intervalo de cerca de metade a duas vezes (1 + ŷ).
+
+## Desvios ao registo
+
+Nenhum. A parte A correu com o desenho registado (dados, cortes, modelo, sementes, níveis, quantis, métricas e regra de
+leitura), numa só execução. A parte B é opcional no registo e não foi executada: o relatório diz «não executada».
+
+## O que não se conclui
+
+- O intervalo não é a predição conformal por divisão nem o CV+, e não tem a cobertura mínima em amostra finita que esses
+  métodos provam. Sem permutabilidade entre o treino e as coortes seguintes, a cobertura nominal não é esperada.
+- Os 8 cortes já serviram para as métricas pontuais (P-05 e P-06): o resultado não é uma validação independente.
+- As coberturas dos cortes não têm IC: os produtos do mesmo corte partilham semanas de lançamento e choques de
+  procura.
