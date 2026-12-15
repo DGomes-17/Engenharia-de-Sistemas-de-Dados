@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import inspect
 import re
+from datetime import date
 
 import numpy as np
 import pandas as pd
@@ -152,6 +153,13 @@ def test_saida_e_um_so_csv_com_precisao_total(met, tmp_path):
     for c in ("mae", "ganho_vs_b0_puro", "ic95_inf", "rmse"):
         assert np.array_equal(lido[c].to_numpy(dtype=float), met[c].to_numpy(dtype=float)), c
     assert b"\r\n" not in caminho.read_bytes()
+
+
+def test_recusa_referencia_que_nao_cobre_o_ultimo_alvo():
+    """Antes de 2019-03-04 a semana do último alvo fica de fora da leitura, e as últimas origens a 4 e 8 semanas
+    faltariam sem erro; recusa-se antes de tocar no DW (por isso a ligação pode ser None)."""
+    with pytest.raises(SystemExit, match="2019-03-04"):
+        ex.ler_tendencia(None, date(2019, 3, 3))
 
 
 def test_modulo_nao_escreve_nas_bases():

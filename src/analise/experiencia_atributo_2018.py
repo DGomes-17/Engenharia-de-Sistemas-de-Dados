@@ -133,6 +133,10 @@ def so_leitura(engine: Engine) -> Iterator[Connection]:
 
 def ler_tendencia(c: Connection, ref: date) -> pd.DataFrame:
     """A mesma consulta da etapa previsao da análise; recusa se as tendências não estiverem calculadas até `ref`."""
+    minimo = (ULTIMO_ALVO + W).date()                  # a leitura só inclui as semanas terminadas antes de `ref`
+    if ref < minimo:
+        raise SystemExit(f"A data de referência {ref} deixa de fora a semana do último alvo ({ULTIMO_ALVO:%Y-%m-%d}): "
+                         f"use uma data a partir de {minimo}.")
     tend_ref = c.execute(text("SELECT data_referencia FROM ctl.watermark WHERE fonte = 'analise.tendencias'")
                          ).scalar_one_or_none()
     if tend_ref is None or tend_ref < ref:
