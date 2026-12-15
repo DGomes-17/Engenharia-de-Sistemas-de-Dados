@@ -46,7 +46,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable, Mapping
 
-from pymongo.errors import PyMongoError
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -528,6 +527,8 @@ def verificar(origem, *, bases: list[str] | None = None, cfg: Config | None = No
 
 
 def main(argv: list[str] | None = None) -> int:
+    from pymongo.errors import PyMongoError
+
     parser = argparse.ArgumentParser(description="Cópias de segurança lógicas das bases do projeto e teste de "
                                                  "restauro (RM8, ADR-0024).")
     comandos = parser.add_subparsers(dest="comando", required=True)
