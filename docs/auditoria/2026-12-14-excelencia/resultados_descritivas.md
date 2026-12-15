@@ -27,6 +27,16 @@ de cada vez; nenhuma ficou por executar.
   estão listadas na secção da P-18, só como descrição. (e2): o `A_MOMENTUM` tem ganho > 0 a 1 semana, no período
   «2019», em 17 de 22 categorias, 10 de 10 cores e 16 de 22 tecidos.
 
+**O que já se sabia antes de correr (registo), e que o texto deve dizer ao lado de cada leitura.** P-14: as médias
+por período e os seus IC já estavam publicados (`ml.comparacao_atributo`), e o período de 2019-12-23 a 2020-02 já se
+sabia desfavorável (dashboard 4); só a série por origem é nova. P-15: a ablação já respondia à pergunta «o M2 é só os
+talões?» (WAPE de 2019: 0,490 no M0, 0,449 só com os talões, 0,426 no M2), por isso era de esperar que os talões
+fossem o grupo de maior peso; a permutação acrescenta a repartição dentro do M2, não uma prova à parte. P-16: nos
+termos da população A, a percentagem de semanas com intensidade é > 50 % por construção, e a ACF52 está ligada por
+construção ao erro do sazonal ingénuo dentro da amostra. P-17: o registo já dizia que, com as margens oficiais, a
+parte da WAPE era quase previsível. P-18: as métricas globais por corte e o viés global negativo do produto já
+estavam publicados; os segmentos são novos.
+
 ## Regras comuns, como se aplicaram
 
 - **Só leitura.** O script liga-se ao DW principal (`visuelle_dw`) com `default_transaction_read_only = on` e
@@ -181,7 +191,9 @@ do `.typ`).
 - tecido, 4 semanas: «em 27 de 50 origens, …» (2019); «em 1 de 5 origens, …» (2019-12-23 a 2020-02).
 - tecido, 8 semanas: «em 18 de 50 origens, …» (2019); «em 0 de 1 origens, …» (2019-12-23 a 2020-02).
 
-(«…» = «o `A_MOMENTUM` erra menos do que o sazonal ingénuo».) Como o registo diz, não há IC por origem (no máximo 22
+(«…» = «o `A_MOMENTUM` erra menos do que o sazonal ingénuo».) Já se sabia (registo): os ganhos médios por período e
+os seus IC (`ml.comparacao_atributo`, que a soma das origens reproduz) e que o período de 2019-12-23 a 2020-02 é
+desfavorável (dashboard 4); só a série por origem é nova. Como o registo diz, não há IC por origem (no máximo 22
 termos), não há regra de deriva nem de retreino, não se afirma nenhuma tendência, isto não conta como RM7 e não se
 acrescenta nenhum cartão ao Metabase (ficam os 47). No período seguinte, a 8 semanas, há uma só origem.
 
@@ -225,8 +237,11 @@ vazia).
 | 2019 | M0 | | | mês | 0,0009 | 0,0002 |
 
 (Valores arredondados a 4 casas; o CSV tem a precisão total. As WAPE originais são as da ablação citada no registo:
-0,434 e 0,426 no M2, 0,509 e 0,490 no M0.) No M2, os talões têm o maior ΔWAPE médio e o maior ΔSpearman médio em
-cada um dos 8 cortes, não só na média anual.
+0,434 e 0,426 no M2, 0,509 e 0,490 no M0.)
+
+**Já se sabia (registo):** a ablação já mostrava o peso dos talões (WAPE de 2019: 0,490 no M0, sem talões; 0,449 na
+log-linear, só com os talões; 0,426 no M2; em 2018, 0,509, 0,471 e 0,434). Que os talões fiquem à frente era, por
+isso, o esperado; a permutação não é uma prova à parte.
 
 **Aplicação da regra (frase fixada):** em cada ano, o grupo com maior ΔWAPE média no M2 e se é o mesmo no ΔSpearman.
 
@@ -332,6 +347,10 @@ subamostras, das 5 sementes):**
 | 75 % | 3 044,0 | 0,4321 | 0,6425 | 0,4934 |
 | tamanho de 2018 | 2 149,5 | 0,4260 | 0,6420 | 0,4608 |
 | 100 % (oficial) | 4 058,5 | 0,4259 | 0,6491 | 0,5055 |
+
+**Já se sabia (registo):** os resultados com a configuração oficial (P-05, −0,064 [−0,097; −0,041]; H1, −0,075
+[−0,102; −0,046]; H2 refutada, 0,456 contra 0,506 em 2018). Com estas margens, a parte da WAPE era quase previsível;
+o registo esperava que a H2 oscilasse entre configurações.
 
 **Aplicação das regras:**
 
@@ -474,8 +493,9 @@ Descrições que a regra permite (só estas; os números estão nas tabelas acim
 Em S1 não se comentam diferenças (decisão 6). Não se conclui (registo): com poucas dezenas de produtos por célula,
 muitas diferenças são ruído, e há multiplicidade; nada é causal, e os segmentos não mudam o modelo; o viés negativo
 mistura a retransformação de log1p sem correção e a deriva de nível das coortes de 2019, e não se atribui a uma só.
-Os tercis são do volume previsto pelo M2, por isso as diferenças de viés entre tercis também refletem a própria
-seleção pelo previsto.
+Os tercis definem-se pelo volume previsto pelo M2, e o viés por tercil depende dessa própria segmentação: a ordem
+descreve-se, mas não se explica. Já se sabia (registo): as métricas globais por corte e o viés global negativo do
+produto (`dw.vw_avaliacao_modelo`); os segmentos são novos.
 
 **Desvios ao registo:** um, só na verificação e não no desenho: a vista `dw.vw_avaliacao_modelo` não expõe o viés
 por corte, e compara-se a média dos 4 cortes de 2019 (decisão 8, fixada antes de correr). Dados, segmentos, métricas
@@ -492,3 +512,31 @@ como diz o registo («fora do Anexo G»), e não em `docs/relatorio/anexos/repos
 primeira execução da parte d parou sem resultados por um erro de programação, corrigido antes de a repetir; (iii) as
 partes c, d e e correram com `OMP_NUM_THREADS=1`, com as verificações registadas a reproduzir a execução oficial sem
 diferenças. A figura da P-14 e a tabela da P-16 ficam nesta pasta; a sua entrada no cap. 7 é do coordenador.
+
+## Revisão cética (2026-12-15)
+
+Revisão ponto por ponto do registo das P-14 a P-18 face ao código (`git diff e722cf5...HEAD`) e a este ficheiro.
+
+- **Desenho.** Dados, cortes e origens, modelos, grupos, sementes, grelha, tamanhos da curva, segmentos, métricas e
+  regras de leitura são os registados. Não se encontrou nenhum desvio por declarar nem nenhuma variante extra. O
+  desvio da verificação da P-18 (decisão 8) confirma-se: `dw.vw_avaliacao_modelo` só expõe `avg(vies)` por modelo
+  (`database/dw/14_metricas_smape_rmse.sql:85`), e a decisão estava no código de `5cf54d6`, antes das execuções.
+- **Números.** Recalculados a partir dos CSV, sem o script: as 18 contagens da P-14, os maiores grupos da P-15 por
+  ano, as medianas da ACF52 da P-16, as contagens de cortes e as diferenças M2 − regra das 11 configurações da P-17,
+  a precisão do M2 com os tamanhos de 2018 (0,46077330303190467, 20 linhas) e as contagens do S1, do S3 e do (e2) da
+  P-18. Coincidem todos com as tabelas acima.
+- **Determinismo.** As cinco partes correram de novo, com o código de `7931276` e `OMP_NUM_THREADS=1`, para uma pasta
+  temporária fora do repositório (nada foi gravado aqui). Os 10 CSV saíram iguais byte a byte aos publicados. A P-15,
+  que na execução oficial usou os fios por omissão, deu o mesmo CSV com um só fio, em 36,7 s, o que aponta para a
+  sobrecarga da máquina como causa dos 66 min da execução oficial. Em cada uma dessas execuções, o resumo MD5 global foi
+  `6a9c0ed5d71788ed362d6a153a69eb1c` antes e depois, o mesmo das execuções oficiais. O script só abre o
+  `visuelle_dw`, numa ligação só de leitura, e não abre as outras bases.
+- **Testes.** `ruff check .` e `pytest -m unitario` passam. Um teste de mutação a 13 regras do script (fronteiras das
+  leituras, sementes, arredondamento, limiares) mostrou uma lacuna: nenhum teste notava o limiar do S1 a 29 em vez de
+  30. Acrescentou-se um teste da fronteira (commit `13193ce`), visto a falhar com os dois mutantes e a passar com o
+  código, que não mudou. Ficam 33 testes unitários e 3 de integração neste módulo (todos aprovados).
+- **Texto.** Três correções, nenhuma das quais muda uma leitura: (i) na P-15 saiu a frase sobre os talões estarem à
+  frente «em cada um dos 8 cortes», porque a frase fixada termina em «nada mais» (os números por corte continuam no
+  CSV); (ii) em cada parte passa a dizer-se o que já se sabia antes de correr (registo), em especial que a ablação
+  já fazia esperar o peso dos talões na P-15 e que a parte da WAPE da P-17 era quase previsível; (iii) na P-18, a
+  nota sobre os tercis passa a dizer só que a ordem se descreve e não se explica.
