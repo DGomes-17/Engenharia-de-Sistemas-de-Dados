@@ -155,7 +155,9 @@ e 3).
 
 ### Texto a publicar (conforme a regra)
 
-> Intervalo empírico pelos resíduos fora da dobra, M2 (parte A). 2018, intervalo de 80 %: calibrado (cobertura média
+> Intervalo empírico pelos resíduos fora da dobra, M2 (parte A). O registo já esperava, antes de correr, que em 2019 o
+> intervalo cobrisse menos do que o nominal (as coortes de 2019 venderam mais do que o histórico), e os 8 cortes já
+> tinham servido às métricas pontuais (P-05 e P-06). 2018, intervalo de 80 %: calibrado (cobertura média
 > de 79,8 %; 4 de 4 cortes em [75 %; 85 %]). 2019, intervalo de 80 %: cobre menos do que o nominal (cobertura média de
 > 74,5 %; 2 de 4 cortes em [75 %; 85 %]); das 508 falhas dos 4 cortes, 212 ficam acima e 296 abaixo do intervalo
 > (41,7 % acima): cobre menos, sem assimetria clara: a ligação à deriva não se sustenta. Leitura secundária, intervalo
@@ -170,8 +172,12 @@ score* são só descritivos; entre 2018 e 2019 lê-se a versão dividida pela m�
 
 ### Observações descritivas (não mudam a leitura)
 
-- A expectativa escrita no registo antes de correr (cobertura abaixo da nominal em 2019) verifica-se nos dois níveis,
-  mas não pelo lado que a deriva de nível faria esperar: as falhas abaixo do intervalo são mais do que as de cima.
+- A expectativa escrita no registo antes de correr (cobertura abaixo da nominal em 2019) verifica-se nos dois níveis.
+  As falhas não ficam sobretudo acima do intervalo, como a deriva de nível faria esperar: no intervalo de 80 %, 41,7 %
+  ficam acima, e a regra lê «sem assimetria clara»; no de 95 %, 32,8 %, e a regra lê «sobretudo por vendas abaixo».
+- Duas leituras de 2019 ficam perto de um limite da regra e publicam-se como saem. No intervalo de 80 %, a cobertura
+  média é 74,45 %, 0,55 pontos abaixo de 75 % (o texto arredonda para 74,5 %; a comparação usa o valor exato). No de
+  95 %, 67 das 204 falhas ficam acima (32,8 %), perto do limite de 1/3 (68 de 204).
 - A falta de cobertura de 2019 concentra-se no corte de 2019-01-01 (55,9 % no intervalo de 80 %, com 186 das 237
   falhas abaixo). Os outros três cortes de 2019 ficam entre 77,5 % e 86,7 %. A regra lê a média dos 4 cortes e não
   exclui nenhum; a observação não é uma leitura.
@@ -182,6 +188,34 @@ score* são só descritivos; entre 2018 e 2019 lê-se a versão dividida pela m�
 
 Nenhum. A parte A correu com o desenho registado (dados, cortes, modelo, sementes, níveis, quantis, métricas e regra de
 leitura), numa só execução. A parte B é opcional no registo e não foi executada: o relatório diz «não executada».
+
+## Revisão cética (2026-12-15)
+
+Revisão do registo P-12 contra o código (`git diff e722cf5...1205728`), o CSV e este ficheiro. A leitura não muda.
+
+- **Desenho.** Ponto a ponto com o registo: modelo, cortes, variáveis, `treino_e_teste`, `previsoes_por_corte(…,
+  com_alertas=False)`, `previsoes_fora_da_dobra` (K = 5, semente 0), resíduos em log1p, `np.quantile` com
+  interpolação linear, um par de quantis por corte, intervalo com o corte em zero só em baixo, métricas só nos
+  produtos com alvo, sem `avaliacao.metricas`, e a regra. Nenhum desvio por declarar nem variante a mais. As decisões
+  1 a 11 entraram no commit `41aebfd` (03:37:47 UTC), antes da execução (03:41:29 UTC); o commit dos resultados só
+  acrescenta linhas a este ficheiro.
+- **Regra.** Recalculada a partir do CSV, com frações exatas: 2018, 80 %: 0,797511 (4 de 4 na banda); 2019, 80 %:
+  0,744528 (2 de 4), 212 de 508 falhas acima; 2018, 95 %: 0,947437 (3 de 4); 2019, 95 %: 0,902045 (2 de 4), 67 de
+  204 acima. As quatro leituras são as publicadas.
+- **Determinismo.** Uma segunda execução completa, com o mesmo comando e `--saida` numa pasta temporária, deu um CSV
+  igual byte a byte (MD5 do ficheiro `d907fc5126db51606abccd24c54a133a`), as mesmas verificações e o mesmo resumo
+  MD5 antes e depois (551 s, com a máquina menos carregada).
+- **Bases.** Às 09:20 UTC, por SELECT, o resumo das 8 tabelas era o mesmo, tabela a tabela (global
+  `e1b7e003106cdd135a521030701aa6e7`). Não há em `ml` nem em `dw` tabelas com «interv» ou «cobert» no nome, e
+  `ctl.execucao` não tem nenhuma execução depois de 2026-12-11.
+- **Testes.** Com o corpo de cada função do módulo trocado por `raise NotImplementedError`, 23 testes unitários
+  falham e 1 passa; com o módulo, passam os 24. Os 2 de integração passam (só leitura). O `ruff check .` passa e o
+  `pytest -m unitario` passa.
+- **Texto.** Três correções, sem mudar nenhuma leitura: o texto a publicar passa a dizer o que já se sabia antes de
+  correr (a expectativa de 2019 e o uso anterior dos 8 cortes); a primeira observação descritiva dizia que, em 2019,
+  as falhas abaixo eram mais do que as de cima, o que no intervalo de 80 % contrariava a leitura «sem assimetria
+  clara», e passa a seguir a regra nos dois níveis; e acrescenta-se uma observação sobre as duas leituras perto de um
+  limite.
 
 ## O que não se conclui
 
