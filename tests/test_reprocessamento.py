@@ -25,8 +25,10 @@ from src.etl.extratores import extract_raw
 from src.etl.extratores import extract_reviews as ext_rev
 from src.etl.loaders import loader
 from src.etl.transforms.transform_reviews import transformar_reviews
-from src.main_etl import FONTES_INTERNAS, _extrair_mestre, etapa_dimensoes, etapa_factos_internos
+from src.main_etl import (FONTE_REVIEWS, FONTES_INTERNAS, _extrair_mestre, etapa_dimensoes, etapa_factos_internos,
+                          etapa_google_trends)
 from src.utils import controlo
+from src.utils import verificar_reprocessamento as vr
 from src.utils.bd import criar_engine
 
 CFG = carregar_config()
@@ -128,6 +130,29 @@ def test_transformacao_das_reviews_igual_a_partir_da_raw():
     pd.testing.assert_frame_equal(obtido.stg, esperado.stg)
     assert obtido.contagens() == esperado.contagens() == {"Q11": 1, "Q12": 1, "Q13": 1}
     assert set(esperado.stg["termo"]) == {"black", "cotton", "long sleeve", "maxi", "red"}
+
+
+@pytest.mark.unitario
+def test_projecao_dos_factos_por_chaves_naturais():
+    assert vr.projecao_natural("dw.fact_reposicao", ["produto_key", "loja_key", "data_key", "unidades_repostas"]) == (
+        "SELECT p.produto_id, l.loja_id, f.data_key, f.unidades_repostas FROM dw.fact_reposicao f "
+        "JOIN dw.dim_produto p ON p.produto_key = f.produto_key JOIN dw.dim_loja l ON l.loja_key = f.loja_key")
+    assert vr.projecao_natural("dw.fact_opiniao_atributo", ["atributo_key", "data_key", "n_reviews"]) == (
+        "SELECT a.tipo, a.valor, f.data_key, f.n_reviews FROM dw.fact_opiniao_atributo f "
+        "JOIN dw.dim_atributo a ON a.atributo_key = f.atributo_key")
+    with pytest.raises(ValueError, match="modelo_key"):
+        vr.projecao_natural("dw.fact_previsao", ["modelo_key", "data_key"])
+
+
+@pytest.mark.unitario
+def test_resumo_da_comparacao():
+    igual = vr.Comparacao("fact_opiniao_atributo", n_dw=6433, n_reprocessado=6433, so_no_dw=0, so_no_reprocessado=0)
+    assert igual.ok and igual.iguais == 6433 and igual.diferentes == 0
+    assert "iguais     6 433 | diferentes 0 (só no DW 0; só no reprocessado 0)" in igual.linha()
+    diferente = vr.Comparacao("fact_compra", n_dw=10, n_reprocessado=11, so_no_dw=1, so_no_reprocessado=2)
+    assert not diferente.ok and diferente.iguais == 9 and diferente.diferentes == 3
+    so_a_mais = vr.Comparacao("fact_compra", n_dw=10, n_reprocessado=11, so_no_dw=0, so_no_reprocessado=1)
+    assert not so_a_mais.ok and so_a_mais.iguais == 10
 
 
 class DwTemporario:
@@ -266,3 +291,182 @@ def test_reviews_da_raw_ultima_copia_e_ate_execucao():
         assert extract_raw.extrair_produtos_amazon(base.engine, date(2017, 3, 20), fim)["parent_asin"].tolist() == ["A2"]
     finally:
         base.apagar()
+
+
+# ====================================================================== reprocessamento verificado contra o DW
+SEM_ORIGEM = dataclasses.replace(CFG, origem=ORIGEM_INALCANCAVEL)
+INTERNOS = list(vr.FACTOS_INTERNOS)
+
+
+def apagar(sufixo: str) -> None:
+    vr.apagar_base_temporaria(dataclasses.replace(CFG.dw, nome=PREFIXO + sufixo))
+
+
+def dimensoes_naturais(engine) -> list:
+    return q(engine, """SELECT p.produto_id, p.estacao, p.tipo_estacao, p.ano_estacao, ca.valor, co.valor, te.valor,
+                               p.atributos_conhecidos, p.data_lancamento_ref, p.origem_data_lancamento
+                        FROM dw.dim_produto p JOIN dw.dim_atributo ca ON ca.atributo_key = p.categoria_key
+                        JOIN dw.dim_atributo co ON co.atributo_key = p.cor_key
+                        JOIN dw.dim_atributo te ON te.atributo_key = p.tecido_key ORDER BY 1""")
+
+
+@pytest.fixture(scope="module")
+def reprocessado(fonte_interna):
+    """As três fontes internas reprocessadas a partir da raw de `fonte_interna`, com a origem inalcançável."""
+    destino = PREFIXO + "destino"
+    comparacoes = vr.reprocessar(SEM_ORIGEM, INTERNOS, base_raw=fonte_interna.nome, destino=destino, manter=True)
+    engine = criar_engine(dataclasses.replace(CFG.dw, nome=destino))
+    try:
+        yield comparacoes, engine
+    finally:
+        engine.dispose()
+        apagar("destino")
+
+
+@integracao
+def test_fontes_internas_reprocessadas_sem_a_origem_iguais_ao_dw(reprocessado, fonte_interna):
+    comparacoes, _ = reprocessado
+    assert [c.facto for c in comparacoes] == INTERNOS
+    for c in comparacoes:
+        n = q(fonte_interna.engine, f"SELECT count(*) FROM dw.{c.facto}")[0][0]
+        assert c.ok and c.iguais == c.n_dw == c.n_reprocessado == n > 0, c.linha()
+
+
+@integracao
+def test_dimensoes_watermarks_e_quarentena_reprocessados(reprocessado, fonte_interna):
+    _, destino = reprocessado
+    assert dimensoes_naturais(destino) == dimensoes_naturais(fonte_interna.engine)
+    watermarks = "SELECT fonte, ultima_data_negocio, data_referencia FROM ctl.watermark ORDER BY 1"
+    assert q(destino, watermarks) == q(fonte_interna.engine, watermarks)
+    quarentena = "SELECT DISTINCT regra, fonte, tabela_destino, chave_origem FROM ctl.quarentena ORDER BY 1, 2, 3, 4"
+    assert q(destino, quarentena) == q(fonte_interna.engine, quarentena)
+    assert q(destino, "SELECT DISTINCT processo FROM ctl.execucao") == [("etl",)]
+
+
+@integracao
+def test_comparacao_encontra_as_diferencas(reprocessado, fonte_interna):
+    _, destino = reprocessado
+    with destino.begin() as c:
+        c.execute(text("""UPDATE dw.fact_reposicao SET unidades_repostas = unidades_repostas + 1
+                          WHERE (produto_key, loja_key, data_key) IN
+                                (SELECT produto_key, loja_key, data_key FROM dw.fact_reposicao ORDER BY 1, 2, 3 LIMIT 1)"""))
+        c.execute(text("""DELETE FROM dw.fact_reposicao WHERE (produto_key, loja_key, data_key) IN
+                          (SELECT produto_key, loja_key, data_key FROM dw.fact_reposicao ORDER BY 1 DESC, 2, 3 LIMIT 1)"""))
+    c = vr.comparar(fonte_interna.engine, destino, "fact_reposicao")
+    assert (c.so_no_dw, c.so_no_reprocessado, c.n_dw - c.n_reprocessado) == (2, 1, 1) and not c.ok
+
+
+COLUNAS_RAW = {"raw.compra_cliente": "linha_id, cliente_id, loja_id, produto_id, data_hora, quantidade",
+               "raw.reposicao": "reposicao_id, produto_id, loja_id, ano_iso, semana_iso, semana_inicio, quantidade"}
+
+
+@integracao
+def test_ultima_copia_quando_a_raw_repete_chaves(fonte_interna):
+    """Uma nova cópia das últimas extrações (talões e reposições) com um talão alterado: nada é contado duas vezes e
+    vale a cópia mais recente."""
+    raw = fonte_interna.engine
+    e = controlo.iniciar_execucao(raw, "etl", "teste_copia", "incremental", REF_FONTE)
+    try:
+        with raw.begin() as c:
+            for tabela, colunas in COLUNAS_RAW.items():
+                c.execute(text(f"""INSERT INTO {tabela} (execucao_id, {colunas}) SELECT :e, {colunas} FROM {tabela}
+                                   WHERE execucao_id = (SELECT max(execucao_id) FROM {tabela})"""), {"e": e})
+            linha = c.execute(text("SELECT min(linha_id) FROM raw.compra_cliente WHERE execucao_id = :e"), {"e": e}).scalar_one()
+            c.execute(text("UPDATE raw.compra_cliente SET quantidade = quantidade + 1 WHERE execucao_id = :e AND linha_id = :l"),
+                      {"e": e, "l": linha})
+        comparacoes = vr.reprocessar(SEM_ORIGEM, ["fact_compra", "fact_reposicao"], base_raw=fonte_interna.nome,
+                                     destino=PREFIXO + "copias")
+        assert [(c.facto, c.so_no_dw, c.so_no_reprocessado, c.n_dw == c.n_reprocessado) for c in comparacoes] == [
+            ("fact_compra", 1, 1, True), ("fact_reposicao", 0, 0, True)]
+    finally:
+        with raw.begin() as c:
+            for tabela in COLUNAS_RAW:
+                c.execute(text(f"DELETE FROM {tabela} WHERE execucao_id = :e"), {"e": e})
+            c.execute(text("DELETE FROM ctl.execucao WHERE execucao_id = :e"), {"e": e})
+        apagar("copias")
+
+
+@integracao
+@pytest.mark.dados
+def test_google_trends_reprocessado_pela_linha_de_comandos(tmp_path, capsys):
+    """Duas cargas do Google Trends (inicial e incremental) num DW temporário; o comando reprocessa-o e apaga a base."""
+    fonte = DwTemporario("fonte_gt")
+    try:
+        etapa_dimensoes(date(2020, 2, 24), fonte.cfg)
+        etapa_google_trends(date(2016, 1, 4), "inicial", fonte.cfg, tmp_path)
+        etapa_google_trends(date(2016, 3, 7), "incremental", fonte.cfg, tmp_path)
+        assert vr.main(["--base-raw", fonte.nome, "--destino", PREFIXO + "gt", "--fontes", "fact_interesse_pesquisa"]) == 0
+        saida = capsys.readouterr().out
+        n = q(fonte.engine, "SELECT count(*) FROM dw.fact_interesse_pesquisa")[0][0]
+        assert n > 0 and f"iguais {n:>9,d}".replace(",", " ") + " | diferentes 0" in saida
+        assert q(fonte.engine, "SELECT count(*) FROM pg_database WHERE datname = :d", d=PREFIXO + "gt") == [(0,)]
+    finally:
+        fonte.apagar()
+        apagar("gt")
+
+
+def carregar_reviews_como_o_etl(engine, reviews, produtos, execucao_id: int, ref: date) -> None:
+    """Raw, stg, facto e watermark de uma carga inicial das reviews, como a etapa reviews (o facto começa vazio, como na
+    recarga de 2026-12-10), sem passar pelo MongoDB."""
+    with engine.begin() as c:
+        termos = [t for (t,) in c.execute(text(vr.SQL_TERMOS_REVIEWS))]
+        inserir_extracao_reviews(c, reviews, produtos, execucao_id)
+        c.execute(text("TRUNCATE stg.opiniao_atributo"))
+        c.execute(text("DELETE FROM dw.fact_opiniao_atributo"))
+        c.execute(text("DELETE FROM ctl.watermark WHERE fonte = :f"), {"f": FONTE_REVIEWS.nome})
+        loader.copiar(c, "stg.opiniao_atributo", transformar_reviews(reviews, produtos, termos).stg)
+        loader.carregar_facto(c, FONTE_REVIEWS.facto, execucao_id)
+        controlo.atualizar_watermark(c, FONTE_REVIEWS.nome, datetime(2020, 2, 17), execucao_id, ref)
+
+
+@integracao
+def test_reviews_reprocessadas_da_primeira_ou_da_ultima_extracao():
+    fonte = DwTemporario("fonte_reviews")
+    try:
+        etapa_dimensoes(date(2020, 2, 24), fonte.cfg)
+        r1, p1 = reviews_sinteticas(), produtos_sinteticos()
+        r2 = reviews_sinteticas(_review("u8", "A2", "2017-03-21 12:00:00.500", 4.0))
+        e1, e2 = (controlo.iniciar_execucao(fonte.engine, "etl", "fact_opiniao_atributo", "inicial", date(2020, 2, 24))
+                  for _ in range(2))
+        carregar_reviews_como_o_etl(fonte.engine, r1, p1, e1, date(2020, 2, 24))
+        carregar_reviews_como_o_etl(fonte.engine, r2, p1, e2, date(2020, 2, 24))
+        n = q(fonte.engine, "SELECT count(*) FROM dw.fact_opiniao_atributo")[0][0]
+
+        [ultima] = vr.reprocessar(SEM_ORIGEM, ["fact_opiniao_atributo"], base_raw=fonte.nome, destino=PREFIXO + "rev")
+        assert ultima.ok and ultima.iguais == n > 0, ultima.linha()
+
+        assert vr.primeira_extracao_reviews(fonte.engine) == e1
+        [primeira] = vr.reprocessar(SEM_ORIGEM, ["fact_opiniao_atributo"], base_raw=fonte.nome, destino=PREFIXO + "rev",
+                                    reviews_ate_execucao=e1, manter=True)
+        assert not primeira.ok and primeira.so_no_dw > 0
+        destino = criar_engine(dataclasses.replace(CFG.dw, nome=PREFIXO + "rev"))
+        try:
+            termos = [t for (t,) in q(destino, vr.SQL_TERMOS_REVIEWS)]
+            esperado = transformar_reviews(r1, p1, termos).stg
+            obtido = q(destino, """SELECT a.termo_pesquisa, d.data, f.n_reviews, f.n_produtos, f.soma_notas, f.n_positivas,
+                                          f.n_verificadas, f.n_reviews_vestuario_semana
+                                   FROM dw.fact_opiniao_atributo f JOIN dw.dim_atributo a USING (atributo_key)
+                                   JOIN dw.dim_data d USING (data_key) ORDER BY 1, 2""")
+            assert obtido == [(t, s.date(), *map(int, resto)) for t, s, *resto in esperado.itertuples(index=False)]
+        finally:
+            destino.dispose()
+    finally:
+        fonte.apagar()
+        apagar("rev")
+
+
+@pytest.mark.completo
+def test_primeira_extracao_das_reviews_reproduz_o_facto_do_dw_principal():
+    """Demonstração da P-07: a primeira extração das reviews, guardada na raw do DW principal (só lido) antes da recarga
+    de 2026-12-10, com a regra atual, dá o mesmo facto que a recarga obteve indo de novo ao MongoDB."""
+    dw = criar_engine(CFG.dw)
+    try:
+        primeira = vr.primeira_extracao_reviews(dw)
+    finally:
+        dw.dispose()
+    try:
+        [c] = vr.reprocessar(SEM_ORIGEM, ["fact_opiniao_atributo"], destino=PREFIXO + "p07",
+                             reviews_ate_execucao=primeira)
+        assert c.ok and c.iguais == c.n_dw > 0, c.linha()
+    finally:
+        apagar("p07")
