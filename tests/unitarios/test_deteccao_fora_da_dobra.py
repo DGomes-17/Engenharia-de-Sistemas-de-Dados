@@ -286,6 +286,28 @@ def test_estado_do_git_com_alteracoes_por_gravar_e_fora_de_um_repositorio(tmp_pa
     assert artefactos.estado_git(tmp_path) == {"commit": None, "alteracoes_por_gravar": None}
 
 
+def test_estado_do_git_le_nomes_de_ficheiro_em_utf8(tmp_path, monkeypatch):
+    """Com core.quotepath=false, o git escreve os nomes em UTF-8; lidos com a página de código do Windows (cp1252),
+    o byte 0x81 de «Á» não existe e a etapa deteccao falhava por causa de um metadado."""
+    _sem_repositorio_git(monkeypatch, tmp_path)
+    vazio = tmp_path / "gitconfig"
+    vazio.write_text("", encoding="utf-8")
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(vazio))          # sem a configuração de quem corre os testes
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+    repo = tmp_path / "repo"
+
+    def git(*args):
+        subprocess.run(["git", "-C", str(repo), "-c", "user.name=teste", "-c", "user.email=teste@exemplo.pt", *args],
+                       check=True, capture_output=True)
+    repo.mkdir()
+    git("init", "-q")
+    git("config", "core.quotepath", "false")
+    git("commit", "-q", "--allow-empty", "-m", "inicial")
+    (repo / "Árvore.txt").write_text("por gravar", encoding="utf-8")
+    estado = artefactos.estado_git(repo)
+    assert re.fullmatch(r"[0-9a-f]{40}", estado["commit"]) and estado["alteracoes_por_gravar"] is True
+
+
 def test_registo_de_versoes_e_listar_recusa_artefactos_alterados(tmp_path):
     v = _com_lancamentos_em_2020(_variaveis())
     ajustes: dict = {}
@@ -340,3 +362,26 @@ def test_comando_lista_os_artefactos_e_recusa_os_alterados(tmp_path, capsys):
     assert all(m in saida for m in artefactos.MODELOS_GUARDADOS) and "5 artefactos" in saida
     caminhos[0].write_bytes(b"outro")
     assert artefactos.main(["--pasta", str(tmp_path)]) == 1 and "RECUSADO" in capsys.readouterr().out
+
+
+def test_comando_recusa_metadados_e_registo_ilegiveis_com_mensagem_clara(tmp_path, capsys):
+    """Um JSON ou uma linha do registo cortados a meio (gravação interrompida) dão RECUSADO e o nome do ficheiro,
+    e não um erro do json."""
+    minimo = {"codigo": "P_M0", "colunas": [], "limiar_alerta": None, "data_corte": "2020-01-01", "n_treino": 0}
+    sem_git = {"commit": None, "alteracoes_por_gravar": None}
+    artefactos.guardar(minimo, "base_teste", REF, 7, pasta=tmp_path, git=sem_git)
+    with (tmp_path / artefactos.REGISTO).open("a", encoding="utf-8") as registo:
+        registo.write('{"codigo": "P_M0", "sha2')
+    with pytest.raises(artefactos.ArtefactoInvalido, match="registo.jsonl"):
+        artefactos.historico(tmp_path)
+    assert artefactos.main(["--pasta", str(tmp_path)]) == 1
+    assert "RECUSADO" in (saida := capsys.readouterr().out) and "registo.jsonl" in saida
+
+    meta = tmp_path / f"base_teste_P_M0_ref{REF:%Y%m%d}.json"
+    meta.write_text(meta.read_text(encoding="utf-8")[:40], encoding="utf-8")
+    with pytest.raises(artefactos.ArtefactoInvalido, match=meta.name):
+        artefactos.listar(tmp_path)
+    with pytest.raises(artefactos.ArtefactoInvalido, match=meta.name):
+        artefactos.carregar(meta.with_suffix(".joblib"))
+    assert artefactos.main(["--pasta", str(tmp_path)]) == 1
+    assert "RECUSADO" in (saida := capsys.readouterr().out) and meta.name in saida

@@ -43,18 +43,27 @@ PAPEIS = ("categoria", "cor", "tecido")
 
 
 class ArtefactoInvalido(RuntimeError):
-    """O ficheiro do modelo não corresponde aos metadados (SHA-256 diferente ou metadados em falta)."""
+    """O ficheiro do modelo não corresponde aos metadados (SHA-256 diferente, metadados em falta ou ilegíveis) ou o
+    registo de versões tem uma linha ilegível."""
 
 
 def _sha256(caminho: Path) -> str:
     return hashlib.sha256(caminho.read_bytes()).hexdigest()
 
 
+def _ler_metadados(meta_caminho: Path) -> dict:
+    try:
+        return json.loads(meta_caminho.read_text(encoding="utf-8"))
+    except ValueError:                           # inclui o JSON cortado a meio e bytes que não são UTF-8
+        raise ArtefactoInvalido(f"{meta_caminho.name}: os metadados não são um JSON legível.") from None
+
+
 def estado_git(raiz: Path = RAIZ_PROJETO) -> dict:
     """Commit do código e se há alterações por gravar; ambos None fora de um repositório Git ou sem o git."""
     def git(*args: str) -> str:
-        return subprocess.run(["git", "--no-optional-locks", "-C", str(raiz), *args], capture_output=True, text=True,
-                              check=True, timeout=60).stdout
+        # utf-8 e não a página de código do Windows: com core.quotepath=false os nomes dos ficheiros vêm em UTF-8
+        return subprocess.run(["git", "--no-optional-locks", "-C", str(raiz), *args], capture_output=True,
+                              encoding="utf-8", errors="replace", check=True, timeout=60).stdout
     try:
         commit = git("rev-parse", "HEAD").strip()
         alteracoes = bool(git("status", "--porcelain").strip())
@@ -119,8 +128,7 @@ def carregar(caminho: Path) -> dict:
     meta_caminho = caminho.with_suffix(".json")
     if not meta_caminho.exists():
         raise ArtefactoInvalido(f"Faltam os metadados de {caminho.name}.")
-    meta = json.loads(meta_caminho.read_text(encoding="utf-8"))
-    if meta["sha256"] != _sha256(caminho):
+    if _ler_metadados(meta_caminho).get("sha256") != _sha256(caminho):
         raise ArtefactoInvalido(f"{caminho.name}: o SHA-256 não corresponde ao dos metadados.")
     return joblib.load(caminho)
 
@@ -128,17 +136,23 @@ def carregar(caminho: Path) -> dict:
 def listar(pasta: Path = PASTA) -> pd.DataFrame:
     """Metadados dos artefactos atuais (um por base, modelo e data de referência), com o SHA-256 conferido.
 
-    Recusa a lista inteira se algum joblib não corresponder ao seu JSON ou se faltar um dos dois."""
+    Recusa a lista inteira se algum joblib não corresponder ao seu JSON, se faltar um dos dois ou se o JSON não se
+    conseguir ler."""
     metas, recusados = [], []
     for meta_caminho in sorted(pasta.glob("*.json")):
-        meta = json.loads(meta_caminho.read_text(encoding="utf-8"))
+        try:
+            meta = _ler_metadados(meta_caminho)
+        except ArtefactoInvalido:
+            recusados.append(meta_caminho.name)
+            continue
         caminho = meta_caminho.with_suffix(".joblib")
         if not caminho.exists() or meta.get("sha256") != _sha256(caminho):
             recusados.append(meta_caminho.name)
         metas.append(meta)
     recusados += [c.name for c in sorted(pasta.glob("*.joblib")) if not c.with_suffix(".json").exists()]
     if recusados:
-        raise ArtefactoInvalido(f"Artefactos sem correspondência entre o joblib e o JSON: {', '.join(recusados)}.")
+        raise ArtefactoInvalido("Artefactos com o SHA-256 diferente, sem o joblib ou o JSON, ou com o JSON ilegível: "
+                                f"{', '.join(recusados)}.")
     return pd.DataFrame(metas)
 
 
@@ -147,7 +161,15 @@ def historico(pasta: Path = PASTA) -> pd.DataFrame:
     caminho = pasta / REGISTO
     if not caminho.exists():
         return pd.DataFrame()
-    return pd.DataFrame([json.loads(linha) for linha in caminho.read_text(encoding="utf-8").splitlines() if linha])
+    linhas = []
+    for n, linha in enumerate(caminho.read_text(encoding="utf-8", errors="replace").splitlines(), start=1):
+        if not linha:
+            continue
+        try:
+            linhas.append(json.loads(linha))
+        except ValueError:
+            raise ArtefactoInvalido(f"{REGISTO}: a linha {n} não é um JSON válido (gravação interrompida?).") from None
+    return pd.DataFrame(linhas)
 
 
 def prever(artefacto: dict, variaveis: pd.DataFrame) -> pd.DataFrame:
@@ -173,6 +195,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         atuais = listar(args.pasta)
+        gravacoes = len(historico(args.pasta))
     except ArtefactoInvalido as erro:
         print(f"RECUSADO: {erro}")
         return 1
@@ -181,7 +204,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     colunas = [c for c in ("base", "data_referencia", "codigo", "execucao_id", "commit", "criado_em") if c in atuais]
     print(atuais.sort_values(["base", "data_referencia", "codigo"])[colunas].to_string(index=False))
-    print(f"{len(atuais)} artefactos com o SHA-256 conferido; {len(historico(args.pasta))} gravações no registo.")
+    print(f"{len(atuais)} artefactos com o SHA-256 conferido; {gravacoes} gravações no registo.")
     return 0
 
 
