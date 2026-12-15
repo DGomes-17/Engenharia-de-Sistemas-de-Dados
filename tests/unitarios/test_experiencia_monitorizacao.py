@@ -156,7 +156,11 @@ def test_leitura_mecanica(k_a, k_s, codigo):
                                            "ruidosa_e_pouco_sensivel": (False, True, True)}[codigo]
     assert f"{k_a} de 611 janelas" in texto and f"{k_s} de 29" in texto
     if codigo == "mecanismo":
-        assert "Não é validação" in texto and "29 janelas sobrepostas" in texto
+        # o registo pede, na MESMA frase do resultado, que não é validação: nada de ponto final antes da ressalva
+        frase = texto[texto.index("o mecanismo comporta-se como descrito"):]
+        frase = frase[:frase.index(". ") if ". " in frase else len(frase)]
+        assert "não é validação" in frase and "29 janelas sobrepostas" in frase
+        assert texto.count(". ") == 0 and texto.endswith("29 janelas sobrepostas.")
     if codigo == "ruidosa":
         assert texto.startswith("Regra ruidosa") and "mostra o mecanismo e não valida a regra" in texto
         assert "a janela não se muda aqui" in texto

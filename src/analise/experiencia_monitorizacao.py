@@ -173,8 +173,8 @@ def leitura(k_a: int, n_a: int, k_s: int, n_s: int) -> tuple[str, str]:
             "sazonal ingénuo nas mesmas linhas), o mecanismo comporta-se como descrito: nas 13 séries em que o modelo "
             f"bate a referência no agregado de 2019, ficam assinaladas {num(k_a)} de {num(n_a)} janelas de 2019 "
             f"({pct(k_a, n_a)}), e no período de 2019-12-23 a 2020-02 ficam assinaladas {num(k_s)} de {num(n_s)} "
-            f"({pct(k_s, n_s)}). Não é validação: o resultado agregado desse período já era conhecido (o momentum foi "
-            "pior do que o sazonal ingénuo a 1 e a 4 semanas nos três tipos), e são "
+            f"({pct(k_s, n_s)}); não é validação, porque o resultado agregado desse período já era conhecido (o "
+            "momentum foi pior do que o sazonal ingénuo a 1 e a 4 semanas nos três tipos) e são "
             f"{num(n_s)} janelas sobrepostas.")
     if not h1 and h2:
         return "ruidosa", (
@@ -285,10 +285,10 @@ def grupo_a_na_comparacao(comparacao: pd.DataFrame) -> set[tuple[str, str, int]]
 def calcular(vista: pd.DataFrame, comparacao: pd.DataFrame) -> dict:
     janelas = com_grupo(vista)
     falhas = verificar(janelas)
-    actual = grupo_a_na_comparacao(comparacao)
+    atual = grupo_a_na_comparacao(comparacao)
     execucoes = janelas["execucao_id"].value_counts(dropna=False).sort_index()
     r = {"janelas": janelas, "falhas": falhas, "verificacoes_ok": not falhas, "empates": empates(janelas),
-         "grupo_a_comparacao": actual, "grupo_a_comparacao_igual": actual == set(GRUPO_A),
+         "grupo_a_comparacao": atual, "grupo_a_comparacao_igual": atual == set(GRUPO_A),
          "execucoes_janelas": {("NULL" if pd.isna(k) else int(k)): int(v) for k, v in execucoes.items()},
          "leitura": None}
     if r["verificacoes_ok"]:
