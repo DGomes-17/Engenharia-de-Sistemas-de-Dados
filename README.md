@@ -89,6 +89,18 @@ se o zip oficial criar uma subpasta, aponte para ela) ou indicada em `DADOS_ORIG
 863 MB, DW 2,6 GB e MongoDB ≈ 1,1 GB (pasta de dados); para a demonstração dos micro-lotes, mais 1,6 GB da base e 1,6 GB
 do instantâneo.
 
+**Requisitos medidos** (reprodução de raiz, 15/12/2026, no computador do grupo: Windows 11, Docker/WSL2 com 8 CPU e
+15,4 GiB, Python 3.14.7; contentores já criados, sem o Metabase nem os micro-lotes; ver
+[`docs/auditoria/e2e-2026-12-15/`](docs/auditoria/e2e-2026-12-15/resultados.md)):
+- **Tempo:** cerca de 38 min de execução dos comandos dos passos 1, 3 a 8 e 10 (39 min de relógio nos passos 3 a 10).
+  Os mais longos são a análise do passo 8 (≈ 17 min) e as reviews do passo 10 (≈ 9 min). Não inclui a criação dos
+  contentores (passo 2) nem as experiências acrescentadas ao passo 8 depois de 15/12.
+- **Memória:** pico de 1,6 GiB num processo Python (carga dos factos internos). Os contentores chegaram a 0,7 GiB
+  (origem), 1,3 GiB (DW) e 1,5 GiB (MongoDB), segundo o `docker stats`, que inclui a cache.
+- **Disco:** num DW criado de raiz, origem 0,9 GB, DW 2,9 GB, MongoDB 0,9 GB e `.venv` 0,5 GB; as imagens Docker
+  ocupam cerca de 0,6 GB (PostgreSQL), 1,3 GB (MongoDB) e 1,5 GB (Metabase).
+- **Sem dados:** só a bateria unitária (`python -m pytest -m unitario`, ≈ 3 min), que a CI corre sem bases nem `.env`.
+
 ```powershell
 # 1. Configuração
 copy .env.example .env                       # Linux/macOS: cp .env.example .env
@@ -125,6 +137,7 @@ python -m src.main_etl --etapa factos_internos --modo incremental --data-referen
 
 # 7. Google Trends (Fase 4) — fonte externa lida diretamente do CSV
 python -m src.main_etl --etapa google_trends --modo inicial --data-referencia 2020-02-24
+python -m src.utils.verificar_fase4          # verificação só de leitura (30 verificações)
 
 # 8. Análise: indicadores, deteção precoce, previsão por atributo e avaliação (Fases 5 e 6)
 python -m src.main_analise --etapa todas --data-referencia 2020-02-24   # já inclui a previsão
@@ -178,8 +191,8 @@ docker exec visuelle-postgres_dw-1 psql -U dw -d postgres -c "CREATE DATABASE vi
 docker exec visuelle-postgres_dw-1 psql -U dw -d postgres -c "DROP DATABASE visuelle_dw_demo WITH (FORCE);" -c "CREATE DATABASE visuelle_dw_demo TEMPLATE visuelle_dw_demo_inst STRATEGY FILE_COPY;"
 
 # 12. Testes (por omissão, o pytest.ini deixa de fora os `lento` e os `completo`; um -m na linha de comandos substitui o filtro)
-python -m pytest -m unitario                       # bateria unitária: funções puras, dados sintéticos, sem bases (249 testes, ≈ 1 min; a da CI)
-python -m pytest                                   # bateria de aceitação (precisa das bases; não escreve na origem; 434 testes, 30 a 48 min)
+python -m pytest -m unitario                       # bateria unitária: funções puras, dados sintéticos, sem bases (≈ 3 min; a da CI)
+python -m pytest                                   # bateria de aceitação (precisa das bases; não escreve na origem; 30 a 48 min a 11/12)
 git config core.hooksPath .githooks                # uma vez por clone: ativa o hook de pré-commit (D-08)
 
 # 13. Relatório (Typst 0.15.1, ADR-0022)
