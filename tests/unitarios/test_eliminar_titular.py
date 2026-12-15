@@ -145,3 +145,101 @@ def test_recusa_acontece_antes_de_escrever_a_lista_ou_de_ligar_a_uma_base(tmp_pa
     with pytest.raises(el.EliminacaoRecusada):
         el.eliminar(el.Titular.de("cliente_id", 5), principal, lista=tmp_path / "lista.csv", executar=True)
     assert not (tmp_path / "lista.csv").exists()
+
+
+# ====================================================================== linha de comandos e bases inacessíveis
+def _config_sem_servidores(tmp_path):
+    from src.config import BaseDados, Config
+    return Config(origem=BaseDados("visuelle_origem", "origem", "origem", "host-que-nao-existe.invalid", 1),
+                  dw=BaseDados("visuelle_dw", "dw", "dw", "host-que-nao-existe.invalid", 2),
+                  dados_origem_dir=tmp_path, lista_supressao=tmp_path / "lista.csv")
+
+
+@pytest.mark.parametrize("bases", [
+    ["--base", "visuelle_dw"],
+    ["--base", "visuelle_dw_demo"],
+    ["--base", "visuelle_dw_teste_eliminacao_x", "--origem", "visuelle_origem"],
+])
+def test_linha_de_comandos_recusa_executar_numa_base_principal(monkeypatch, tmp_path, capsys, bases):
+    cfg = _config_sem_servidores(tmp_path)
+    monkeypatch.setattr(el, "carregar_config", lambda: cfg)
+    assert el.main(["--cliente-id", "5", *bases, "--executar"]) == 2
+    assert "base principal" in capsys.readouterr().out
+    assert not cfg.lista_supressao.exists()
+
+
+def test_so_uma_opcao_propria_permite_executar_numa_base_principal(monkeypatch, tmp_path):
+    cfg = _config_sem_servidores(tmp_path)
+    monkeypatch.setattr(el, "carregar_config", lambda: cfg)
+    pedidos = []
+    monkeypatch.setattr(el, "eliminar", lambda t, dw, **k: pedidos.append(k) or el.Resultado(t, k["executar"]))
+    base = ["--cliente-id", "5", "--base", "visuelle_dw"]
+    assert el.main(base + ["--executar", "--permitir-base-principal"]) == 0
+    assert el.main(base + ["--executar"]) == 0
+    assert el.main(base) == 0
+    assert [k["permitir_principais"] for k in pedidos] == [True, False, False]
+    with pytest.raises(SystemExit):
+        el.argumentos(base + ["--permitir-base-principal"])                  # sem --executar não faz sentido
+
+
+def test_simulacao_le_o_mongo_com_o_utilizador_de_leitura(monkeypatch, tmp_path):
+    import src.reviews as rev
+    cfg = _config_sem_servidores(tmp_path)
+    monkeypatch.setattr(el, "carregar_config", lambda: cfg)
+    papeis = []
+
+    class _Cliente:
+        def __getitem__(self, nome):
+            return type("Base", (), {"name": nome})()
+
+        def close(self):
+            pass
+    monkeypatch.setattr(rev, "cliente", lambda cr, papel="leitura", **k: papeis.append(papel) or _Cliente())
+    monkeypatch.setattr(el, "eliminar", lambda t, dw, **k: el.Resultado(t, k["executar"]))
+    base = ["--user-id", "u6", "--base", "visuelle_dw_teste_eliminacao_x", "--mongo", "reviews_teste_eliminacao_x"]
+    el.main(base)
+    el.main(base + ["--executar"])
+    assert papeis == ["leitura", "escrita"]
+
+
+def _erro_de_ligacao(*_a, **_k):
+    from sqlalchemy.exc import OperationalError
+    raise OperationalError("SELECT 1", {}, Exception('FATAL:  database "visuelle_dw_teste_x" does not exist\nLINE 1'))
+
+
+@pytest.mark.parametrize("executar", [False, True])
+def test_base_inacessivel_recusada_antes_de_qualquer_escrita_e_sem_mostrar_o_identificador(monkeypatch, tmp_path,
+                                                                                          executar):
+    from src.config import BaseDados
+    monkeypatch.setattr(el, "_aplicar_postgres", _erro_de_ligacao)
+    monkeypatch.setattr(el.controlo, "iniciar_execucao", lambda *a, **k: pytest.fail("não devia escrever no DW"))
+    temporaria = BaseDados("visuelle_dw_teste_x", "dw", "dw", "localhost", 1)
+    with pytest.raises(el.EliminacaoRecusada, match="Nada foi alterado") as erro:
+        el.eliminar(el.Titular.de("cliente_id", 987654), temporaria, lista=tmp_path / "lista.csv", executar=executar)
+    assert "visuelle_dw_teste_x" in str(erro.value) and "does not exist" in str(erro.value)
+    assert "987654" not in str(erro.value) and "LINE 1" not in str(erro.value)
+    assert not (tmp_path / "lista.csv").exists()
+
+
+def test_mongo_sem_permissao_recusado_antes_de_escrever_a_lista(monkeypatch, tmp_path):
+    from src.config import BaseDados
+
+    class _Reviews:
+        @staticmethod
+        def count_documents(filtro):
+            raise RuntimeError(f"not authorized on reviews_teste_x to execute command {filtro}")
+
+        @staticmethod
+        def delete_many(filtro):
+            pytest.fail("não devia apagar")
+
+    class _Mongo:
+        name, reviews = "reviews_teste_x", _Reviews()
+    monkeypatch.setattr(el, "_aplicar_postgres", lambda *a, **k: {})
+    monkeypatch.setattr(el.controlo, "iniciar_execucao", lambda *a, **k: pytest.fail("não devia escrever no DW"))
+    temporaria = BaseDados("visuelle_dw_teste_x", "dw", "dw", "localhost", 1)
+    with pytest.raises(el.EliminacaoRecusada, match="reviews_teste_x") as erro:
+        el.eliminar(el.Titular.de("user_id", "AGX9"), temporaria, mongo_db=_Mongo(), lista=tmp_path / "lista.csv",
+                    executar=True)
+    assert "AGX9" not in str(erro.value) and "Nada foi alterado" in str(erro.value)
+    assert not (tmp_path / "lista.csv").exists()

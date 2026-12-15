@@ -210,7 +210,7 @@ Parar sem remover contentores nem volumes: `docker compose --env-file .env -f do
 | `python -m src.main_microlotes --preparar --inicio AAAA-MM-DD --recriar` | apaga só a base de demonstração `visuelle_dw_demo` e prepara-a de novo |
 | reposição a partir do instantâneo (`DROP DATABASE visuelle_dw_demo WITH (FORCE)` e `CREATE DATABASE … TEMPLATE visuelle_dw_demo_inst`, passo 11) | apaga a base de demonstração, fecha as ligações abertas a ela e recria-a a partir do instantâneo |
 | `docker compose --env-file .env -f docker/docker-compose.yml down -v` | remove os contentores e os volumes de dados |
-| `python -m src.utils.eliminar_titular … --executar` | apaga um titular das bases indicadas e regista-o na lista de supressão (ver «Proteção de dados»; não usar nas bases principais do sistema académico) |
+| `python -m src.utils.eliminar_titular … --executar` | apaga um titular das bases indicadas e regista-o na lista de supressão (ver «Proteção de dados»); recusa as bases principais, salvo com `--permitir-base-principal`, que não se usa no sistema académico |
 
 **Cópias de segurança e teste de restauro** (RM8, parcial; [ADR-0024](docs/decisoes/ADR-0024-copias-de-seguranca.md)). Com a stack a correr:
 
@@ -257,7 +257,7 @@ python -m src.utils.eliminar_titular --cliente-id N --base NOME_DW --origem NOME
 python -m src.utils.eliminar_titular --user-id X --base NOME_DW --mongo NOME_MONGO --executar    # apaga e regista
 ```
 
-  - apaga o identificador da origem, da `raw`, da `stg` (que guarda o último incremento), de `dw.fact_compra`, da quarentena (Q03, Q05, Q08, Q11 a Q13) e do MongoDB; as bases vêm sempre da linha de comandos, nunca do `.env`;
+  - apaga o identificador da origem, da `raw`, da `stg` (que guarda o último incremento), de `dw.fact_compra`, da quarentena (Q03, Q05, Q08, Q11 a Q13) e do MongoDB; as bases vêm sempre da linha de comandos, nunca do `.env`. Recusa apagar numa base principal (só `--permitir-base-principal` o permite) e, antes de escrever, lê todas as bases indicadas: se alguma falhar, não altera nada;
   - regista o titular na lista de supressão (`SUPRESSAO_FICHEIRO`, dentro de `data/`, fora do Git), que o `importar_origem`, o `importar_reviews` e a extração do ETL aplicam: o titular não volta numa recarga a partir dos ficheiros originais;
   - não guarda o identificador em `ctl.execucao` e lista os agregados a recalcular, sem os recalcular;
   - não foi aplicado ao sistema académico: numa base principal mudaria os números publicados e as reconciliações dos testes. A base jurídica e os prazos de conservação são decisões da organização, por isso o RC8 continua parcial.

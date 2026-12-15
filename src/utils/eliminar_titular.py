@@ -12,14 +12,18 @@ Os agregados (factos analíticos, painel, opinião por atributo) não guardam id
 para recalcular, mas não os recalcula.
 
 Por omissão só SIMULA: conta, por tabela, as linhas que apagaria, numa transação só de leitura, e não escreve a
-lista. Com `--executar`: escreve primeiro a lista (se o resto falhar, repetir o comando completa a eliminação),
-depois apaga na origem, no DW (com o trinco do ETL da fonte) e no MongoDB, uma transação por base. O
+lista. Com `--executar`: conta primeiro em todas as bases indicadas (uma base inacessível, inexistente ou sem
+permissão recusa o pedido sem alterar nada), escreve a lista (se o resto falhar, repetir o comando completa a
+eliminação) e depois apaga na origem, no DW (com o trinco do ETL da fonte) e no MongoDB, uma transação por base. O
 identificador não fica em ctl.execucao nem em ctl.erro: o registo da execução guarda só o tipo, as bases e as
 contagens.
 
 As bases são sempre indicadas na linha de comandos, nunca tiradas do .env. Apagar numa base principal (as do .env e
-as de demonstração, ver BASES_PRINCIPAIS) muda os números publicados e as reconciliações dos testes: o comando foi
-testado só em bases temporárias (tests/test_protecao_dados.py) e não foi aplicado ao sistema académico.
+as de demonstração, ver BASES_PRINCIPAIS) muda os números publicados e as reconciliações dos testes: o comando
+recusa-o, salvo com `--permitir-base-principal` além de `--executar` (o passo final num sistema real). Foi testado
+só em bases temporárias (tests/test_protecao_dados.py) e não foi aplicado ao sistema académico. Com `--mongo`, a
+ligação usa o utilizador de carga das reviews (escrita) ou, na simulação, o de leitura; os dois só têm acesso à
+base MONGO_DB.
 
 Uso (a partir da raiz do projeto):
     python -m src.utils.eliminar_titular --cliente-id N --base NOME_DW [--origem NOME] [--simular]
@@ -34,6 +38,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from sqlalchemy import text
+from sqlalchemy.exc import OperationalError
 
 from src.config import BaseDados, carregar_config
 from src.etl.transforms.validacoes import CLIENTES_ANOMALOS
@@ -109,7 +114,7 @@ def verificar_alvos(alvos: dict[str, str | None], principais: frozenset[str], ex
     if executar and tocadas and not permitir_principais:
         raise EliminacaoRecusada(
             f"{', '.join(tocadas)}: base principal. Apagar numa base principal muda os números publicados e as "
-            "reconciliações dos testes; só a linha de comandos, com --executar e o nome indicado, o permite. "
+            "reconciliações dos testes; só com --permitir-base-principal, além de --executar, o comando apaga nela. "
             "Nada foi alterado.")
 
 
@@ -147,6 +152,27 @@ def _aplicar_mongo(db, t: Titular, executar: bool) -> dict[str, int]:
     filtro = {"user_id": t.valor}             # os documentos guardam o user_id tal como chegou
     return {"mongo.reviews": db.reviews.delete_many(filtro).deleted_count if executar
             else db.reviews.count_documents(filtro)}
+
+
+def _contar(t: Titular, dw: BaseDados, origem: BaseDados | None, mongo_db) -> dict[str, int | None]:
+    """Simulação em todas as bases indicadas; na execução, corre antes de qualquer escrita."""
+    alvos = [(dw.nome, lambda: _aplicar_postgres(dw, passos_dw(t), t, False))]
+    if origem is not None:
+        alvos.insert(0, (origem.nome, lambda: _aplicar_postgres(origem, passos_origem(t), t, False)))
+    if mongo_db is not None:
+        alvos.append((mongo_db.name, lambda: _aplicar_mongo(mongo_db, t, False)))
+    linhas: dict[str, int | None] = {}
+    for nome, contar in alvos:
+        try:
+            linhas |= contar()
+        except Exception as erro:
+            # só a 1.ª linha das falhas de ligação: as outras mensagens (do servidor ou do MongoDB) podem citar o
+            # identificador
+            causa = str(erro.orig).strip().splitlines()[0] if isinstance(erro, OperationalError) else ""
+            raise EliminacaoRecusada(
+                f"não foi possível ler a base {nome} ({type(erro).__name__}{': ' + causa if causa else ''}). "
+                "Confirme o nome, o servidor e as permissões. Nada foi alterado.") from None
+    return linhas
 
 
 def registo_execucao(t: Titular, linhas: dict[str, int | None], bases: dict[str, str]) -> tuple[dict, str]:
@@ -197,14 +223,17 @@ def eliminar(t: Titular, dw: BaseDados, *, origem: BaseDados | None = None, mong
              "mongo": mongo_db.name if mongo_db is not None else None}
     verificar_alvos(bases, principais, executar, permitir_principais)
     r = Resultado(t, executar, agregados=agregados(t), avisos=avisos(t, origem is not None, mongo_db is not None))
+    contagens = _contar(t, dw, origem, mongo_db)
+    if not executar:
+        r.linhas = contagens
+        return r
     execucao_id = None
-    dw_engine = criar_engine(dw) if executar else None
+    dw_engine = criar_engine(dw)
     try:
-        if executar:
-            r.lista_nova = supressao.registar(lista, t.tipo, t.valor)
-            parametros, _ = registo_execucao(t, {}, {k: v for k, v in bases.items() if v})
-            execucao_id = controlo.iniciar_execucao(dw_engine, "eliminacao", "eliminar_titular", "completo",
-                                                    None, parametros)
+        r.lista_nova = supressao.registar(lista, t.tipo, t.valor)
+        parametros, _ = registo_execucao(t, {}, {k: v for k, v in bases.items() if v})
+        execucao_id = controlo.iniciar_execucao(dw_engine, "eliminacao", "eliminar_titular", "completo",
+                                                None, parametros)
         if origem is not None:
             r.linhas |= _aplicar_postgres(origem, passos_origem(t), t, executar)
         r.linhas |= _aplicar_postgres(dw, passos_dw(t), t, executar, TRINCO[t.tipo])
@@ -215,13 +244,11 @@ def eliminar(t: Titular, dw: BaseDados, *, origem: BaseDados | None = None, mong
             controlo.terminar_execucao(dw_engine, execucao_id, "falha", mensagem=type(erro).__name__)
         raise
     else:
-        if execucao_id is not None:
-            _, mensagem = registo_execucao(t, r.linhas, {})
-            controlo.terminar_execucao(dw_engine, execucao_id, "sucesso", mensagem=mensagem)
+        _, mensagem = registo_execucao(t, r.linhas, {})
+        controlo.terminar_execucao(dw_engine, execucao_id, "sucesso", mensagem=mensagem)
         return r
     finally:
-        if dw_engine is not None:
-            dw_engine.dispose()
+        dw_engine.dispose()
 
 
 def argumentos(argv: list[str] | None = None) -> argparse.Namespace:
@@ -232,11 +259,18 @@ def argumentos(argv: list[str] | None = None) -> argparse.Namespace:
     quem.add_argument("--user-id", help="user_id do Amazon Reviews 2023")
     p.add_argument("--base", required=True, help="base do DW (obrigatória: nunca vem do .env)")
     p.add_argument("--origem", help="base de origem onde apagar o cliente (opcional)")
-    p.add_argument("--mongo", help="base do MongoDB onde apagar as reviews (opcional)")
+    p.add_argument("--mongo", help="base do MongoDB onde apagar as reviews (opcional; os utilizadores do projeto só "
+                                   "têm acesso à base MONGO_DB)")
     modo = p.add_mutually_exclusive_group()
     modo.add_argument("--simular", action="store_true", help="só conta as linhas a apagar (por omissão)")
     modo.add_argument("--executar", action="store_true", help="apaga e regista na lista de supressão")
-    return p.parse_args(argv)
+    p.add_argument("--permitir-base-principal", action="store_true",
+                   help="com --executar, aceita apagar numa base principal (as do .env e as de demonstração); no "
+                        "sistema académico mudaria os números publicados")
+    args = p.parse_args(argv)
+    if args.permitir_base_principal and not args.executar:
+        p.error("--permitir-base-principal só se usa com --executar")
+    return args
 
 
 def imprimir(r: Resultado) -> None:
@@ -267,13 +301,13 @@ def main(argv: list[str] | None = None) -> int:
         from src.reviews import cliente, config_reviews
         cr = config_reviews()
         principais |= {cr.base}
-        ligacao = cliente(cr, "escrita")
+        ligacao = cliente(cr, "escrita" if args.executar else "leitura")
         db = ligacao[args.mongo]
     try:
         r = eliminar(t, dataclasses.replace(cfg.dw, nome=args.base),
                      origem=dataclasses.replace(cfg.origem, nome=args.origem) if args.origem else None,
                      mongo_db=db, lista=cfg.lista_supressao, executar=args.executar, principais=principais,
-                     permitir_principais=args.executar)
+                     permitir_principais=args.permitir_base_principal)
     except EliminacaoRecusada as erro:
         print(f"ELIMINAÇÃO RECUSADA: {erro}")
         return 2
