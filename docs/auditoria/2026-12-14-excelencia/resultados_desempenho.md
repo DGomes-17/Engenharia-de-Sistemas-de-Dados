@@ -243,6 +243,9 @@ Antes de qualquer medição:
   - resposta truncada sempre válida;
 - depois do ensaio, o teste de `endereco_ipv4` (ponto 12) falhou com a função por implementar e passou com ela: 43
   testes. Nos commits `c08ba90` e `f756b40`, o *hook* correu a bateria unitária: 630 e 631 aprovados, 1 saltado.
+- na revisão, depois da execução: o teste `test_subplan_depois_dos_filhos_pertence_ao_no_do_cabecalho` falhou com o
+  código da execução (pai do `SubPlan` errado) e passou com a correção de `ler_plano`: 44 testes (ver «Revisão
+  cética»).
 
 ## Execução que conta
 
@@ -401,7 +404,7 @@ do `EXPLAIN (ANALYZE, BUFFERS)`, com o custo da instrumentação. Por isso ficam
 
 | Consulta | Lê a vista | Execução a frio (ms) | Execução a quente (ms) | JIT a frio / a quente (ms) | Nó com o maior tempo exclusivo, a quente | Tempo exclusivo (ms) | `CTE Scan` em `taloes` / `reposicoes` (frio e quente) |
 |---|---|---:|---:|---:|---|---:|---|
-| `a_mase` | não | 7 573,9 | 7 225,4 | 70,5 / 49,0 | `GroupAggregate` | 7 089,8 | — |
+| `a_mase` | não | 7 573,9 | 7 225,4 | 70,5 / 49,0 | `Seq Scan on dim_data d` (corrigido na revisão; ver abaixo) | 3 914,0 | — |
 | `l_tabela` | sim | 6 022,5 | 5 881,0 | 889,4 / 874,7 | `Incremental Sort` | 1 315,1 | sim / sim |
 | `l_alertas` | sim | 6 923,3 | 4 944,4 | 877,2 / 875,8 | `Incremental Sort` | 1 329,3 | sim / sim |
 
@@ -574,7 +577,10 @@ Só descrição. Nenhuma muda as leituras acima.
   - A CTE `taloes` ocupa 3 168 ms (inclusivo) de 5 881 ms, e a CTE `reposicoes` ocupa 767 ms.
   - O JIT gasta 875 ms (15 %). Aparece no tempo exclusivo do nó `Limit` do topo (865 ms), que fica em segundo lugar.
   - Na `l_alertas`, o nó de maior tempo exclusivo é o mesmo (1 329 ms de 4 944 ms).
-- **Plano da `a_mase`.** Um `GroupAggregate` tem 7 090 ms de tempo exclusivo, em 7 225 ms de execução. Não é da
+- **Plano da `a_mase`** (corrigido na revisão, ver «Revisão cética»). Quase todo o tempo está no `SubPlan 3` do
+  `GroupAggregate`, uma subconsulta correlacionada que corre 18 550 vezes, uma por linha. O nó com o maior tempo
+  exclusivo é «Seq Scan on dim_data d», com 3 914 ms (0,211 ms × 18 550), seguido do `Hash Join` do mesmo
+  `SubPlan` (2 078 ms). O `GroupAggregate` tem 78 ms de tempo exclusivo. A frio, o nó é o mesmo (4 025 ms). Não é da
   vista, por isso não entra na causa para o ADR-0020.
 - **Extração da carga inicial.** O plano percorre o índice da chave primária (pela ordem de `linha_id`, a do
   `ORDER BY`). Devolve 3 150 685 linhas e o filtro remove 33 477, o que soma 3 184 162, o número de linhas de
@@ -612,9 +618,98 @@ Só descrição. Nenhuma muda as leituras acima.
    nota datada no ADR-0020. Nesta execução não se editou o relatório, o `docs/ideias.md`, o diário nem as ADR, como a
    coordenação pediu. O texto exato está acima, para a coordenação aplicar.
 
+## Revisão cética (2026-12-15, depois da execução)
+
+Comparámos o registo da P-20 (`docs/ideias.md`) com o script (`git diff e23624a...HEAD`) e com este ficheiro. As
+leituras foram recalculadas a partir dos ficheiros de medição, com código escrito à parte, sem importar o script.
+
+**Conferido, sem diferenças:**
+
+- **Protocolo:**
+  - as 47 consultas (8 + 10 + 6 + 5 + 5 + 9 + 4) correm pela ordem dos ficheiros, com o papel `metabase_leitura`;
+  - há um reinício do DW antes da execução a frio de cada consulta, seguido de 5 execuções a quente na mesma ligação;
+  - pela API: 1 aquecimento e 5 execuções, só na coleção principal e sem medição a frio;
+  - `EXPLAIN (ANALYZE, BUFFERS)` a frio e a quente das 3 maiores medianas;
+  - a extração corre nas duas janelas registadas, com `ORIGEM_USER` numa transação só de leitura, e o SQL é igual ao
+    de `8abf2e7`. O `ORDER BY linha_id`, que leva ao índice da chave primária, já estava no SQL registado;
+  - os tamanhos leem-se com o utilizador `dw` numa transação só de leitura, e o MongoDB com o utilizador de leitura.
+- **Tempos** (`tempos_sql.csv`, `tempos_api.csv`):
+  - as medianas e as classes dão 42, 5 e 0, pelo relógio do cliente e pelo `running_time`;
+  - a razão frio/quente vai de 0,93 a 9,21 (mediana 2,27);
+  - a diferença API − SQL vai de −0,020 a 0,391 s (mediana 0,053 s);
+  - as 3 maiores medianas de SQL são `a_mase`, `l_tabela` e `l_alertas`;
+  - a contagem de linhas coincide nos 49 cartões, e o SQL de cada um dos 49 no Metabase é igual ao do ficheiro.
+- **Planos da vista.** Refizemos o tempo exclusivo do plano da `l_tabela` a quente à mão e com outro programa:
+  - o nó com o maior tempo exclusivo é «Incremental Sort», com 1 315,1 ms (2 906,9 − 1 591,8);
+  - seguem-se o `Nested Loop`, com 894,3 ms, e o `Limit`, com 864,6 ms;
+  - há nós `CTE Scan` em `taloes` e em `reposicoes`.
+- **H2:** o plano da carga inicial não tem `Seq Scan`, por isso H2 fica refutada.
+- **Tamanhos:**
+  - a soma por tabela é igual à soma por esquema;
+  - o resíduo é de 220 183 B (0,008 %);
+  - os fatores são 4,61, 1,62, 4,09, 5,86 e 1,81;
+  - a decomposição dá 1 000,2 MB de índices (38,2 %) e 3 119 561 linhas de cópias, das quais 1 842 887 são da
+    última execução de cada tabela.
+- **MD5:**
+  - o `resumo.json` tem o mesmo resumo antes e depois, e o ficheiro tem o MD5 declarado;
+  - às 14:02:28 UTC voltámos a ler o resumo (`--so-md5`, só leitura). O resumo continua a ser
+    `ea18a5ffb29bedbf3c01f97f5bc54731`, com `max(execucao_id)` = 129 e 3 184 162 linhas em `origem.compra_cliente`.
+- **Reinícios.** No registo do contentor do DW, entre as 13:32:30 e as 13:46:00 UTC:
+  - há 52 `received fast shutdown request` e 52 `database system was shut down at`;
+  - não há nenhum «not properly shut down»;
+  - depois das 13:46 não houve mais reinícios.
+- **Endereço:** a porta do Metabase só está publicada em `127.0.0.1` (`docker/docker-compose.yml:93`), o que confirma
+  a causa do atraso com `localhost` (desvio 4).
+- **Ordem dos commits:**
+  - as decisões 1 a 11 e a adenda (12 e 13) foram gravadas antes da execução: `07fd9ed` às 13:09:57 UTC e `f756b40`
+    às 13:29:52 UTC, e a execução começou às 13:32:37 UTC;
+  - o commit dos resultados (`c1c1481`) só acrescenta linhas, sem mudar nenhuma das decisões.
+
+**Correção: erro de código, fora da regra de leitura.**
+
+- **O erro.** O PostgreSQL escreve os `SubPlan` depois dos filhos do nó, com o nó do `SubPlan` 2 colunas mais à
+  direita do que esses filhos. A `ler_plano` dava como pai do `SubPlan` o último desses filhos, em vez do nó a que o
+  cabeçalho pertence.
+- **O efeito na `a_mase`:**
+  - o `SubPlan 3` (7 012 ms em 18 550 ciclos) ficou como filho do `Sort`, quando é do `GroupAggregate`;
+  - por isso, a execução deu ao `GroupAggregate` um tempo exclusivo de 7 089,8 ms, quando o certo é 77,9 ms;
+  - o nó com o maior tempo exclusivo é, na verdade, «Seq Scan on dim_data d», com 3 914,0 ms a quente e 4 025,4 ms a
+    frio.
+- **O que não muda.** Os planos da `l_tabela` e da `l_alertas` não têm `SubPlan` nem `InitPlan`, e as CTE vêm antes
+  dos filhos. Por isso, a causa para o ADR-0020, a leitura das CTE e H2 ficam iguais. Os textos a publicar não
+  mencionam a `a_mase`.
+- **A correção:**
+  - corrigimos a `ler_plano`, com um teste novo, visto a falhar e depois a passar (44 testes);
+  - o `resumo.json` fica como a execução o escreveu;
+  - a releitura dos 6 planos guardados, com o código corrigido, está em `revisao_planos.json`
+    (`p20_desempenho.py --reler-planos`, sem bases). Na `l_tabela` e na `l_alertas`, dá os nós e os tempos da execução
+    (1 315,1 e 1 329,3 ms a quente);
+  - corrigimos também a linha da `a_mase` na tabela 3 e a observação sobre o seu plano;
+  - a execução usou o código de `f756b40`. A correção só muda a leitura de planos com `SubPlan` e não toca em nenhum
+    valor medido.
+
+**Notas para a coordenação, sem efeito na leitura:**
+
+- **Sinal menos:** o texto 4 sai com hífen em «-0,020». Na publicação, deve usar-se o sinal menos: «−0,020».
+- **Unidades:**
+  - o texto 9 arredonda a `stg` para 1 MB, mas são 0,8 MB;
+  - os textos 9 e 10 usam unidades diferentes: o 10 dá as entradas em MB decimais (154,5 e 516,7 MB), e o 9 dá MB
+    binários;
+  - os fatores são divisões de bytes por bytes e não dependem da unidade. Ainda assim, ao juntar os dois textos na
+    Tab. 1.3, convém indicar a unidade.
+- **Endereço:** a escolha de `127.0.0.1` (desvio 4) muda as classes face ao `localhost` do `.env`. O Anexo H deve
+  levar este desvio junto da tabela dos tempos.
+- **Limite de linhas:**
+  - o registo pede que se registe o limite de linhas do Metabase;
+  - o script registou as duas definições como vazias, o que no Metabase v0.58.38 quer dizer o valor por omissão, mas
+    não registou o número;
+  - a maior resposta tem 1 885 linhas e nenhuma veio truncada, por isso a validação cruzada não depende desse número.
+
 ## Ficheiros
 
 - `docs/auditoria/desempenho-2026-12-15/p20_desempenho.py`: o script.
+- `docs/auditoria/desempenho-2026-12-15/revisao_planos.json`: a releitura dos planos guardados com o código corrigido
+  na revisão.
 - `docs/auditoria/desempenho-2026-12-15/execucao_2026-12-15.txt`: a saída da execução, com o commit e o comando na
   1.ª linha.
 - `docs/auditoria/desempenho-2026-12-15/maquina.json`: máquina, configuração do PostgreSQL, definições do Metabase e
@@ -625,4 +720,4 @@ Só descrição. Nenhuma muda as leituras acima.
 - `planos/*.txt`: os 10 planos.
 - `tamanhos_bases.csv`, `tamanhos_esquemas.csv`, `tamanhos_tabelas.csv`, `raw_execucoes.csv`, `entradas.csv`,
   `mongo_dbstats.json`.
-- `tests/unitarios/test_p20_desempenho.py`: 43 testes unitários das funções puras.
+- `tests/unitarios/test_p20_desempenho.py`: 44 testes unitários das funções puras (43 da execução e 1 da revisão).

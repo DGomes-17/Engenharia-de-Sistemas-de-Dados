@@ -178,6 +178,28 @@ def test_tempo_exclusivo_com_cte_gather_initplan_e_subplan():
     assert p20.no_mais_exclusivo(PLANO) == ("Parallel Seq Scan on fact_compra c", pytest.approx(40.0))
 
 
+def test_subplan_depois_dos_filhos_pertence_ao_no_do_cabecalho():
+    """Revisão: o PostgreSQL escreve os SubPlan DEPOIS dos filhos, e o nó do SubPlan fica 2 colunas mais à direita do
+    que os filhos. O pai é o nó a que o cabeçalho pertence (aqui o GroupAggregate), não o último filho (o Sort). É a
+    forma do plano da a_mase (planos/a_mase_quente.txt: SubPlan 3 do GroupAggregate, com 18 550 ciclos)."""
+    plano = """GroupAggregate  (cost=1.00..2.00 rows=42 width=8) (actual time=400.000..7174.313 rows=42 loops=1)
+  Group Key: b.codigo
+  ->  Sort  (cost=1.00..2.00 rows=10 width=8) (actual time=79.057..84.501 rows=18550 loops=1)
+        Sort Key: b.codigo
+        ->  CTE Scan on base b  (cost=0.00..1.00 rows=10 width=8) (actual time=1.469..59.637 rows=18550 loops=1)
+  SubPlan 3
+    ->  Aggregate  (cost=1.00..2.00 rows=1 width=8) (actual time=0.378..0.378 rows=1 loops=18550)
+          ->  Seq Scan on dim_data d  (cost=0.00..1.00 rows=974 width=4) (actual time=0.001..0.211 rows=1647 loops=18550)
+Execution Time: 7225.388 ms""".splitlines()
+    nos = p20.ler_plano(plano)
+    assert [n.pai for n in nos] == [None, 0, 1, 0, 3]
+    assert nos[3].relacao == "SubPlan 3"
+    excl = p20.tempos_exclusivos(nos)
+    assert excl == pytest.approx([7174.313 - 84.501 - 0.378 * 18550, 84.501 - 59.637, 59.637,
+                                  (0.378 - 0.211) * 18550, 0.211 * 18550])
+    assert p20.no_mais_exclusivo(plano) == ("Seq Scan on dim_data d", pytest.approx(0.211 * 18550))
+
+
 def test_tempo_exclusivo_sem_workers_lancados_e_negativos_a_zero():
     plano = """Gather  (cost=1.00..2.00 rows=10 width=8) (actual time=1.000..10.000 rows=10 loops=1)
   Workers Planned: 2

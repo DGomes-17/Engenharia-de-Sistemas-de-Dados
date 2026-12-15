@@ -18,6 +18,7 @@ Uso (a partir da raiz do repositório, com o .venv e a stack Docker a correr; se
     python docs/auditoria/desempenho-2026-12-15/p20_desempenho.py              # a execução que conta
     python docs/auditoria/desempenho-2026-12-15/p20_desempenho.py --ensaio --saida <pasta temporária>
     python docs/auditoria/desempenho-2026-12-15/p20_desempenho.py --so-md5     # só o resumo MD5
+    python docs/auditoria/desempenho-2026-12-15/p20_desempenho.py --reler-planos   # revisão: relê os planos guardados
 As funções puras têm testes em tests/unitarios/test_p20_desempenho.py (dados sintéticos, sem bases).
 """
 from __future__ import annotations
@@ -172,17 +173,21 @@ def ler_plano(linhas: list[str]) -> list[No]:
     """Nós de um plano EXPLAIN ANALYZE em texto, com o pai, a relação (CTE, InitPlan, SubPlan) e os Workers Launched."""
     nos: list[No] = []
     pilha: list[int] = []
-    pendente = None
+    pendente, coluna_pendente = None, None
     for linha in linhas:
         m = _NO.match(linha)
         if m:
             indent = len(m["ind"]) if m["seta"] else -1
-            while pilha and nos[pilha[-1]].indent >= indent:
+            # Correção da revisão: depois de um cabeçalho (CTE, InitPlan, SubPlan), o pai é o nó a que o cabeçalho
+            # pertence. Os SubPlan vêm depois dos filhos, com o nó 2 colunas à direita deles: sem isto, o último filho
+            # ficava como pai (plano da a_mase).
+            limite = coluna_pendente if pendente is not None else indent
+            while pilha and nos[pilha[-1]].indent >= limite:
                 pilha.pop()
             pai = pilha[-1] if pilha else None
             no = No(len(nos), m["nome"].strip(), indent, pai, pendente, float(m["fim"] or 0.0),
                     int(m["loops"] or 0), bool(m["nunca"]))
-            pendente = None
+            pendente, coluna_pendente = None, None
             if pai is not None:
                 nos[pai].filhos.append(no.indice)
             nos.append(no)
@@ -190,7 +195,7 @@ def ler_plano(linhas: list[str]) -> list[No]:
             continue
         c = _CABECALHO.match(linha)
         if c and nos:
-            pendente = c["cab"].strip()
+            pendente, coluna_pendente = c["cab"].strip(), len(linha) - len(linha.lstrip())
             continue
         w = _WORKERS.match(linha)
         if w and nos:
@@ -274,6 +279,24 @@ def le_tabela_inteira(linhas: list[str]) -> str | None:
 
 def nos_compra_cliente(linhas: list[str]) -> list[str]:
     return [n.nome for n in ler_plano(linhas) if "compra_cliente" in n.nome or "ix_compra_" in n.nome]
+
+
+def reler_planos(pasta: Path, chaves: list[str]) -> dict:
+    """Revisão: volta a ler os planos guardados (`planos/<chave>_{frio,quente}.txt`), sem bases, com o código atual.
+    Para cada plano, o nó com o maior tempo exclusivo, as CTE da vista com `CTE Scan` e os 3 maiores tempos exclusivos.
+    """
+    saida = {}
+    for chave in chaves:
+        for rotulo in ("frio", "quente"):
+            linhas = (pasta / f"{chave}_{rotulo}.txt").read_text(encoding="utf-8").splitlines()
+            nos = ler_plano(linhas)
+            excl = tempos_exclusivos(nos)
+            ordem = sorted(range(len(nos)), key=lambda j: (-excl[j], j))[:3]
+            nome, x = no_mais_exclusivo(linhas)
+            saida[f"{chave}_{rotulo}"] = {"execucao_ms": tempo_execucao(linhas), "no_mais_exclusivo": nome,
+                                          "exclusivo_ms": x, "cte_scan": cte_materializadas(linhas),
+                                          "tres_maiores": [[nos[j].nome, excl[j]] for j in ordem]}
+    return saida
 
 
 def leitura_h2(semanal: list[list[str]], inicial: list[list[str]]) -> dict:
@@ -991,7 +1014,19 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--ensaio", action="store_true", help="ensaio de canalização: só os 2 cartões do acréscimo")
     p.add_argument("--saida", type=Path, default=PASTA, help="pasta das evidências (o ensaio exige outra pasta)")
     p.add_argument("--so-md5", action="store_true", help="só o resumo MD5 (antes ou depois, à parte)")
+    p.add_argument("--reler-planos", action="store_true",
+                   help="revisão: volta a ler os planos guardados com o código atual, sem bases, e escreve "
+                        "revisao_planos.json")
     args = p.parse_args(argv)
+    if args.reler_planos:
+        escolhidos = json.loads((args.saida / "resumo.json").read_text(encoding="utf-8"))["planos_escolhidos"]
+        relidos = {"commit_resumo": "c1c1481", "instante": agora(), "planos": reler_planos(args.saida / "planos",
+                                                                                            escolhidos)}
+        escrever_json(args.saida / "revisao_planos.json", relidos)
+        for k, v in relidos["planos"].items():
+            print(f"{k}: «{v['no_mais_exclusivo']}» {v['exclusivo_ms']:.1f} ms de {v['execucao_ms']} ms; "
+                  f"CTE Scan {v['cte_scan']}")
+        return 0
 
     from src.config import carregar_config
     from src.metabase import config_metabase
