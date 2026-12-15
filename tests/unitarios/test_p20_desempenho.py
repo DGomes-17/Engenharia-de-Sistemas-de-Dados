@@ -349,3 +349,8 @@ def test_texto_falha_conta_como_acima_de_10_s():
                               h1="refutada"))
     assert any("6 · Qualidade · Cobertura (falha)" in x for x in t)
     assert "e 0 em mais de 10 s" in t[0] and "1 sem resposta" in t[0]
+
+
+def test_endereco_ipv4_so_troca_localhost():
+    assert p20.endereco_ipv4("http://localhost:13000") == "http://127.0.0.1:13000"
+    assert p20.endereco_ipv4("http://10.0.0.5:13000") == "http://10.0.0.5:13000"

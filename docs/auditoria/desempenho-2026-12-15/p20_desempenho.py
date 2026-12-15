@@ -561,6 +561,26 @@ def engine_dono(base, nome: str | None = None):
 
 
 # ============================================================================================ fase 0 e 5
+def latencia_health(url_metabase: str) -> dict:
+    """Diagnóstico do endereço (ponto 12 das decisões): 3 GET /api/health com `localhost` e com `127.0.0.1`."""
+    saida = {}
+    for host in ("localhost", "127.0.0.1"):
+        url = re.sub(r"//[^:/]+", f"//{host}", url_metabase, count=1) + "/api/health"
+        tempos = []
+        for _ in range(3):
+            t0 = time.perf_counter()
+            with urllib.request.urlopen(url, timeout=60) as r:
+                r.read()
+            tempos.append(time.perf_counter() - t0)
+        saida[host] = tempos
+    return saida
+
+
+def endereco_ipv4(url_metabase: str) -> str:
+    """O URL do .env com `localhost` trocado por `127.0.0.1` (o endereço onde o Docker publica a porta)."""
+    return url_metabase.replace("//localhost:", "//127.0.0.1:", 1)
+
+
 def configuracao_pg(cfg, mb) -> dict:
     from sqlalchemy import text
     saida = {}
@@ -796,6 +816,45 @@ def cartoes_metabase(api, consultas: dict) -> list[dict]:
     return cartoes
 
 
+def religar_metabase(api, mb, limite_s: float = 300.0) -> dict:
+    """Depois dos reinícios do DW, o Metabase perde as ligações à sua base (metabase_app, no mesmo servidor) e ao DW,
+    e o primeiro pedido falha. Repete pedidos até 10 sucessos seguidos na base da aplicação e 20 `SELECT 1` seguidos
+    no DW pela API. Não é medição: só repõe as ligações antes da fase 3."""
+    from src.metabase.dashboards import BASE_METABASE
+    from src.metabase.provisionar import ErroMetabase, autenticar, esperar
+    t0, falhas_app, falhas_dw, seguidos = time.perf_counter(), 0, 0, 0
+    while seguidos < 10:
+        if time.perf_counter() - t0 > limite_s:
+            raise RuntimeError("o Metabase não voltou a responder à base da aplicação")
+        try:
+            if seguidos == 0:
+                esperar(api)
+                autenticar(api, mb)
+            api.get("/api/user/current")
+            seguidos += 1
+        except (ErroMetabase, OSError, ValueError):
+            falhas_app, seguidos = falhas_app + 1, 0
+            time.sleep(2)
+    bases = api.get("/api/database")
+    bases = bases.get("data", bases) if isinstance(bases, dict) else bases
+    base_id = next(b["id"] for b in bases if b["name"] == BASE_METABASE)
+    seguidos = 0
+    while seguidos < 20:
+        if time.perf_counter() - t0 > limite_s:
+            raise RuntimeError("o Metabase não voltou a ligar ao DW")
+        try:
+            r = api.post("/api/dataset", {"database": base_id, "type": "native", "native": {"query": "SELECT 1"}})
+            ok = r.get("status") == "completed"
+        except (ErroMetabase, OSError, ValueError):
+            ok = False
+        if ok:
+            seguidos += 1
+        else:
+            falhas_dw, seguidos = falhas_dw + 1, 0
+            time.sleep(1)
+    return {"falhas_app": falhas_app, "falhas_dw": falhas_dw, "segundos": time.perf_counter() - t0}
+
+
 def medir_api(api, cartoes: list[dict]) -> list[dict]:
     linhas = []
     for c in cartoes:
@@ -962,14 +1021,16 @@ def main(argv: list[str] | None = None) -> int:
     resumo["maquina"] = info
     resumo["maquina_resumo"] = resumo_maquina(info)
     resumo["configuracao_pg"] = configuracao_pg(cfg, mb)
-    api = Api(mb.url)
+    resumo["latencia_health"] = latencia_health(mb.url)
+    api = Api(endereco_ipv4(mb.url))
+    resumo["url_api"] = api.url
     esperar(api)
     autenticar(api, mb)
     resumo["metabase"] = definicoes_metabase(api)
     resumo["md5_antes"] = md5_tabelas(cfg)
     log(f"MD5 antes: {resumo['md5_antes']['global']} (max execucao_id {resumo['md5_antes']['max_execucao_id']})")
     escrever_json(saida / "maquina.json", {k: resumo[k] for k in ("maquina", "maquina_resumo", "configuracao_pg",
-                                                                  "metabase")})
+                                                                  "metabase", "latencia_health", "url_api")})
 
     consultas = ler_consultas()
     registadas, acrescimo = separar_registadas(consultas)
@@ -1001,8 +1062,8 @@ def main(argv: list[str] | None = None) -> int:
 
     # (3) -------------------------------------------------------------------------------------------------------
     log("fase 3: API do Metabase")
-    esperar(api)
-    autenticar(api, mb)
+    resumo["religacao_metabase"] = religar_metabase(api, mb)
+    log(f"religação do Metabase depois dos reinícios: {resumo['religacao_metabase']}")
     cartoes = cartoes_metabase(api, consultas)
     resumo["cartoes_metabase"] = len(cartoes)
     if args.ensaio:

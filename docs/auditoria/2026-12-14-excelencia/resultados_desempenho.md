@@ -203,3 +203,26 @@ formato ou desvios declarados aqui, antes de qualquer número.
       última execução de cada tabela.»
     - **Alcance:** «Uma máquina, uma data e uma execução; os tempos são de ordem de grandeza, sem intervalos de
       confiança.»
+
+### Adenda depois do ensaio de canalização, antes da execução que conta
+
+O ensaio (ponto 6), que correu três vezes a 2026-12-15 entre as 13:21 e as 13:30 UTC só com os 2 cartões do
+acréscimo, encontrou dois problemas de código. Os dois resolvem-se antes da execução que conta, e a resolução fica
+registada aqui e no Git antes dela. Nenhum dos 47 cartões registados correu no ensaio, nem pela API nem em SQL, e não
+houve `EXPLAIN` da extração.
+
+12. **Endereço do Metabase.** No ensaio, o relógio do cliente deu cerca de 2,1 s por pedido, com um `running_time`
+    de 12 a 84 ms. A causa é do cliente de medição e não do Metabase. O `.env` aponta para `http://localhost:13000`,
+    `localhost` resolve primeiro para `::1` (IPv6), e o Docker só publica a porta em `127.0.0.1`. Cada ligação tenta
+    `::1`, espera cerca de 2 s pela recusa e só depois passa a `127.0.0.1`. Para conferir: 3 `GET /api/health` deram
+    2,10, 2,06 e 2,07 s com `localhost` e 0,005, 0,004 e 0,005 s com `127.0.0.1`. Um navegador tenta os dois endereços
+    em paralelo (*Happy Eyeballs*) e não sofre este atraso. Assim, a fase 3 usa o mesmo URL com `127.0.0.1`. O script
+    regista, na fase 0, os 3 pedidos `/api/health` por cada endereço (`maquina.json`, `latencia_health`). **Desvio
+    declarado:** o registo não fixa o endereço, mas a escolha muda as classes. Com `localhost`, todos os cartões
+    passariam de 2 s por causa do cliente.
+13. **Religação do Metabase depois dos reinícios.** Os reinícios do DW das fases 1 e 2 cortam as ligações do Metabase
+    à sua base (`metabase_app`, no mesmo servidor) e ao DW. No ensaio, o primeiro pedido da fase 3 falhou com HTTP 500
+    («terminating connection due to administrator command»). Antes da fase 3, o script repete pedidos até 10 sucessos
+    seguidos na base da aplicação (`GET /api/user/current`) e 20 `SELECT 1` seguidos no DW pela API
+    (`POST /api/dataset`). Regista as falhas e o tempo (`religacao_metabase`). Não é medição. É a religação que o
+    registo já previa quando excluiu a medição a frio pela API.
