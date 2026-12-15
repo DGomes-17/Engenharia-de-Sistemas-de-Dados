@@ -1,7 +1,8 @@
 """Experiência da previsão por atributo nas origens do 2.º semestre de 2018 (E24), com dados sintéticos.
 
 Só as origens de 2018-07-02 a 2018-12-31 entram nas previsões e nas métricas; as semanas depois do último alvo não
-mudam nada; a regra de leitura da H3 dá as três leituras; a saída é só em CSV.
+mudam nada; a regra de leitura da H3 (P-09 em docs/ideias.md) dá as três classes por tipo, as três leituras e o
+qualificador; a saída é um só CSV.
 """
 from __future__ import annotations
 
@@ -88,46 +89,68 @@ def test_metricas_so_com_as_previsoes_de_2018(tend, prev, met):
     assert (h1["n_origens"] == 27).all() and (h1["n_blocos"] == 7).all()     # 27 origens em blocos de 28 dias
 
 
-def _met(ganhos: dict[str, tuple[float, float | None]]) -> pd.DataFrame:
-    """Métricas mínimas: A_MOMENTUM a 1 semana por tipo, mais linhas que a regra tem de ignorar."""
-    linhas = [{"tipo": t, "horizonte": 1, "modelo_codigo": "A_MOMENTUM", "periodo": ex.ROTULO, "n": 100,
-               "n_origens": 27, "n_blocos": 7, "ganho_vs_b0_puro": g, "ic95_inf": inf,
-               "ic95_sup": None if inf is None else g + 0.05} for t, (g, inf) in ganhos.items()]
+FAVOR_SIG, FAVOR, CONTRA = "a favor com significância", "a favor sem significância", "contra"
+
+
+def _met(ganhos: dict[str, tuple[float, float | None, float]]) -> pd.DataFrame:
+    """Métricas mínimas: por tipo, (ganho face ao B0 puro, limite inferior do IC, ganho face ao B0 com constante) do
+    A_MOMENTUM a 1 semana e o viés do A_B0_PURO, mais linhas que a regra tem de ignorar."""
+    linhas = []
+    for i, (t, (g, inf, gc)) in enumerate(ganhos.items()):
+        linhas.append({"tipo": t, "horizonte": 1, "modelo_codigo": "A_MOMENTUM", "periodo": ex.ROTULO, "n": 100,
+                       "n_origens": 27, "n_blocos": 7, "ganho_vs_b0_puro": g, "ganho_vs_b0_const": gc,
+                       "ic95_inf": inf, "ic95_sup": None if inf is None else g + 0.05, "vies": 0.9})
+        linhas.append({"tipo": t, "horizonte": 1, "modelo_codigo": "A_B0_PURO", "periodo": ex.ROTULO, "n": 100,
+                       "n_origens": 27, "n_blocos": 7, "ganho_vs_b0_puro": 0.0, "ganho_vs_b0_const": -0.1,
+                       "ic95_inf": 0.0, "ic95_sup": 0.0, "vies": 0.01 * (i + 1)})
     for t in ("categoria", "cor", "tecido"):
-        linhas.append({"tipo": t, "horizonte": 4, "modelo_codigo": "A_MOMENTUM", "periodo": ex.ROTULO, "n": 100,
-                       "n_origens": 24, "n_blocos": 6, "ganho_vs_b0_puro": 0.5, "ic95_inf": 0.4, "ic95_sup": 0.6})
-        linhas.append({"tipo": t, "horizonte": 1, "modelo_codigo": "A_GT", "periodo": ex.ROTULO, "n": 100,
-                       "n_origens": 27, "n_blocos": 7, "ganho_vs_b0_puro": 0.5, "ic95_inf": 0.4, "ic95_sup": 0.6})
+        for h, codigo in ((4, "A_MOMENTUM"), (1, "A_GT")):
+            linhas.append({"tipo": t, "horizonte": h, "modelo_codigo": codigo, "periodo": ex.ROTULO, "n": 100,
+                           "n_origens": 27, "n_blocos": 7, "ganho_vs_b0_puro": 0.5, "ganho_vs_b0_const": 0.5,
+                           "ic95_inf": 0.4, "ic95_sup": 0.6, "vies": 0.9})
     return pd.DataFrame(linhas)
 
 
-@pytest.mark.parametrize("ganhos, esperado", [
-    ({"categoria": (0.10, 0.02), "cor": (0.05, 0.01), "tecido": (-0.02, -0.06)}, "confirmada"),
-    ({"categoria": (0.10, 0.02), "cor": (0.05, -0.01), "tecido": (-0.02, -0.06)}, "não confirmada com significância"),
-    ({"categoria": (0.10, 0.02), "cor": (0.05, None), "tecido": (-0.02, -0.06)}, "não confirmada com significância"),
-    ({"categoria": (0.10, 0.02), "cor": (-0.01, -0.04), "tecido": (-0.02, -0.06)}, "refutada"),
-    ({"categoria": (0.10, 0.02), "cor": (0.0, -0.03)}, "refutada"),
+@pytest.mark.parametrize("ganhos, esperado, classes", [
+    ({"categoria": (0.10, 0.02, 0.05), "cor": (0.05, 0.01, 0.02), "tecido": (-0.02, -0.06, -0.03)},
+     "confirmada", [FAVOR_SIG, FAVOR_SIG, CONTRA]),
+    ({"categoria": (0.10, 0.02, 0.05), "cor": (0.05, 0.0, 0.02), "tecido": (-0.02, -0.06, -0.03)},
+     "não confirmada com significância", [FAVOR_SIG, FAVOR, CONTRA]),
+    ({"categoria": (0.10, 0.02, 0.05), "cor": (0.05, None, 0.02), "tecido": (-0.02, -0.06, -0.03)},
+     "não confirmada com significância", [FAVOR_SIG, FAVOR, CONTRA]),
+    ({"categoria": (0.10, 0.02, 0.05), "cor": (-0.01, -0.04, -0.03), "tecido": (-0.02, -0.06, -0.03)},
+     "refutada", [FAVOR_SIG, CONTRA, CONTRA]),
+    ({"categoria": (0.10, 0.02, 0.05), "cor": (0.0, -0.03, -0.01)},
+     "refutada", [FAVOR_SIG, CONTRA, "sem previsões"]),
 ])
-def test_leitura_h3(ganhos, esperado):
-    leitura = ex.leitura_h3(_met(ganhos))
-    assert list(leitura.columns) == ex.COLUNAS_LEITURA and len(leitura) == 1
-    r = leitura.iloc[0]
-    assert (r["hipotese"], r["periodo"], r["resultado"]) == ("H3", ex.ROTULO, esperado)
-    assert "categoria: ganho +0.1000" in r["detalhe"]
-    assert ("tecido: sem previsões" in r["detalhe"]) == ("tecido" not in ganhos)
+def test_leitura_h3(ganhos, esperado, classes):
+    resultado, tab = ex.leitura_h3(_met(ganhos))
+    assert resultado == esperado
+    assert list(tab.columns) == ex.COLUNAS_LEITURA and tab["tipo"].tolist() == list(ex.TIPOS)
+    assert tab["classe"].tolist() == classes
+    linha = tab.set_index("tipo").loc["categoria"]
+    assert (linha["ganho_vs_b0_puro"], linha["ic95_inf"], linha["n_blocos"]) == (0.10, 0.02, 7)
+    assert linha["vies_b0_puro"] == 0.01                       # o viés do B0 publica-se ao lado
 
 
-def test_saida_so_em_csv_com_precisao_total(met, tmp_path):
-    leitura = ex.leitura_h3(met)
-    caminhos = ex.gravar(met, leitura, tmp_path)
-    assert [c.name for c in caminhos] == ["G_previsao_atributo_2018.csv", "G_previsao_atributo_2018_leitura.csv"]
-    assert sorted(p.name for p in tmp_path.iterdir()) == sorted(c.name for c in caminhos)
-    lido = pd.read_csv(caminhos[0])
+def test_qualificador_so_nos_tipos_a_favor_sem_ganho_face_a_constante():
+    """Tipo a favor com ganho face ao B0 com constante <= 0: parte do ganho pode vir de uma mudança de nível."""
+    ganhos = {"categoria": (0.10, 0.02, 0.0), "cor": (0.05, -0.01, -0.02), "tecido": (-0.02, -0.06, -0.03)}
+    _, tab = ex.leitura_h3(_met(ganhos))
+    assert tab["qualificador_nivel"].tolist() == [True, True, False]
+    ganhos["categoria"] = (0.10, 0.02, 0.01)
+    assert ex.leitura_h3(_met(ganhos))[1]["qualificador_nivel"].tolist() == [False, True, False]
+
+
+def test_saida_e_um_so_csv_com_precisao_total(met, tmp_path):
+    caminho = ex.gravar(met, tmp_path)
+    assert caminho.name == "G_previsao_atributo_2018s2.csv"
+    assert [p.name for p in tmp_path.iterdir()] == [caminho.name]
+    lido = pd.read_csv(caminho)
     assert list(lido.columns) == ex.COLUNAS_METRICAS and len(lido) == len(met)
     for c in ("mae", "ganho_vs_b0_puro", "ic95_inf", "rmse"):
         assert np.array_equal(lido[c].to_numpy(dtype=float), met[c].to_numpy(dtype=float)), c
-    assert pd.read_csv(caminhos[1])["resultado"].tolist() == leitura["resultado"].tolist()
-    assert b"\r\n" not in caminhos[0].read_bytes()
+    assert b"\r\n" not in caminho.read_bytes()
 
 
 def test_modulo_nao_escreve_nas_bases():

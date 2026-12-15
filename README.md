@@ -130,8 +130,8 @@ python -m src.analise.artefactos             # modelos guardados do corte operac
 python -m src.analise.experiencia_robustez --data-referencia 2020-02-24   # robustez da deteção: cortes de 2018, IC por
                                              # bootstrap e leituras pré-registadas (experiência isolada; auditoria final)
 python -m src.analise.experiencia_atributo_2018 --data-referencia 2020-02-24   # previsão por atributo nas origens
-                                             # de 2018-07-02 a 2018-12-31 (E24; experiência isolada, só depois do
-                                             # pré-registo): só lê o DW e grava dois CSV do Anexo G
+                                             # de 2018-07-02 a 2018-12-31 (E24, P-09; experiência isolada, só
+                                             # depois do pré-registo): só lê o DW e grava um CSV do Anexo G
 
 # 9. Metabase e dashboards (Fase 7) — http://localhost:13000 (porta METABASE_PORT do .env)
 python -m src.bootstrap.configurar_metabase  # utilizador só de leitura + base de metadados (ANTES do 1.º arranque)

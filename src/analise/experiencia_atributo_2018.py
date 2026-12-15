@@ -1,23 +1,27 @@
-"""Experiência isolada (E24): previsão por atributo nas origens do 2.º semestre de 2018, com pré-registo.
+"""Experiência isolada (E24, pré-registo P-09 em docs/ideias.md): previsão por atributo nas origens do 2.º semestre
+de 2018, avaliação retroativa.
 
-A Fase 6 avaliou as origens de 2019, que a análise exploratória também usou para escolher os sinais. Aqui o protocolo
-repete-se com o início do teste em 2018-07-02 e avaliam-se as origens de 2018-07-02 a 2018-12-31: um período nunca
-usado como teste nem na escolha dos sinais. Não é um período nunca visto: os pares de 2018 entraram no treino das
-regressões, na análise exploratória e na execução oficial, como os produtos de 2018 na P-06. Com este início, a
-seleção dos termos e a padronização usam só as semanas anteriores (previsao.prever, parâmetro inicio_teste). Fica sem
-ETS, que precisa de 104 semanas contíguas antes de cada origem.
+A Fase 6 avaliou as origens de 2019, que também orientaram a escolha dos sinais. Aqui o protocolo repete-se com o
+início do teste em 2018-07-02 e avaliam-se as 27 origens de 2018-07-02 a 2018-12-31: um período nunca usado como teste
+nem na escolha dos sinais. Não é virgem (foi treino e padronização das previsões de 2019, e os seus valores são o
+sazonal ingénuo dos alvos de 2019), por isso nunca se escreve «validação independente». Com este início, a seleção
+dos termos e a padronização usam só as semanas anteriores (previsao.prever, parâmetro inicio_teste). Fica sem ETS,
+que precisa de 104 semanas contíguas antes de cada origem. As previsões com origem depois de 2018-12-31 descartam-se
+antes das métricas.
 
-Métricas: avaliacao.metricas (comparação emparelhada com o sazonal ingénuo; IC de 95% por bootstrap em blocos de 4
-semanas de origens), só sobre as previsões de 2018. O gerador aleatório é partilhado pelos grupos, e juntar estas
-previsões às da execução oficial mudaria os IC publicados. Com 27 origens há 7 blocos, por isso o IC é aproximado
-(coluna n_blocos).
+Métricas: uma só chamada a avaliacao.metricas, com as previsões de 2018 (o gerador aleatório do bootstrap é partilhado
+pelos grupos, e juntá-las às da execução oficial mudaria os IC publicados). Com 27 origens há 7 blocos de 28 dias, por
+isso o IC é aproximado (coluna n_blocos).
 
-Hipótese H3 (REGRA_H3; o texto do pré-registo em docs/ideias.md tem de ser este): a 1 semana, o A_MOMENTUM tem ganho
-de MAE face ao A_B0_PURO em pelo menos 2 dos 3 tipos, com o IC a excluir 0. Leituras: «confirmada»; «não confirmada
-com significância» (ganho positivo em 2 ou 3 tipos, mas o IC exclui 0 em menos de 2); «refutada» (ganho positivo em
-menos de 2 tipos). A 4 e 8 semanas, o resultado é descritivo.
+Hipótese H3: no 2.º semestre de 2018, a 1 semana, o A_MOMENTUM tem ganho de MAE face ao A_B0_PURO, nas mesmas linhas,
+com o IC de 95% a excluir 0 em pelo menos 2 dos 3 tipos. Cada tipo fica «a favor com significância» (ganho > 0 e
+ic95_inf > 0), «a favor sem significância» (ganho > 0 e ic95_inf <= 0 ou sem IC) ou «contra» (ganho <= 0). Leituras:
+«confirmada» (pelo menos 2 tipos a favor com significância); «não confirmada com significância» (não confirmada, mas
+pelo menos 2 tipos com ganho > 0); «refutada» (menos de 2 tipos com ganho > 0). Qualificador: num tipo a favor com
+ganho face ao A_B0_CONST <= 0, parte do ganho pode vir de uma mudança de nível entre 2017 e 2018; o viés do B0 sai ao
+lado. Os horizontes de 4 e 8 semanas, os outros modelos e as outras métricas são descritivos.
 
-Só lê o DW, numa transação READ ONLY, e grava dois CSV para o Anexo G. Não escreve em nenhuma base.
+Só lê o DW, numa transação READ ONLY, e grava um CSV para o Anexo G. Não escreve em nenhuma base.
 
 Uso (a partir da raiz do projeto, SÓ depois do commit do pré-registo):
     python -m src.analise.experiencia_atributo_2018 --data-referencia 2020-02-24
@@ -47,16 +51,16 @@ PERIODOS_2018 = ((FIM_TESTE_2018, ROTULO), (None, "depois_do_teste"))
 ULTIMO_ALVO = FIM_TESTE_2018 + max(HORIZONTES) * W
 TIPOS = ("categoria", "cor", "tecido")
 MODELO, REFERENCIA, HORIZONTE_H3 = "A_MOMENTUM", "A_B0_PURO", 1
-REGRA_H3 = (f"a {HORIZONTE_H3} semana, ganho de MAE do {MODELO} face ao {REFERENCIA} > 0 com o IC de 95% a excluir 0 "
-            "em pelo menos 2 dos 3 tipos")
+FAVOR_SIG, FAVOR, CONTRA, SEM = "a favor com significância", "a favor sem significância", "contra", "sem previsões"
 DATA_REFERENCIA_PADRAO = date(2020, 2, 24)
 PASTA_SAIDA = RAIZ_PROJETO / "docs" / "relatorio" / "anexos" / "repositorio"
-FICHEIRO_METRICAS, FICHEIRO_LEITURA = "G_previsao_atributo_2018.csv", "G_previsao_atributo_2018_leitura.csv"
+FICHEIRO = "G_previsao_atributo_2018s2.csv"
 CHAVE = ["tipo", "horizonte", "periodo", "modelo_codigo"]
 COLUNAS_METRICAS = ["periodo", "tipo", "horizonte", "modelo_codigo", "n", "n_origens", "n_blocos", "mae", "mae_b0_puro",
                     "ganho_vs_b0_puro", "ganho_vs_b0_const", "ic95_inf", "ic95_sup", "mase", "wape", "vies", "smape",
                     "rmse"]
-COLUNAS_LEITURA = ["hipotese", "periodo", "regra", "resultado", "detalhe"]
+COLUNAS_LEITURA = ["tipo", "classe", "ganho_vs_b0_puro", "ic95_inf", "ic95_sup", "ganho_vs_b0_const",
+                   "qualificador_nivel", "vies_b0_puro", "n", "n_origens", "n_blocos"]
 SQL_TENDENCIA = """
     SELECT t.atributo_key, a.tipo, d.data AS semana, t.intensidade, t.momentum_14d, t.aceleracao_7d,
            t.interesse_homologo_gt
@@ -87,32 +91,36 @@ def comparar(tend: pd.DataFrame) -> pd.DataFrame:
     return met[COLUNAS_METRICAS].sort_values(["periodo", "tipo", "modelo_codigo", "horizonte"]).reset_index(drop=True)
 
 
-def _texto(tipo: str, linha: pd.Series) -> str:
-    ic = ("sem IC" if pd.isna(linha["ic95_inf"])
-          else f"IC 95% {linha['ic95_inf']:+.4f}; {linha['ic95_sup']:+.4f}")
-    return (f"{tipo}: ganho {linha['ganho_vs_b0_puro']:+.4f} [{ic}]; n = {int(linha['n'])}; "
-            f"{int(linha['n_origens'])} origens; {int(linha['n_blocos'])} blocos")
+def _classe(ganho: float, ic95_inf: float) -> str:
+    if pd.isna(ganho):
+        return SEM
+    if ganho <= 0:
+        return CONTRA
+    return FAVOR_SIG if pd.notna(ic95_inf) and ic95_inf > 0 else FAVOR
 
 
-def leitura_h3(met: pd.DataFrame) -> pd.DataFrame:
-    """Aplica a regra de leitura da H3 às métricas de 2018."""
-    g = met[(met["modelo_codigo"] == MODELO) & (met["horizonte"] == HORIZONTE_H3) & (met["periodo"] == ROTULO)]
-    g = g.set_index("tipo")
-    no_sentido = [t for t in TIPOS if t in g.index and g.at[t, "ganho_vs_b0_puro"] > 0]
-    significativos = [t for t in no_sentido if pd.notna(g.at[t, "ic95_inf"]) and g.at[t, "ic95_inf"] > 0]
-    resultado = ("confirmada" if len(significativos) >= 2
-                 else "não confirmada com significância" if len(no_sentido) >= 2 else "refutada")
-    detalhe = " | ".join(_texto(t, g.loc[t]) if t in g.index else f"{t}: sem previsões" for t in TIPOS)
-    return pd.DataFrame([{"hipotese": "H3", "periodo": ROTULO, "regra": REGRA_H3, "resultado": resultado,
-                          "detalhe": detalhe}], columns=COLUNAS_LEITURA)
+def leitura_h3(met: pd.DataFrame) -> tuple[str, pd.DataFrame]:
+    """Resultado da H3 e, por tipo, a classe, o qualificador de nível e o viés do B0 (regra de leitura da P-09)."""
+    h = met[(met["horizonte"] == HORIZONTE_H3) & (met["periodo"] == ROTULO)]
+    mom = h[h["modelo_codigo"] == MODELO].set_index("tipo").reindex(list(TIPOS))
+    vies_b0 = h[h["modelo_codigo"] == REFERENCIA].set_index("tipo")["vies"].reindex(list(TIPOS))
+    tab = mom[["ganho_vs_b0_puro", "ic95_inf", "ic95_sup", "ganho_vs_b0_const", "n", "n_origens", "n_blocos"]].copy()
+    tab["classe"] = [_classe(g, i) for g, i in zip(tab["ganho_vs_b0_puro"], tab["ic95_inf"])]
+    tab["qualificador_nivel"] = tab["classe"].isin([FAVOR_SIG, FAVOR]) & (tab["ganho_vs_b0_const"] <= 0)
+    tab["vies_b0_puro"] = vies_b0
+    tab = tab.rename_axis("tipo").reset_index()[COLUNAS_LEITURA]
+    significativos = int((tab["classe"] == FAVOR_SIG).sum())
+    a_favor = int(tab["classe"].isin([FAVOR_SIG, FAVOR]).sum())
+    resultado = ("confirmada" if significativos >= 2
+                 else "não confirmada com significância" if a_favor >= 2 else "refutada")
+    return resultado, tab
 
 
-def gravar(met: pd.DataFrame, leitura: pd.DataFrame, pasta: Path = PASTA_SAIDA) -> list[Path]:
-    """Os dois CSV do Anexo G, com precisão total e fins de linha LF."""
-    caminhos = [pasta / FICHEIRO_METRICAS, pasta / FICHEIRO_LEITURA]
-    for df, caminho in zip((met, leitura), caminhos):
-        df.to_csv(caminho, index=False, lineterminator="\n")
-    return caminhos
+def gravar(met: pd.DataFrame, pasta: Path = PASTA_SAIDA) -> Path:
+    """O CSV do Anexo G, com precisão total e fins de linha LF."""
+    caminho = pasta / FICHEIRO
+    met.to_csv(caminho, index=False, lineterminator="\n")
+    return caminho
 
 
 # ====================================================================== leitura do DW (só leitura)
@@ -134,7 +142,7 @@ def ler_tendencia(c: Connection, ref: date) -> pd.DataFrame:
     return t
 
 
-def executar(ref: date, pasta: Path = PASTA_SAIDA) -> tuple[pd.DataFrame, pd.DataFrame]:
+def executar(ref: date, pasta: Path = PASTA_SAIDA) -> tuple[pd.DataFrame, str, pd.DataFrame]:
     engine = criar_engine(carregar_config().dw)
     try:
         with so_leitura(engine) as c:
@@ -142,21 +150,22 @@ def executar(ref: date, pasta: Path = PASTA_SAIDA) -> tuple[pd.DataFrame, pd.Dat
     finally:
         engine.dispose()
     met = comparar(tend)
-    leitura = leitura_h3(met)
-    for caminho in gravar(met, leitura, pasta):
-        print(f"gravado: {caminho}")
-    return met, leitura
+    resultado, tab = leitura_h3(met)
+    print(f"gravado: {gravar(met, pasta)}")
+    return met, resultado, tab
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Previsão por atributo nas origens do 2.º semestre de 2018 (E24; "
-                                                 "experiência isolada, só depois do pré-registo).")
+    parser = argparse.ArgumentParser(description="Previsão por atributo nas origens do 2.º semestre de 2018 (E24, "
+                                                 "P-09; experiência isolada, só depois do pré-registo).")
     parser.add_argument("--data-referencia", type=date.fromisoformat, default=DATA_REFERENCIA_PADRAO)
-    parser.add_argument("--saida", type=Path, default=PASTA_SAIDA, help="pasta dos CSV (por omissão, a do Anexo G)")
+    parser.add_argument("--saida", type=Path, default=PASTA_SAIDA, help="pasta do CSV (por omissão, a do Anexo G)")
     args = parser.parse_args(argv)
-    met, leitura = executar(args.data_referencia, args.saida)
-    print(f"H3: {leitura.iloc[0]['resultado']} — {leitura.iloc[0]['detalhe']}")
-    print(f"({len(met)} linhas de métricas; período {ROTULO})")
+    met, resultado, tab = executar(args.data_referencia, args.saida)
+    print(f"\nH3 ({MODELO} face ao {REFERENCIA}, {HORIZONTE_H3} semana, período {ROTULO}): {resultado}")
+    with pd.option_context("display.width", 200):
+        print(tab.to_string(index=False))
+    print(f"({len(met)} linhas de métricas)")
     return 0
 
 
