@@ -1,17 +1,19 @@
 // Convertido de docs/relatorio/anexos/F_auditoria_validacao.md (ADR-0022); F.4 e F.5 acrescentados a 11/12/2026
-// (auditoria final e reexecução de 2026-12-10); F.6 acrescentado a 15/12/2026 (verificação P-21, a8).
+// (auditoria final e reexecução de 2026-12-10); F.6 acrescentado a 15/12/2026 (verificação P-21, a8); F.7 acrescentado
+// a 15/12/2026 (reprodução de raiz P-22, E23).
 // A partir da conversão, a fonte é este ficheiro.
 #import "../zaza.typ": *
 
 #inicio-anexo("F")
 #attachment(caption: [Evidências essenciais das auditorias e das validações], numbering: "A")[
 
-Este anexo reúne só as evidências essenciais de cinco verificações, por ordem de data:
+Este anexo reúne só as evidências essenciais de seis verificações, por ordem de data:
 
 - F.1 a F.3: a auditoria interna da Fase 8 e a validação de ponta a ponta, ambas de 31/10/2026, e o material de ambas no repositório (#ref(<tab-f-6>)). Verificaram o sistema dessa data, ainda sem as reviews em MongoDB (Fase 9) nem os micro-lotes (Fase 10).
 - F.4: a auditoria final de 10/12/2026, a todo o repositório, e o modo como os 184 achados foram tratados.
 - F.5: a validação da reexecução final de 10/12/2026, que produziu os números deste relatório e verifica o sistema entregue.
 - F.6: a verificação de dois números finais por outro caminho de código (P-21, 14/12/2026), com a regra de leitura registada antes de escrever o script.
+- F.7: a reprodução de raiz do sistema final num clone limpo, em bases temporárias nos mesmos servidores (P-22, 15/12/2026), com o critério de equivalência registado antes de clonar.
 
 Os relatórios completos, os scripts, os registos de execução e os ficheiros de comparação ficam no repositório.
 
@@ -274,4 +276,35 @@ Evidência: as entradas de 2026-12-10 em `docs/diario.md`, as tabelas `ml.robust
 
 ] <tab-f-11>
 Evidência: `docs/auditoria/2026-12-14-excelencia/resultados_a8.md` (comando, ambiente, resumo MD5 antes e depois, resultados e revisão cética) e, em `docs/auditoria/evidencias/`, `a8_verificacao.csv` (152 números: valor no DW, valor recalculado e diferença máxima), `a8_estado_lido.csv`, `a8_sementes.csv`, `a8_alvo_discrepancias.csv` (só o cabeçalho: não houve discrepâncias) e `a8_saida_execucao.out`.
+
+=== F.7 Reprodução de raiz do sistema final num clone limpo (P-22, 15/12/2026)
+<sec-f-7>
+#strong[Natureza e âmbito.] O registo P-22 (`docs/ideias.md`, commit `8abf2e7`, de 14/12/2026, antes do clone e das bases temporárias) fixou o desenho, o critério de equivalência (uma lista fechada das tabelas que podem diferir e das colunas técnicas excluídas), a previsão («equivalente») e a regra de leitura. É uma reprodução de raiz no computador do grupo, a partir de um clone limpo, em bases temporárias nos mesmos servidores: clone do commit `bc02e2c` (ponta do ramo `excelencia`) numa pasta fora do OneDrive; `.venv` novo, instalado pelo `requirements.lock`, com o `pip freeze` igual ao do ambiente principal (28 pacotes); bases `visuelle_origem_e2e_20261215`, `visuelle_dw_e2e_20261215` e `reviews_amazon_e2e`, apagadas no fim, depois de guardado o diagnóstico. Os passos 1, 3 a 8 e 10 do README correram um de cada vez (os passos 3 a 10 das 11:04 às 11:43 UTC), com uma guarda antes de cada passo (raiz do projeto, `current_database()` das duas ligações, base MongoDB e portas). A comparação só leu as bases: por tabela, contagem e soma de `hashtext` das colunas de negócio; no MongoDB, contagem e SHA-256 dos documentos em JSON canónico.
+
+#strong[O que já se sabia.] Foi a terceira reprodução a partir de bases vazias, e todas foram feitas pelo grupo, com apoio de IA. As duas anteriores eram do sistema de então (F.2 e a auditoria inicial) e não incluíram o MongoDB, as experiências das reviews e de robustez nem as correções P-04 a P-07. A lista fechada foi feita conhecendo as 14 diferenças de 31/10 e as contagens do DW principal, por isso não é uma previsão cega. A mistura de fins de linha em `ctl.script_sql` do DW principal já estava documentada no repositório antes do registo (commit `ab9c858`), mas o registo não a previu.
+
+#strong[Texto publicado.] Terminaram todos com código 0: a instalação do `.venv`, os 22 comandos dos passos 3 a 10, a bateria unitária e uma 2.ª ronda dos quatro verificadores. A soma das durações dos comandos foi de 38 min: 34 min 47 s nos passos 3 a 10 e 3 min 26 s na instalação do `.venv`. Os verificadores deram 30/30, 18/18, 13/13 e 14/14 nas bases temporárias. 41 das 42 tabelas que têm de ser iguais (32 de 33 no DW e as 9 da origem) têm a mesma contagem e a mesma soma de `hashtext`, com os valores de vírgula flutuante escritos com todos os dígitos. No MongoDB, `reviews` (1~276~674 documentos) e `produtos` (448~080) têm o mesmo SHA-256. Difere `ctl.script_sql`: 6 das 18 linhas (`12_reviews.sql` a `17_comentario_google_trends.sql`) têm outro SHA-256. No DW principal, estes 6 foram aplicados com `--atualizar` e ficaram com o SHA-256 da variante LF; os outros 12 ficaram com o da variante CRLF. Na base temporária, os 18 têm o da variante CRLF, como o Git escreve os ficheiros num clone em Windows. Com os fins de linha normalizados, os 18 coincidem, e o `criar_dw` já trata as duas variantes como o mesmo script. Causa: história do DW principal (categoria a do registo). Com o critério registado, nenhum clone feito da forma normal podia reproduzir essa mistura. As impressões digitais das bases principais (`visuelle_origem`, `visuelle_dw`, `visuelle_dw_demo_inst` e `reviews_amazon`) ficaram iguais antes e depois.
+
+#strong[Leitura, pela regra registada: «não equivalente»,] porque uma tabela da lista das que têm de ser iguais difere. Pelo desenho registado, a reprodução nem devia ter começado, por causa da pré-condição falhada. Nenhum dos dois caminhos dá «equivalente». A diferença está no registo dos scripts SQL aplicados, e não nos dados: as tabelas de negócio (`dw`, `ml`, `raw` de incrementos e `origem`) e as coleções MongoDB são iguais pelo critério. Nenhum número publicado vem dos SHA-256 de `ctl.script_sql`, por isso nenhum muda. Não se mudou código, nem o critério, nem o DW principal.
+
+#figure(kind: table, caption: [Reprodução P-22: regra de leitura registada e aplicação mecânica])[
+
+#align(center)[#table(
+    columns: (1.2fr, 2fr),
+    align: (left,left,),
+    table.header([Condição de «equivalente»], [Resultado],),
+    table.hline(),
+    [Todos os passos com código de saída 0], [sim: a instalação do `.venv` e 27 comandos (os 22 dos passos 3 a 10, a bateria unitária, com 574 aprovados e 1 ignorado, e a 2.ª ronda dos quatro verificadores)],
+    [Verificadores 30/30, 18/18, 13/13 e 14/14], [sim, nas duas rondas],
+    [Todas as tabelas que têm de ser iguais são iguais (DW, origem e MongoDB)], [#strong[não]: 41 de 42 tabelas e 2 de 2 coleções; difere `ctl.script_sql` (6 SHA-256, só por fins de linha)],
+    [Impressões digitais das bases principais iguais antes e depois], [sim, nas 4 bases],
+    [#strong[Leitura]], [#strong[não equivalente]\; pelo desenho, nem devia ter começado (pré-condição falhada; desvio declarado)],
+  )]
+
+] <tab-f-12>
+#strong[Desvios.] Registados antes: nenhum `docker compose` a partir do clone (não se testam os contentores, os volumes nem o arranque do MongoDB); bases criadas à mão; `.env` copiado do principal, só com os nomes das três bases e os caminhos dos dados (absolutos) alterados, e as mesmas variáveis no ambiente. Novo ao desenho registado: começar com a 3.ª pré-condição falhada (o SHA-256 dos scripts do DW, pela mesma diferença); a reinterpretação foi feita depois de ver o resultado e não favorece a leitura, porque a diferença conta na comparação. Outros, sem efeito na comparação: a pasta do clone; `OMP_NUM_THREADS=4` e `PYTHONIOENCODING=utf-8`\; a bateria unitária sem a `.pytest_cache`\; o passo 8 do README do commit inclui a `experiencia_atributo_2018` (P-09), posterior ao registo, que só lê o DW e grava um CSV igual, byte a byte, ao versionado; os verificadores em duas rondas; a captura de consola do `comparar_mongo.py`, incompleta, transcrita do JSON que o script escreveu; e, nas saídas guardadas, uma linha de aviso sobre as palavras-passe e o nome do utilizador do Windows retirados. A reprodução encontrou também quatro defeitos do README (o passo 7 sem o `verificar_fase4`, a contagem de testes desatualizada, o disco de um DW novo, 2,9 GB, e o passo 5 com «01--17»), corrigidos no README a 15/12/2026, só na documentação.
+
+#strong[Limites.] Foi o próprio grupo, com apoio de IA, noutra pasta da mesma máquina e nos mesmos servidores (contentores). Não é uma reprodução noutra máquina, nem por outra pessoa, nem por alguém de fora do grupo (P-23). Não testa a criação dos contentores e dos volumes, nem o arranque do MongoDB. A soma por tabela de códigos `hashtext` de 32 bits é uma impressão digital da tabela, e não uma comparação linha a linha.
+
+Evidência: `docs/auditoria/e2e-2026-12-15/` (`resultados.md`, com a revisão cética; `precondicoes.txt`, `registo_guarda.json`, `saidas/`, `impressao_*.json`, `comparacao_pg.json`, `comparacao_mongo.json` e `diagnostico.json`) e a secção 7 de `docs/validacao_e2e.md`.
 ] <anexo-f>

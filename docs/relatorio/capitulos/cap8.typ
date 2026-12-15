@@ -292,6 +292,28 @@ A bateria rápida de 31/10/2026 é a que hoje se chama bateria por omissão; as 
 ] <tab-8-7>
 Até 31/10/2026, os testes `completo` e `lento` estavam validados só no ambiente de desenvolvimento, que usa o mesmo código e os mesmos CSV (verificados por SHA-256), mas não é o computador do grupo. Na auditoria inicial passaram num clone limpo em Windows (208/208), e a 10/12/2026 passaram no próprio computador do grupo. Os ignorados e o falhado do ambiente de desenvolvimento estão explicados a seguir à #ref(<tab-e-3>).
 
+=== Desempenho das consultas e tamanho por camada (P-20, 15/12/2026)
+Até 15/12/2026 não tinha havido avaliação formal de desempenho: só o limite de 120 s por consulta e medições pontuais (RO5, #ref(<cap-4>)). A P-20 mediu, com o protocolo, as hipóteses e a regra de leitura registados antes (`docs/ideias.md`), as 47 consultas registadas dos dashboards, em SQL e pela API do Metabase, a frio e a quente; os planos das três mais lentas e da extração de talões; e o tamanho por camada. Só leu as bases (o resumo MD5 das tabelas de resultados ficou igual antes e depois); a única exceção foram os reinícios do contentor do DW, para as medições a frio. A @tab-8-desempenho resume as leituras, e o #ref(<anexo-h>) (H.7) tem o valor de cada consulta e os desvios. O principal desvio é o endereço: o cliente de medição pediu ao Metabase em `127.0.0.1`, e não no `localhost` do `.env`, com o qual cada pedido demorava mais cerca de 2,05 s (o IPv6 era recusado) e todos os cartões passariam de 1 s. Pela regra, a H1 ficaria igual, mas as classes mudariam; pelo `running_time` do Metabase, que não depende do cliente, as classes são as mesmas.
+
+#figure(kind: table, caption: [Desempenho das consultas e tamanho por camada (P-20, 15/12/2026, num portátil)])[
+
+#align(center)[#table(
+    columns: (0.9fr, 1.7fr, 0.9fr),
+    align: (left,left,left,),
+    table.header([Medida], [Resultado], [Leitura pela regra registada],),
+    table.hline(),
+    [Classes dos 47 cartões (pela API, a quente, mediana de 5 execuções, relógio do cliente)], [42 respondem em 1 s ou menos, 5 em mais de 1 s e até 10 s, e 0 em mais de 10 s. Os 5 do meio são os 4 da `dw.vw_loja_semana` (3,8 a 5,1 s) e o do MASE (5,6 s)], [#strong[H1 confirmada]: todos os cartões respondem em 10 s ou menos],
+    [A frio (1.ª execução depois de reiniciar o contentor do DW, sem controlar a cache do sistema operativo)], [razão entre o tempo a frio e a mediana a quente de 0,9 a 9,2 nas 47 consultas (mediana 2,3)], [publica-se, sem classificação],
+    [Custo do Metabase (mediana pela API menos mediana em SQL, a quente)], [de −0,020 a 0,39 s nos 47 cartões (mediana 0,053 s)], [publica-se como custo do Metabase],
+    [CTE da `dw.vw_loja_semana`], [o plano mostra `CTE Scan` em `reposicoes` e `taloes`], [materializadas],
+    [Causa para o ADR-0020 (plano a quente da `l_tabela`)], [5~900 ms de execução, com o custo da instrumentação do `EXPLAIN (ANALYZE, BUFFERS)`\; o nó com o maior tempo exclusivo é «Incremental Sort», com 1~300 ms (22,4%)], [nota datada no ADR-0020],
+    [Extração de talões na origem], [semanal: `Index Scan` em `ix_compra_data_hora`\; carga inicial: `Index Scan` na chave primária (`compra_cliente_pkey`), sem `Seq Scan`], [#strong[H2 refutada]],
+    [Tamanho por camada], [DW de 2,6 GB, com 1~479 MB na `raw`\; os índices são 38,2% do DW; o DW ocupa 4,1 vezes a soma das entradas], [descritivo (#ref(<tab-1-3>))],
+  )]
+
+] <tab-8-desempenho>
+Uma máquina, uma data e uma execução; os tempos são de ordem de grandeza, sem intervalos de confiança.
+
 == Auditorias técnicas internas
 <sec-8-5>
 Houve três auditorias técnicas ao sistema, todas #strong[internas]: foram conduzidas no âmbito do próprio projeto, com apoio de IA, e não por uma entidade externa. As três foram só de leitura; as correções vieram depois, com aprovação.
@@ -370,7 +392,7 @@ A reprodução de ponta a ponta tem dois âmbitos diferentes:
 - #strong[Cadeia de dados e análise:] origem, DW, ETL, indicadores, modelos e avaliação, a partir de bases vazias.
 - #strong[Sistema completo:] a cadeia anterior mais o Metabase e os dashboards, recriados num Metabase isolado, com a sua própria base de metadados.
 
-Os dois âmbitos foram validados, em datas e ambientes diferentes (@tab-8-9).
+Os dois âmbitos foram validados, em datas e ambientes diferentes (@tab-8-9). A mesma tabela junta a reprodução de raiz do sistema final (P-22, 15/12/2026), sem o Metabase, que pela regra registada é «não equivalente» (ver abaixo).
 
 === Validação da cadeia de dados e análise (31/10/2026)
 Com autorização do grupo, a sequência do README foi executada a partir de bases vazias, com a versão final do código de então, os CSV originais e a referência 2020-02-24. Detalhes e evidência: `docs/validacao_e2e.md`, `docs/auditoria/e2e/` e as Tabelas #ref(<tab-f-3>, supplement: none) a #ref(<tab-f-5>, supplement: none).
@@ -405,16 +427,18 @@ O detalhe está na secção 3 de `docs/auditoria/2026-11-08-auditoria-inicial.md
 #figure(kind: table, caption: [Âmbito da reprodução de ponta a ponta])[
 
 #align(center)[#table(
-    columns: (0.9fr, 1fr, 1fr),
-    align: (left,left,left,),
-    table.header([Componente], [31/10/2026: Linux, bases temporárias], [07--08/11/2026: auditoria, Windows, clone limpo e stack Compose isolada],),
+    columns: (0.9fr, 1fr, 1fr, 1fr),
+    align: (left,left,left,left,),
+    table.header([Componente], [31/10/2026: Linux, bases temporárias], [07--08/11/2026: auditoria, Windows, clone limpo e stack Compose isolada], [15/12/2026: sistema final, de raiz, no computador do grupo, clone limpo e bases temporárias nos mesmos servidores (P-22)],),
     table.hline(),
-    [Base de origem (a partir dos CSV)], [#strong[sim], igual à origem de referência do ambiente de desenvolvimento], [#strong[sim], com os CSV verificados pelo manifesto],
-    [DW: estrutura, dimensões, factos, quarentena, #emph[watermarks]], [#strong[sim], igual ao DW de referência do ambiente de desenvolvimento nos dados de negócio], [#strong[sim]: contagens e somas de negócio iguais às da Fase 8],
-    [Indicadores, modelos, previsões e avaliação], [#strong[sim], igual nos dados de negócio], [#strong[sim]\; o ETS difere na 3.ª casa decimal entre Windows e Linux, como já documentado],
-    [Metabase e dashboards], [#strong[não]], [#strong[sim]: `verificar_fase7` 12/12 e 43 cartões com dados],
-    [Arranque por Docker Compose], [#strong[não]: as bases temporárias foram criadas diretamente no PostgreSQL], [#strong[sim]],
-    [Execução em Windows, num computador do grupo], [#strong[não]], [#strong[sim], incluindo os testes `completo` e `lento`],
+    [Base de origem (a partir dos CSV)], [#strong[sim], igual à origem de referência do ambiente de desenvolvimento], [#strong[sim], com os CSV verificados pelo manifesto], [#strong[sim]: as 9 tabelas iguais às da origem principal pelo critério registado],
+    [DW: estrutura, dimensões, factos, quarentena, #emph[watermarks]], [#strong[sim], igual ao DW de referência do ambiente de desenvolvimento nos dados de negócio], [#strong[sim]: contagens e somas de negócio iguais às da Fase 8], [#strong[sim] nos dados de negócio: 32 de 33 tabelas iguais pelo critério; difere `ctl.script_sql` (SHA-256 de 6 scripts, só por fins de linha)],
+    [Indicadores, modelos, previsões e avaliação], [#strong[sim], igual nos dados de negócio], [#strong[sim]\; o ETS difere na 3.ª casa decimal entre Windows e Linux, como já documentado], [#strong[sim]: as 11 tabelas `ml` e os factos analíticos iguais pelo critério, com o mesmo `pip freeze`],
+    [MongoDB e reviews (Fase 9)], [#strong[não] (ainda não existiam)], [#strong[não] (ainda não existiam)], [#strong[sim]: `reviews` e `produtos` com o mesmo SHA-256],
+    [Metabase e dashboards], [#strong[não]], [#strong[sim]: `verificar_fase7` 12/12 e 43 cartões com dados], [#strong[não] (fora, como registado)],
+    [Arranque por Docker Compose], [#strong[não]: as bases temporárias foram criadas diretamente no PostgreSQL], [#strong[sim]], [#strong[não]: nenhum `docker compose` a partir do clone (desvio registado); bases criadas à mão],
+    [Execução em Windows, num computador do grupo], [#strong[não]], [#strong[sim], incluindo os testes `completo` e `lento`], [#strong[sim], na mesma máquina e nos mesmos servidores (contentores)],
+    [Leitura pela regra registada antes], [---], [---], [#strong[não equivalente]: difere só `ctl.script_sql`\; começou apesar de uma pré-condição falhada pela mesma diferença (desvio declarado)],
   )]
 
 ] <tab-8-9>
@@ -431,6 +455,16 @@ Não é uma reprodução a partir de bases vazias, mas usa os mesmos scripts sob
 + a base de demonstração foi recriada do zero a 2019-10-07 (cerca de 9 min) e avançada por micro-lotes até 2019-10-28, com o dashboard dos micro-lotes e os seus 8 cartões com dados.
 
 Os verificadores deram 30/30, 18/18, 13/13, 13/13 e 14/14 (Fases 4, 5, 6, 7 e 9). Os passos e as verificações estão nas Tabelas #ref(<tab-f-9>, supplement: none) e #ref(<tab-f-10>, supplement: none), e os tempos de cada passo na #ref(<tab-h-2>). Os números novos estão no @cap-7 e substituem os antigos em todo o relatório. A comparação entre as três execuções (antes, só com a correção do Google Trends e final) está em `docs/fase5_analise.md` (§7.6).
+
+=== Reprodução de raiz do sistema final (P-22, 15/12/2026)
+Reprodução de raiz no computador do grupo, a partir de um clone limpo, em bases temporárias nos mesmos servidores, com o critério de equivalência e a regra de leitura registados antes de clonar (P-22, `docs/ideias.md`). Foi a terceira reprodução a partir de bases vazias e a primeira do sistema final, com o MongoDB, as experiências das reviews e de robustez e as correções P-04 a P-07. A lista fechada das tabelas que podem diferir foi feita conhecendo as 14 diferenças de 31/10 e as contagens do DW principal, por isso não é uma previsão cega.
+
+- #strong[Como:] clone no commit `bc02e2c` (ponta do ramo `excelencia`), fora do OneDrive; `.venv` novo, instalado pelo `requirements.lock`, com o `pip freeze` igual ao do ambiente principal; passos 1, 3 a 8 e 10 do README, um de cada vez, com uma guarda antes de cada passo. Ficaram de fora, como registado, os comandos `docker compose`, o Metabase, os micro-lotes, a bateria com bases e o relatório.
+- #strong[Passos e verificadores:] a instalação do `.venv` e os 27 comandos (os 22 dos passos 3 a 10, a bateria unitária e uma 2.ª ronda dos quatro verificadores) terminaram com código 0; a instalação e os 22 comandos dos passos 3 a 10 somaram cerca de 38 min de execução (39 min de relógio nos passos 3 a 10); os verificadores deram 30/30, 18/18, 13/13 e 14/14 nas bases temporárias.
+- #strong[Comparação:] 41 das 42 tabelas que têm de ser iguais (32 de 33 no DW e as 9 da origem) têm a mesma contagem e a mesma soma de `hashtext`, e as coleções `reviews` e `produtos` do MongoDB têm o mesmo SHA-256. Difere `ctl.script_sql`: 6 dos 18 SHA-256 (`12_reviews.sql` a `17_comentario_google_trends.sql`), só por fins de linha. No DW principal, estes 6 foram aplicados com `--atualizar` e ficaram com o SHA-256 da variante LF; no clone em Windows, o Git escreve-os com CRLF. A mistura já estava documentada no repositório antes do registo, mas o registo não a previu (causa: história do DW principal).
+- #strong[Bases principais:] as impressões digitais de `visuelle_origem`, `visuelle_dw`, `visuelle_dw_demo_inst` e `reviews_amazon` ficaram iguais antes e depois.
+
+Pela regra registada, a leitura é #strong[«não equivalente»]. A mesma diferença já tinha feito falhar uma pré-condição (o SHA-256 dos scripts do DW), e o registo mandava não começar; começou-se na mesma, como desvio declarado. Nenhum dos dois caminhos dá «equivalente». A diferença está no registo dos scripts SQL aplicados, e não nos dados: nenhum número publicado vem de `ctl.script_sql`, por isso nenhum muda, e não se mudou código, critério nem DW principal. Os limites ficam: foi o próprio grupo, com apoio de IA, na mesma máquina e nos mesmos servidores (contentores); não testa a criação dos contentores e dos volumes nem o arranque do MongoDB; e a soma de `hashtext` por tabela é uma impressão digital, e não uma comparação linha a linha. A reprodução noutra máquina, por outra pessoa, continua por validar (P-23). Detalhe na secção 7 de `docs/validacao_e2e.md`, em `docs/auditoria/e2e-2026-12-15/` e no #ref(<anexo-f>) (F.7).
 
 == Documentação
 <sec-8-7>
@@ -482,6 +516,7 @@ A documentação também foi corrigida quando se afastava do código. Por exempl
     [Reprocessamento a partir da `raw`], [implementado e testado em bases temporárias; com os dados reais, só a primeira extração das reviews (as mesmas 6~433 linhas)],
     [Reprodução de ponta a ponta da cadeia de dados e análise, a partir de bases vazias], [#strong[validada] em Linux, no ambiente de desenvolvimento (31/10/2026), com o sistema de então, anterior ao MongoDB e aos micro-lotes: igual ao DW de referência desse ambiente nos dados de negócio; sem qualquer alteração ao sistema do computador do grupo],
     [Reprodução do sistema completo, com um Metabase isolado], [#strong[validada] na auditoria de 07--08/11/2026 (Windows, stack Compose isolada), também antes do MongoDB e dos micro-lotes; RM1 implementado],
+    [Reprodução de raiz do sistema final, sem o Metabase, num clone limpo e em bases temporárias nos mesmos servidores (P-22)], [#strong[não equivalente] pela regra registada (15/12/2026): 41 de 42 tabelas e 2 de 2 coleções iguais pelo critério; difere o SHA-256 de 6 scripts em `ctl.script_sql`, só por fins de linha (história do DW principal, já documentada antes do registo); começou apesar de uma pré-condição falhada pela mesma diferença (desvio declarado); nenhum número publicado muda],
     [Reprodução noutra máquina, por outra pessoa], [#strong[por validar]],
     [Justificação das ferramentas, com as alternativas], [22 ADR aceites; as alternativas dos ADR-0001 a ADR-0018 e do ADR-0023 foram reconstruídas depois da implementação; mapa na #ref(<tab-3-mapa-adr>)],
     [Documentação por fase, decisões e registo], [implementado e mantido],

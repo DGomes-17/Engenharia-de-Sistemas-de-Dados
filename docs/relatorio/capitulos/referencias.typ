@@ -75,6 +75,8 @@ MongoDB Inc. (s.d.-a). #emph[MongoDB manual] (versão 8.0) \[Documentação\]. C
 
 MongoDB Inc. (s.d.-b). #emph[Software and documentation] \[Licenciamento do MongoDB Community Edition\]. Consultado em 11 de dezembro de 2026, em #link("https://www.mongodb.com/legal/licensing/community-edition")
 
+Nielsen, J. (1993). #emph[Usability engineering]. Academic Press.
+
 Nosek, B. A., Ebersole, C. R., DeHaven, A. C., & Mellor, D. T. (2018). The preregistration revolution. #emph[Proceedings of the National Academy of Sciences], #emph[115]\(11), 2600--2606. #link("https://doi.org/10.1073/pnas.1708274114")
 
 Object Management Group. (2014). #emph[Business Process Model and Notation (BPMN)] (versão 2.0.2, documento formal/13-12-09). #link("https://www.omg.org/spec/BPMN/2.0.2/")

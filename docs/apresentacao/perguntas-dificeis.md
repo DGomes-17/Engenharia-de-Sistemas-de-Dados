@@ -325,7 +325,7 @@
   - Gerar do código os números que mudam com o sistema.
   - Em cinco destes seis pontos, a mudança acabou por ser feita no projeto, mas tarde. A exceção é a verificação de fora do projeto.
   - Não mudaríamos a regra C1 (relatório de vendas fora dos modelos).
-- **Evidência:** cap. 9 (9.6, Tabela 9.6); cap. 3 (3.2); cap. 8 (Tabela 8.11).
+- **Evidência:** cap. 9 (9.6, Tabela 9.6); cap. 3 (3.2); cap. 8 (Tabela 8.12).
 
 **51. Porquê HistGradientBoosting, porque não Prophet, e porquê regressão e não classificação? (E02)**
 - **Resposta:**

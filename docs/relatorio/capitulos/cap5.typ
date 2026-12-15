@@ -499,7 +499,7 @@ O esquema `dw` contém onze vistas, sem tabelas de agregados redundantes:
   - talões e relatório semanais por atributo, em #strong[vistas separadas]\;
   - comparação de modelos com o rótulo de validade;
   - qualidade dos dados agregada (quarentena, cargas e watermarks, em três vistas);
-  - `vw_loja_semana`: talões, reposições e produtos em alerta por loja e semana, para o planeamento da reposição (RSD7; ADR-0020). Junta talões e reposições, mas nunca o relatório, e não tem identificadores de clientes. Não é materializada, porque cada consulta demora 5 a 7 s.
+  - `vw_loja_semana`: talões, reposições e produtos em alerta por loja e semana, para o planeamento da reposição (RSD7; ADR-0020). Junta talões e reposições, mas nunca o relatório, e não tem identificadores de clientes. Não é materializada, porque cada consulta demorava 5 a 7 s a 10/11/2026 (3,8 a 5,1 s pela API na medição de 15/12/2026, #ref(<tab-8-desempenho>)).
   - `vw_execucoes_falhadas` e `vw_monitorizacao_modelo`, do script 18 (ADR-0025): as execuções falhadas ou presas, para o aviso passivo de falhas (RO7), e as janelas de origens com o erro do modelo e a deriva, para a monitorização retrospetiva (RM7).
 - #strong[`vw_opiniao_atributo`:] taxas da opinião online, fora do Metabase.
 

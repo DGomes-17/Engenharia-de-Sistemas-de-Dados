@@ -5,7 +5,7 @@
 #attachment(caption: [Guia de instalação e execução], numbering: "A")[
 #show raw.where(block: true): set text(size: 7pt)
 
-Este guia reproduz a secção «Utilização» do `README.md` tal como está no repositório depois da auditoria final (10/12/2026) e do código do programa de excelência (14--15/12/2026). Os passos e os comandos são os mesmos; aqui acrescenta-se o porquê de cada passo. O README foi corrigido a 01/11/2026 (H.4) e atualizado depois com a fonte semiestruturada (Fase 9), os micro-lotes (Fase 10), os testes unitários e o _hook_ (D-08), as portas novas (D-07) e, a 14--15/12/2026, com os comandos de operação, que aqui se juntam no passo 12.
+Este guia reproduz a secção «Utilização» do `README.md` tal como está no repositório depois da auditoria final (10/12/2026) e do código do programa de excelência (14--15/12/2026). Os passos e os comandos são os mesmos; aqui acrescenta-se o porquê de cada passo. O README foi corrigido a 01/11/2026 (H.4) e atualizado depois com a fonte semiestruturada (Fase 9), os micro-lotes (Fase 10), os testes unitários e o _hook_ (D-08), as portas novas (D-07) e, a 14--15/12/2026, com os comandos de operação, que aqui se juntam no passo 12. A H.6 junta os tempos registados, e a H.7 tem o pormenor da medição de desempenho das consultas e de tamanho por camada (P-20, 15/12/2026).
 
 Os comandos usam só scripts, opções e serviços que existem no repositório. Os serviços são os quatro do `docker/docker-compose.yml`: `postgres_origem`, `postgres_dw`, `metabase` e `mongo_reviews`. As credenciais e os segredos aparecem só como marcadores (`<...>`): os valores reais ficam no `.env` de cada instalação, que não é versionado.
 
@@ -16,6 +16,11 @@ Os comandos usam só scripts, opções e serviços que existem no repositório. 
 - A pasta com os CSV do Visuelle 2.0 (Skenderi et al., 2022) ao lado do repositório (`../visuelle2`) ou indicada em `DADOS_ORIGEM_DIR`. Se o zip oficial criar uma subpasta, aponta-se para ela. Os CSV originais nunca são alterados e não fazem parte do repositório.
 - Para a Fase 9, os dois ficheiros do Amazon Reviews 2023 (Hou et al., 2024), `Amazon_Fashion.jsonl.gz` e `meta_Amazon_Fashion.jsonl.gz`, em `../amazon_reviews_2023` ou em `DADOS_REVIEWS_DIR`.
 - Espaço em disco medido a 10/12/2026: origem 863 MB, DW 2,6 GB e MongoDB cerca de 1,1 GB. A demonstração dos micro-lotes pede mais 1,6 GB para a base e 1,6 GB para o instantâneo.
+- Requisitos medidos na reprodução de raiz de 15/12/2026 (P-22, #ref(<anexo-f>), F.7), no computador do grupo (Windows 11, Docker/WSL2 com 8 CPU e 15,4 GiB, Python 3.14.7; contentores já criados, sem o Metabase nem os micro-lotes):
+  - tempo: cerca de 38 min de execução dos comandos dos passos 1, 3 a 8 e 10 (39 min de relógio nos passos 3 a 10); os mais longos são a análise do passo 8 (≈ 17 min) e as reviews do passo 10 (≈ 9 min). Não inclui a criação dos contentores (passo 2);
+  - memória: pico de 1,6 GiB num processo Python (carga dos factos internos); os contentores chegaram a 0,7 GiB (origem), 1,3 GiB (DW) e 1,5 GiB (MongoDB), segundo o `docker stats`, que inclui a cache;
+  - disco, num DW criado de raiz: origem 0,9 GB, DW 2,9 GB, MongoDB 0,9 GB e `.venv` 0,5 GB; as imagens Docker ocupam cerca de 0,6 GB (PostgreSQL), 1,3 GB (MongoDB) e 1,5 GB (Metabase);
+  - sem dados, corre só a bateria unitária (`python -m pytest -m unitario`, ≈ 3 min), que a CI corre sem bases nem `.env`.
 
 === H.2 Configuração
 <sec-h-2>
@@ -58,6 +63,8 @@ netsh int ipv4 show excludedportrange protocol=tcp
 docker compose -p <nome> --env-file <ficheiro> -f docker/docker-compose.yml `
   up -d postgres_origem postgres_dw
 ```
+
+#strong[Bases temporárias nos mesmos servidores.] Na reprodução de raiz de 15/12/2026 (P-22, #ref(<anexo-f>), F.7), uma cópia do `.env` principal, só com `ORIGEM_DB`, `DW_DB` e `MONGO_DB` mudados para bases temporárias e com `DADOS_ORIGEM_DIR` e `DADOS_REVIEWS_DIR` absolutos, chegou para correr a sequência em bases vazias nos mesmos servidores, sem nenhum `docker compose`. As mesmas variáveis foram definidas também no ambiente de cada passo, que se sobrepõe ao `.env`. As bases criaram-se à mão (`CREATE DATABASE … OWNER origem` e `… OWNER dw`), porque o `importar_origem` e o `criar_dw` só criam os esquemas numa base que já existe; no Compose, quem as cria é o contentor. As impressões digitais das bases principais ficaram iguais antes e depois.
 
 #strong[Segurança.] As palavras-passe predefinidas de `.env.example` servem só para desenvolvimento local, com as portas ligadas a `127.0.0.1`. Não são adequadas a produção e têm de ser substituídas antes de qualquer disponibilização a terceiros (#ref(<cap-9>)).
 
@@ -323,6 +330,7 @@ Registo das correções de 01/11/2026 à secção «Utilização» (alteração 
     [Importação da origem], [48 s; 214 s], [desenvolvimento (validação de ponta a ponta); auditoria de 07--08/11/2026],
     [Carga inicial dos factos internos], [cerca de 1 min 40 s (Fase 3); 1 min 52 s (validação de ponta a ponta)], [desenvolvimento],
     [Sequência do README de então (Fases 0 a 7)], [cerca de 24,5 min], [auditoria de 07--08/11/2026, num clone limpo],
+    [Sequência do README do sistema final (passos 1, 3 a 8 e 10, sem o Metabase nem os micro-lotes)], [cerca de 38 min (soma das durações dos comandos; 39 min de relógio nos passos 3 a 10)], [reprodução de raiz no computador do grupo, num clone limpo, 15/12/2026 (P-22)],
     [Carga inicial das reviews (etapa `reviews`)], [317 s], [computador do grupo, 10/12/2026],
     [Análise completa (`--etapa todas`)], [4 min 28 s; 470 s (tendências 34 s, deteção 168 s, sensibilidade 133 s, previsão 131 s)], [desenvolvimento (validação de ponta a ponta); computador do grupo, 10/12/2026],
     [Experiência de robustez (2~000 réplicas)], [173 s], [computador do grupo, 10/12/2026],
@@ -335,4 +343,179 @@ Registo das correções de 01/11/2026 à secção «Utilização» (alteração 
   )]
 
 ] <tab-h-2>
+
+=== H.7 Desempenho das consultas e tamanho por camada (P-20, 15/12/2026)
+<sec-h-7>
+#strong[O que já se sabia.] Antes desta medição havia o limite de 120 s por consulta e três medições pontuais: na auditoria inicial (08/11/2026), o SQL dos 43 cartões de então demorou entre 12 e 72 ms na mediana; o cartão dos talões passou de cerca de 10 s para 0,4 s; e a `dw.vw_loja_semana` demorou 5 a 7 s (10/11/2026, ADR-0020). Os volumes do #ref(<cap-1>) eram de datas diferentes (DW de 10/12, MongoDB de 09/11), e a verificação do registo (14/12/2026) já tinha dado 1~479 MB na `raw`, 721 MB na `dw`, 393 MB na `ml` e 17 MB na `ctl`. As entradas são as dos manifestos: 154~452~661 B nos 5 CSV e 516~724~563 B nos 2 JSONL comprimidos com gzip.
+
+#strong[Protocolo e ambiente.] O registo P-20 (`docs/ideias.md`) fixou as hipóteses, o desenho e a regra de leitura antes de medir; as decisões de interpretação ficaram gravadas antes da execução que conta. Houve uma só execução do script `docs/auditoria/desempenho-2026-12-15/p20_desempenho.py` (commit `f756b40`), a 15/12/2026, das 13:32 às 13:46 UTC, num portátil Intel Core i7-1065G7 (4 núcleos, 8 processadores lógicos), com 31,6 GB de RAM, Windows 11 Pro, Docker Desktop 4.73.1 (VM WSL2 com 8 CPU e 15,4 GiB) e Python 3.14.7. O DW e a origem estão no PostgreSQL 16.15 (`shared_buffers` = 128MB, `work_mem` = 4MB, `jit` = on, `max_parallel_workers_per_gather` = 2); o papel `metabase_leitura` é só de leitura, com `statement_timeout` de 120 s; o Metabase (v0.58.38) não tem cache de resultados (`cached` nulo nas 245 respostas medidas, nenhuma truncada).
+
+- #strong[SQL:] as 47 consultas registadas (os blocos de `database/queries/01_*.sql` a `07_*.sql`: 8 + 10 + 6 + 5 + 5 + 9 + 4), com os filtros por omissão dos dashboards, pela ordem dos ficheiros. A frio: 1.ª execução depois de reiniciar o contentor do DW (52 reinícios, todos com paragem limpa), sem controlar a cache do sistema operativo. A quente: 5 execuções seguidas, na mesma ligação.
+- #strong[API:] cada cartão da coleção principal, com 1 execução de aquecimento e 5 medidas, pelo relógio do cliente e pelo `running_time` da resposta. O número de linhas é igual pelos dois caminhos nos 49 cartões, e o SQL de cada cartão no Metabase é igual ao do ficheiro.
+- #strong[Planos:] `EXPLAIN (ANALYZE, BUFFERS)`, a frio e a quente, das 3 maiores medianas em SQL a quente e da extração de talões na origem, numa transação só de leitura.
+- #strong[Tamanhos:] `pg_database_size` e `pg_total_relation_size` por esquema e por tabela, com o utilizador `dw` numa transação só de leitura; `db.stats` do MongoDB, com o utilizador de leitura. A soma por esquema fica 220~183 B (0,008%) abaixo do `pg_database_size`, dentro do limite de 0,5% registado.
+- #strong[O DW não muda:] o resumo MD5 de 9 tabelas (8 de resultados e o `ctl.execucao`) é o mesmo antes e depois da execução.
+
+#strong[Texto publicado.] Gerado pelo script a partir das frases fixadas antes de medir, sem edição. Na publicação, só mudaram o sinal menos (texto 4) e a `stg` (texto 9: 0,8 MB, e não 1 MB), pelas notas da revisão cética, e a remissão dos textos 3 e 4 para este anexo, que aqui aponta para a #ref(<tab-h-3>).
+
++ Desempenho medido a 2026-12-15, num portátil (Intel Core i7-1065G7, 4 núcleos e 8 processadores lógicos, 31,6 GB de RAM, Windows 11, Docker Desktop 4.73.1 com 15,4 GiB para a VM): dos 47 cartões registados dos dashboards, a quente e pela API do Metabase (mediana de 5 execuções, relógio do cliente), 42 respondem em 1 s ou menos, 5 em mais de 1 s e até 10 s, e 0 em mais de 10 s (limites de tempo de resposta de Nielsen, 1993). São tempos de ordem de grandeza, de uma máquina e de uma data, e não se comparam entre máquinas.
++ H1 confirmada: todos os cartões respondem em 10 s ou menos.
++ A frio (primeira execução depois de reiniciar o contentor do DW, sem controlar a cache do sistema operativo), a razão entre o tempo a frio e a mediana a quente vai de 0,9 a 9,2 nas 47 consultas (mediana 2,3); o valor de cada consulta está na #ref(<tab-h-3>).
++ O custo do Metabase (mediana pela API menos mediana em SQL, a quente) vai de −0,020 a 0,39 s nos 47 cartões (mediana 0,053 s); o valor de cada cartão está na #ref(<tab-h-3>).
++ Na `dw.vw_loja_semana`, as CTE `reposicoes` e `taloes` ficam materializadas: o plano mostra `CTE Scan` em `reposicoes` e `taloes`.
++ Nota de 2026-12-15 (P-20): medido a quente com `EXPLAIN (ANALYZE, BUFFERS)`, a consulta `l_tabela` («Loja × semana») executa em 5~900 ms. O nó com o maior tempo exclusivo é «Incremental Sort», com 1~300 ms (22,4% do tempo de execução).
++ A extração semanal de talões (janela do lote de pico, referência 2019-12-02) usa o índice `ix_compra_data_hora` («`Index Scan using ix_compra_data_hora on compra_cliente`»).
++ H2 refutada: o plano da carga inicial não mostra `Seq Scan` em `compra_cliente`. Plano obtido: semanal: `Index Scan using ix_compra_data_hora on compra_cliente`\; inicial: `Index Scan using compra_cliente_pkey on compra_cliente`.
++ Volumes medidos a 2026-12-15: DW 2,6 GB (1~479 MB na `raw`, 721 MB na `dw`, 393 MB na `ml`, 17 MB na `ctl` e 0,8 MB na `stg`); base de demonstração 1,5 GB; base da aplicação do Metabase 24 MB; origem 863 MB; MongoDB com 890 MB em disco (639 MB de dados comprimidos e 251 MB de índices).
++ Fator de amplificação face às entradas: a `raw` dos CSV ocupa 4,6 vezes os 154,5 MB dos CSV; a `raw` das reviews ocupa 1,6 vezes os 516,7 MB dos JSONL comprimidos com gzip (um fator que não se compara com o dos CSV, porque a entrada vem comprimida); o DW inteiro ocupa 4,1 vezes a soma das duas entradas (671,2 MB); a origem, 5,9 vezes os CSV; e o MongoDB (dados e índices em disco), 1,8 vezes os JSONL comprimidos.
++ Decomposição medida: os índices ocupam 1~000 MB do DW (38,2%); a `ml.painel_par_semana` ocupa 391 MB; as 6 tabelas `raw` de cópias por execução têm 3~119~561 linhas, de 4 execuções, das quais 1~842~887 da última execução de cada tabela.
++ Uma máquina, uma data e uma execução; os tempos são de ordem de grandeza, sem intervalos de confiança.
+
+Nos textos 9 a 11, 1 MB = 2#super[20] B nos volumes, e as entradas (154,5 e 516,7 MB) estão em MB decimais (10#super[6] B); os fatores dividem bytes por bytes e não dependem da unidade.
+
+#[
+#show table: set text(size: 7pt)
+#figure(kind: table, caption: [Tempos das 47 consultas registadas e dos 2 cartões acrescentados (P-20, 15/12/2026)])[
+
+#nota[Frio: 1.ª execução em SQL depois de reiniciar o contentor do DW. Quente: 5 execuções seguidas em SQL. API: 5 execuções pelo Metabase, depois de 1 de aquecimento, com o relógio do cliente em `127.0.0.1`. `running_time`: mediana do tempo do Metabase na resposta. API − SQL: diferença das medianas. Linhas: iguais em SQL e pela API. Classe: pela mediana do relógio do cliente pela API. Dash.: o ficheiro `database/queries/0N_*.sql`.]
+
+#align(center)[#table(
+    columns: (0.45fr, 1.5fr, 0.5fr, 0.65fr, 1.75fr, 0.6fr, 1.75fr, 0.7fr, 0.7fr, 0.6fr, 0.75fr),
+    align: (right,left,center,right,left,right,left,right,right,right,left,),
+    table.header([N.º], [Consulta], [Dash.], [Frio SQL (s)], [Quente SQL: mediana \[mín.; máx.\] (s)], [Frio/quente], [API: mediana \[mín.; máx.\] (s)], [`running_time` (ms)], [API − SQL (s)], [Linhas], [Classe],),
+    table.hline(),
+    [1], [`t_ultima_semana`], [01], [0,010], [0,005 \[0,004; 0,006\]], [2,2], [0,071 \[0,061; 0,117\]], [13], [0,067], [1], [≤ 1 s],
+    [2], [`t_atributos_cobertos`], [01], [0,020], [0,007 \[0,006; 0,009\]], [3,0], [0,057 \[0,056; 0,062\]], [15], [0,050], [1], [≤ 1 s],
+    [3], [`t_alertas_subida`], [01], [0,009], [0,003 \[0,003; 0,003\]], [3,2], [0,049 \[0,046; 0,062\]], [12], [0,047], [1], [≤ 1 s],
+    [4], [`t_alertas_queda`], [01], [0,011], [0,004 \[0,003; 0,004\]], [2,9], [0,054 \[0,051; 0,063\]], [13], [0,050], [1], [≤ 1 s],
+    [5], [`t_intensidade`], [01], [0,023], [0,013 \[0,011; 0,014\]], [1,7], [0,076 \[0,070; 0,095\]], [32], [0,063], [1~005], [≤ 1 s],
+    [6], [`t_crescimento`], [01], [0,009], [0,005 \[0,004; 0,005\]], [2,0], [0,059 \[0,047; 0,072\]], [16], [0,054], [116], [≤ 1 s],
+    [7], [`t_ranking`], [01], [0,012], [0,005 \[0,005; 0,005\]], [2,4], [0,053 \[0,048; 0,064\]], [15], [0,048], [18], [≤ 1 s],
+    [8], [`t_anomalias`], [01], [0,007], [0,003 \[0,003; 0,003\]], [2,2], [0,070 \[0,052; 0,084\]], [20], [0,066], [67], [≤ 1 s],
+    [9], [`p_produtos`], [02], [0,025], [0,004 \[0,004; 0,006\]], [6,0], [0,081 \[0,063; 0,082\]], [16], [0,077], [1], [≤ 1 s],
+    [10], [`p_alertas`], [02], [0,010], [0,004 \[0,004; 0,005\]], [2,2], [0,065 \[0,062; 0,081\]], [14], [0,061], [1], [≤ 1 s],
+    [11], [`p_sinalizados`], [02], [0,010], [0,005 \[0,004; 0,005\]], [2,1], [0,069 \[0,057; 0,087\]], [18], [0,064], [1], [≤ 1 s],
+    [12], [`p_acerto_alertas`], [02], [0,019], [0,008 \[0,008; 0,011\]], [2,4], [0,087 \[0,056; 0,104\]], [23], [0,079], [1], [≤ 1 s],
+    [13], [`p_cobertura`], [02], [0,016], [0,015 \[0,011; 0,015\]], [1,0], [0,067 \[0,060; 0,121\]], [20], [0,052], [1], [≤ 1 s],
+    [14], [`p_por_corte`], [02], [0,013], [0,007 \[0,007; 0,010\]], [1,8], [0,054 \[0,051; 0,080\]], [15], [0,047], [4], [≤ 1 s],
+    [15], [`p_metricas`], [02], [0,850], [0,804 \[0,723; 0,985\]], [1,1], [0,860 \[0,802; 1,010\]], [797], [0,056], [1], [≤ 1 s],
+    [16], [`p_alertas_categoria`], [02], [0,010], [0,005 \[0,004; 0,005\]], [2,2], [0,064 \[0,055; 0,140\]], [13], [0,059], [28], [≤ 1 s],
+    [17], [`p_lista`], [02], [0,024], [0,013 \[0,010; 0,013\]], [1,9], [0,093 \[0,073; 0,143\]], [34], [0,081], [388], [≤ 1 s],
+    [18], [`p_previsto_vs_real`], [02], [0,011], [0,006 \[0,005; 0,007\]], [1,8], [0,059 \[0,054; 0,066\]], [16], [0,053], [12], [≤ 1 s],
+    [19], [`v_serie`], [03], [0,029], [0,003 \[0,003; 0,003\]], [9,2], [0,073 \[0,054; 0,088\]], [22], [0,069], [58], [≤ 1 s],
+    [20], [`v_erro_modelo`], [03], [0,005], [0,002 \[0,002; 0,003\]], [2,7], [0,051 \[0,050; 0,069\]], [12], [0,049], [1], [≤ 1 s],
+    [21], [`v_erro_b0`], [03], [0,033], [0,020 \[0,015; 0,021\]], [1,6], [0,057 \[0,055; 0,060\]], [19], [0,037], [1], [≤ 1 s],
+    [22], [`v_tabela`], [03], [0,008], [0,004 \[0,004; 0,004\]], [2,2], [0,067 \[0,056; 0,085\]], [16], [0,063], [58], [≤ 1 s],
+    [23], [`v_produto_dispersao`], [03], [0,007], [0,005 \[0,005; 0,005\]], [1,6], [0,063 \[0,053; 0,075\]], [21], [0,058], [1~885], [≤ 1 s],
+    [24], [`v_produto_categoria`], [03], [0,009], [0,004 \[0,004; 0,004\]], [2,3], [0,053 \[0,051; 0,055\]], [14], [0,049], [28], [≤ 1 s],
+    [25], [`a_ganho_grafico`], [04], [0,006], [0,002 \[0,002; 0,002\]], [2,6], [0,055 \[0,046; 0,066\]], [11], [0,053], [18], [≤ 1 s],
+    [26], [`a_tabela`], [04], [0,004], [0,002 \[0,002; 0,002\]], [2,6], [0,062 \[0,053; 0,069\]], [15], [0,060], [21], [≤ 1 s],
+    [27], [`a_resumo_validade`], [04], [0,004], [0,001 \[0,001; 0,002\]], [3,4], [0,050 \[0,045; 0,066\]], [11], [0,048], [2], [≤ 1 s],
+    [28], [`a_produto`], [04], [0,391], [0,167 \[0,160; 0,225\]], [2,3], [0,258 \[0,242; 0,312\]], [204], [0,091], [5], [≤ 1 s],
+    [29], [`a_mase`], [04], [5,551], [5,232 \[5,112; 6,158\]], [1,1], [5,623 \[5,228; 5,786\]], [5~582], [0,391], [21], [1--10 s],
+    [30], [`g_comparacao`], [05], [0,015], [0,004 \[0,004; 0,005\]], [3,6], [0,051 \[0,049; 0,068\]], [15], [0,047], [159], [≤ 1 s],
+    [31], [`g_taloes`], [05], [0,495], [0,221 \[0,217; 0,244\]], [2,2], [0,290 \[0,258; 0,424\]], [255], [0,069], [167], [≤ 1 s],
+    [32], [`g_relatorio`], [05], [0,177], [0,046 \[0,033; 0,064\]], [3,9], [0,086 \[0,078; 0,127\]], [44], [0,040], [167], [≤ 1 s],
+    [33], [`g_correlacao`], [05], [0,005], [0,002 \[0,002; 0,002\]], [2,4], [0,049 \[0,045; 0,051\]], [12], [0,047], [1], [≤ 1 s],
+    [34], [`g_termo`], [05], [0,005], [0,002 \[0,001; 0,002\]], [2,7], [0,051 \[0,046; 0,066\]], [12], [0,049], [1], [≤ 1 s],
+    [35], [`q_por_resolver`], [06], [0,029], [0,010 \[0,010; 0,015\]], [2,9], [0,056 \[0,051; 0,066\]], [18], [0,045], [1], [≤ 1 s],
+    [36], [`q_referencia`], [06], [0,008], [0,001 \[0,001; 0,001\]], [7,5], [0,070 \[0,044; 0,083\]], [11], [0,069], [1], [≤ 1 s],
+    [37], [`q_falhas`], [06], [0,004], [0,002 \[0,001; 0,002\]], [2,3], [0,053 \[0,049; 0,054\]], [10], [0,051], [1], [≤ 1 s],
+    [38], [`q_quarentena`], [06], [0,017], [0,011 \[0,011; 0,012\]], [1,6], [0,066 \[0,052; 0,115\]], [23], [0,055], [9], [≤ 1 s],
+    [39], [`q_quarentena_grafico`], [06], [0,017], [0,011 \[0,010; 0,011\]], [1,6], [0,055 \[0,050; 0,089\]], [19], [0,044], [9], [≤ 1 s],
+    [40], [`q_cargas`], [06], [0,007], [0,003 \[0,002; 0,003\]], [2,6], [0,055 \[0,048; 0,056\]], [13], [0,052], [12], [≤ 1 s],
+    [41], [`q_watermark`], [06], [0,003], [0,001 \[0,001; 0,001\]], [2,4], [0,048 \[0,045; 0,048\]], [10], [0,047], [9], [≤ 1 s],
+    [42], [`q_gt`], [06], [0,003], [0,001 \[0,001; 0,001\]], [3,3], [0,050 \[0,042; 0,064\]], [8], [0,049], [6], [≤ 1 s],
+    [43], [`q_produtos`], [06], [0,011], [0,003 \[0,003; 0,004\]], [3,2], [0,045 \[0,043; 0,051\]], [10], [0,042], [3], [≤ 1 s],
+    [44], [`l_serie`], [07], [3,515], [3,768 \[3,419; 4,084\]], [0,9], [3,808 \[3,642; 4,134\]], [3~767], [0,040], [169], [1--10 s],
+    [45], [`l_alertas`], [07], [4,277], [4,018 \[3,958; 4,258\]], [1,1], [3,998 \[3,981; 4,337\]], [3~943], [−0,020], [25], [1--10 s],
+    [46], [`l_variacao`], [07], [3,652], [3,800 \[3,601; 3,904\]], [1,0], [4,009 \[3,753; 4,331\]], [3~973], [0,209], [25], [1--10 s],
+    [47], [`l_tabela`], [07], [5,235], [4,845 \[4,806; 4,949\]], [1,1], [5,101 \[4,787; 5,345\]], [5~064], [0,256], [520], [1--10 s],
+    table.hline(),
+    table.cell(colspan: 11)[#emph[Acréscimo descritivo: os 2 cartões do ADR-0025, medidos depois, com o mesmo protocolo, fora das contagens e das leituras]],
+    [48], [`a_monitorizacao`], [04], [0,091], [0,087 \[0,081; 0,093\]], [1,0], [0,139 \[0,123; 0,260\]], [97], [0,051], [18], [≤ 1 s],
+    [49], [`q_execucoes_a_rever`], [06], [0,005], [0,002 \[0,002; 0,002\]], [2,8], [0,050 \[0,046; 0,066\]], [10], [0,049], [1], [≤ 1 s],
+  )]
+
+] <tab-h-3>
+]
+
+#strong[Planos das consultas mais lentas.] As 3 maiores medianas em SQL a quente são a `a_mase` (5,232 s), a `l_tabela` (4,845 s) e a `l_alertas` (4,018 s); duas leem a `dw.vw_loja_semana`, por isso não se acrescentou a `l_serie`. Os tempos são os do `EXPLAIN (ANALYZE, BUFFERS)`, com o custo da instrumentação, e ficam acima das medianas em SQL.
+
+#figure(kind: table, caption: [Planos das 3 consultas mais lentas (P-20, 15/12/2026; tempos em ms)])[
+
+#align(center)[#table(
+    columns: (auto, auto, auto, auto, 1fr, auto),
+    align: (left,left,right,right,left,left,),
+    table.header([Consulta], [Lê a vista], [Execução a frio / a quente], [JIT a frio / a quente], [Nó com o maior tempo exclusivo, a quente], [`CTE Scan` em `taloes` e `reposicoes`],),
+    table.hline(),
+    [`a_mase`], [não], [7~573,9 / 7~225,4], [70,5 / 49,0], [`Seq Scan on dim_data d`, com 3~914,0, dentro de uma subconsulta correlacionada (`SubPlan 3`) que corre 18~550 vezes], [---],
+    [`l_tabela`], [sim], [6~022,5 / 5~881,0], [889,4 / 874,7], [«Incremental Sort», com 1~315,1 (22,4%), dentro da CTE `taloes`: ordena as 3~094~775 linhas de `dw.fact_compra` para o `count(DISTINCT produto_key)` e passa em parte a disco], [sim, a frio e a quente],
+    [`l_alertas`], [sim], [6~923,3 / 4~944,4], [877,2 / 875,8], [«Incremental Sort», com 1~329,3], [sim, a frio e a quente],
+  )]
+
+] <tab-h-4>
+#strong[Extração de talões na origem (H2).] Com o utilizador `origem`, numa transação só de leitura, e o SQL da própria `extrair_compras`, com a lista de supressão vazia:
+
+- janela semanal do lote de pico (#emph[watermark] `2019-11-24 21:48:35`, a maior `data_hora` antes de 2019-11-25; referência 2019-12-02): `Index Scan using ix_compra_data_hora on compra_cliente`, 49~475 linhas, seguido de `Sort` por `linha_id`\; 71,7 ms na 1.ª execução e 41,1 ms na 2.ª;
+- carga inicial (#emph[watermark] nulo, referência 2020-02-24): `Index Scan using compra_cliente_pkey on compra_cliente`, pela ordem do `ORDER BY linha_id`, com o filtro `data_hora < '2020-02-24'`\; 3~150~685 linhas devolvidas e 33~477 removidas pelo filtro (as 3~184~162 da tabela); 715,1 ms na 1.ª execução e 631,9 ms na 2.ª.
+
+Não há nenhum `Seq Scan`, por isso a condição da carga inicial falha e a H2 fica refutada, com o plano obtido.
+
+#figure(kind: table, caption: legenda[Tamanho por base e por esquema do DW (P-20, 15/12/2026)][(MB = 2#super[20] B).])[
+
+#align(center)[#table(
+    columns: (auto, auto, auto, auto),
+    align: (left,right,right,right,),
+    table.header([Base ou esquema], [Total (MB)], [Dados e TOAST (MB)], [Índices (MB)],),
+    table.hline(),
+    [`visuelle_dw`], [2~620,1], [], [],
+    [`visuelle_dw_demo`], [1~565,4], [], [],
+    [`metabase_app`], [24,5], [], [],
+    [`visuelle_origem`], [863,4], [], [],
+    [MongoDB `reviews_amazon` (`storageSize` + `indexSize`)], [890,0], [638,6], [251,4],
+    table.hline(),
+    table.cell(colspan: 4)[#emph[Esquemas de `visuelle_dw`]],
+    [`raw` (11 relações)], [1~479,2], [962,8], [516,3],
+    [`dw` (12)], [721,2], [412,0], [309,2],
+    [`ml` (11)], [392,7], [226,4], [166,3],
+    [`ctl` (8)], [16,7], [11,6], [5,1],
+    [`pg_catalog` (53)], [9,0], [6,1], [3,0],
+    [`stg` (8)], [0,8], [0,5], [0,3],
+    [`information_schema` (4)], [0,2], [0,2], [0,0],
+    [Soma dos esquemas], [2~619,9], [], [],
+    [Resíduo face ao `pg_database_size`], [0,21 (0,008%)], [], [],
+  )]
+
+] <tab-h-5>
+#figure(kind: table, caption: [Fatores de amplificação face às entradas (P-20, 15/12/2026; bytes ÷ bytes)])[
+
+#align(center)[#table(
+    columns: (1fr, auto, auto, auto),
+    align: (left,right,right,right,),
+    table.header([Camada], [Bytes], [Entrada (B)], [Fator],),
+    table.hline(),
+    [`raw` dos CSV (as 9 tabelas `raw` sem as das reviews)], [711~868~416], [154~452~661], [4,61],
+    [`raw` das reviews (`raw.reviews_amazon` e `raw.produtos_amazon`)], [839~172~096], [516~724~563 (gzip)], [1,62],
+    [DW inteiro (`pg_database_size`)], [2~747~407~383], [671~177~224], [4,09],
+    [Origem (`pg_database_size`)], [905~321~495], [154~452~661], [5,86],
+    [MongoDB (`storageSize` + `indexSize`)], [933~281~792], [516~724~563 (gzip)], [1,81],
+  )]
+
+] <tab-h-6>
+Das 6 tabelas `raw` de cópias por execução, só a `raw.reviews_amazon` tem duas cópias (execuções 12 e 95, com 1~276~674 linhas cada, pelo reprocessamento da P-07); as outras têm uma.
+
+#strong[Desvios declarados] (com a razão de cada um em `resultados_desempenho.md`):
+
+- #strong[Endereço `127.0.0.1`] (decidido depois do ensaio e antes da execução que conta): o registo não fixa o endereço. Com o `localhost` do `.env`, o cliente de medição acrescentaria cerca de 2,05 s a cada pedido: o `GET /api/health` demorou 2,05 s com `localhost` e 0,005 s com `127.0.0.1`, porque o IPv6 é recusado (a porta do Metabase só está publicada em `127.0.0.1`). Todos os cartões passariam de 1 s. Pela regra, a H1 ficaria igual (nenhum chegaria a 10 s), mas as classes mudariam. Pelo `running_time`, que não depende do cliente, as classes são as mesmas: 42, 5 e 0.
+- #strong[47 + 2:] os 2 cartões novos mediram-se à parte, como acréscimo descritivo (#ref(<tab-h-3>)).
+- #strong[SQL de hoje:] o SQL de vários blocos e a vista mudaram depois do registo; mediu-se o SQL provisionado, igual nos ficheiros e no Metabase (49 de 49).
+- #strong[Origem sem reinício:] a 1.ª execução dos planos da extração não é «a frio»; a H2 lê a forma do plano, igual nas duas execuções.
+- #strong[Religação do Metabase:] passo técnico, não medido, depois dos reinícios do DW; o aquecimento do `v_tabela` falhou uma vez (HTTP 500) e não conta, e as 5 execuções medidas acabaram bem.
+- #strong[SQL da extração:] veio da própria `extrair_compras`, capturado sem executar, em vez de montado pelo script; é o texto do registo.
+- #strong[Ensaio:] correu três vezes, só com os 2 cartões do acréscimo, numa pasta temporária; a saída não se publica.
+- #strong[Limite de linhas do Metabase:] ficou registado como o valor por omissão, sem o número; a maior resposta tem 1~885 linhas, e nenhuma veio truncada.
+- #strong[Correção na revisão cética:] a leitura dos `SubPlan` no script dava ao `GroupAggregate` da `a_mase` o tempo da subconsulta; corrigida, com um teste novo, o nó passa a `Seq Scan on dim_data d` (#ref(<tab-h-4>)). Não muda nenhum valor medido, nenhuma leitura nem nenhum texto publicado, porque os planos da vista não têm `SubPlan`.
+
+Evidência: `docs/auditoria/2026-12-14-excelencia/resultados_desempenho.md` (decisões antes de medir, execução, resultados, aplicação da regra e revisão cética) e `docs/auditoria/desempenho-2026-12-15/` (script, `tempos_sql.csv`, `tempos_api.csv`, `planos/`, `tamanhos_*.csv`, `raw_execucoes.csv`, `entradas.csv`, `mongo_dbstats.json`, `maquina.json` e `resumo.json`).
 ] <anexo-h>
