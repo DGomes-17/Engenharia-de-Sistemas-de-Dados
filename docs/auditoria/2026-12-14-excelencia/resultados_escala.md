@@ -737,7 +737,9 @@ Feita com código próprio, que não importa o script, e só com leituras nas ba
     = 0,03004, e *b* > *c*;
   - **leave-one-out:** o declive da memória fica entre 475,6 e 479,3 MB por milhão e *b* entre 0,0613 e 0,0769.
 
-  Tudo coincide com `leitura.json`. Os 58 testes de `tests/unitarios/test_p19_escala.py` passam.
+  Tudo coincide com `leitura.json`. Os 58 testes de `tests/unitarios/test_p19_escala.py` passam, e falham com cada uma
+  de 6 mutações feitas numa cópia do script: `<` no limite de 1,5, `>` no de R² = 0,95, `>=` em *b* > *c*, a média em
+  vez da mediana, qualquer base com o prefixo `visuelle_dw_teste` e a extrapolação sem a guarda do declive.
 - **Bases** (às 23:25, só com `SELECT`, em sessões só de leitura):
   - **`visuelle_dw`:** `ctl.execucao` com 115 linhas e máximo 129 (a última execução acabou a 2026-12-15), as mesmas
     contagens nas 7 tabelas `dw.fact_*`, 2 620 MB e 49 475 talões na semana de pico.
