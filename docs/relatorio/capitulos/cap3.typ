@@ -143,14 +143,13 @@ As decisões ficaram em quatro séries, com prefixos diferentes, guardadas em tr
 
 ] <tab-3-mapa-adr>
 === Auditorias
-A Fase 8 começou por uma #strong[auditoria técnica interna] do sistema completo (`docs/auditoria_fase8.md`). Os dados, os indicadores e as métricas foram recalculados e reconciliados com scripts próprios (`docs/auditoria/a1` a `a6`), que só usam a configuração e a ligação às bases e não reutilizam o código do ETL nem dos modelos. O script `a7`, acrescentado na revisão do #ref(<cap-7>), é diferente: testa por perturbação o próprio código das variáveis D+14. As correções aprovadas foram aplicadas antes de escrever o relatório.
+O sistema passou por três auditorias técnicas internas, só de leitura, cada uma com um relatório próprio:
 
-Seguiram-se duas auditorias só de leitura, cada uma com um relatório próprio em `docs/auditoria/`:
-
+- #strong[Auditoria da Fase 8 (até 31/10/2026):] recalculou e reconciliou os dados, os indicadores e as métricas com scripts próprios, que não reutilizam o código do ETL nem dos modelos; as correções aprovadas foram aplicadas antes de escrever o relatório.
 - #strong[Auditoria inicial (07--08/11/2026):] reproduziu o sistema num clone limpo em Windows. Encontrou 73 achados, nenhum crítico, e deu origem às decisões D-01 a D-14.
 - #strong[Auditoria final (10/12/2026):] reviu o código, os modelos e a documentação. Encontrou 184 achados, nenhum crítico, e deu origem às correções e ao pré-registo P-04 a P-07.
 
-Nenhuma das três auditorias foi feita por uma entidade externa ao projeto: foram feitas com IA, a pedido do grupo. Por isso, servem de verificação sistemática, não de validação independente.
+Nenhuma foi feita por uma entidade externa ao projeto: foram feitas com IA, a pedido do grupo. Por isso, servem de verificação sistemática, não de validação independente. Os métodos e os resultados estão na #ref(<sec-8-5>) e no #ref(<anexo-f>).
 
 === Fluxo de trabalho
 A partir de 09/11/2026, com a revisão da D-11 e da D-14 (`docs/ideias.md`), cada tarefa passou a ter um ramo e um pedido de integração (PR) no GitHub, com uma lista de verificação: testes corridos com o resultado, ADR ou linha no diário e verificação da escrita. A integração contínua (CI) corre a verificação estática (`ruff`) e os testes unitários. Um #emph[hook] de pré-commit corre os mesmos testes e recusa dados brutos e ficheiros com mais de 5 MB (D-08, ADR-0016). O PR não tem revisão obrigatória por um segundo revisor: a lista de verificação e a CI fazem esse papel só em parte.
@@ -240,7 +239,7 @@ O calendário de fecho foi aprovado a 10/12/2026, com o plano da auditoria final
 - 19/12: PDF final, etiqueta `v1.0` e #emph[release]\;
 - 20/12: envio do relatório por e-mail ao docente.
 
-A recriação do Metabase num ambiente isolado já foi feita. Na auditoria inicial (07--08/11/2026), o sistema completo, incluindo o Metabase, foi recriado num clone limpo em Windows, numa stack Docker Compose isolada, com 12/12 verificações (#ref(<cap-8>)). A cadeia de dados e análise já tinha sido reproduzida a partir de bases vazias a 31/10/2026.
+A recriação do sistema completo, incluindo o Metabase, num ambiente isolado já foi feita na auditoria inicial (07--08/11/2026), depois da reprodução da cadeia de dados e análise a partir de bases vazias, a 31/10/2026 (#ref(<sec-8-6>)).
 
 === Riscos do projeto
 O plano de 30/10/2026 não tinha registo de riscos, e a proposta técnica também não. O primeiro registo é o da auditoria inicial, de 08/11/2026 (secção 12 de `docs/auditoria/2026-11-08-auditoria-inicial.md`): treze riscos, R1 a R13, com probabilidade, impacto, sinais de alerta e mitigação. A #ref(<tab-3-riscos>) resume esse registo e acrescenta o que aconteceu e onde está a evidência. Estas duas colunas foram reconstruídas a 15/12/2026, a partir dos documentos do projeto. As linhas N1 e N2 são riscos que o registo não incluiu e que se manifestaram na auditoria final, a 10/12/2026.
@@ -378,7 +377,7 @@ A coluna «ID» liga cada linha aos objetivos da #ref(<tab-1-1>)\; uma linha pod
     [O6], [Reprodução da referência de previsão], [sazonal ingénuo com o MAE exploratório], [plano, Fase 6], [igual (categoria e cor); diferença \< 0,001 (tecido)], [cumprido],
     [O7], [Visualização], [um dashboard por requisito; todas as consultas com dados], [plano, Fase 7; ADR-0020 (perfis)], [7 dashboards (o 7.º da D-12); 47 cartões com dados a 10/12/2026 e 49 desde 15/12/2026 (ADR-0025); acesso por perfil verificado com cada conta], [cumprido],
     [O8], [Validação no computador do grupo], [testes de todas as fases aprovados], [plano, testes de aceitação de cada fase], [444 dos 445 testes aprovados e 1 ignorado (falta o pandoc), incluindo os 6 `lento` e os 5 `completo` (Windows, Docker Desktop; 11/12/2026)], [cumprido],
-    [O8], [Reprodutibilidade de ponta a ponta], [recriar tudo a partir de bases vazias], [plano, Fase 8], [cadeia de dados e análise reproduzida a partir de bases vazias, igual ao DW de referência do ambiente de desenvolvimento nos dados de negócio (31/10/2026); sistema completo de então, incluindo o Metabase, recriado num clone limpo em Windows, numa stack Docker Compose isolada (auditoria de 07--08/11/2026); sistema final, sem o Metabase, reproduzido de raiz no computador do grupo, a partir de um clone limpo, em bases temporárias nos mesmos servidores (P-22, 15/12/2026): 41 de 42 tabelas e 2 de 2 coleções MongoDB iguais pelo critério registado; difere o SHA-256 de 6 scripts em `ctl.script_sql`, só por fins de linha], [cumprido para o sistema de 08/11; no sistema final, #strong[não equivalente] pela regra registada, só pelo registo dos scripts SQL aplicados (#ref(<sec-8-6>), #ref(<cap-10>))],
+    [O8], [Reprodutibilidade de ponta a ponta], [recriar tudo a partir de bases vazias], [plano, Fase 8], [cadeia de dados e análise igual nos dados de negócio (31/10/2026); sistema completo de então, com o Metabase, recriado num clone limpo (07--08/11/2026); sistema final, sem o Metabase, reproduzido de raiz num clone limpo (P-22, 15/12/2026): 41 de 42 tabelas e 2 de 2 coleções MongoDB iguais pelo critério registado; difere o SHA-256 de 6 scripts em `ctl.script_sql`, só por fins de linha (#ref(<tab-8-9>))], [cumprido para o sistema de 08/11; no sistema final, #strong[não equivalente] pela regra registada, só pelo registo dos scripts SQL aplicados (#ref(<sec-8-6>), #ref(<cap-10>))],
     [O10], [Velocidade], [processar uma semana de negócio em minutos], [D-02; ADR-0005], [lote de uma semana: cerca de 52 s com as tendências e 232 s com a deteção], [cumprido (velocidade emulada)],
   )]
 

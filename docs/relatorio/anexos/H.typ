@@ -292,7 +292,7 @@ Registo das correções de 01/11/2026 à secção «Utilização» (alteração 
     [Previsão], [`--etapa previsao` como passo próprio], [omitido da sequência], [já incluída em `--etapa todas`],
     [Testes], [`python -m pytest` listado ao lado dos outros], [`python -m pytest` é a bateria de aceitação; os outros comandos em H.5], [em 31/10/2026, `python -m pytest` incluía os testes `lento`, que recriam a origem. Desde 10/12/2026, o `pytest.ini` deixa-os de fora por omissão (TST-12)],
     [Parar], [`down` (e `down -v`)], [`stop`], [`stop` não remove contentores nem volumes],
-    [Verificação da Fase 4], [não listada], [continua não listada], [o módulo `src.utils.verificar_fase4` existe e foi usado na validação (Anexos #ref(<anexo-e>, supplement: none) e #ref(<anexo-f>, supplement: none)), mas não faz parte da sequência do README],
+    [Verificação da Fase 4], [não listada], [listada no passo 7 desde 15/12/2026], [o módulo `src.utils.verificar_fase4` existe e foi usado na validação (Anexos #ref(<anexo-e>, supplement: none) e #ref(<anexo-f>, supplement: none)); a reprodução de raiz de 15/12/2026 (F.7) mostrou a falta, e o README passou a listá-lo],
   )]
 
 === H.5 Comandos longos ou destrutivos (não usar nas bases principais)

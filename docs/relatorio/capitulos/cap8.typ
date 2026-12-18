@@ -2,7 +2,8 @@
 // A partir da conversão, a fonte é este ficheiro: edita-se aqui, não no Markdown.
 // Atualizado a 2026-12-11 para o sistema entregue e a execução final de 2026-12-10 (auditoria final, Bloco 4).
 #import "../zaza.typ": *
-// A tabela de testes por fase lê a mesma recolha do pytest que o Anexo E (gerar_anexo_e.py): uma só fonte para as contagens.
+// As contagens da secção «Marcadores» e a tabela de testes por fase leem a mesma recolha do pytest que o Anexo E
+// (gerar_anexo_e.py): uma só fonte para as contagens.
 #import "../anexos/E_dados.typ": recolha as recolha-pytest, lista-testes
 
 = Construção, Validação, Documentação e Justificação das Ferramentas
@@ -43,9 +44,9 @@ O sistema foi construído em onze fases (0 a 10), cada uma com testes de aceita�
 As Fases 9 e 10 não estavam no plano inicial. Saíram da auditoria inicial de 07 e 08/11/2026 (@sec-8-5): todas as fontes integradas eram estruturadas, e a velocidade dos 5 V só existia no texto. Depois da Fase 10, o sistema cresceu por decisões pontuais, sem fases novas (D-03, D-04, D-07, D-08, D-09 e D-12, a 10 e 11/11/2026), e mudou com as correções da auditoria final de 10/12/2026.
 
 === Registo das decisões
-As decisões ficaram em quatro séries, guardadas em três registos (@sec-3-2): `docs/decisoes.md` (D1--D10, C1--C3 e I1--I75), `docs/decisoes/` (22 ADR) e `docs/ideias.md` (D-01 a D-14, as propostas P-01 a P-07 e os registos P-08 a P-23 do programa de excelência). Cada ADR tem as opções consideradas (pelo menos duas e «não fazer»), o #emph[trade-off] que decidiu, as consequências, a validação e as perguntas prováveis do júri.
+As séries e os registos das decisões estão na @sec-3-2, e a #ref(<tab-3-mapa-adr>) dá uma linha por ADR, com a alternativa principal rejeitada, quando foram comparadas as alternativas e a secção onde a decisão se explica. Cada ADR tem as opções consideradas (pelo menos duas e «não fazer»), o #emph[trade-off] que decidiu, as consequências, a validação e as perguntas prováveis do júri.
 
-Os ADR-0001 a ADR-0018 são retroativos: redigidos como rascunhos na auditoria inicial (07--08/11/2026) e aceites a 10 e 11/11/2026, para decisões já tomadas durante a implementação. O registo histórico tinha a decisão e a justificação, mas não as alternativas, e a explicação de cada decisão é o que mais pesa num sistema que tem de ser defendido. O ADR-0019 e o ADR-0020 foram decididos antes de implementar. O ADR-0021 e o ADR-0022 saíram da auditoria final. O ADR-0023, de 15/12/2026, também é retroativo: regista a decisão I50 (indicadores de tendência), com as alternativas reconstruídas e nenhuma testada (#ref(<sec-7-1>)). O ADR-0024 (cópias de segurança) e o ADR-0025 (agendamento, aviso de falhas e monitorização), de 14/12/2026, foram decididos antes de implementar, com as alternativas comparadas na altura. A #ref(<tab-3-mapa-adr>) dá uma linha por ADR, com a alternativa principal rejeitada e a secção onde cada decisão se explica.
+Os ADR-0001 a ADR-0018 são retroativos: redigidos como rascunhos na auditoria inicial (07--08/11/2026) e aceites a 10 e 11/11/2026, para decisões já tomadas durante a implementação. O registo histórico tinha a decisão e a justificação, mas não as alternativas, e a explicação de cada decisão é o que mais pesa num sistema que tem de ser defendido. O ADR-0023, de 15/12/2026, também é retroativo: regista a decisão I50 (indicadores de tendência), com as alternativas reconstruídas e nenhuma testada (#ref(<sec-7-1>)). Os outros foram decididos antes de implementar: o ADR-0019 e o ADR-0020 depois da auditoria inicial, o ADR-0021 e o ADR-0022 na sequência da auditoria final, e o ADR-0024 (cópias de segurança) e o ADR-0025 (agendamento, aviso de falhas e monitorização) a 14/12/2026.
 
 O desenvolvimento recorreu de forma substancial a ferramentas de IA generativa. O papel dessas ferramentas e o do grupo estão descritos na @sec-3-2.
 
@@ -131,7 +132,7 @@ Cita-se a publicação de referência das bibliotecas que fazem cálculos do rel
   )]
 
 ] <tab-8-alternativas>
-Ficaram de fora o lake de objetos, o Spark, o Kafka e um orquestrador dedicado (ADR-0018). O MongoDB entrou só para os documentos das reviews, que são o único dado com forma de documento (ADR-0019). As duas últimas linhas foram decididas a 14/12/2026, com as alternativas comparadas antes de implementar: a tarefa semanal usa o agendador do sistema operativo, e não um orquestrador, e o aviso de falhas é passivo (RO7, parcial; ADR-0025); as cópias de segurança são lógicas, com teste de restauro, sem servidor próprio para os metadados do Metabase (RM8, parcial; ADR-0024).
+O que ficou de fora da arquitetura está também na #ref(<sec-3-4>). As duas últimas linhas foram decididas a 14/12/2026, com as alternativas comparadas antes de implementar: a tarefa semanal usa o agendador do sistema operativo, e não um orquestrador, e o aviso de falhas é passivo (RO7, parcial; ADR-0025); as cópias de segurança são lógicas, com teste de restauro, sem servidor próprio para os metadados do Metabase (RM8, parcial; ADR-0024).
 
 == Estratégia de testes
 <sec-8-3>
@@ -167,29 +168,17 @@ Os testes que carregam ou alteram dados correm, em regra, em #strong[bases tempo
 Há duas exceções:
 
 - #strong[Os 5 testes de idempotência] (Fases 3, 4, 5, 6 e 9): repetem, sobre o DW principal do ambiente, a carga das fontes internas, a do Google Trends, a análise, a previsão e a carga das reviews, só para confirmar que nada muda nos dados de negócio.
-- #strong[Os 2 testes `lento` da Fase 1] (`test_fase1_reimportacao`): apagam e recriam a base de origem do ambiente em que correm, para verificar que a reimportação produz exatamente o mesmo resultado e que uma falha a meio deixa a base como estava. São destrutivos e, até 31/10/2026, só correram no ambiente de desenvolvimento. A 10/12/2026 correram no computador do grupo, e a origem ficou igual.
+- #strong[Os 2 testes `lento` da Fase 1] (`test_fase1_reimportacao`): apagam e recriam a base de origem do ambiente em que correm, para verificar que a reimportação produz exatamente o mesmo resultado e que uma falha a meio deixa a base como estava. São destrutivos; a 10/12/2026 correram no computador do grupo, e a origem ficou igual.
 
 Os outros 4 testes `lento`, da Fase 10, correm os micro-lotes numa base temporária e verificam no fim que o DW principal ficou igual.
 
 === Marcadores
-#figure(kind: table, caption: [Grupos de testes (445 no total, a 11/12/2026)])[
-
-#align(center)[#table(
-    columns: (auto, auto, 1fr),
-    align: (left,left,left,),
-    table.header([Grupo], [Nº], [Quando corre],),
-    table.hline(),
-    [Por omissão (`not lento and not completo`, o filtro do `pytest.ini`)], [434], [em cada fase e no fim; incluem os testes de Docker, do Metabase e do MongoDB],
-    [#h(1em)dos quais `unitario`], [249], [sem bases nem serviços, com dados sintéticos; na CI e no #emph[hook] de pré-commit],
-    [`completo`], [5], [carga de todo o histórico em bases temporárias: equivalência entre carga incremental e carga única, reconciliação total (4) e anomalia de março de 2020 (1); 17 a 22 min],
-    [`lento`], [6], [2 apagam e recriam a base de origem (destrutivos); 4 correm os micro-lotes numa base temporária; 6 a 8 min],
-  )]
-
-] <tab-8-4>
-Os restantes marcadores dizem de que serviço ou dados o teste precisa e cruzam os grupos acima: `integracao` (188), `mongo` (10), `metabase` (3), `docker` (2) e `dados` (3). O `--strict-markers` recusa marcadores fora da lista do `pytest.ini`. Os números são os de `pytest --collect-only` na verificação final de 11/12/2026. A @tab-8-5 conta os testes de cada fase a partir da mesma recolha que a #ref(<tab-e-2>), sem cópias à mão; o critério de aceitação de cada fase está nessa tabela.
-
 #let testes-recolhidos = csv(bytes(lista-testes), row-type: dictionary)
 #let com-marca(m) = t => m in t.marcadores.split(" ")
+#let n-testes(f) = testes-recolhidos.filter(f).len()
+#let por-omissao(t) = t.selecao == "rápida"
+Os marcadores separam os testes pelo custo e pelo que precisam para correr, e o `--strict-markers` recusa os que não estão no `pytest.ini`. Dos #testes-recolhidos.len() testes recolhidos pelo pytest a #recolha-pytest.data.split("-").rev().join("/"), #n-testes(por-omissao) formam a bateria por omissão (`not lento and not completo`, o filtro do `pytest.ini`), que corre em cada fase e no fim e inclui os testes de Docker, do Metabase e do MongoDB; #n-testes(t => por-omissao(t) and com-marca("unitario")(t)) deles são `unitario`, sem bases nem serviços, e correm na CI e no #emph[hook] de pré-commit. Ficam de fora os #n-testes(com-marca("completo")) `completo`, que carregam todo o histórico em bases temporárias (equivalência entre carga incremental e carga única, reconciliação total e anomalia de março de 2020), e os #n-testes(com-marca("lento")) `lento`. Os outros marcadores dizem de que serviço ou dados o teste precisa; a contagem de cada um está na #ref(<tab-e-1>). A @tab-8-5 conta os testes de cada fase a partir da mesma recolha que a #ref(<tab-e-2>), sem cópias à mão; o critério de aceitação de cada fase está nessa tabela.
+
 #let fases-dos-testes = (
   ("0", [Estrutura e ambiente]),
   ("1", [Base de origem]),
@@ -251,12 +240,12 @@ Além dos testes, as Fases 4 a 7 e 9 têm verificações só de leitura sobre o 
 === Pirâmide de testes, integração contínua e #emph[hook] (decisão D-08, 10/11/2026)
 Até 31/10/2026, quase todos os testes eram de aceitação por fase. Precisavam das bases e dos dados reais, que não estão no Git, e demoravam cerca de 20 minutos. Não serviam, por isso, para uma verificação antes de cada commit nem para uma CI. A decisão D-08 organizou a bateria em pirâmide (ADR-0016):
 
-- #strong[Testes unitários:] marcados `unitario`, em `tests/unitarios/` e nas fases. Usam dados sintéticos e valores calculados à mão e não precisam das bases. Cobrem as transformações e as regras de qualidade, o calendário, os indicadores e as variáveis D+14 (incluindo as regras anti-fuga), as métricas, a avaliação dos alertas, os micro-lotes e as reviews. Desde a auditoria final, cobrem também a escala do Google Trends, a deteção fora da dobra e a experiência de robustez. Desde 14/12/2026, verificam também, sem precisar de um DW, a regra de que um script SQL aplicado não muda (ETL-09): um manifesto versionado (`database/dw/manifesto_sha256.csv`, exportado de `ctl.script_sql`) guarda o SHA-256 de cada script, e um teste compara-o com os ficheiros. Verificam ainda os pressupostos da importação da origem, com dados sintéticos. Eram 101 a 10/11/2026 (≈ 8 s) e 207 a 10/12/2026 (≈ 42 s).
+- #strong[Testes unitários:] marcados `unitario`, em `tests/unitarios/` e nas fases. Usam dados sintéticos e valores calculados à mão e não precisam das bases. Cobrem as transformações e as regras de qualidade, o calendário, os indicadores e as variáveis D+14 (incluindo as regras anti-fuga), as métricas, a avaliação dos alertas, os micro-lotes e as reviews. Desde a auditoria final, cobrem também a escala do Google Trends, a deteção fora da dobra e a experiência de robustez. Desde 14/12/2026, verificam também, sem DW, que nenhum script SQL aplicado mudou (ETL-09), comparando os ficheiros com um manifesto SHA-256 versionado (`database/dw/manifesto_sha256.csv`, exportado de `ctl.script_sql`). Verificam ainda os pressupostos da importação da origem, com dados sintéticos. Eram 101 a 10/11/2026 (≈ 8 s) e 207 a 10/12/2026 (≈ 42 s).
 - #strong[Integração contínua:] a CI do GitHub (`.github/workflows/ci.yml`) instala o `requirements.lock` e corre o `ruff`, a validação do Docker Compose (sem arrancar contentores) e os testes unitários, em cada #emph[pull request] e em cada #emph[push] para o `main`.
 - #strong[#emph[Hook] de pré-commit do Git:] recusa ficheiros com mais de 5 MB, caminhos de dados e o `.env`, e corre os testes unitários quando o commit tem código, SQL, dependências ou configuração, ou só muda o manifesto dos scripts SQL. Só atua nos clones onde foi ativado e pode ser contornado; a barreira comum é a CI.
 - #strong[Testes de integração e de aceitação por fase:] continuam a correr sobre as bases e os dados reais, à mão, porque os dados não estão no Git.
 
-Depois da bateria de 10/12/2026 (@sec-8-4) entraram 44 testes: 41 unitários das ferramentas do relatório (ADR-0022), 1 unitário do ETL (uma interrupção depois do COMMIT não marca a carga como falhada) e 2 de integração da Fase 7, que comparam os números escritos nos dashboards 2 e 4 com o DW e confirmam que as barras horizontais só servem listas curtas. Na verificação final de 11/12/2026, `pytest -m unitario` deu 248 aprovados e 1 ignorado, em 59 s. O ignorado precisa do pandoc, que só serviu a conversão inicial do relatório para Typst.
+Depois da bateria de 10/12/2026 (@sec-8-4) entraram 44 testes, 41 deles unitários das ferramentas do relatório (ADR-0022); a composição está a seguir à #ref(<tab-e-3>). Na verificação final de 11/12/2026, `pytest -m unitario` deu 248 aprovados e 1 ignorado, em 59 s. O ignorado precisa do pandoc, que só serviu a conversão inicial do relatório para Typst.
 
 == Validação no computador do grupo
 <sec-8-4>
@@ -275,22 +264,7 @@ Cada fase foi validada no computador do grupo (Windows, Docker Desktop, Python 3
   )]
 
 ] <tab-8-6>
-A bateria rápida de 31/10/2026 é a que hoje se chama bateria por omissão; as linhas de 10/12/2026 e 11/12/2026 incluem também os testes `completo` e `lento`.
-
-#figure(kind: table, caption: [Estado da validação por grupo de testes e por ambiente])[
-
-#align(center)[#table(
-    columns: (auto, 1fr, 1fr, 1fr),
-    align: (left,left,left,left,),
-    table.header([Grupo], [Ambiente de desenvolvimento (Linux, até 31/10/2026)], [Auditoria inicial (Windows, clone limpo, 07--08/11/2026)], [Computador do grupo (11/12/2026)],),
-    table.hline(),
-    [Por omissão], [198 aprovados, 2 ignorados (Metabase) e 1 falhado (o teste dos contentores, que não existem nesse ambiente), de 201], [201 aprovados], [#strong[433 aprovados] e 1 ignorado (falta o pandoc)],
-    [`completo`], [#strong[5 aprovados] (9 min 27 s, depois da correção I75)], [5 aprovados], [#strong[5 aprovados] (16 min 45 s)],
-    [`lento`], [2 aprovados], [2 aprovados], [#strong[6 aprovados] (6 min 04 s)],
-  )]
-
-] <tab-8-7>
-Até 31/10/2026, os testes `completo` e `lento` estavam validados só no ambiente de desenvolvimento, que usa o mesmo código e os mesmos CSV (verificados por SHA-256), mas não é o computador do grupo. Na auditoria inicial passaram num clone limpo em Windows (208/208), e a 10/12/2026 passaram no próprio computador do grupo. Os ignorados e o falhado do ambiente de desenvolvimento estão explicados a seguir à #ref(<tab-e-3>).
+A bateria rápida de 31/10/2026 é a que hoje se chama bateria por omissão; as linhas de 10/12/2026 e 11/12/2026 incluem também os testes `completo` e `lento`. Até 31/10/2026, estes só tinham corrido no ambiente de desenvolvimento, com o mesmo código e os mesmos CSV, mas não no computador do grupo; passaram num clone limpo em Windows na auditoria inicial (208/208) e no computador do grupo a 10/12/2026. O estado de cada grupo de testes por ambiente está na #ref(<tab-e-4>), e os ignorados e o falhado do ambiente de desenvolvimento, a seguir à #ref(<tab-e-3>).
 
 === Desempenho das consultas e tamanho por camada (P-20, 15/12/2026)
 Até 15/12/2026 não tinha havido avaliação formal de desempenho: só o limite de 120 s por consulta e medições pontuais (RO5, #ref(<cap-4>)). A P-20 mediu, com o protocolo, as hipóteses e a regra de leitura registados antes (`docs/ideias.md`), as 47 consultas registadas dos dashboards, em SQL e pela API do Metabase, a frio e a quente; os planos das três mais lentas e da extração de talões; e o tamanho por camada. Só leu as bases (o resumo MD5 das tabelas de resultados ficou igual antes e depois); a única exceção foram os reinícios do contentor do DW, para as medições a frio. A @tab-8-desempenho resume as leituras, e o #ref(<anexo-h>) (H.7) tem o valor de cada consulta e os desvios. O principal desvio é o endereço: o cliente de medição pediu ao Metabase em `127.0.0.1`, e não no `localhost` do `.env`, com o qual cada pedido demorava mais cerca de 2,05 s (o IPv6 era recusado) e todos os cartões passariam de 1 s. Pela regra, a H1 ficaria igual, mas as classes mudariam; pelo `running_time` do Metabase, que não depende do cliente, as classes são as mesmas.
@@ -319,9 +293,7 @@ Uma máquina, uma data e uma execução; os tempos são de ordem de grandeza, se
 Houve três auditorias técnicas ao sistema, todas #strong[internas]: foram conduzidas no âmbito do próprio projeto, com apoio de IA, e não por uma entidade externa. As três foram só de leitura; as correções vieram depois, com aprovação.
 
 === Auditoria da Fase 8 (até 31/10/2026)
-Depois da Fase 7, foi feita uma auditoria técnica global ao sistema. Os scripts de evidência são só de leitura e estão em `docs/auditoria/`\; o relatório está em `docs/auditoria_fase8.md`.
-
-A auditoria recalculou os resultados por um caminho de código separado do das fases, a partir dos CSV ou dos factos de base. As evidências essenciais da auditoria e da validação de ponta a ponta estão no #ref(<anexo-f>)\; os scripts e o resultado de cada verificação, na #ref(<tab-f-1>):
+Depois da Fase 7, uma auditoria técnica global recalculou os resultados por um caminho de código separado do das fases, a partir dos CSV ou dos factos de base, com scripts só de leitura (`docs/auditoria/`\; relatório em `docs/auditoria_fase8.md`). Os scripts e o resultado de cada verificação estão na #ref(<tab-f-1>):
 
 #figure(kind: table, caption: [Resultados da auditoria da Fase 8])[
 
@@ -340,18 +312,14 @@ A auditoria recalculou os resultados por um caminho de código separado do das f
   )]
 
 ] <tab-8-8>
-Não foi encontrado nenhum erro de dados nem de cálculo. Foram encontrados 3 problemas de gravidade média e 7 de gravidade baixa, todos de apresentação, configuração ou documentação; a lista completa, com a decisão sobre cada um, está na #ref(<tab-f-2>). Os principais:
-
-- #strong[M1:] o dashboard 2 não distinguia a precisão dos alertas (então 37,5%) da precisão de ordenação (então 0,53);
-- #strong[M2:] a partilha pública do Metabase estava ativa;
-- #strong[M3:] faltava a ressalva de validade de 2019 no dashboard 2.
+Não foi encontrado nenhum erro de dados nem de cálculo. Foram encontrados 3 problemas de gravidade média e 7 de gravidade baixa, todos de apresentação, configuração ou documentação; a lista completa, com a decisão sobre cada um, está na #ref(<tab-f-2>). Os principais eram o dashboard 2, que não distinguia a precisão dos alertas (então 37,5%) da precisão de ordenação (então 0,53; M1) nem tinha a ressalva de validade de 2019 (M3), e a partilha pública do Metabase, que estava ativa (M2).
 
 Os códigos M1--M3 e B1--B7 são achados desta auditoria (não os modelos de deteção). O grupo aprovou as correções de M1--M3, B1--B3, B5 e B6, que foram aplicadas e validadas no computador do grupo (#ref(<tab-e-3>), Fase 7). B7 ficou como estava. O B4 (cosmético) ficou adiado e foi contornado a 11/12/2026: as listas longas passaram a barras verticais, com um teste (@sec-7-7).
 
 A auditoria não cobriu a retoma de uma carga inicial interrompida a meio. Esse problema foi encontrado depois, na revisão do @cap-6, e corrigido com a decisão I75 e 3 testes novos.
 
 === Auditoria inicial (07--08/11/2026)
-Auditou o único commit então existente no repositório (`2641f0f`) e reproduziu o sistema completo num clone limpo, em Windows (@sec-8-6). Deixou ao grupo 14 decisões (D-01 a D-14, em `docs/ideias.md`). As aprovadas deram as Fases 9 e 10, os ADR, o lock de versões (D-07), os testes unitários com a CI (D-08), o sMAPE e o RMSE (D-09), a vista por loja e os perfis no Metabase (D-12), a medição da antecedência dos alertas (D-03) e a ZAZA na interface (D-04). A D-13 decidiu não replicar o protocolo de avaliação do artigo do Visuelle 2.0 (@sec-9-5).
+Auditou o único commit então existente no repositório (`2641f0f`) e reproduziu o sistema completo num clone limpo, em Windows (@sec-8-6). Deixou ao grupo 14 decisões (D-01 a D-14, em `docs/ideias.md`): as aprovadas deram as Fases 9 e 10 e os primeiros ADR, e o que cada uma deu está na #ref(<tab-3-decisoes>). A D-13 decidiu não replicar o protocolo de avaliação do artigo do Visuelle 2.0 (@sec-9-5).
 
 === Auditoria final (10/12/2026)
 Auditou o `main` no commit `6ca6eef`, com 9 revisores, um por dimensão, e um verificador cético por dimensão, que reabriu cada evidência e tentou refutar o achado. Deu 184 achados, nenhum refutado (165 confirmados e 19 parciais): 0 críticos, 25 altos, 67 médios, 61 baixos e 31 cosméticos. O relatório está em `docs/auditoria/2026-12-10-auditoria-final.md`; os achados por dimensão e o tratamento de cada bloco estão nas Tabelas #ref(<tab-f-7>, supplement: none) e #ref(<tab-f-8>, supplement: none).
@@ -365,7 +333,7 @@ O tema mais frequente era este relatório, que ainda descrevia o sistema de 31/1
 
 As correções destes quatro pontos foram #strong[pré-registadas] antes de correr (P-04 a P-07, em `docs/ideias.md`): o que se corrige, a ordem das execuções e a regra que decide como se lê cada resultado. A data do commit do pré-registo serve de prova. Assim, a leitura não se escolhe depois de ver os números, e os resultados desfavoráveis publicam-se como os outros (@sec-9-1).
 
-Primeiro correu uma execução só com a correção do Google Trends, para isolar o seu efeito; depois, a execução final, com todas (@sec-8-6). A auditoria encontrou também defeitos pequenos no código, corrigidos com testes: por exemplo, execuções interrompidas que ficavam «em_curso», extrações da origem fora de uma transação só de leitura e um `criar_dw --atualizar` que não detetava um script SQL alterado depois de aplicado. A reexecução encontrou mais três, também corrigidos: o modelo operacional não era guardado (RM9), um verificador falhava ao listar as variantes novas, e um teste tinha fixa a precisão antiga dos alertas.
+Primeiro correu uma execução só com a correção do Google Trends, para isolar o seu efeito; depois, a execução final, com todas (@sec-8-6). A auditoria encontrou também defeitos pequenos no código, corrigidos com testes: por exemplo, execuções interrompidas que ficavam «em_curso», extrações da origem fora de uma transação só de leitura e um `criar_dw --atualizar` que não detetava um script SQL alterado depois de aplicado. A reexecução encontrou mais três, também corrigidos, entre eles o modelo operacional, que não era guardado (RM9; lista no #ref(<anexo-f>), F.5).
 
 === Verificação dos números finais por outro caminho de código (P-21, 14/12/2026)
 O script `docs/auditoria/a8_numeros_finais.py`, só de leitura, recalculou em SQL e NumPy, sem importar `src.analise` e sem voltar a treinar, dois números de que dependem as conclusões principais, com a regra de leitura registada antes de o escrever (P-21). Os valores publicados já eram conhecidos, por isso a verificação só os podia reproduzir ou não: o alvo de cada produto é #strong[igual] ao do DW (0 diferenças, nulos incluídos), e o IC de 95 % de M2 − M0 na WAPE de 2019 tem #strong[reprodução exata] (−0,064 \[−0,097; −0,041\], |Δ| = 0); o IC de 2018 não foi refeito. Esta verificação não é independente: usa as mesmas definições e foi escrita pelo grupo. O texto completo está no #ref(<anexo-f>) (F.6), e as quatro leituras, com a regra registada, na #ref(<tab-f-11>).
@@ -384,87 +352,37 @@ O sistema pode ser recriado a partir de scripts, sem passos manuais na base de d
 - #strong[cópias de segurança:] `copias guardar` faz cópias lógicas da origem, do DW, do `metabase_app` e do MongoDB, com manifesto SHA-256, e `copias verificar` restaura-as em bases temporárias e compara-as com a impressão tirada no momento da cópia (RM8, parcial; ADR-0024). O teste usa bases sintéticas, e a execução sobre as quatro bases principais estava por fazer a 15/12/2026. A recuperação continua a assentar na reconstrução a partir das fontes imutáveis e do código;
 - #strong[ambiente:] `requirements.lock` com as versões exatas do ambiente validado (D-07), testado num ambiente virtual novo; imagens com versão exata nos quatro serviços (Metabase `v0.58.38`, MongoDB `8.0.34` e PostgreSQL `16.15`, desde 14/12/2026), verificada pelo `test_fase0_docker`.
 
-A sequência completa de comandos está no `README.md` (secção «Utilização») e no #ref(<anexo-h>). A 01/11/2026, a secção «Utilização» do README foi corrigida (alteração só documental): o Metabase passou a arrancar depois de `configurar_metabase`, e os testes destrutivos ficaram separados da verificação normal (#ref(<anexo-h>), H.4). Cada fase foi construída com estes comandos, e a auditoria da Fase 8 confirmou que o DW do grupo é igual ao de desenvolvimento.
+A sequência completa de comandos está no `README.md` (secção «Utilização») e no #ref(<anexo-h>), com as correções de 01/11/2026 ao README na H.4. Cada fase foi construída com estes comandos, e a auditoria da Fase 8 confirmou que o DW do grupo é igual ao de desenvolvimento.
 
-=== Dois âmbitos de reprodução
-A reprodução de ponta a ponta tem dois âmbitos diferentes:
+=== Três reproduções a partir de bases vazias
+A reprodução de ponta a ponta tem dois âmbitos: a #strong[cadeia de dados e análise] (origem, DW, ETL, indicadores, modelos e avaliação) e o #strong[sistema completo] (a cadeia mais o Metabase e os dashboards, recriados num Metabase isolado, com a sua própria base de metadados). Houve três reproduções, em datas e ambientes diferentes (@tab-8-9); as condições, os passos e as comparações estão no #ref(<anexo-f>).
 
-- #strong[Cadeia de dados e análise:] origem, DW, ETL, indicadores, modelos e avaliação, a partir de bases vazias.
-- #strong[Sistema completo:] a cadeia anterior mais o Metabase e os dashboards, recriados num Metabase isolado, com a sua própria base de metadados.
-
-Os dois âmbitos foram validados, em datas e ambientes diferentes (@tab-8-9). A mesma tabela junta a reprodução de raiz do sistema final (P-22, 15/12/2026), sem o Metabase, que pela regra registada é «não equivalente» (ver abaixo).
-
-=== Validação da cadeia de dados e análise (31/10/2026)
-Com autorização do grupo, a sequência do README foi executada a partir de bases vazias, com a versão final do código de então, os CSV originais e a referência 2020-02-24. Detalhes e evidência: `docs/validacao_e2e.md`, `docs/auditoria/e2e/` e as Tabelas #ref(<tab-f-3>, supplement: none) a #ref(<tab-f-5>, supplement: none).
-
-#strong[Condições.] A execução foi feita no ambiente de desenvolvimento (Linux), sem ligação às bases do computador do grupo:
-
-- foram usadas bases temporárias novas, com nomes próprios: `visuelle_origem_e2e_20261031` e `visuelle_dw_e2e_20261031`\;
-- antes de cada comando, um guarda confirmou o servidor, a porta e `current_database()` de todas as ligações;
-- o código usado é igual ao do computador do grupo (SHA-256 dos 65 ficheiros de código, SQL e configuração);
-- os CSV coincidem com o manifesto;
-- as bases principais do ambiente (`visuelle_origem`, `visuelle_dw`, `metabase_app`) tinham a mesma impressão digital antes e depois.
-
-#strong[Execução.] Todos os passos terminaram sem erros, em cerca de 7 minutos. As verificações só de leitura deram 30/30 (Fase 4), 18/18 (Fase 5) e 13/13 (Fase 6).
-
-#strong[Comparação, só de leitura, com o DW de referência do ambiente de desenvolvimento] (`visuelle_dw`, construído fase a fase nesse ambiente). Esta execução não foi comparada diretamente com o DW do computador do grupo. A equivalência entre o DW de desenvolvimento e o do grupo vem de verificações anteriores: a auditoria da Fase 8 comparou contagens e somas através do Metabase do grupo (@sec-8-5).
-
-- #strong[origem:] as 9 tabelas são iguais em contagens e conteúdo;
-- #strong[DW:] 25 das 39 tabelas de então são iguais em contagens e conteúdo, incluindo as chaves: as 5 dimensões, os 6 factos, as 5 tabelas de `ml`, 6 tabelas de `raw` com os incrementos extraídos e 3 de controlo (#emph[watermarks], regras de qualidade e registo do ficheiro externo). A quarentena tem o mesmo conteúdo; só o identificador interno difere. As contagens, somas, indicadores, métricas e previsões coincidem;
-- #strong[ETS:] as previsões são iguais, porque as duas bases foram calculadas em Linux. A diferença na 3.ª casa decimal entre Windows e Linux, já documentada, não foi medida de novo;
-- #strong[14 tabelas diferem, todas técnicas ou de histórico:] o registo de execuções e de deteções da quarentena (o DW de referência foi construído fase a fase, com reexecuções); 4 erros de desenvolvimento já corrigidos; a forma como os ficheiros SQL foram aplicados (`criar` ou `--atualizar`); cópias repetidas de dados mestre da Fase 2, anteriores a I31; e as tabelas transitórias `stg`, esvaziadas no início de cada carga.
-
-#strong[Reprodução na auditoria inicial (07--08/11/2026).] A auditoria repetiu a sequência do README num clone limpo do repositório, em Windows, numa stack Docker Compose isolada (projeto `zaza_auditoria`, com portas próprias), incluindo o Metabase. Resultados:
-
-- todos os passos terminaram sem erros, em cerca de 24,5 minutos;
-- as contagens e somas de negócio coincidiram com as registadas na Fase 8;
-- repetir a carga à mesma data não alterou os dados de negócio;
-- a bateria completa deu 208/208 testes, incluindo os 5 `completo` e os 2 `lento`\;
-- o Metabase, configurado e provisionado do zero, deu 12/12 em `verificar_fase7`, com os 43 cartões de então a devolver dados.
-
-O detalhe está na secção 3 de `docs/auditoria/2026-11-08-auditoria-inicial.md`. Nessa data, o sistema ainda não tinha o MongoDB nem os micro-lotes.
+- #strong[Cadeia de dados e análise (31/10/2026).] Com autorização do grupo, a sequência do README correu no ambiente de desenvolvimento (Linux), sem ligação às bases do computador do grupo, em bases temporárias novas, com a versão final do código de então (igual à do computador do grupo, por SHA-256), os CSV originais e a referência 2020-02-24. Um guarda confirmou o servidor, a porta e `current_database()` antes de cada comando, e as bases principais do ambiente ficaram com a mesma impressão digital antes e depois. Todos os passos terminaram sem erros, em cerca de 7 minutos, e os verificadores deram 30/30, 18/18 e 13/13 (Fases 4, 5 e 6). Comparada só por leitura com o DW de referência do ambiente de desenvolvimento, a origem ficou igual (9 tabelas), e o DW igual em 25 das 39 tabelas de então, incluindo as chaves: as dimensões, os factos, as tabelas `ml`, os incrementos da `raw` e 3 de controlo. A quarentena só difere no identificador interno, e as 14 tabelas que diferem são técnicas ou de histórico. Não foi comparada diretamente com o DW do computador do grupo: essa equivalência vem da auditoria da Fase 8 (@sec-8-5). Detalhe: F.2 (Tabelas #ref(<tab-f-3>, supplement: none) a #ref(<tab-f-5>, supplement: none)), `docs/validacao_e2e.md` e `docs/auditoria/e2e/`.
+- #strong[Sistema completo, na auditoria inicial (07--08/11/2026).] A auditoria repetiu a sequência do README num clone limpo, em Windows, numa stack Docker Compose isolada (projeto `zaza_auditoria`, com portas próprias), incluindo o Metabase. Todos os passos terminaram sem erros, em cerca de 24,5 minutos; as contagens e somas de negócio coincidiram com as da Fase 8; repetir a carga à mesma data não alterou os dados de negócio; a bateria completa deu 208/208 testes, incluindo os 5 `completo` e os 2 `lento`\; e o Metabase, configurado e provisionado do zero, deu 12/12 em `verificar_fase7`, com os 43 cartões de então a devolver dados. Nessa data, o sistema ainda não tinha o MongoDB nem os micro-lotes. Detalhe na secção 3 de `docs/auditoria/2026-11-08-auditoria-inicial.md`.
+- #strong[Sistema final, de raiz (P-22, 15/12/2026).] No computador do grupo, a partir de um clone limpo, com um `.venv` novo e bases temporárias nos mesmos servidores, e com o critério de equivalência e a regra de leitura registados antes de clonar (`docs/ideias.md`). Foi a primeira reprodução do sistema final, com o MongoDB, as experiências das reviews e de robustez e as correções P-04 a P-07, mas sem o Metabase nem os micro-lotes. Todos os comandos terminaram com código 0, e os dos passos do README somaram cerca de 38 min; os verificadores deram 30/30, 18/18, 13/13 e 14/14; 41 das 42 tabelas que têm de ser iguais e as 2 coleções do MongoDB são iguais pelo critério; e as bases principais ficaram iguais antes e depois. Difere `ctl.script_sql`: 6 dos 18 SHA-256, só por fins de linha (LF no DW principal, onde esses 6 scripts foram aplicados com `--atualizar`, e CRLF no clone em Windows). Detalhe, desvios e evidência: F.7 (#ref(<tab-f-12>)), secção 7 de `docs/validacao_e2e.md` e `docs/auditoria/e2e-2026-12-15/`.
 
 #figure(kind: table, caption: [Âmbito da reprodução de ponta a ponta])[
 
 #align(center)[#table(
     columns: (0.9fr, 1fr, 1fr, 1fr),
     align: (left,left,left,left,),
-    table.header([Componente], [31/10/2026: Linux, bases temporárias], [07--08/11/2026: auditoria, Windows, clone limpo e stack Compose isolada], [15/12/2026: sistema final, de raiz, no computador do grupo, clone limpo e bases temporárias nos mesmos servidores (P-22)],),
+    table.header([Componente], [31/10/2026: Linux, bases temporárias], [07--08/11/2026: auditoria, Windows, clone limpo e stack Compose isolada], [15/12/2026: sistema final, de raiz (P-22), clone limpo e bases temporárias nos mesmos servidores],),
     table.hline(),
-    [Base de origem (a partir dos CSV)], [#strong[sim], igual à origem de referência do ambiente de desenvolvimento], [#strong[sim], com os CSV verificados pelo manifesto], [#strong[sim]: as 9 tabelas iguais às da origem principal pelo critério registado],
+    [Base de origem (a partir dos CSV)], [#strong[sim], igual à origem de referência do ambiente de desenvolvimento], [#strong[sim], com os CSV verificados pelo manifesto], [#strong[sim]: as 9 tabelas iguais pelo critério registado],
     [DW: estrutura, dimensões, factos, quarentena, #emph[watermarks]], [#strong[sim], igual ao DW de referência do ambiente de desenvolvimento nos dados de negócio], [#strong[sim]: contagens e somas de negócio iguais às da Fase 8], [#strong[sim] nos dados de negócio: 32 de 33 tabelas iguais pelo critério; difere `ctl.script_sql` (SHA-256 de 6 scripts, só por fins de linha)],
     [Indicadores, modelos, previsões e avaliação], [#strong[sim], igual nos dados de negócio], [#strong[sim]\; o ETS difere na 3.ª casa decimal entre Windows e Linux, como já documentado], [#strong[sim]: as 11 tabelas `ml` e os factos analíticos iguais pelo critério, com o mesmo `pip freeze`],
     [MongoDB e reviews (Fase 9)], [#strong[não] (ainda não existiam)], [#strong[não] (ainda não existiam)], [#strong[sim]: `reviews` e `produtos` com o mesmo SHA-256],
     [Metabase e dashboards], [#strong[não]], [#strong[sim]: `verificar_fase7` 12/12 e 43 cartões com dados], [#strong[não] (fora, como registado)],
-    [Arranque por Docker Compose], [#strong[não]: as bases temporárias foram criadas diretamente no PostgreSQL], [#strong[sim]], [#strong[não]: nenhum `docker compose` a partir do clone (desvio registado); bases criadas à mão],
+    [Arranque por Docker Compose], [#strong[não]: as bases temporárias foram criadas diretamente no PostgreSQL], [#strong[sim]], [#strong[não]: nenhum `docker compose` a partir do clone; bases criadas à mão],
     [Execução em Windows, num computador do grupo], [#strong[não]], [#strong[sim], incluindo os testes `completo` e `lento`], [#strong[sim], na mesma máquina e nos mesmos servidores (contentores)],
-    [Leitura pela regra registada antes], [---], [---], [#strong[não equivalente]: difere só `ctl.script_sql`\; começou apesar de uma pré-condição falhada pela mesma diferença (desvio declarado)],
+    [Leitura pela regra registada antes], [---], [---], [#strong[não equivalente]: difere só `ctl.script_sql` (ver abaixo)],
   )]
 
 ] <tab-8-9>
-Com as duas reproduções, todo o sistema de então, incluindo a interface, foi recriado a partir dos scripts. O requisito RM1 passa a #strong[implementado] (@cap-4). O limite é que as duas foram feitas pelo próprio projeto: a reprodução noutra máquina, por outra pessoa, fica por validar.
+Com as duas primeiras reproduções, todo o sistema de então, incluindo a interface, foi recriado a partir dos scripts, e o requisito RM1 passa a #strong[implementado] (@cap-4). Na terceira, pela regra registada, a leitura é #strong[«não equivalente»], e a reprodução nem devia ter começado: a mesma diferença em `ctl.script_sql` já tinha feito falhar uma pré-condição (desvio declarado). A diferença está no registo dos scripts SQL aplicados, e não nos dados: nenhum número publicado vem dessa tabela, por isso nenhum muda, e não se mudou código, critério nem DW principal. A lista fechada das tabelas que podem diferir foi feita conhecendo as diferenças de 31/10, por isso não é uma previsão cega. As três reproduções foram feitas pelo próprio grupo, com apoio de IA. A de 15/12/2026, na mesma máquina e nos mesmos servidores (contentores), não testa a criação dos contentores e dos volumes nem o arranque do MongoDB, e a soma de `hashtext` por tabela é uma impressão digital, e não uma comparação linha a linha. A reprodução noutra máquina, por outra pessoa, continua por validar (P-23).
 
 === Reexecução com as correções da auditoria final (10/12/2026)
-Não é uma reprodução a partir de bases vazias, mas usa os mesmos scripts sobre o DW principal do computador do grupo. Antes de mudar alguma coisa, guardou-se um instantâneo do DW (`visuelle_dw_antes`, 2,3 GB, 7 s), para poder comparar e voltar atrás. Depois:
-
-+ `criar_dw --atualizar` aplicou só o script 16, novo;
-+ uma execução só com a correção do Google Trends, num commit próprio (@sec-9-fuga-gt);
-+ as reviews foram carregadas de novo, com o filtro corrigido (317 s);
-+ todas as etapas da análise correram com todas as correções (470 s), seguidas da experiência de robustez (173 s, com 2~000 réplicas de #emph[bootstrap]);
-+ o provisionamento atualizou os 7 dashboards, com os 47 cartões a devolver dados (459 s);
-+ a base de demonstração foi recriada do zero a 2019-10-07 (cerca de 9 min) e avançada por micro-lotes até 2019-10-28, com o dashboard dos micro-lotes e os seus 8 cartões com dados.
-
-Os verificadores deram 30/30, 18/18, 13/13, 13/13 e 14/14 (Fases 4, 5, 6, 7 e 9). Os passos e as verificações estão nas Tabelas #ref(<tab-f-9>, supplement: none) e #ref(<tab-f-10>, supplement: none), e os tempos de cada passo na #ref(<tab-h-2>). Os números novos estão no @cap-7 e substituem os antigos em todo o relatório. A comparação entre as três execuções (antes, só com a correção do Google Trends e final) está em `docs/fase5_analise.md` (§7.6).
-
-=== Reprodução de raiz do sistema final (P-22, 15/12/2026)
-Reprodução de raiz no computador do grupo, a partir de um clone limpo, em bases temporárias nos mesmos servidores, com o critério de equivalência e a regra de leitura registados antes de clonar (P-22, `docs/ideias.md`). Foi a terceira reprodução a partir de bases vazias e a primeira do sistema final, com o MongoDB, as experiências das reviews e de robustez e as correções P-04 a P-07. A lista fechada das tabelas que podem diferir foi feita conhecendo as 14 diferenças de 31/10 e as contagens do DW principal, por isso não é uma previsão cega.
-
-- #strong[Como:] clone no commit `bc02e2c` (ponta do ramo `excelencia`), fora do OneDrive; `.venv` novo, instalado pelo `requirements.lock`, com o `pip freeze` igual ao do ambiente principal; passos 1, 3 a 8 e 10 do README, um de cada vez, com uma guarda antes de cada passo. Ficaram de fora, como registado, os comandos `docker compose`, o Metabase, os micro-lotes, a bateria com bases e o relatório.
-- #strong[Passos e verificadores:] a instalação do `.venv` e os 27 comandos (os 22 dos passos 3 a 10, a bateria unitária e uma 2.ª ronda dos quatro verificadores) terminaram com código 0; a instalação e os 22 comandos dos passos 3 a 10 somaram cerca de 38 min de execução (39 min de relógio nos passos 3 a 10); os verificadores deram 30/30, 18/18, 13/13 e 14/14 nas bases temporárias.
-- #strong[Comparação:] 41 das 42 tabelas que têm de ser iguais (32 de 33 no DW e as 9 da origem) têm a mesma contagem e a mesma soma de `hashtext`, e as coleções `reviews` e `produtos` do MongoDB têm o mesmo SHA-256. Difere `ctl.script_sql`: 6 dos 18 SHA-256 (`12_reviews.sql` a `17_comentario_google_trends.sql`), só por fins de linha. No DW principal, estes 6 foram aplicados com `--atualizar` e ficaram com o SHA-256 da variante LF; no clone em Windows, o Git escreve-os com CRLF. A mistura já estava documentada no repositório antes do registo, mas o registo não a previu (causa: história do DW principal).
-- #strong[Bases principais:] as impressões digitais de `visuelle_origem`, `visuelle_dw`, `visuelle_dw_demo_inst` e `reviews_amazon` ficaram iguais antes e depois.
-
-Pela regra registada, a leitura é #strong[«não equivalente»]. A mesma diferença já tinha feito falhar uma pré-condição (o SHA-256 dos scripts do DW), e o registo mandava não começar; começou-se na mesma, como desvio declarado. Nenhum dos dois caminhos dá «equivalente». A diferença está no registo dos scripts SQL aplicados, e não nos dados: nenhum número publicado vem de `ctl.script_sql`, por isso nenhum muda, e não se mudou código, critério nem DW principal. Os limites ficam: foi o próprio grupo, com apoio de IA, na mesma máquina e nos mesmos servidores (contentores); não testa a criação dos contentores e dos volumes nem o arranque do MongoDB; e a soma de `hashtext` por tabela é uma impressão digital, e não uma comparação linha a linha. A reprodução noutra máquina, por outra pessoa, continua por validar (P-23). Detalhe na secção 7 de `docs/validacao_e2e.md`, em `docs/auditoria/e2e-2026-12-15/` e no #ref(<anexo-f>) (F.7).
+Não é uma reprodução a partir de bases vazias, mas usa os mesmos scripts sobre o DW principal do computador do grupo, depois de um instantâneo do DW (`visuelle_dw_antes`, 2,3 GB, 7 s), para poder comparar e voltar atrás. Por ordem: `criar_dw --atualizar` aplicou só o script 16, novo; uma execução só com a correção do Google Trends, num commit próprio, isolou o seu efeito (@sec-9-fuga-gt); as reviews foram carregadas de novo, com o filtro corrigido; a análise correu com todas as correções, seguida da experiência de robustez (2~000 réplicas de #emph[bootstrap]); o provisionamento atualizou os 7 dashboards, com os 47 cartões a devolver dados; e a base de demonstração foi recriada do zero a 2019-10-07 e avançada por micro-lotes até 2019-10-28, com os 8 cartões do seu dashboard com dados. Os verificadores deram 30/30, 18/18, 13/13, 13/13 e 14/14 (Fases 4, 5, 6, 7 e 9). Os passos e as verificações estão nas Tabelas #ref(<tab-f-9>, supplement: none) e #ref(<tab-f-10>, supplement: none), e o tempo de cada passo na #ref(<tab-h-2>). Os números novos estão no @cap-7 e substituem os antigos em todo o relatório. A comparação entre as três execuções (antes, só com a correção do Google Trends e final) está em `docs/fase5_analise.md` (§7.6).
 
 == Documentação
 <sec-8-7>
@@ -479,7 +397,7 @@ Pela regra registada, a leitura é #strong[«não equivalente»]. A mesma difere
     [`docs/fase0_ambiente.md` a `docs/fase10_microlotes.md`], [desenho, decisões, testes, resultados e limitações de cada fase, com notas datadas quando os números mudaram], [engenharia e ciência de dados],
     [`docs/decisoes/`], [22 ADR, com opções, #emph[trade-off], consequências, validação, explicação para o professor e perguntas do júri; índice em `README.md`], [todo o grupo; base da justificação deste relatório],
     [`docs/decisoes.md`], [registo histórico: decisões D1--D10, cuidados C1--C3 e decisões de implementação I1--I75, com data e justificação], [todo o grupo],
-    [`docs/ideias.md`], [propostas P-01 a P-07 (com o pré-registo das correções da auditoria final), registos P-08 a P-23 do programa de excelência e decisões D-01 a D-14, com estado e resultado], [todo o grupo],
+    [`docs/ideias.md`], [propostas e pré-registos P-01 a P-23 e decisões D-01 a D-14, com estado e resultado (#ref(<sec-3-2>))], [todo o grupo],
     [`docs/diario.md`], [registo de cada sessão de trabalho desde 07/11/2026: o que foi feito, decisões menores, testes e resultados], [acompanhamento],
     [`docs/rastreabilidade.md`], [exigência do enunciado → componente → evidência → secção do relatório → estado], [verificação],
     [`docs/glossario.md` e `docs/enquadramento_5v.md`], [termos do projeto; os 5 V, com o que é real e o que é emulado], [todo o grupo],
@@ -514,9 +432,9 @@ A documentação também foi corrigida quando se afastava do código. Por exempl
     [Recriação por scripts e dashboards como código], [implementado],
     [Operação: modelos guardados, agendamento, aviso de falhas e cópias de segurança], [modelos de produto do corte operacional guardados e versionados (RM9, implementado); tarefa semanal e aviso passivo de falhas (RO7, parcial); cópias lógicas com teste de restauro em bases sintéticas (RM8, parcial)],
     [Reprocessamento a partir da `raw`], [implementado e testado em bases temporárias; com os dados reais, só a primeira extração das reviews (as mesmas 6~433 linhas)],
-    [Reprodução de ponta a ponta da cadeia de dados e análise, a partir de bases vazias], [#strong[validada] em Linux, no ambiente de desenvolvimento (31/10/2026), com o sistema de então, anterior ao MongoDB e aos micro-lotes: igual ao DW de referência desse ambiente nos dados de negócio; sem qualquer alteração ao sistema do computador do grupo],
+    [Reprodução de ponta a ponta da cadeia de dados e análise, a partir de bases vazias], [#strong[validada] em Linux, no ambiente de desenvolvimento (31/10/2026), com o sistema de então, anterior ao MongoDB e aos micro-lotes: igual ao DW de referência desse ambiente nos dados de negócio],
     [Reprodução do sistema completo, com um Metabase isolado], [#strong[validada] na auditoria de 07--08/11/2026 (Windows, stack Compose isolada), também antes do MongoDB e dos micro-lotes; RM1 implementado],
-    [Reprodução de raiz do sistema final, sem o Metabase, num clone limpo e em bases temporárias nos mesmos servidores (P-22)], [#strong[não equivalente] pela regra registada (15/12/2026): 41 de 42 tabelas e 2 de 2 coleções iguais pelo critério; difere o SHA-256 de 6 scripts em `ctl.script_sql`, só por fins de linha (história do DW principal, já documentada antes do registo); começou apesar de uma pré-condição falhada pela mesma diferença (desvio declarado); nenhum número publicado muda],
+    [Reprodução de raiz do sistema final, sem o Metabase, num clone limpo (P-22)], [#strong[não equivalente] pela regra registada (15/12/2026): 41 de 42 tabelas e 2 de 2 coleções iguais pelo critério; difere só o SHA-256 de 6 scripts em `ctl.script_sql`, por fins de linha; nenhum número publicado muda (@sec-8-6)],
     [Reprodução noutra máquina, por outra pessoa], [#strong[por validar]],
     [Justificação das ferramentas, com as alternativas], [22 ADR aceites; as alternativas dos ADR-0001 a ADR-0018 e do ADR-0023 foram reconstruídas depois da implementação; mapa na #ref(<tab-3-mapa-adr>)],
     [Documentação por fase, decisões e registo], [implementado e mantido],

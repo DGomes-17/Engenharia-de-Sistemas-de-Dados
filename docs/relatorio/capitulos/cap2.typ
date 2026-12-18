@@ -134,7 +134,7 @@ Os sete perfis de utilização propostos estão descritos no #ref(<cap-4>) (#ref
 - #strong[Perfis de negócio] (direção, gestor de categoria, planeamento e reposição, marketing e CRM): usam os dashboards só em leitura. No projeto não há utilizadores reais; cada perfil tem uma conta de demonstração que só vê os seus dashboards (#ref(<cap-7>)).
 
 === Mudanças de processo propostas
-A adoção do sistema implicaria um ciclo semanal:
+A adoção do sistema implicaria um ciclo semanal, desenhado em BPMN na #ref(<fig-4-ciclo-semanal>), com uma raia por perfil que intervém:
 
 + carga das vendas da semana terminada (um micro-lote mostra que demora cerca de 1 min com as tendências e cerca de 4 min com a deteção, 232 s);
 + atualização dos indicadores, alertas e previsões;

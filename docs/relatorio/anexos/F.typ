@@ -21,7 +21,7 @@ Os relatórios completos, os scripts, os registos de execução e os ficheiros d
 <sec-f-1>
 #strong[Âmbito da comparação com o DW do grupo.] O papel `metabase_leitura` #strong[não] tem acesso a `raw`, `stg`, `ml`, `ctl` nem a `fact_compra`, `fact_relatorio_vendas` e `fact_reposicao`. Por isso, a comparação com o DW do grupo cobriu só os 14 objetos autorizados. A quarentena e os #emph[watermarks] foram comparados através das vistas agregadas (`vw_qualidade_quarentena`, `vw_qualidade_watermark`); os talões e o relatório, através das vistas semanais por atributo. As tabelas `ml` não foram comparadas diretamente.
 
-#strong[Natureza.] A auditoria é #strong[interna]: foi feita no âmbito do próprio projeto, com apoio de IA, e não por uma entidade externa. Os scripts `a1`--`a6` recalculam os resultados por um caminho de código separado da lógica de implementação das fases, a partir dos CSV ou dos factos de base. O script `a7` é uma verificação posterior, acrescentada na revisão do #ref(<cap-7>) (teste anti-fuga dentro do período-alvo). Todos os scripts são só de leitura.
+#strong[Natureza.] A auditoria é #strong[interna]: foi feita no âmbito do próprio projeto, com apoio de IA, e não por uma entidade externa. Os scripts `a1`--`a6` recalculam os resultados por um caminho de código separado da lógica de implementação das fases, a partir dos CSV ou dos factos de base. O script `a7` é uma verificação posterior, acrescentada na revisão do #ref(<cap-7>) (teste anti-fuga dentro do período-alvo), e é diferente: testa por perturbação o próprio código das variáveis D+14. Todos os scripts são só de leitura.
 
 #figure(kind: table, caption: legenda[Verificações e resultados][\(referência 2020-02-24)])[
 
@@ -64,15 +64,11 @@ Os relatórios completos, os scripts, os registos de execução e os ficheiros d
   )]
 
 ] <tab-f-2>
-As correções foram validadas no computador do grupo a 31/10/2026: 43 cartões com dados, `verificar_fase7` 12/12, 32 testes da Fase 7 e, depois de I75, a bateria rápida completa (201 aprovados).
+As correções foram validadas no computador do grupo a 31/10/2026 (#ref(<tab-e-3>), linhas da Fase 7 e de 31/10/2026).
 
 === F.2 Validação de ponta a ponta da cadeia de dados e análise (31/10/2026)
 <sec-f-2>
-#strong[Âmbito.]
-
-- #strong[Validado:] a cadeia de dados e análise, reconstruída #strong[em Linux] (ambiente de desenvolvimento) a partir de bases temporárias vazias, com a versão final do código e os CSV originais, à referência 2020-02-24.
-- #strong[Não validado nesta execução:] o Metabase, que #strong[não] foi recriado num ambiente isolado; o arranque por Docker Compose; a execução no computador do grupo (Windows).
-- #strong[Sistema do grupo:] não foi usado nem alterado.
+#strong[Âmbito.] Foi validada a cadeia de dados e análise, reconstruída #strong[em Linux] (ambiente de desenvolvimento) a partir de bases temporárias vazias, com a versão final do código e os CSV originais, à referência 2020-02-24. Não foram validados nesta execução: o Metabase, que #strong[não] foi recriado num ambiente isolado; o arranque por Docker Compose; e a execução no computador do grupo (Windows). O sistema do grupo não foi usado nem alterado.
 
 #figure(kind: table, caption: [Condições verificadas antes de escrever])[
 
@@ -116,13 +112,13 @@ As correções foram validadas no computador do grupo a 31/10/2026: 43 cartões 
     table.header([Objeto], [Resultado],),
     table.hline(),
     [Origem (9 tabelas)], [iguais em contagens e conteúdo],
-    [DW: 5 dimensões, 6 factos, 5 tabelas `ml`, 6 tabelas `raw` de incrementos, 3 de controlo (#emph[watermarks], regras, ficheiro externo)], [25 de 39 tabelas iguais em contagens e conteúdo, incluindo chaves; o ETS é igual, porque as duas bases foram calculadas em Linux],
+    [DW: 5 dimensões, 6 factos, 5 tabelas `ml`, 6 tabelas `raw` de incrementos, 3 de controlo (#emph[watermarks], regras, ficheiro externo)], [25 de 39 tabelas iguais em contagens e conteúdo, incluindo chaves; o ETS é igual, porque as duas bases foram calculadas em Linux (a diferença entre Windows e Linux não foi medida de novo)],
     [Quarentena], [mesmo conteúdo; só o identificador interno difere],
-    [14 tabelas com diferenças], [todas técnicas ou de histórico: registo de execuções, deteções e erros de desenvolvimento; modo de aplicação dos ficheiros SQL; cópias da Fase 2 anteriores a I31; tabelas `stg` transitórias],
+    [14 tabelas com diferenças], [todas técnicas ou de histórico: registo de execuções e de deteções da quarentena (o DW de referência foi construído fase a fase, com reexecuções); 4 erros de desenvolvimento já corrigidos; modo de aplicação dos ficheiros SQL (`criar` ou `--atualizar`); cópias da Fase 2 anteriores a I31; tabelas `stg` transitórias],
   )]
 
 ] <tab-f-5>
-#strong[Conclusão:] a cadeia de dados e análise foi reproduzida de raiz, com resultados de negócio iguais. O Metabase não foi recriado nesta validação, mas foi-o depois, na auditoria de 07--08/11/2026: num clone limpo em Windows, numa stack Docker Compose isolada (#ref(<cap-8>)). O requisito RM1 passou a implementado.
+#strong[Conclusão:] a cadeia de dados e análise foi reproduzida de raiz, com resultados de negócio iguais. O Metabase foi recriado depois, na auditoria de 07--08/11/2026, num clone limpo em Windows, numa stack Docker Compose isolada, e o requisito RM1 passou a implementado (#ref(<sec-8-6>)).
 
 === F.3 Material no repositório (F.1 e F.2)
 <sec-f-3>

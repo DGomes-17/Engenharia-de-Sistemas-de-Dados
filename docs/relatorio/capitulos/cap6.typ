@@ -427,7 +427,7 @@ A integração #strong[não afirma que o índice antecipa a procura]. O índice 
 
 == Integração das reviews: do MongoDB para o DW
 <sec-6-reviews>
-As reviews da Amazon são a fonte semiestruturada do projeto (#ref(<sec-5-1>)). A integração tem dois passos separados, com responsabilidades diferentes:
+As reviews da Amazon são a fonte semiestruturada do projeto (#ref(<sec-5-1>)). A integração tem dois passos separados, com responsabilidades diferentes (#ref(<fig-6-5>)):
 
 + #strong[Carga no MongoDB] (`src/bootstrap/importar_reviews.py`). É um processo de arranque, como a importação da origem relacional, e não faz parte do ETL. Verifica os ficheiros contra o manifesto, filtra a janela de 31/10/2016 a 23/02/2020 e guarda os documentos tal como chegam (#ref(<sec-5-mongodb>)).
 + #strong[Etapa `reviews` do ETL.] Extrai do MongoDB só os campos de que precisa, aplica as regras de qualidade, procura os termos dos atributos no texto dos produtos e carrega o facto `dw.fact_opiniao_atributo`.
@@ -484,7 +484,7 @@ A recarga deixou na `raw` uma segunda extração das reviews, com outro `execuca
 
 == Fluxos de cada carga (BPMN 2.0)
 <sec-6-6>
-As Figuras #ref(<fig-6-2>, supplement: none) a #ref(<fig-6-4>, supplement: none) descrevem as cargas em #strong[BPMN 2.0] (Object Management Group, 2014). Cada diagrama é um ficheiro `.bpmn` (XML normalizado pela OMG), que pode ser aberto e editado no bpmn.io ou no Camunda Modeler. As imagens foram produzidas com o renderizador de referência bpmn-js, e não desenhadas à mão. Os diagramas foram construídos a partir do código de `src/main_etl.py`, passo a passo, e refletem o comportamento final, incluindo a retoma da carga inicial (I75). Os três ficheiros foram validados: XML bem formado, leitura sem avisos pelo bpmn-moddle (o modelo BPMN do bpmn.io) e 0 problemas nas regras recomendadas do bpmnlint (fluxos sem pontas soltas e elementos com nome).
+As Figuras #ref(<fig-6-2>, supplement: none) a #ref(<fig-6-5>, supplement: none) descrevem as cargas em #strong[BPMN 2.0] (Object Management Group, 2014). Cada diagrama é um ficheiro `.bpmn` (XML normalizado pela OMG), que pode ser aberto e editado no bpmn.io ou no Camunda Modeler. As imagens foram produzidas com o renderizador de referência bpmn-js, e não desenhadas à mão. Os diagramas foram construídos a partir do código de `src/main_etl.py` e, na importação das reviews, de `src/bootstrap/importar_reviews.py`, passo a passo, e refletem o comportamento final, incluindo a retoma da carga inicial (I75). Os quatro ficheiros, e o do ciclo semanal proposto (#ref(<fig-4-ciclo-semanal>)), foram validados: XML bem formado, leitura sem avisos pelo bpmn-moddle (o modelo BPMN do bpmn.io) e 0 problemas nas regras recomendadas do bpmnlint (fluxos sem pontas soltas e elementos com nome).
 
 #figure(kind: table, caption: [Elementos BPMN usados])[
 
@@ -493,19 +493,22 @@ As Figuras #ref(<fig-6-2>, supplement: none) a #ref(<fig-6-4>, supplement: none)
     align: (left,left,),
     table.header([Elemento BPMN], [Uso nos diagramas],),
     table.hline(),
-    [#emph[Pool] e raias (#emph[lanes])], [o processo ETL de cada etapa; raia do orquestrador e raia da carga],
+    [#emph[Pool] e raias (#emph[lanes])], [o processo ETL de cada etapa; raia do orquestrador e raia da carga; nas reviews, um #emph[pool] por processo (importação e ETL); no ciclo semanal, uma raia por perfil],
     [Evento de início e evento de fim], [pedido de carga; carga concluída ou recusada],
-    [#emph[Gateway] exclusivo], [modo compatível? SHA-256 igual ao manifesto? chegaram semanas novas?],
+    [Evento de início temporizador (relógio)], [segunda-feira, depois do fecho da semana (ciclo semanal)],
+    [#emph[Gateway] exclusivo], [modo compatível? SHA-256 igual ao manifesto? chegaram semanas novas? dúvidas sobre o modelo?],
+    [#emph[Gateway] paralelo (+)], [as revisões dos perfis, em paralelo, no ciclo semanal],
     [Subprocesso de transação (contorno duplo)], [a transação no DW: tudo o que está dentro é confirmado ou desfeito em conjunto],
-    [Subprocesso multi-instância sequencial (marcador ≡)], [uma instância por fonte interna, por ordem: talões, reposições, relatório],
+    [Subprocesso simples], [a escrita no MongoDB em lotes, sem transação: um erro não desfaz o que já foi escrito],
+    [Subprocesso multi-instância sequencial (marcador ≡)], [uma instância por fonte interna, por ordem: talões, reposições, relatório; nas reviews, uma por bloco de 13 semanas],
     [Atividade de chamada (#emph[call activity], contorno grosso)], [a carga das dimensões, chamada no início de `factos_internos` (#ref(<fig-6-4>))],
-    [Evento intermédio de erro na fronteira + evento de fim de erro], [exceção dentro da transação → registo da falha → fim com erro],
-    [#emph[Data store] e #emph[data object]], [`visuelle_origem` (só leitura), `visuelle_dw`, `ctl`, ficheiro CSV e cópia de aterragem],
+    [Evento intermédio de erro na fronteira + evento de fim de erro], [exceção dentro da transação → registo da falha → fim com erro; pressuposto que falha na importação das reviews],
+    [#emph[Data store] e #emph[data object]], [`visuelle_origem` (só leitura), `visuelle_dw`, `ctl`, MongoDB, ficheiros CSV e JSON Lines, cópia de aterragem e registo das decisões (proposto)],
     [Anotações], [regras próprias de cada fonte e efeitos do #emph[rollback]],
   )]
 
 ] <tab-6-12>
-As três fontes internas seguem exatamente a mesma sequência de passos no código (a mesma função `carregar_fonte`). Por isso, são representadas num único processo multi-instância, com as diferenças identificadas numa anotação, em vez de três diagramas quase iguais. As dimensões e o Google Trends têm fluxos diferentes e têm diagramas próprios. A etapa das reviews não tem diagrama próprio. Tem a mesma estrutura das outras: verificações prévias sem escrita, registo da execução e uma só transação no DW. Os seus passos estão descritos na #ref(<sec-6-reviews>).
+As três fontes internas seguem exatamente a mesma sequência de passos no código (a mesma função `carregar_fonte`). Por isso, são representadas num único processo multi-instância, com as diferenças identificadas numa anotação, em vez de três diagramas quase iguais. As dimensões e o Google Trends têm fluxos diferentes e têm diagramas próprios. As reviews têm dois processos, que correm em momentos diferentes: a importação para o MongoDB, de arranque e fora do ETL, e a etapa `reviews` (#ref(<sec-6-reviews>)). Por isso, a #ref(<fig-6-5>) tem dois #emph[pools], que não trocam mensagens: a etapa só lê o que a importação escreveu no MongoDB.
 
 #figure(image("../figuras/fig6_2_bpmn_fonte_interna.png", width: 100%), caption: legenda(sep: [. ])[Carga das fontes internas: talões, reposições e relatório][O orquestrador verifica o modo para as três fontes; se for incompatível, a carga termina sem escrita. Caso contrário, chama a carga das dimensões e executa o subprocesso multi-instância, uma vez por fonte. Ampliada no #ref(<anexo-d>).]) <fig-6-2>
 Em cada instância:
@@ -524,9 +527,11 @@ A anotação identifica as diferenças entre fontes:
 
 #figure(image("../figuras/fig6_4_bpmn_dimensoes.png", width: 100%), caption: legenda(sep: [. ])[Carga das dimensões][Extração dos produtos, lojas e marcos de lançamento disponíveis à data, transformação (incluindo o calendário e o catálogo de modelos), versões novas em `raw`, `stg`, as cinco dimensões e Q07, numa só transação. Ampliada no #ref(<anexo-d>).]) <fig-6-4>
 
-O #ref(<anexo-d>) reproduz as Figuras #ref(<fig-6-2>, supplement: none) a #ref(<fig-6-4>, supplement: none) em página inteira.
+#figure(image("../figuras/fig6_5_bpmn_reviews.png", width: 100%), caption: legenda(sep: [. ])[Integração das reviews: importação no MongoDB e etapa `reviews` do ETL][Em cima, a importação de arranque: ficheiros conferidos com o manifesto e escrita em lotes, sem transação (se um pressuposto falhar, a carga para e o que já foi escrito fica). Em baixo, a etapa do ETL: verificações prévias sem escrita e, numa só transação no DW, a janela, um subprocesso multi-instância por bloco de 13 semanas, a Q08, o facto e o watermark. Ampliada no #ref(<anexo-d>).]) <fig-6-5>
 
-#strong[Opções de modelação.] A base de dados não é representada como participante (#emph[pool]) separado, porque não troca mensagens com o ETL: é acedida como #emph[data store]. A arquitetura técnica (módulos e camadas) está na #ref(<fig-6-1>), que não é BPMN.
+O #ref(<anexo-d>) reproduz as Figuras #ref(<fig-6-2>, supplement: none) a #ref(<fig-6-5>, supplement: none) e a #ref(<fig-4-ciclo-semanal>) em página inteira.
+
+#strong[Opções de modelação.] A base de dados não é representada como participante (#emph[pool]) separado, porque não troca mensagens com o ETL: é acedida como #emph[data store]. Na #ref(<fig-6-5>), o MongoDB é o mesmo #emph[data store] nos dois #emph[pools], e é por ele que a importação e a etapa se ligam. A arquitetura técnica (módulos e camadas) está na #ref(<fig-6-1>), que não é BPMN.
 
 == Idempotência, transações e tratamento de falhas
 <sec-6-7>

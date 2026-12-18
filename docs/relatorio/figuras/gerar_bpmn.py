@@ -1,15 +1,15 @@
-"""Gera ficheiros BPMN 2.0 (semântica + DI) para as Figuras 6.2–6.4 do relatório."""
+"""Gera ficheiros BPMN 2.0 (semântica + DI) para as Figuras 4.2 e 6.2–6.5 do relatório."""
 from __future__ import annotations
 import sys
 from xml.sax.saxutils import escape
 
-DIM = {"start": (36, 36), "end": (36, 36), "errend": (36, 36), "task": (120, 70), "call": (130, 76),
-       "gw": (50, 50), "store": (50, 50), "dobj": (36, 50), "berr": (36, 36)}
+DIM = {"start": (36, 36), "tstart": (36, 36), "end": (36, 36), "errend": (36, 36), "task": (120, 70),
+       "call": (130, 76), "gw": (50, 50), "pgw": (50, 50), "store": (50, 50), "dobj": (36, 50), "berr": (36, 36)}
 
 
 class D:
-    def __init__(self, pid, pool_name):
-        self.pid, self.pool_name = pid, pool_name
+    def __init__(self, pid, pool_name, part="Pool"):
+        self.pid, self.pool_name, self.part = pid, pool_name, part
         self.el = {}          # id -> dict(tipo, nome, x, y, w, h, pai, extra)
         self.ordem = []
         self.flows = []       # (id, src, tgt, nome, pts, pai)
@@ -73,6 +73,10 @@ class D:
         mi = '<bpmn:multiInstanceLoopCharacteristics isSequential="true" />' if e["extra"].get("mi") else ""
         if tipo == "start":
             return f'<bpmn:startEvent id="{i}"{nome}>{out}</bpmn:startEvent>'
+        if tipo == "tstart":
+            return f'<bpmn:startEvent id="{i}"{nome}>{out}<bpmn:timerEventDefinition id="TD_{i}" /></bpmn:startEvent>'
+        if tipo == "pgw":
+            return f'<bpmn:parallelGateway id="{i}"{nome}>{inc}{out}</bpmn:parallelGateway>'
         if tipo == "end":
             return f'<bpmn:endEvent id="{i}"{nome}>{inc}</bpmn:endEvent>'
         if tipo == "errend":
@@ -88,7 +92,8 @@ class D:
         if tipo == "call":
             return f'<bpmn:callActivity id="{i}"{nome} calledElement="{e["extra"]["chama"]}">{inc}{out}</bpmn:callActivity>'
         if tipo == "store":
-            return f'<bpmn:dataStoreReference id="{i}"{nome} />'
+            ref = f' dataStoreRef="{e["extra"]["ref"]}"' if e["extra"].get("ref") else ""
+            return f'<bpmn:dataStoreReference id="{i}"{nome}{ref} />'
         if tipo == "dobj":
             return f'<bpmn:dataObjectReference id="{i}"{nome} dataObjectRef="DO_{i}" /><bpmn:dataObject id="DO_{i}" />'
         if tipo == "ann":
@@ -112,19 +117,25 @@ class D:
                 xml += f'<bpmn:association id="{a[0]}" sourceRef="{a[1]}" targetRef="{a[2]}" />'
         return xml
 
-    def xml(self):
+    def processo(self):
         lanes = ""
         if self.lanes:
-            lanes = "<bpmn:laneSet id=\"LS\">"
+            lanes = f'<bpmn:laneSet id="{"LS" if self.part == "Pool" else "LS_" + self.pid}">'
             for lid, nome, y, h in self.lanes:
                 refs = "".join(f"<bpmn:flowNodeRef>{i}</bpmn:flowNodeRef>" for i in self.ordem
                                if self.el[i]["pai"] is None and self.el[i]["tipo"] not in ("ann", "store", "dobj")
                                and y <= self.el[i]["y"] + self.el[i]["h"] / 2 < y + h)
                 lanes += f'<bpmn:lane id="{lid}" name="{escape(nome)}">{refs}</bpmn:lane>'
             lanes += "</bpmn:laneSet>"
+        return f'<bpmn:process id="{self.pid}" isExecutable="false">{lanes}{self._conteudo(None)}</bpmn:process>'
+
+    def participante(self):
+        return f'<bpmn:participant id="{self.part}" name="{escape(self.pool_name)}" processRef="{self.pid}" />'
+
+    def di(self):
         di = []
         px, py, pw, ph = self.pool
-        di.append(f'<bpmndi:BPMNShape id="{self.pid}_pool_di" bpmnElement="Pool" isHorizontal="true">'
+        di.append(f'<bpmndi:BPMNShape id="{self.pid}_pool_di" bpmnElement="{self.part}" isHorizontal="true">'
                   f'<dc:Bounds x="{px}" y="{py}" width="{pw}" height="{ph}" /></bpmndi:BPMNShape>')
         for lid, nome, y, h in self.lanes:
             di.append(f'<bpmndi:BPMNShape id="{lid}_di" bpmnElement="{lid}" isHorizontal="true">'
@@ -146,12 +157,21 @@ class D:
             el = a[0]
             di.append(f'<bpmndi:BPMNEdge id="{el}_di" bpmnElement="{el}">'
                       + "".join(f'<di:waypoint x="{x:.0f}" y="{y:.0f}" />' for x, y in a[3]) + "</bpmndi:BPMNEdge>")
-        return f'''<?xml version="1.0" encoding="UTF-8"?>
-<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Defs_{self.pid}" targetNamespace="https://github.com/visuelle-tendencias/esd" exporter="gerar.py (BPMN 2.0)" exporterVersion="1.0">
-<bpmn:collaboration id="Collab_{self.pid}"><bpmn:participant id="Pool" name="{escape(self.pool_name)}" processRef="{self.pid}" /></bpmn:collaboration>
-<bpmn:process id="{self.pid}" isExecutable="false">{lanes}{self._conteudo(None)}</bpmn:process>
-<bpmndi:BPMNDiagram id="Diag_{self.pid}"><bpmndi:BPMNPlane id="Plane_{self.pid}" bpmnElement="Collab_{self.pid}">
-{chr(10).join(di)}
+        return di
+
+    def xml(self):
+        return documento(self.pid, [self])
+
+
+def documento(nome, ds, globais=""):
+    """Colaboração com um participante (pool) por processo; `globais`: elementos de raiz (por exemplo, um dataStore
+    partilhado pelos processos)."""
+    return f'''<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Defs_{nome}" targetNamespace="https://github.com/visuelle-tendencias/esd" exporter="gerar.py (BPMN 2.0)" exporterVersion="1.0">
+<bpmn:collaboration id="Collab_{nome}">{"".join(d.participante() for d in ds)}</bpmn:collaboration>
+{globais}{chr(10).join(d.processo() for d in ds)}
+<bpmndi:BPMNDiagram id="Diag_{nome}"><bpmndi:BPMNPlane id="Plane_{nome}" bpmnElement="Collab_{nome}">
+{chr(10).join(x for d in ds for x in d.di())}
 </bpmndi:BPMNPlane></bpmndi:BPMNDiagram>
 </bpmn:definitions>
 '''
@@ -356,9 +376,186 @@ def fig6_4():
     return d
 
 
+# ====================================================================== Figura 6.5: reviews (dois processos)
+def fig6_5():
+    # 1) importação para o MongoDB: processo de arranque, fora do ETL (src/bootstrap/importar_reviews.py)
+    a = D("importacao_reviews", "Importação no MongoDB (arranque, fora do ETL)", part="Pool_importacao")
+    a.add("I_S", "start", "Pedido de importação (importar_reviews.py)", 90, 132, lab=(45, 172, 126, 28))
+    a.add("I_T_sha", "task", "Verificar os dois ficheiros contra o manifesto (SHA-256 e tamanho)", 170, 115)
+    a.add("I_DO", "dobj", "Ficheiros Amazon_Fashion: reviews e metadados (JSON Lines comprimidos)", 212, 255,
+          lab=(150, 310, 160, 42))
+    a.link("I_AI1", "I_DO", "I_T_sha", [a.t("I_DO"), a.b("I_T_sha")], "in")
+    a.add("I_GW", "gw", "Iguais ao manifesto?", 330, 125, lab=(305, 90, 100, 28))
+    a.add("I_E_alt", "errend", "Ficheiros alterados: nada carregado (código 2)", 337, 255, lab=(305, 296, 100, 42))
+    a.flow("I_F1", "I_S", "I_T_sha")
+    a.flow("I_F2", "I_T_sha", "I_GW")
+    a.flow("I_F3", "I_GW", "I_E_alt", "não", [a.b("I_GW"), a.t("I_E_alt")], lab=(362, 205, 24, 14))
+    a.add("I_SP", "sub", "Escrita em lotes de 5000 documentos (sem transação)", 430, 50, 620, 200)
+    a.flow("I_F4", "I_GW", "I_SP", "sim", lab=(388, 130, 24, 14))
+    a.add("I_SP_s", "start", "Início", 450, 132, pai="I_SP")
+    for k, (i, nome) in enumerate([("I_T_rev", "Ler as reviews: pressupostos, janela de 31/10/2016 a "
+                                                "23/02/2020, supressão; repetidas uma vez"),
+                                   ("I_T_oc", "Gravar _ocorrencias nas reviews repetidas"),
+                                   ("I_T_prod", "Ler os metadados só dos produtos com reviews na janela")]):
+        a.add(i, "task", nome, 510 + k * 170, 110, w=140, h=80, pai="I_SP")
+        a.flow(f"I_FS{k}", ["I_SP_s", "I_T_rev", "I_T_oc"][k], i)
+    a.add("I_SP_e", "end", "Escrito", 1005, 132, pai="I_SP")
+    a.flow("I_FS3", "I_T_prod", "I_SP_e")
+    a.add("I_A_ins", "ann", "1.ª carga (coleções vazias): inserção, com os índices secundários só no fim; nas "
+                            "seguintes, upsert com $setOnInsert (repetir não altera nada)", 450, 288, 205, 92)
+    a.link("I_AS1", "I_SP", "I_A_ins", [(575, 250), (575, 290)], "ann")
+    a.add("I_B", "berr", "Pressuposto falhou", 700, 232, anexo="I_SP", lab=(740, 256, 90, 28))
+    a.add("I_E_pf", "errend", "Carga parada (código 2)", 700, 305, lab=(668, 346, 100, 28))
+    a.flow("I_F5", "I_B", "I_E_pf", "", [a.b("I_B"), a.t("I_E_pf")])
+    a.add("I_A_pf", "ann", "O que já foi escrito fica e é válido; uma nova carga completa-o. Só uma carga "
+                           "completa fica em cargas", 850, 290, 165, 90)
+    a.link("I_AS2", "I_E_pf", "I_A_pf", [a.r("I_E_pf"), (850, 323)], "ann")
+    a.add("I_T_idx", "task", "(Re)criar os índices secundários", 1080, 115)
+    a.add("I_T_cg", "task", "Registar a carga em cargas (SHA-256 dos ficheiros e contagens)", 1240, 115)
+    a.add("I_E", "end", "Reviews no MongoDB", 1400, 132)
+    a.flow("I_F6", "I_SP", "I_T_idx")
+    a.flow("I_F7", "I_T_idx", "I_T_cg")
+    a.flow("I_F8", "I_T_cg", "I_E")
+    a.add("I_DS", "store", "MongoDB: reviews, produtos e cargas", 1138, 300, ref="DS_mongo", lab=(1088, 354, 150, 28))
+    a.link("I_AO1", "I_SP", "I_DS", [(1030, 250), (1030, 325), a.l("I_DS")], "out")
+    a.link("I_AO2", "I_T_cg", "I_DS", [a.b("I_T_cg"), (1300, 325), a.r("I_DS")], "out")
+    a.pool = (0, 0, 2500, 400)
+
+    # 2) etapa reviews do ETL (src/main_etl.py, etapa_reviews)
+    d = D("carga_reviews", "ETL — etapa reviews (src/main_etl.py)", part="Pool_etl")
+    d.lanes = [("Lane_rev_orq", "Orquestrador", 420, 240), ("Lane_rev_carga", "Carga das reviews", 660, 480)]
+    d.add("S", "start", "Pedido de carga (modo, data de referência)", 90, 502)
+    d.add("GW", "gw", "Modo compatível, termos em dim_atributo e carga do MongoDB igual ao manifesto?", 180, 495,
+          lab=(115, 432, 180, 56))
+    d.add("E_rec", "end", "Carga recusada (código 2)", 187, 570)
+    d.add("A_rec", "ann", "Recusa antes de qualquer escrita, nem em ctl.execucao; também se o MongoDB estiver "
+                          "inacessível", 255, 556, 150, 84)
+    d.flow("F1", "S", "GW")
+    d.flow("F2", "GW", "E_rec", "não", [d.b("GW"), d.t("E_rec")], lab=(212, 548, 24, 14))
+    d.link("AS1", "E_rec", "A_rec", [d.r("E_rec"), (255, 588)], "ann")
+    d.add("T_reg", "task", "Registar execução 'em_curso' (ctl)", 330, 815)
+    d.flow("F3", "GW", "T_reg", "sim", [d.r("GW"), (430, 520), (430, 815)], lab=(240, 500, 24, 14))
+
+    d.add("TR", "trans", "Transação no DW (COMMIT no fim; ROLLBACK em caso de erro)", 480, 700, 1835, 300)
+    d.flow("F4", "T_reg", "TR")
+    d.add("TR_s", "start", "Início", 500, 852, pai="TR")
+    d.add("R1", "task", "Bloqueio consultivo da fonte; ler o watermark (FOR UPDATE) e confirmar o modo",
+          555, 830, w=125, h=80, pai="TR")
+    d.add("R2", "task", "Janela de semanas novas e terminadas; esvaziar a stg",
+          705, 830, w=125, h=80, pai="TR")
+    d.flow("FT0", "TR_s", "R1")
+    d.flow("FT1", "R1", "R2")
+    d.add("SP", "sub", "Por bloco de 13 semanas (multi-instância sequencial)", 860, 760, 925, 220, pai="TR", mi=True)
+    d.flow("FT2", "R2", "SP")
+    d.add("SP_s", "start", "Início", 880, 852, pai="SP")
+    blocos = [("B1", "Extrair as reviews do bloco ($match e $project; sem os utilizadores suprimidos)"),
+              ("B2", "Extrair os produtos das reviews ($group e $lookup em produtos)"),
+              ("B3", "Gravar em raw a projeção das reviews e os produtos com conteúdo novo"),
+              ("B4", "Transformar: filtro de vestuário, termos, atributo × semana; Q11–Q13"),
+              ("B5", "Carregar stg.opiniao_atributo; Q11–Q13 na quarentena")]
+    ant = "SP_s"
+    for k, (i, nome) in enumerate(blocos):
+        d.add(i, "task", nome, 935 + k * 160, 830, w=135, h=80, pai="SP")
+        d.flow(f"FB{k}", ant, i)
+        ant = i
+    d.add("SP_e", "end", "Bloco carregado", 1730, 852, pai="SP", lab=(1718, 892, 60, 28))
+    d.flow("FB5", ant, "SP_e")
+    passos = [("R4", "Q08: termo ou semana sem membro nas dimensões → quarentena"),
+              ("R5", "Inserir ou atualizar o facto (ON CONFLICT … WHERE mudou)"),
+              ("R6", "Avançar o watermark (última semana processada)")]
+    ant = "SP"
+    for k, (i, nome) in enumerate(passos):
+        d.add(i, "task", nome, 1810 + k * 150, 830, w=125, h=80, pai="TR")
+        d.flow(f"FT{k + 3}", ant, i)
+        ant = i
+    d.add("TR_e", "end", "COMMIT", 2260, 852, pai="TR")
+    d.flow("FT6", ant, "TR_e")
+
+    d.add("DS_mg", "store", "MongoDB (utilizador reviews_leitura)", 1138, 480, ref="DS_mongo", lab=(1192, 490, 130, 28))
+    d.link("AI1", "DS_mg", "B1", [d.l("DS_mg"), (1002, 505), d.t("B1")], "in")
+    d.link("AI2", "DS_mg", "B2", [d.b("DS_mg"), d.t("B2")], "in")
+    d.add("A_tx", "ann", "O MongoDB e o PostgreSQL não partilham transações: a extração só lê, e a consistência "
+                         "apoia-se na idempotência das duas cargas", 1400, 470, 330, 50)
+    d.link("AS2", "SP", "A_tx", [(1700, 760), (1700, 520)], "ann")
+    d.add("DS_dw", "store", "visuelle_dw: raw, stg, dw, ctl", 1998, 1050)
+    d.link("AO1", "R5", "DS_dw", [d.b("R5"), d.t("DS_dw")], "out")
+
+    d.add("B_tr", "berr", "Erro", 1000, 982, anexo="TR")
+    d.add("T_fal", "task", "Registar erro (ctl.erro) e marcar 'falha'", 958, 1045)
+    d.add("E_fal", "errend", "Falha (ROLLBACK; o watermark não avança)", 1140, 1062, lab=(1182, 1066, 150, 28))
+    d.flow("F5", "B_tr", "T_fal", "", [d.b("B_tr"), d.t("T_fal")])
+    d.flow("F6", "T_fal", "E_fal")
+    d.add("T_suc", "task", "Marcar execução 'sucesso'", 2345, 815)
+    d.add("E_ok", "end", "Carga concluída", 2387, 502, lab=(2300, 506, 80, 28))
+    d.flow("F7", "TR", "T_suc")
+    d.flow("F8", "T_suc", "E_ok", "", [d.t("T_suc"), d.b("E_ok")])
+    d.pool = (0, 420, 2500, 720)
+    return documento("reviews", [a, d], '<bpmn:dataStore id="DS_mongo" name="MongoDB (base reviews)" />\n')
+
+
+# ====================================================================== Figura 4.2: ciclo semanal (proposto)
+def fig4_2():
+    d = D("ciclo_semanal", "Ciclo semanal de decisão da ZAZA (proposto)")
+    d.lanes = [("Lane_sis", "Sistema de dados", 0, 140), ("Lane_eng", "Engenheiro de dados", 140, 190),
+               ("Lane_ges", "Gestor de categoria", 330, 160), ("Lane_cie", "Cientista de dados", 490, 130),
+               ("Lane_pla", "Planeamento e reposição", 620, 150), ("Lane_mkt", "Marketing e CRM", 770, 120)]
+    d.add("TS", "tstart", "Segunda-feira, depois do fecho da semana", 90, 52, lab=(50, 92, 116, 28))
+    d.add("T_etl", "task", "Carga incremental da semana terminada (ETL)", 180, 35)
+    d.add("T_an", "task", "Atualizar indicadores, alertas e previsões (análise)", 340, 35)
+    d.flow("F1", "TS", "T_etl")
+    d.flow("F2", "T_etl", "T_an")
+    d.add("A_impl", "ann", "Implementado: ETL, análise e 7 dashboards; a tarefa semanal corre um micro-lote na base "
+                           "de demonstração, com aviso passivo de falhas (RO7 parcial). Proposto: as raias dos "
+                           "perfis, sem utilizadores reais", 500, 40, 440, 60)
+    d.link("AS1", "T_an", "A_impl", [d.r("T_an"), (500, 70)], "ann")
+    d.add("T_d6", "task", "Rever cargas, quarentena e execuções falhadas (dashboard 6)", 480, 155, w=135, h=80)
+    d.flow("F3", "T_an", "T_d6", "", [d.b("T_an"), (400, 195), d.l("T_d6")])
+    d.add("GW_ok", "gw", "Dados prontos?", 650, 170, lab=(630, 150, 90, 14))
+    d.flow("F4", "T_d6", "GW_ok")
+    d.add("T_cor", "task", "Corrigir ou reprocessar a carga e a análise", 730, 245)
+    d.flow("F5", "GW_ok", "T_cor", "não", [d.b("GW_ok"), (675, 280), d.l("T_cor")], lab=(682, 250, 24, 14))
+    d.add("GW_m", "gw", "", 890, 170)
+    d.flow("F6", "GW_ok", "GW_m", "sim", lab=(770, 177, 24, 14))
+    d.flow("F7", "T_cor", "GW_m", "", [d.r("T_cor"), (915, 280), d.b("GW_m")])
+    d.add("PG_f", "pgw", "", 970, 385)
+    d.flow("F8", "GW_m", "PG_f", "", [d.r("GW_m"), (995, 195), d.t("PG_f")])
+    d.add("T_g1", "task", "Rever as anomalias por atributo e, se preciso, o sortido e as encomendas (dashboard 1)",
+          1050, 370, w=135, h=80)
+    d.add("T_g2", "task", "Rever a lista de produtos em alerta (dashboard 2)", 1215, 375)
+    d.flow("F9", "PG_f", "T_g1")
+    d.flow("F10", "T_g1", "T_g2")
+    d.add("GW_dv", "gw", "Dúvidas sobre o modelo?", 1370, 385, lab=(1350, 348, 90, 28))
+    d.flow("F11", "T_g2", "GW_dv")
+    d.add("T_c", "task", "Explicar a validade e os limites do alerta", 1450, 520)
+    d.add("GW_dm", "gw", "", 1600, 530)
+    d.flow("F12", "GW_dv", "T_c", "sim", [d.b("GW_dv"), (1395, 555), d.l("T_c")], lab=(1402, 470, 24, 14))
+    d.flow("F13", "T_c", "GW_dm")
+    d.flow("F14", "GW_dv", "GW_dm", "não", [d.r("GW_dv"), (1625, 410), d.t("GW_dm")], lab=(1510, 392, 24, 14))
+    d.add("T_p1", "task", "Aprovar o reforço da reposição dos produtos em alerta (dashboard 7, por loja)",
+          1680, 655, w=135, h=80)
+    d.add("T_p2", "task", "Ajustar as quantidades da reposição semanal por categoria (dashboard 3)",
+          1845, 655, w=135, h=80)
+    d.flow("F15", "GW_dm", "T_p1", "", [d.b("GW_dm"), (1625, 695), d.l("T_p1")])
+    d.flow("F16", "T_p1", "T_p2")
+    d.add("DO_reg", "dobj", "Registo das decisões sobre os alertas (proposto; fora do sistema)", 1730, 520,
+          lab=(1772, 525, 150, 42))
+    d.link("AO1", "T_p1", "DO_reg", [d.t("T_p1"), (1748, 570)], "out")
+    d.add("T_m", "task", "Dar contexto às campanhas (dashboard 5, só descritivo)", 1050, 795)
+    d.flow("F17", "PG_f", "T_m", "", [d.b("PG_f"), (995, 830), d.l("T_m")])
+    d.add("PG_j", "pgw", "", 2010, 670)
+    d.add("E_fim", "end", "Decisões da semana tomadas", 2100, 677)
+    d.flow("F18", "T_p2", "PG_j")
+    d.flow("F19", "T_m", "PG_j", "", [d.r("T_m"), (2035, 830), d.b("PG_j")])
+    d.flow("F20", "PG_j", "E_fim")
+    d.pool = (0, 0, 2180, 890)
+    return d
+
+
 if __name__ == "__main__":
     pasta = sys.argv[1]
     for nome, f in (("fig6_2_bpmn_fonte_interna", fig6_2), ("fig6_3_bpmn_google_trends", fig6_3),
-                    ("fig6_4_bpmn_dimensoes", fig6_4)):
-        open(f"{pasta}/{nome}.bpmn", "w", encoding="utf-8").write(f().xml())
+                    ("fig6_4_bpmn_dimensoes", fig6_4), ("fig6_5_bpmn_reviews", fig6_5),
+                    ("fig4_2_bpmn_ciclo_semanal", fig4_2)):
+        x = f()
+        open(f"{pasta}/{nome}.bpmn", "w", encoding="utf-8").write(x if isinstance(x, str) else x.xml())
         print(nome)

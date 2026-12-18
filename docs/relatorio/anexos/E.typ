@@ -121,7 +121,7 @@ Não há Fase 8 nos testes: é a auditoria e a validação (#ref(<anexo-f>)). As
   )]
 
 ] <tab-e-3>
-#strong[A execução final (10/12/2026).] Correu depois das correções da auditoria final, sobre o DW principal e sobre a base de demonstração. O único teste que falhou comparava a precisão dos alertas no Metabase com um número fixo (37,5 %), que mudou com a correção H-02 (33,1 %): `test_precisao_dos_alertas_distinta_da_precisao_de_ordenacao`, da Fase 7. A correção não tocou no sistema: o teste passou a comparar o Metabase com a tabela `ml.antecedencia_deteccao` e com os factos, como os outros testes do Metabase (commit `c66a338`). Depois dessa execução entraram 44 testes: 2 de integração da Fase 7 (um compara os textos dos dashboards com o DW; o outro confirma que as barras horizontais só servem listas curtas), 1 unitário do ETL e 41 unitários das ferramentas do relatório em Typst (ADR-0022). Daí os #recolha.testes testes recolhidos. Na verificação final de 11/12/2026 correram todos: 444 passaram e 1 ficou ignorado, por faltar o pandoc.
+#strong[A execução final (10/12/2026).] Correu depois das correções da auditoria final, sobre o DW principal e sobre a base de demonstração. O único teste que falhou comparava a precisão dos alertas no Metabase com um número fixo (37,5 %), que mudou com a correção H-02 (33,1 %): `test_precisao_dos_alertas_distinta_da_precisao_de_ordenacao`, da Fase 7. A correção não tocou no sistema: o teste passou a comparar o Metabase com a tabela `ml.antecedencia_deteccao` e com os factos, como os outros testes do Metabase (commit `c66a338`). Depois dessa execução entraram 44 testes: 2 de integração da Fase 7 (um compara os números escritos nos textos dos dashboards 2 e 4 com o DW; o outro confirma que as barras horizontais só servem listas curtas), 1 unitário do ETL (uma interrupção depois do COMMIT não marca a carga como falhada) e 41 unitários das ferramentas do relatório em Typst (ADR-0022). Daí os #recolha.testes testes recolhidos. Na verificação final de 11/12/2026 correram todos: 444 passaram e 1 ficou ignorado, por faltar o pandoc.
 
 #strong[Nota sobre a bateria rápida no ambiente de desenvolvimento (31/10/2026).] O registo de progresso guarda o resumo «198 passed, 2 skipped» e indica que a única falha é o teste dos contentores Docker, que não existem nesse ambiente: 198 + 2 + 1 = 201. A saída original do pytest com os nomes dos testes ignorados não foi guardada. A folha «Testes» identificava como não executáveis nesse ambiente exatamente três testes:
 
@@ -133,17 +133,17 @@ Estes dois testes do Metabase dependem de um #emph[fixture] que ignora o teste q
 #figure(kind: table, caption: [Estado de cada grupo de testes por ambiente])[
 
 #align(center)[#table(
-    columns: 3,
-    align: (left, left, left),
-    table.header([Grupo], [Computador do grupo], [Ambiente de desenvolvimento (31/10/2026)]),
+    columns: (auto, 1.6fr, 1.3fr, 1fr),
+    align: (left, left, left, left),
+    table.header([Grupo], [Computador do grupo], [Ambiente de desenvolvimento (31/10/2026)], [Auditoria inicial (clone limpo em Windows, 07--08/11/2026)]),
     table.hline(),
-    [Bateria por omissão], [#strong[433 aprovados e 1 ignorado] a 11/12/2026 (390/390 a 10/12/2026; 201/201 a 31/10/2026)], [198 aprovados, 2 ignorados (Metabase), 1 falhado (contentores Docker), de 201],
-    [`completo` (5)], [#strong[5/5] a 10/12/2026 e a 11/12/2026; antes, não executados], [5/5],
-    [`lento` (6; 2 a 31/10/2026)], [#strong[6/6] a 10/12/2026 e a 11/12/2026; antes, não executados, por serem destrutivos], [2/2],
+    [Bateria por omissão], [#strong[433 aprovados e 1 ignorado] a 11/12/2026 (390/390 a 10/12/2026; 201/201 a 31/10/2026)], [198 aprovados, 2 ignorados (Metabase), 1 falhado (contentores Docker), de 201], [201/201],
+    [`completo` (5)], [#strong[5/5] a 10/12/2026 e a 11/12/2026; antes, não executados], [5/5], [5/5],
+    [`lento` (6; 2 a 31/10/2026)], [#strong[6/6] a 10/12/2026 e a 11/12/2026; antes, não executados, por serem destrutivos], [2/2], [2/2],
   )]
 
 ] <tab-e-4>
-Até 31/10/2026, os testes `completo` e `lento` só tinham corrido no ambiente de desenvolvimento, com o mesmo código e os mesmos CSV, verificados por SHA-256. A 10/12/2026 correram também no computador do grupo. Os 2 testes `lento` da Fase 1 apagaram e recriaram a base de origem, e confirmaram que a reimportação dá exatamente o mesmo resultado.
+Até 31/10/2026, os testes `completo` e `lento` só tinham corrido no ambiente de desenvolvimento, com o mesmo código e os mesmos CSV, verificados por SHA-256. Na auditoria inicial passaram num clone limpo em Windows (208/208), e a 10/12/2026 correram também no computador do grupo. Os 2 testes `lento` da Fase 1 apagaram e recriaram a base de origem, e confirmaram que a reimportação dá exatamente o mesmo resultado.
 
 === E.4 Verificações adicionais
 <sec-e-4>
@@ -159,21 +159,7 @@ Até 31/10/2026, os testes `completo` e `lento` só tinham corrido no ambiente d
 
 === E.5 Lista completa e como se regenera
 <sec-e-5>
-A lista tem uma linha por teste recolhido, com sete colunas:
-
-- a fase;
-- o ficheiro;
-- a função;
-- o teste, com os parâmetros;
-- os marcadores;
-- a seleção (`rápida`, `lento` ou `completo`);
-- o que verifica: a 1.ª frase da docstring ou, sem docstring, o nome da função em palavras, porque os nomes são frases («porta invalida»).
-
-Fica em três sítios, com o mesmo conteúdo:
-
-- anexada a este PDF, como `E_lista_testes.csv`;
-- no repositório, em `docs/relatorio/anexos/repositorio/E_lista_testes.csv`;
-- formatada em `anexos/repositorio/E_lista_testes.typ`, que se compila à parte.
+A lista tem uma linha por teste recolhido, com sete colunas: a fase, o ficheiro, a função, o teste (com os parâmetros), os marcadores, a seleção (`rápida`, `lento` ou `completo`) e o que verifica (a 1.ª frase da docstring ou, sem docstring, o nome da função em palavras, porque os nomes são frases: «porta invalida»). Fica em três sítios, com o mesmo conteúdo: anexada a este PDF, como `E_lista_testes.csv`; no repositório, em `docs/relatorio/anexos/repositorio/E_lista_testes.csv`; e formatada em `anexos/repositorio/E_lista_testes.typ`, que se compila à parte.
 
 Para a regenerar depois de mudar os testes, na raiz do repositório:
 

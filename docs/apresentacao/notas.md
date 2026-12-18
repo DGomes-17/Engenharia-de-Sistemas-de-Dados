@@ -1,13 +1,13 @@
 # Notas para a apresentação
 
-> Materiais da defesa oral: resposta ao achado N-01 da auditoria inicial e ao `CLAUDE.md` §4.4. Criado a 09/11/2026. Cada membro do grupo tem de conseguir defender todos os componentes, por isso estas notas são também um plano de estudo. Atualizar o bloco de um componente sempre que ele mudar. Revistas a 10/12/2026 com a auditoria final: as listas «ler:» citam funções em vez de números de linha, que mudam a cada alteração do código.
+> Materiais da defesa oral: resposta ao achado N-01 da auditoria inicial e ao `CLAUDE.md` §4.4. Criado a 09/11/2026. Cada membro do grupo tem de conseguir defender todos os componentes, por isso estas notas são também um plano de estudo. Atualizar o bloco de um componente sempre que ele mudar. Revistas a 10/12/2026 com a auditoria final: as listas «ler:» citam funções em vez de números de linha, que mudam a cada alteração do código. Revistas a 18/12/2026 (E19): blocos 23 a 27 (desempenho e tamanhos, reprodução do sistema final, números-chave, viabilidade, e uso de IA e autoria, com o treino das 6 funções centrais) e o estado da P-19 e da P-23.
 
 Ficheiros desta pasta:
 - `notas.md` (este): um bloco por componente;
 - `perguntas-dificeis.md`: perguntas de um professor exigente, com resposta curta e evidência;
 - `roteiro-demo.md`: a demonstração de 10 minutos, com verificação prévia e plano B.
 
-Os ADR-0001 a ADR-0018 começaram como rascunhos retroativos da auditoria inicial (ADR-R, em `docs/auditoria/adr-rascunhos/`) e foram todos aceites a 10 e 11/11/2026; hoje os 22 ADR estão aceites (`docs/decisoes/README.md`). Cada um tem as secções «Como explicar ao professor» e «Perguntas prováveis do júri», que também servem para estudar. As alternativas dos ADR retroativos foram reconstruídas pela auditoria: na altura não houve comparação formal (o cap. 8 admite-o). Se o júri perguntar, dizer isso.
+Os ADR-0001 a ADR-0018 começaram como rascunhos retroativos da auditoria inicial (ADR-R, em `docs/auditoria/adr-rascunhos/`) e foram todos aceites a 10 e 11/11/2026; hoje os 25 ADR (ADR-0001 a ADR-0025) estão aceites (`docs/decisoes/README.md`), e o ADR-0023 (indicadores, 15/12/2026) também é retroativo. Cada um tem as secções «Como explicar ao professor» e «Perguntas prováveis do júri», que também servem para estudar. As alternativas dos ADR retroativos foram reconstruídas pela auditoria: na altura não houve comparação formal (o cap. 8 admite-o). Se o júri perguntar, dizer isso.
 
 ## Plano de estudo e ensaios
 
@@ -24,11 +24,11 @@ Os ADR-0001 a ADR-0018 começaram como rascunhos retroativos da auditoria inicia
 | 16–22/11 | 6 Classificação das fontes · 7 Google Trends · 8 Reviews e MongoDB · 9 Requisitos | implementação da P-01 (até 29/11) |
 | 23–29/11 | 10 Indicadores · 11 Anti-fuga · 12 Deteção precoce | fim da P-01; D-03 e D-09 |
 | 30/11–6/12 | 13 Previsão · 14 Metabase · 15 Testes · 16 Big data e 5 V | todas as perguntas difíceis em voz alta; uma demonstração completa |
-| 7–18/12 | revisão dos blocos mais fracos; a partir de 15/12, os blocos 17 a 22 (programa de excelência) e as perguntas 60 em diante | ensaios; o código do programa de excelência fecha a 18/12, às 12h00 |
+| 7–18/12 | revisão dos blocos mais fracos; a partir de 15/12, os blocos 17 a 22 (programa de excelência) e as perguntas 60 em diante; a 18/12, os blocos 23 a 27, as 15 perguntas mais prováveis, com a linha «Em 20 s», e o treino gravado das 6 funções (bloco 27) | ensaios; o código do programa de excelência fecha a 18/12, às 12h00 |
 
 **Ensaios** (cronometrados e gravados, para rever depois):
 - **Ensaio 1 (até 10/12):** apresentação, demonstração completa (`roteiro-demo.md`) e 10 perguntas sorteadas de `perguntas-dificeis.md`, cada uma respondida em menos de 1 minuto. As perguntas falhadas voltam aos blocos respetivos.
-- **Ensaio 2 (18/12, com o relatório final):** repetição completa, incluindo o plano B (Metabase desligado a meio).
+- **Ensaio 2 (18/12, com o relatório final):** repetição completa, incluindo o plano B (Metabase desligado a meio e passagem ao vídeo das lâminas ocultas em menos de 15 s), com a grelha de 10 min de `roteiro-demo.md` cronometrada segmento a segmento, no portátil ligado a um monitor externo pelo adaptador.
 - Entre os dois ensaios: uma demonstração por semana num clone limpo.
 
 ## Mapa rápido
@@ -57,6 +57,11 @@ Os ADR-0001 a ADR-0018 começaram como rascunhos retroativos da auditoria inicia
 | 20 | Proteção de dados: eliminação de um titular e papel só de leitura (RC8, parcial; E51) | ADR-0014 e ADR-0001 (emendas de 2026-12-15) | `src/utils/eliminar_titular.py`; `src/utils/supressao.py`; `src/bootstrap/configurar_leitura_origem.py` | a simulação, que não altera nada; o teste de integração |
 | 21 | Reprocessamento a partir da `raw` e manifesto dos scripts SQL (E50, E32) | ADR-0002, ADR-0015 e ADR-0016 (emendas) | `src/utils/verificar_reprocessamento.py`; `database/dw/manifesto_sha256.csv` | resposta preparada (≈ 5 min ao vivo) |
 | 22 | Experiências pré-registadas (P-08 a P-21) | ADR-0010, ADR-0011, ADR-0023 e ADR-0025 (emendas) | `src/analise/experiencia_*.py`; `docs/auditoria/2026-12-14-excelencia/resultados_*.md` | os CSV do Anexo G; as regras em `docs/ideias.md` |
+| 23 | Desempenho das consultas e tamanho por camada (P-20; RO5) | ADR-0020 (nota de 2026-12-15) | `docs/auditoria/desempenho-2026-12-15/`; `resultados_desempenho.md` | resposta preparada; a tabela do desempenho no cap. 8 |
+| 24 | Reprodução do sistema final (P-22 e P-23; RM1) | — (P-22 e P-23 em `docs/ideias.md`) | `docs/auditoria/e2e-2026-12-15/`; `docs/auditoria/reproducao-membro-2026-12-16/` | resposta preparada; a caixa «Requisitos medidos» do README |
+| 25 | Proveniência executável dos números-chave (E36) | — (`docs/relatorio/README.md`) | `docs/relatorio/numeros_chave.csv`; `src/utils/relatorio.py` | `python -m src.utils.relatorio numeros` |
+| 26 | Viabilidade em unidades contáveis (E38) | — (cap. 2, §2.5) | `src/analise/viabilidade.py` | `python -m src.analise.viabilidade` |
+| 27 | Uso de IA e autoria (defesa) | ADR-0019 (exemplo de decisão do grupo) | cap. 3 (3.2); perguntas 25 e 92 a 96 | as 6 funções centrais, explicadas sem notas |
 
 ---
 
@@ -346,6 +351,7 @@ Os ADR-0001 a ADR-0018 começaram como rascunhos retroativos da auditoria inicia
   - **veracidade:** regras Q01 a Q13, quarentena, manifesto SHA-256 e regras anti-fuga testadas;
   - **valor:** nos cortes de 2019, a deteção poupa 14 dias de vendas (estimativa pontual: 11 a 14 na prática, e um IC de 95% começaria em 0 dias; bloco 12), e os alertas acertam 33,1 % (em 2018, a regra sem modelo fica à frente no top-10 %).
 - **Escalabilidade:** estimada a partir das medições atuais, não medida (relatório, §1.4, tabela «Caminho de escala»): a 10×, o primeiro limite é a carga inicial dos factos em memória (1,4 GB hoje; mitigação já testada: carga inicial antiga + incrementos) e a análise, que relê o histórico em cada lote (mitigação: D1–14 no DW e painel incremental). A partição da `raw` serve a retenção (P-03), não a velocidade. Distribuir só depois de agregar no motor e usar armazenamento colunar. O CDC é velocidade, não volume.
+- **Medições do programa de excelência:** os tamanhos por camada e os tempos das consultas foram medidos a 15/12/2026 (P-20, bloco 23; porque é que o DW é três vezes maior do que a origem: pergunta 79). A escala está registada desde 14/12 (P-19: lote da semana de pico, memória de cinco cargas iniciais e custo dos incrementos) e, a 18/12, ainda não tinha leitura publicada: dizer «registada e a correr», sem números, até lá (pergunta 81).
 - **Para dominar:**
   - ler: cap. 1 e 2 do relatório; secção 3 do relatório da auditoria;
   - correr: `SELECT pg_size_pretty(pg_database_size(current_database()));` em cada base;
@@ -434,3 +440,79 @@ Os ADR-0001 a ADR-0018 começaram como rascunhos retroativos da auditoria inicia
 - **Para dominar:**
   - ler: a secção «Pré-registo do programa de excelência» de `docs/ideias.md` e os `resultados_*.md`;
   - autoavaliação: (1) O que é um pré-registo interno, e porque não é um registo público? (2) Que resultado desfavorável publicaram e o que mudou na mensagem? (3) Porque é que a P-13 foi retirada?
+
+## 23. Desempenho das consultas e tamanho por camada (P-20; RO5)
+
+- **O que é:** um script só de leitura (`docs/auditoria/desempenho-2026-12-15/p20_desempenho.py`) que mede as 47 consultas registadas dos dashboards, a frio e a quente, em SQL e pela API do Metabase; guarda os planos `EXPLAIN (ANALYZE, BUFFERS)` das mais lentas e da extração de talões; e mede o tamanho de cada base, esquema e tabela, com o fator face às entradas.
+- **Porque foi feito assim:** o RO5 dizia que não tinha havido avaliação formal de desempenho, e os volumes publicados eram de datas diferentes. As hipóteses e a regra de leitura (os limites de 1 s e 10 s de Nielsen, 1993) foram registadas antes de medir (P-20), e o texto publicado saiu delas.
+- **Resultados (2026-12-15, um portátil):**
+  - **H1 confirmada:** a quente e pela API, 42 cartões em 1 s ou menos, 5 entre 1 e 10 s (os 4 da `dw.vw_loja_semana` e o MASE) e nenhum acima; o Metabase acrescenta cerca de 50 ms por cartão;
+  - **H2 refutada:** a extração semanal usa `ix_compra_data_hora`, mas a carga inicial percorre o índice da chave primária, e não a tabela inteira (`Seq Scan`), como o registo previa;
+  - **tamanhos:** DW de 2,6 GB (`raw` 1 479 MB, `dw` 721 MB, `ml` 393 MB e `ctl` 17 MB); os índices são 38,2% do DW; o DW ocupa 4,1 vezes as entradas.
+- **Alternativas:** não houve comparação de métodos; o registo fixou a medição. Ficou de fora um teste com vários utilizadores em simultâneo.
+- **Limitações:** uma máquina, uma data e uma execução, sem IC; a cache do sistema operativo não é controlada a frio; um só utilizador; a vista da loja não foi reescrita (o nó mais caro é um `Incremental Sort` que passa em parte a disco), porque a regra não o previa.
+- **Como demonstrar:** resposta preparada, com `resultados_desempenho.md` e a tabela do desempenho no cap. 8. Não correr ao vivo: a medição a frio reinicia o contentor do DW.
+- **Para dominar:**
+  - ler: `docs/auditoria/2026-12-14-excelencia/resultados_desempenho.md` («Aplicação mecânica da regra de leitura» e «Observações descritivas»); P-20 em `docs/ideias.md`; a nota de 2026-12-15 no ADR-0020;
+  - autoavaliação: (1) Porque é que a H2 foi refutada, e isso é um problema? (2) Porque é que a vista loja × semana demora 4 a 5 s? (3) Porque é que o DW ocupa três vezes a origem (pergunta 79)?
+
+## 24. Reprodução do sistema final (P-22 e P-23; RM1)
+
+- **O que é:** duas reproduções registadas a 14/12/2026, com o critério fixado antes de correr:
+  - a de raiz (P-22): no computador do grupo, a partir de um clone limpo, em bases temporárias nos mesmos servidores, comparada tabela a tabela pela contagem e pela soma de `hashtext` (no MongoDB, por SHA-256), com uma lista fechada das tabelas que podem diferir;
+  - a de um membro do grupo, na sua máquina, só com o README (P-23), com um guia, um formulário e um script de contagem (`docs/auditoria/reproducao-membro-2026-12-16/`).
+- **Porque foi feito assim:** as reproduções anteriores (31/10 e 07–08/11) eram do sistema de então, sem o MongoDB nem as correções P-04 a P-07. Fixar o critério antes impede que a leitura dependa do resultado.
+- **Resultado da P-22 (15/12/2026): «não equivalente».** 41 das 42 tabelas que tinham de ser iguais e as 2 coleções MongoDB ficaram iguais; verificadores 30/30, 18/18, 13/13 e 14/14; cerca de 38 min. Difere só `ctl.script_sql` (6 SHA-256, por fins de linha, da história do DW principal). Começou apesar de uma pré-condição falhada pela mesma razão, como desvio declarado. Nenhum número publicado muda.
+- **P-23:** não tinha terminado a 15/12/2026. Leituras possíveis: «reproduzida seguindo só o README», «reproduzida com desvios», «não reproduzida» ou «não feita». Nunca «independente» nem «externa».
+- **Escolhas do desenho:** nenhum `docker compose` a partir do clone, porque o nome de projeto `visuelle` atuaria sobre os contentores principais; igualdade bit a bit, sem tolerância numérica; o critério, a lista fechada e o DW principal nunca se mudam para a comparação passar.
+- **Limitações:** a P-22 usou a mesma máquina, os mesmos servidores e o próprio grupo, com apoio de IA; não testa a criação dos contentores nem o arranque do MongoDB; a soma de `hashtext` de 32 bits por tabela é uma impressão digital, não uma comparação linha a linha.
+- **Como demonstrar:** resposta preparada: `docs/auditoria/e2e-2026-12-15/resultados.md` e a caixa «Requisitos medidos» do README.
+- **Para dominar:**
+  - ler: P-22 e P-23 em `docs/ideias.md`; `docs/validacao_e2e.md` (secção 7);
+  - autoavaliação: (1) Porque é que «não equivalente» não quer dizer «não reproduzível» (pergunta 82)? (2) Porque é que não mudaram o critério depois de ver a diferença? (3) O que acrescenta a P-23, e o que nunca se pode dizer dela?
+
+## 25. Proveniência executável dos números-chave (E36)
+
+- **O que é:** `docs/relatorio/numeros_chave.csv` liga cada número-chave do texto ao CSV versionado de onde vem, com o filtro, a agregação e as casas decimais. O `python -m src.utils.relatorio verificar` (10.ª verificação) e o `numeros` recalculam cada número e procuram-no, escrito exatamente assim, nos `.typ` indicados. Como só lê ficheiros do Git, corre também na CI, num teste unitário.
+- **Porque foi feito assim:** na verificação final, contagens copiadas à mão divergiram; um número que muda com o sistema tem de vir do código (cap. 9, Tabela 9.6).
+- **Alternativas:** não houve comparação formal.
+- **Limitações:** cobre os números listados (Resumo, Abstract, conclusões dos cap. 7, 9 e 10 e experiências pré-registadas), não todos os números do texto; confere a escrita do número, não o sentido da frase (a coluna `contexto` reduz o risco nos números pequenos); os CSV são exportações do DW, por isso a verificação não volta ao DW.
+- **Como demonstrar:** `python -m src.utils.relatorio numeros` (segundos, sem Typst nem bases).
+- **Para dominar:**
+  - ler: `docs/relatorio/README.md` («Números-chave»);
+  - autoavaliação: (1) O que confere a 10.ª verificação, e o que não confere? (2) Porque corre na CI sem bases de dados?
+
+## 26. Viabilidade em unidades contáveis (E38; cap. 2, §2.5)
+
+- **O que é:** `src/analise/viabilidade.py`, funções puras sobre os CSV do Anexo G que reproduzem a subsecção «Compensa?»: alertas, falsos positivos e acertos do M2 face ao M0; acertos no top-10% face ao M0 e à regra sem modelo, em 2019 e 2018; a carga de revisão por semana; e o limiar por alerta *r* > (1 − *p*)/*p*.
+- **Porque foi feito assim:** sem preços nem custos, a viabilidade só se responde em grandezas contáveis, com o contrafactual nomeado (opções A, B e C). As contas saem do código, para não haver números copiados à mão.
+- **Alternativas rejeitadas:** atribuir preços ou margens sem fonte (o ganho e a perda teriam de vir da empresa); comparar só as precisões dos alertas, com orçamentos diferentes (387 contra 601 alertas), em vez de listas do mesmo tamanho (o top-10%).
+- **Limitações:** a precisão de 2019 não é independente; o ganho e a perda são iguais para todos os produtos; o tempo de revisão por alerta não foi medido; o piloto é uma proposta, não testada.
+- **Como demonstrar:** `python -m src.analise.viabilidade`.
+- **Para dominar:**
+  - ler: cap. 2, §2.5; `tests/unitarios/test_viabilidade.py`;
+  - correr: `python -m pytest tests/unitarios/test_viabilidade.py -q`;
+  - autoavaliação: (1) Porque é que a comparação justa com o M0 é a do top-10%? (2) O que quer dizer «*r* > 2,0» no M2? (3) Porque é que o piloto alterna semanas de lançamento, e não lojas?
+
+## 27. Uso de IA e autoria (para a defesa)
+
+- **O que é:** o que o cap. 3 (3.2) declara, dito sem suavizar e sem acrescentar: o projeto recorreu de forma substancial a ferramentas de IA generativa. O Claude (Anthropic) fez a proposta de arquitetura e de plano, escreveu o código do ETL, dos modelos e dos dashboards e os testes, executou as análises, as auditorias e a reexecução final, e redigiu a documentação e o relatório; o ChatGPT (OpenAI) fez a revisão crítica de propostas e resultados e apoiou a tomada de decisões. O grupo definiu e acompanhou o âmbito, analisou as propostas, decidiu (cada fase e cada decisão só avançou com aprovação explícita) e validou o sistema no seu próprio computador. A responsabilidade pelas decisões e pelo conteúdo é do grupo.
+- **Porque se defende assim:** o argumento é a reprodutibilidade (tudo volta a correr: SHA-256, verificadores, reconciliação origem → DW, reprodução de raiz, números-chave) e o pré-registo com data no Git, e não a independência: as auditorias e os scripts de verificação também foram feitos com IA.
+- **Exemplo documentado de decisão do grupo contra a análise:** o MongoDB, escolhido quando a comparação de 09/11 apontava o JSONB como a opção de menor custo (ADR-0019, «Decisão e trade-off»). Aceitar números piores com a H-02 não é exemplo: foi aplicar a regra do ADR-0009.
+- **Treino gravado das 6 funções centrais** (cada uma explicada em 2 min ou menos, sem notas; gravar e rever):
+
+| Função | Ficheiro | O que explicar | Perguntas |
+|---|---|---|---|
+| `_janela` | `src/etl/extratores/extract_origem.py` | a janela ]watermark, referência[ e porque não é CDC | 9 e 78 |
+| `carregar_facto` | `src/etl/loaders/loader.py` | o *upsert* na chave do grão, com `IS DISTINCT FROM`, numa transação por fonte | 10 e 29 |
+| `_zscore_robusto` | `src/analise/indicadores.py` | mediana e MAD escalado (1,4826) em 52 semanas, com mínimo de 26 e limiar 3 | 16 e 63 |
+| `_codificar` | `src/analise/deteccao_precoce.py` | a média de log1p(alvo) por categoria, cor e tecido, e porque usava o próprio alvo (H-02) | 42 e 47 |
+| `previsoes_fora_da_dobra` | `src/analise/deteccao_precoce.py` | 5 dobras com semente fixa: a codificação e o P90 sem a dobra do produto | 14 e 42 |
+| `fator_escala_gt` | `src/analise/variaveis.py` | 100 / máximo do termo até à semana, como numa descarga feita nesse dia | 17 e 41 |
+
+- **Quem vai à defesa:** é decisão do grupo, registada no diário. O trabalho é do grupo, e não se atribuem partes a pessoas.
+- **Limitações:** não há medida independente, e uma verificação feita pelo mesmo processo pode falhar da mesma maneira (a fuga pela escala do Google Trends escapou aos testes e às auditorias anteriores). A precisão de 96% foi marcada em parte por um modelo de linguagem, sem medida de concordância (pergunta 95).
+- **Como demonstrar:** explicar ao vivo, sem notas, a função que o júri escolher.
+- **Para dominar:**
+  - ler: cap. 3 (3.2, «Utilização de inteligência artificial», e «Auditorias»); ADR-0019 («Decisão e trade-off»); as perguntas 25 e 92 a 96;
+  - autoavaliação: (1) O que fez a IA, e o que fez o grupo? (2) Porque é que o argumento não é a independência? (3) Quem validou os 96%?
