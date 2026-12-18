@@ -209,7 +209,8 @@ SQL novos à base de teste: o instantâneo já tinha os 18.
 
 ## Verificações do registo
 
-Todas passaram (`verificacoes.csv`), por isso nenhum número fica de fora das leituras.
+As 21 verificações passaram todas (`verificacoes.csv`: 7 por sessão de lotes e 7 gerais), por isso nenhum
+número fica de fora das leituras.
 
 | Verificação | Resultado |
 |---|---|
