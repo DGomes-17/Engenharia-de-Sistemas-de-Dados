@@ -313,8 +313,11 @@ dois últimos incrementos leem 0 valores.
 - **`docker stats`:** intervalo real com mediana de 2,0 s em todas as invocações (a maior mediana é 2,0 s e o maior
   intervalo 3,1 s); sem erros de recolha.
 - **Arranque:** a diferença entre o relógio e a duração medida dentro do processo, que é o arranque do lançador e do
-  interpretador, ficou entre 0,5 e 1,2 s.
-- **Typst:** não se viu nenhum processo `typst.exe` no início nem no fim de nenhum dos 55 processos.
+  interpretador, ficou entre 0,3 e 1,2 s.
+- **Typst:** não se viu nenhum processo `typst.exe` no início nem no fim de nenhum dos 55 processos. A verificação só
+  olha para esses dois instantes: na revisão cética, as horas de escrita dos PDF compilados por outros processos
+  mostraram uma compilação acabada às 22:02:03, a meio do primeiro lote de (i), e a bateria de testes unitários correu
+  durante os dois primeiros lotes de (i-b) («Desvios», pontos 1 e 2).
 - **Cache do WSL:** libertada com sucesso antes dos 55 processos.
 
 ## Aplicação mecânica da regra de leitura
@@ -384,17 +387,19 @@ sobre `passos.csv` e os CSV das invocações, e coincidem.
    intermitente).
 
 Acrescento da revisão cética, fora do texto gerado (ver «Revisão cética», ponto 1), a publicar ao lado da frase 1 no
-anexo e em `fase10`: «Na repetição (i-b), noutra cópia da mesma base, o mesmo passo deu r_tempo = 1,20 (6,6 s contra
-5,5 s), que cairia em "dominado por custos fixos". A regra lê só (i), mas a classificação está perto do limite de 1,5:
-com o ajuste dos incrementos de (iii) (cerca de 2,3 s fixos e 0,065 s por mil linhas), estes volumes dão 1,47. Nas duas
-sessões, o tempo não cresce mais do que proporcionalmente (1,64 e 1,20, abaixo de 1,25 · 2,19 = 2,73): não há sinal de
-limite do ETL na semana de pico.»
+anexo e em `fase10` (revisto na segunda revisão cética, pelo desvio 2): «Na repetição (i-b), noutra cópia da mesma
+base, o mesmo passo deu r_tempo = 1,20 (6,6 s contra 5,5 s), que cairia em "dominado por custos fixos". Dois dos
+4 lotes anteriores dessa repetição correram ao mesmo tempo que a bateria de testes unitários, o que alonga o
+denominador; só com os outros dois, a razão é 1,46, também abaixo de 1,5. A regra lê só (i), mas a classificação está
+perto do limite de 1,5: com o ajuste dos incrementos de (iii) (cerca de 2,3 s fixos e 0,065 s por mil linhas), estes
+volumes dão 1,47. Nas duas sessões, o tempo não cresce mais do que proporcionalmente (1,64 e 1,20, abaixo de
+1,25 · 2,19 = 2,73): não há sinal de limite do ETL na semana de pico.»
 
 ### Tab. 1.4 (`docs/relatorio/capitulos/cap1.typ`)
 
 Na passagem para Typst, só muda a formatação (espaços fixos nos milhares, `r#sub[...]`, `#emph[...]`).
 
-Legenda (linha 169), novo texto entre parênteses:
+Legenda (linha 170), novo texto entre parênteses:
 
 ```typst
 («≈»: estimativa linear, não medida; cálculos e contagens em `docs/auditoria/2026-12-14-excelencia/e16_escala.py`, com a saída de 15/12/2026; medições de escala da P-19, de 18/12/2026, no #ref(<anexo-h>), H.8).
@@ -403,13 +408,13 @@ Legenda (linha 169), novo texto entre parênteses:
 Frase de abertura (linha 168), em vez de «O sistema não foi posto à prova com mais volume.»:
 
 ```typst
-O sistema não foi posto à prova com mais volume do que o do Visuelle 2.0. A P-19 (18/12/2026) mediu, a esse volume, a semana de maior volume, a memória da carga inicial a 5 datas de referência e o custo dos incrementos (#ref(<anexo-h>), H.8).
+O sistema não foi posto à prova com mais volume do que o do Visuelle 2.0. Com estes dados, a P-19 (18/12/2026) mediu a semana com mais talões, a memória da carga inicial a 5 datas de referência e o custo dos incrementos (#ref(<anexo-h>), H.8).
 ```
 
 Linha «Carga inicial (factos internos)» (linha 177):
 
 ```typst
-    [Carga inicial (factos internos)], [pico de 1~596 MB num só processo Python com os 3~150~685 talões lidos a 2020-02-24, e de 451 a 1~596 MB nas 5 referências medidas, linear nas linhas (R² = 1,000; 477 MB por milhão de linhas; P-19, 18/12/2026, `PeakWorkingSetSize` do próprio processo). Não é comparável com os 1~439 MB de 08/11/2026, uma soma amostrada de vários processos noutra stack. A janela inteira passa por um #emph[buffer] e um #emph[DataFrame], e o carregador copia-a outra vez], [toda a janela, de uma vez], [a reta chegaria a 8 GB com ≈ 17 milhões de linhas de talões (5,4×) e a 16 GB com ≈ 34 milhões (10,8×) (extrapolação linear, não medida)], [carga inicial a uma referência antiga e depois incrementos (por exemplo, mensais), sem código novo], [sim: equivalência à carga única testada (#ref(<sec-6-8>)); é o que fazem os micro-lotes; na P-19, 15 incrementos de 4 semanas a partir de 2019-01-07 chegaram aos mesmos 3~150~684 talões], [uma carga inicial maior do que a de hoje],
+    [Carga inicial (factos internos)], [pico de 1~596 MB num só processo Python com os 3~150~685 talões lidos a 2020-02-24, e de 451 a 1~596 MB nas 5 referências medidas, linear nas linhas (R² = 0,9999; 477 MB por milhão de linhas; P-19, 18/12/2026, `PeakWorkingSetSize` do próprio processo). Não é comparável com os 1~439 MB de 08/11/2026, uma soma amostrada de vários processos noutra stack. A janela inteira passa por um #emph[buffer] e um #emph[DataFrame], e o carregador copia-a outra vez], [toda a janela, de uma vez], [a reta chegaria a 8 GB com ≈ 17 milhões de linhas de talões (5,4×) e a 16 GB com ≈ 34 milhões (10,8×) (extrapolação linear, não medida)], [carga inicial a uma referência antiga e depois incrementos (por exemplo, mensais), sem código novo], [sim: equivalência à carga única testada (#ref(<sec-6-8>)); é o que fazem os micro-lotes; na P-19, 15 incrementos a partir de 2019-01-07 (de 4 semanas e o último de 3) chegaram aos mesmos 3~150~684 talões], [uma carga inicial maior do que a de hoje],
 ```
 
 Linha «ETL incremental (semana)» (linha 178):
@@ -427,7 +432,7 @@ As outras linhas e o parágrafo depois da tabela ficam iguais.
 <sec-h-8>
 #strong[O que já se sabia.] A #ref(<tab-1-4>) era descrita, não medida. A única medição de memória da carga inicial era o pico de 1~439 MB de 08/11/2026, uma soma amostrada (cerca de 10 s) do #emph[working set] de todos os processos `python`, noutra stack. Os micro-lotes só tinham sido medidos em semanas normais, com 22 a 24 mil talões (#ref(<tab-7-microlotes>)). E o modelo de custo do ETL incremental usava o declive da carga em massa, apresentado como limite inferior.
 
-#strong[Protocolo e ambiente.] O registo P-19 (`docs/ideias.md`) fixou as hipóteses, o desenho e a regra de leitura antes de medir, e as decisões de interpretação ficaram gravadas antes da execução. Cada passo correu uma vez, com o script `docs/auditoria/escala-2026-12-18/p19_escala.py` (commit `842c57b`), a 18/12/2026, das 22:00 às 23:00 UTC, no portátil das medições anteriores: Intel Core i7-1065G7 (4 núcleos, 8 processadores lógicos), 31,6 GB de RAM, Windows 11 Pro, Docker Desktop 4.73.1 (VM WSL2 com 8 CPU e 15,4 GiB) e Python 3.14.7; PostgreSQL 16.15, com `shared_buffers` = 128MB e `work_mem` = 4MB no DW e na origem. Em paralelo, outros processos editaram e compilaram o relatório de vez em quando (carga leve e intermitente).
+#strong[Protocolo e ambiente.] O registo P-19 (`docs/ideias.md`) fixou as hipóteses, o desenho e a regra de leitura antes de medir, e as decisões de interpretação ficaram gravadas antes da execução. Cada passo correu uma vez, com o script `docs/auditoria/escala-2026-12-18/p19_escala.py` (commit `842c57b`), a 18/12/2026, das 22:00 às 23:00 UTC, no portátil das medições anteriores: Intel Core i7-1065G7 (4 núcleos, 8 processadores lógicos), 31,6 GB de RAM, Windows 11 Pro, Docker Desktop 4.73.1 (VM WSL2 com 8 CPU e 15,4 GiB) e Python 3.14.7; PostgreSQL 16.15, com `shared_buffers` = 128MB e `work_mem` = 4MB no DW e na origem. Em paralelo, outros processos editaram e compilaram o relatório de vez em quando (carga leve e intermitente; uma compilação acabou às 22:02, a meio do primeiro lote de (i)). E, contra o que o registo pedia, a bateria de testes unitários de outra tarefa correu das 22:11 às 22:15, durante os 2 primeiros lotes de (i-b). Nenhuma das duas cargas coincidiu com o lote de pico de (i), que a regra lê, nem com a deteção, (ii) ou (iii).
 - #strong[Processos:] cada passo correu num processo próprio (55 ao todo), com a cache do WSL libertada antes. O pico de memória é o `PeakWorkingSetSize` lido dentro do próprio interpretador, porque o `python.exe` do `.venv` é um lançador: nos 55 processos, o PID do lançador e o do interpretador são diferentes.
 - #strong[Contentores:] o `docker stats` do DW e da origem foi lido em ciclo durante cada processo (2~272 amostras, com 2,0 s de intervalo mediano).
 - #strong[Bases:] só se escreveu em `visuelle_dw_teste_pico` (cópia do instantâneo da demonstração, a 2019-10-28) e em `visuelle_dw_teste_carga` (criada vazia). Antes de cada passo, confirmou-se a base com `current_database()`, e as duas foram apagadas no fim.
@@ -456,13 +461,15 @@ As outras linhas e o parágrafo depois da tabela ficam iguais.
 + Como 0,0653 > 0,0300, o declive da carga em massa é um limite inferior do incremental (H3 confirmada): o texto do E16 mantém-se, com os dois números.
 + Uma máquina (portátil com Intel Core i7-1065G7, 31,6 GB de RAM, Windows 11 e Docker Desktop 4.73.1, com 15,4 GiB para a VM), uma data (2026-12-18) e uma execução por passo: números de ordem de grandeza, sem intervalos de confiança. Durante a medição, outros processos compilaram o relatório de vez em quando (carga de CPU leve e intermitente).
 
-#strong[Nota da revisão cética.] Na repetição (i-b), noutra cópia da mesma base, o mesmo passo deu r#sub[tempo] = 1,20 (6,6 s contra 5,5 s), que cairia em «dominado por custos fixos». A regra lê só (i), mas a classificação está perto do limite de 1,5. Com o ajuste dos incrementos de (iii), cerca de 2,3 s fixos e 0,065 s por mil linhas, estes volumes dão 1,47. Nas duas sessões, o tempo não cresce mais do que proporcionalmente (1,64 e 1,20, abaixo de 1,25 · 2,19 = 2,73): não há sinal de limite do ETL na semana de pico.
+#strong[Nota da revisão cética.]
+- #strong[Lote de pico:] na repetição (i-b), noutra cópia da mesma base, o mesmo passo deu r#sub[tempo] = 1,20 (6,6 s contra 5,5 s), que cairia em «dominado por custos fixos». Dois dos 4 lotes anteriores dessa repetição correram ao mesmo tempo que a bateria de testes, o que alonga o denominador; só com os outros dois, a razão é 1,46, também abaixo de 1,5. A regra lê só (i), mas a classificação está perto do limite de 1,5. Com o ajuste dos incrementos de (iii), cerca de 2,3 s fixos e 0,065 s por mil linhas, estes volumes dão 1,47. Nas duas sessões, o tempo não cresce mais do que proporcionalmente (1,64 e 1,20, abaixo de 1,25 · 2,19 = 2,73): não há sinal de limite do ETL na semana de pico.
+- #strong[Memória:] o R² é 0,9999 (1,000 com 3 casas). O declive conta por milhão de talões lidos, mas o mesmo processo lê também as reposições e o relatório de vendas, que crescem com a referência. Por isso, a extrapolação a 8 e a 16 GB supõe que as três fontes continuam a crescer na mesma proporção.
 
 #[
 #show table: set text(size: 7pt)
 #figure(kind: table, caption: [Micro-lotes da semana de pico: sessão (i) e repetição (i-b) (P-19, 18/12/2026)])[
 
-#nota[Durações em segundos, de `ctl.execucao`. Lote: duração impressa pelo `main_microlotes`; relógio: processo inteiro, com o arranque. Pico: `PeakWorkingSetSize` do processo, em MB (2#super[20] B). Os 4 lotes anteriores de (i-b) correram sem a deteção, como pede o registo.]
+#nota[Durações em segundos, de `ctl.execucao`. Lote: duração impressa pelo `main_microlotes`; relógio: processo inteiro, com o arranque. Pico: `PeakWorkingSetSize` do processo, em MB (2#super[20] B). Os 4 lotes anteriores de (i-b) correram sem a deteção, como pede o registo; os de 2019-11-04 e 2019-11-11 de (i-b) correram ao mesmo tempo que a bateria de testes unitários.]
 
 #align(center)[#table(
     columns: (0.5fr, 0.9fr, 0.8fr, 0.6fr, 0.6fr, 0.6fr, 0.6fr, 0.6fr, 0.6fr, 0.6fr, 0.6fr, 0.6fr),
@@ -560,16 +567,20 @@ base de demonstração. Cada lote correu no seu processo, com a cache do WSL lib
 Leitura (regra registada):
 - **Talões:** o passo dos talões demorou 8,2 s com 49 475 linhas, contra 5,0 s na mediana das 4 semanas anteriores
   (22 613 linhas): r_tempo = 1,64 para r_linhas = 2,19, **aproximadamente proporcional** (H1 confirmada).
-- **Repetição:** noutra cópia (i-b), o mesmo passo deu 6,6 s contra 5,5 s (r_tempo = 1,20), abaixo do limite de 1,5. A
-  classificação está perto desse limite: cerca de 2,3 s do passo são fixos. Nas duas sessões, o tempo não cresce mais
-  do que proporcionalmente, por isso não há sinal de limite do ETL na semana de pico.
-- **O lote inteiro não mudou:** 66,7 s, 1,01 vezes a mediana dos 4 anteriores, porque as tendências (cerca de 30 s) e os
-  custos fixos de cada passo pesam mais do que o dobro dos talões.
+- **Repetição:** noutra cópia (i-b), o mesmo passo deu 6,6 s contra 5,5 s (r_tempo = 1,20), abaixo do limite de 1,5.
+  Dois dos 4 lotes anteriores dessa repetição correram ao mesmo tempo que a bateria de testes unitários; só com os
+  outros dois, a razão é 1,46. A classificação está perto do limite de 1,5: cerca de 2,3 s do passo são fixos. Nas
+  duas sessões, o tempo não cresce mais do que proporcionalmente, por isso não há sinal de limite do ETL na semana de
+  pico.
+- **O lote inteiro quase não mudou:** 66,7 s, 1,01 vezes a mediana dos 4 anteriores. O passo dos talões cresceu cerca de
+  3 s, menos do que a variação das tendências de lote para lote (29,3 a 36,7 s).
 - **Deteção na semana de pico** (i-b, com `--analise tendencias,deteccao`): 205,8 s, 1,16 vezes os 177,8 s do lote de
-  2019-10-28. Nessa semana só 20 produtos chegaram ao dia 14 (4 com alerta do M2), contra 71: o custo da deteção vem do
-  histórico que relê, não da semana.
+  2019-10-28. Nessa semana só 20 produtos chegaram ao dia 14 (4 com alerta do M2), contra 71, o que condiz com a
+  deteção reler todo o histórico em cada lote.
 - **Alcance:** uma máquina, uma data e uma execução por lote. Durante a medição, outros processos compilaram o relatório
-  de vez em quando.
+  de vez em quando (uma compilação acabou a meio do primeiro lote), e a bateria de testes unitários correu durante os
+  2 primeiros lotes de (i-b), contra o que o registo pedia. Nenhuma das duas coincidiu com o lote de pico de (i) nem
+  com a deteção.
 
 Na mesma medição, a carga inicial dos factos internos e os incrementos de 4 semanas também foram medidos. O pico de
 memória do processo é linear nas linhas lidas, com 477 MB por milhão de talões. Nos incrementos, os talões custam
@@ -599,12 +610,17 @@ Fonte: relatório, §1.4, tabela «Caminho de escala»; `docs/auditoria/2026-12-
 
 ## Observações descritivas (fora da regra de leitura)
 
-1. **Lote de pico, perto do limite.** A regra classifica pela sessão (i) (r_tempo = 1,64). A repetição (i-b) dá 1,20.
+1. **Lote de pico, perto do limite.** A regra classifica pela sessão (i) (r_tempo = 1,64). A repetição (i-b) dá 1,20,
+   mas com o denominador alongado pela bateria de testes, que correu durante 2 dos 4 lotes anteriores; só com os
+   outros dois (4,531 e 4,493 s), dá 6,586 / 4,512 = 1,46 («Desvios», ponto 2).
    - O ajuste de (iii) (2,29 s fixos e 0,0653 s por mil linhas) prevê, para 49 475 contra 22 613 linhas,
      (2,29 + 3,23) / (2,29 + 1,48) = 1,47, quase em cima do limite de 1,5.
    - Com estes volumes, a parte fixa e a variável do passo dos talões têm o mesmo tamanho. Por isso a classificação
      depende de variações de 1 a 2 s entre execuções.
-   - O primeiro lote de cada sessão, logo a seguir à cópia da base, foi o mais lento (9,2 e 8,4 s).
+   - O primeiro lote de cada sessão, logo a seguir à cópia da base, foi o mais lento (9,2 e 8,4 s). Os dois
+     coincidiram com cargas em paralelo (uma compilação do relatório em (i) e a bateria de testes em (i-b)), por isso
+     não se separa o efeito da cópia do efeito dessas cargas. A mediana não depende do primeiro lote: com qualquer
+     valor nesse lote, o r_tempo de (i) fica entre 1,64 e 1,69.
 2. **O lote inteiro e a deteção não dependem da semana.** O lote de pico demorou o mesmo que os outros (1,01 vezes a
    mediana). Na deteção, o tempo subiu 16 % face a 10/12 com menos produtos avaliados (20 contra 71), o que condiz com a
    Tab. 1.4: a análise relê todo o histórico em cada lote.
@@ -635,20 +651,48 @@ Fonte: relatório, §1.4, tabela «Caminho de escala»; `docs/auditoria/2026-12-
 ## Desvios
 
 1. **Agentes em paralelo** (declarado antes de medir): outros agentes editaram o relatório e compilaram o Typst de vez
-   em quando. Não se viu `typst.exe` no início nem no fim de nenhum dos 55 processos, mas uma compilação pode ter caído
-   a meio de algum. Sem efeito na leitura: as razões comparam passos que correram nas mesmas condições.
-2. **Bateria unitária do *hook*:** correu das 21:41 às 21:59, antes da primeira medição (22:00), e não ao mesmo tempo
-   que nenhum passo.
+   em quando. Não se viu `typst.exe` no início nem no fim de nenhum dos 55 processos. Na revisão cética, as horas de
+   escrita dos ficheiros deram as horas (UTC):
+   - edições de ficheiros do relatório e da apresentação às 21:59, 22:01, 22:08 e 22:11;
+   - quatro compilações do relatório, com o PDF escrito às 21:58:29, 22:00:25, 22:02:03 e 22:11:13 (a hora de início
+     não se conhece). As duas primeiras acabaram antes do primeiro processo (22:01:25). A de 22:02:03 acabou a meio do
+     lote de 2019-11-04 de (i) (22:01:25 a 22:02:57), 4 s depois do fim do passo dos talões desse lote (22:01:50 a
+     22:01:59). A de 22:11:13 acabou entre processos, depois da cópia da base de (i-b) e antes do primeiro lote
+     (22:11:14).
+
+   Sem efeito na leitura: o lote de 2019-11-04 entra só na mediana dos 4 lotes anteriores de (i), e, com qualquer valor
+   nesse lote, o r_tempo fica entre 1,64 e 1,69, sempre «aproximadamente proporcional». Não se encontrou nenhuma carga
+   durante o lote de pico de (i) (22:08:47 a 22:10:06).
+2. **Bateria de testes unitários durante (i-b)** (não declarado antes; encontrado na revisão cética).
+   - O *hook* deste ramo correu a bateria das 21:41 às 21:59, antes da primeira medição (22:00).
+   - Mas a bateria correu outra vez durante a medição. Às 22:11:25, um commit de outra tarefa no repositório principal
+     (`396205d`, ramo `excelencia`; o Git fixa a hora do commit antes de correr o *hook*) fez o *hook* correr
+     `pytest -m unitario`. A pasta temporária dessa sessão do pytest (`pytest-1295`) tem ficheiros das 22:11:33 às
+     22:14:58. O registo diz que a P-19 nunca corre ao mesmo tempo que a bateria de testes, e nesses 3,5 min não se
+     cumpriu. O script não o detetou, porque só procurava o `typst.exe`.
+   - **Passos atingidos:** os lotes de 2019-11-04 (22:11:14 a 22:12:58) e de 2019-11-11 (22:13:25 a 22:14:58) de (i-b),
+     com os dois passos dos talões (22:11:39 a 22:11:47 e 22:13:49 a 22:13:56). Nesses dois lotes, as tendências
+     demoraram 49,9 e 42,6 s, contra 27,4 a 29,4 s nos outros três de (i-b), e o passo dos talões 8,4 e 6,4 s, contra
+     4,5 s nos dois lotes seguintes.
+   - **Passos não atingidos:** toda a sessão (i) (22:01 a 22:10), a deteção de (i-b) (22:18:51 a 22:23:33), e (ii) e
+     (iii) (desde 22:24).
+   - **Efeito na leitura:** nenhum. A regra lê só a sessão (i) (decisão 10, registada antes de medir), e (i-b)
+     publica-se sem classificação. Mas as razões de (i-b) que dependem dos 4 lotes anteriores têm o denominador
+     alongado: 1,20 no passo dos talões e 3,87 no lote inteiro. Só com os 2 lotes anteriores sem a bateria, a razão do
+     passo dos talões é 6,586 / 4,512 = 1,46.
+   - **Sem repetição:** o registo fixa uma execução por passo, e a decisão 16 só prevê repetir um passo por erro do
+     script de medição.
 3. **Ordem de (iii)** entre as cargas de (ii): decisão 1, declarada antes.
-4. Não houve mais desvios: nenhum passo se repetiu, nenhuma verificação falhou, e nenhuma base fora das duas registadas
-   recebeu escritas. O DW principal, a demonstração e o instantâneo só foram lidos. O instantâneo foi lido como modelo
-   do `CREATE DATABASE … TEMPLATE`.
+4. Não se encontraram mais desvios: nenhum passo se repetiu, nenhuma verificação falhou, e nenhuma base fora das duas
+   registadas recebeu escritas. O DW principal, a demonstração e o instantâneo só foram lidos. O instantâneo foi lido
+   como modelo do `CREATE DATABASE … TEMPLATE`.
 
 ## Revisão cética (2026-12-18, depois da execução)
 
 1. **H1 confirma-se pela regra, mas com pouca margem.** O r_tempo de (i), 1,64, está a 0,14 do limite de 1,5, e a
-   repetição (i-b) ficaria abaixo dele. A conclusão robusta, comum às duas sessões, é a negativa: não há crescimento
-   mais do que proporcional (1,64 e 1,20, contra 2,73). Por isso a frase gerada publica-se com o acrescento da secção
+   repetição (i-b) ficaria abaixo dele (1,20; 1,46 só com os lotes de (i-b) que não coincidiram com a bateria de
+   testes, «Desvios», ponto 2). A conclusão robusta, comum às duas sessões, é a negativa: não há crescimento mais do
+   que proporcional (1,64 e 1,20, contra 2,73). Por isso a frase gerada publica-se com o acrescento da secção
    «Texto exato a publicar», sem mudar a leitura mecânica.
 2. **Uma execução por passo.** Entre sessões, o mesmo lote variou até 1,7 s no passo dos talões e até 13 s nas
    tendências. Os números são de ordem de grandeza, como o registo diz.
@@ -660,13 +704,67 @@ Fonte: relatório, §1.4, tabela «Caminho de escala»; `docs/auditoria/2026-12-
    subconjuntos com menos um ponto e para os três valores de *c* conhecidos. A causa provável é a que o E16 já
    apontava: a carga em massa corre sem índices secundários nem chaves estrangeiras, e o incremental mantém os índices
    do facto. A causa não foi medida.
-5. **A medição perturba pouco, mas não nada.**
+5. **A medição perturba pouco, mas não nada** (e houve cargas de fora, nos desvios 1 e 2).
    - O `docker stats` em ciclo arranca um processo `docker` a cada 2 s.
    - A cache do WSL libertada antes de cada passo põe todos os passos a frio no sistema operativo, mas não nos
      `shared_buffers`.
    - As duas condições são iguais em todos os passos e não favorecem nenhum lado da regra.
 6. **Recálculo independente:** as razões, as regressões e *c* foram recalculados com `numpy` a partir dos CSV, e
    coincidem com o script até à última casa.
+
+## Segunda revisão cética (2026-12-18, 23:15 a 23:40, depois dos commits `9ef4a07` e `6836a9d`)
+
+Feita com código próprio, que não importa o script, e só com leituras nas bases.
+
+- **Registo contra o script.** O texto da P-19 em `docs/ideias.md` é igual em `e722cf5` e em `c5c4033`, e o script e os
+  testes são os do commit `842c57b` (21:41), sem mudanças depois. As decisões (`eb10ee4`, 21:28) e o script são
+  anteriores à primeira medição (22:00). O script segue o registo:
+  - as mesmas referências, um processo por invocação e o `PeakWorkingSetSize` lido no próprio interpretador (nos 55
+    processos, o PID do lançador difere do do interpretador, e o `sys._base_executable` é o `python.exe` de
+    `Python314`);
+  - o `docker stats` em ciclo, as métricas e as verificações do registo;
+  - as hipóteses e os limiares sem mudança.
+
+  Os 55 processos correram um de cada vez, sem sobreposição, com a cache libertada («ok») e o código 0. A ordem é a
+  da decisão 1. O x da memória são as linhas lidas do `etl.fact_compra`, que lê só `origem.compra_cliente`
+  (`src/main_etl.py:192-193`), como o registo pede.
+- **Recálculo** a partir de `passos.csv`, `cargas_iniciais.csv` e `incrementos.csv`:
+  - **lote de pico (i):** r_linhas = 49 475 / 22 613 = 2,18790; r_tempo = 8,159 / 4,974 = 1,64037. Como
+    1,5 < 1,64037 ≤ 2,73487 (1,25 · r_linhas), a leitura é «aproximadamente proporcional»;
+  - **memória:** *a* = 92,888 MB, declive de 476,629 MB por milhão de linhas e R² = 0,999904. Chega-se a 8 GB com
+    16,992 milhões de linhas (5,39 vezes) e a 16 GB com 34,180 milhões (10,85 vezes);
+  - **incremental:** *a* = 2,2891 s, *b* = 0,06525 s por mil linhas e R² = 0,8508. *c* = 94,649 / 3 150 685 × 1 000
+    = 0,03004, e *b* > *c*;
+  - **leave-one-out:** o declive da memória fica entre 475,6 e 479,3 MB por milhão e *b* entre 0,0613 e 0,0769.
+
+  Tudo coincide com `leitura.json`. Os 58 testes de `tests/unitarios/test_p19_escala.py` passam.
+- **Bases** (às 23:25, só com `SELECT`, em sessões só de leitura):
+  - **`visuelle_dw`:** `ctl.execucao` com 115 linhas e máximo 129 (a última execução acabou a 2026-12-15), as mesmas
+    contagens nas 7 tabelas `dw.fact_*`, 2 620 MB e 49 475 talões na semana de pico.
+  - **`visuelle_dw_demo` e `visuelle_dw_demo_inst`:** iguais entre si, com `ctl.execucao` de 28 linhas (a última acabou
+    a 2026-12-10) e a referência 2019-10-28. Têm os 18 scripts, o último aplicado a 2026-12-15 às 09:46, as mesmas
+    contagens das 7 tabelas de factos e 1 565 MB cada uma.
+  - O `--estado` mostra 2019-10-28 na base de demonstração, e `pg_database` não tem nenhuma das duas bases de teste.
+  - Os ficheiros publicados não têm palavras-passe nem URL de ligação.
+- **Achados:**
+  - **Cargas em paralelo:** os desvios 1 e 2, com as horas. A bateria de testes correu durante 2 lotes de (i-b), o que
+    o registo proíbe e não estava declarado. Não muda nenhuma leitura.
+  - **Correções no texto a publicar:**
+    - a nota da revisão cética passa a dizer que a repetição (i-b) teve 2 lotes sob a bateria de testes (1,46 sem
+      eles);
+    - na Tab. 1.4, o R² passa a 0,9999: arredondado a 3 casas, dava «1,000», que parece um ajuste exato. A frase
+      gerada fica como saiu do script;
+    - o anexo passa a dizer que o declive é por milhão de talões lidos, mas que o processo também lê as reposições e o
+      relatório de vendas, por isso a extrapolação supõe que as três fontes crescem na mesma proporção;
+    - na Tab. 1.4, «15 incrementos de 4 semanas» passa a dizer que o último tem 3;
+    - a legenda da Tab. 1.4 está na linha 170 (e não na 169), e a frase de abertura deixa de repetir «volume»;
+    - na `fase10`, a explicação causal do lote inteiro dá lugar aos números (o passo dos talões cresce cerca de 3 s,
+      menos do que a variação das tendências entre lotes), e a da deteção passa a «condiz com»;
+    - o arranque dos processos vai de 0,3 s, e não de 0,5 s, a 1,2 s.
+  - **Typst:** o texto Typst corrigido (legenda, abertura, as duas linhas da Tab. 1.4 e o H.8 inteiro) compila numa
+    cópia do relatório sem erros nem avisos novos, e passa as verificações de `src/utils/relatorio.py`: remissões,
+    palavras proibidas e voz do grupo, citações e glifos. Só falha a dos números-chave, porque a cópia fora do
+    repositório não encontra os CSV.
 
 ## Ficheiros
 
