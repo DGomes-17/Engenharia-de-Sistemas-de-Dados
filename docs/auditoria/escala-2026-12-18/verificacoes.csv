@@ -1,0 +1,22 @@
+verificacao,ok,invalida,detalhe
+"(i) lote de 2019-12-02 lê 49475 linhas no etl.fact_compra, 0 em quarentena",t,i,"lidas 49475, quarentena 0"
+"(i) a base de teste fica com 49475 talões na semana de 2019-11-25, como o DW principal",t,i,"{'momento_utc': '2026-12-18 22:10:33', 'verificacao': 'semana de pico (i)', 'base': 'visuelle_dw_teste_pico', 'referencia_base': '2019-12-02', 'teste': 49475, 'principal': 49475, 'esperado': 49475, 'ok': True}"
+(i) lote 2019-11-04: a referência avança de 2019-10-28 para 2019-11-04,t,i,2019-10-28 -> 2019-11-04
+(i) lote 2019-11-11: a referência avança de 2019-11-04 para 2019-11-11,t,i,2019-11-04 -> 2019-11-11
+(i) lote 2019-11-18: a referência avança de 2019-11-11 para 2019-11-18,t,i,2019-11-11 -> 2019-11-18
+(i) lote 2019-11-25: a referência avança de 2019-11-18 para 2019-11-25,t,i,2019-11-18 -> 2019-11-25
+(i) lote 2019-12-02: a referência avança de 2019-11-25 para 2019-12-02,t,i,2019-11-25 -> 2019-12-02
+"(i-b) lote de 2019-12-02 lê 49475 linhas no etl.fact_compra, 0 em quarentena",t,i-b,"lidas 49475, quarentena 0"
+"(i-b) a base de teste fica com 49475 talões na semana de 2019-11-25, como o DW principal",t,i-b,"{'momento_utc': '2026-12-18 22:23:58', 'verificacao': 'semana de pico (i-b)', 'base': 'visuelle_dw_teste_pico', 'referencia_base': '2019-12-02', 'teste': 49475, 'principal': 49475, 'esperado': 49475, 'ok': True}"
+(i-b) lote 2019-11-04: a referência avança de 2019-10-28 para 2019-11-04,t,i-b,2019-10-28 -> 2019-11-04
+(i-b) lote 2019-11-11: a referência avança de 2019-11-04 para 2019-11-11,t,i-b,2019-11-04 -> 2019-11-11
+(i-b) lote 2019-11-18: a referência avança de 2019-11-11 para 2019-11-18,t,i-b,2019-11-11 -> 2019-11-18
+(i-b) lote 2019-11-25: a referência avança de 2019-11-18 para 2019-11-25,t,i-b,2019-11-18 -> 2019-11-25
+(i-b) lote 2019-12-02: a referência avança de 2019-11-25 para 2019-12-02,t,i-b,2019-11-25 -> 2019-12-02
+todas as execuções acabam em «sucesso» e todos os processos com código 0,t,,"161 execuções, 55 processos"
+cada processo (exceto criar_dw) regista pelo menos uma execução em ctl.execucao,t,,[]
+"antes de cada passo, a base ligada é a de teste (current_database())",t,,55 de 55 confirmadas
+o DW principal fica igual (ctl.execucao: count e max(execucao_id); contagens das dw.fact_*),t,"i,i-b,ii,iii","antes [115, 129, {'fact_compra': 3150684, 'fact_interesse_pesquisa': 21120, 'fact_opiniao_atributo': 6433, 'fact_previsao': 56881, 'fact_relatorio_vendas': 1280416, 'fact_reposicao': 939678, 'fact_tendencia_atributo': 13685}]; depois [115, 129, {'fact_compra': 3150684, 'fact_interesse_pesquisa': 21120, 'fact_opiniao_atributo': 6433, 'fact_previsao': 56881, 'fact_relatorio_vendas': 1280416, 'fact_reposicao': 939678, 'fact_tendencia_atributo': 13685}]"
+o --estado da base de demonstração mostra 2019-10-28 antes e depois,t,"i,i-b,ii,iii","antes 2019-10-28, depois 2019-10-28"
+"no fim, nenhuma das bases criadas pela medição está em pg_database",t,"i,i-b,ii,iii","['metabase_app', 'postgres', 'template0', 'template1', 'visuelle_dw', 'visuelle_dw_antes', 'visuelle_dw_demo', 'visuelle_dw_demo_inst']"
+"(iii) no fim, a base tem 3150684 linhas em dw.fact_compra, como o DW principal, e referência 2020-02-24",t,iii,"{'momento_utc': '2026-12-18 22:50:58', 'verificacao': 'fim dos incrementos (iii)', 'base': 'visuelle_dw_teste_carga', 'referencia_base': '2020-02-24', 'teste': 3150684, 'principal': 3150684, 'esperado': 3150684, 'ok': True}"
