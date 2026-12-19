@@ -186,7 +186,7 @@ do cálculo (10:28:00), e à parte depois (10:28:41, já depois dos testes de in
 
 Resumo global, antes e depois: `9c6ce1d7ff9ee68805966c88d05060bd`. **Coincidem.** Das 8 tabelas das regras comuns, 6
 têm os mesmos MD5 da P-11 (15/12, 03:56). `ml.avaliacao_deteccao` e `ml.antecedencia_deteccao` têm outros: foram
-reescritas pela etapa `deteccao` na execução 129 (15/12), que, segundo a coordenação, deu valores iguais
+reescritas pela etapa `deteccao` na execução 129 (15/12), que, segundo o registo da integração, deu valores iguais
 bit a bit aos de 14/12 e só mudou o `execucao_id`. A vista não lê essas duas tabelas.
 
 ### Verificações antes de ler
@@ -358,7 +358,7 @@ Nenhum no desenho, na regra nem nos limiares. Pontos a declarar:
    (decidido no ponto 9, antes de correr). Não muda nada do desenho.
 3. **Primeiro alerta.** Publica-se neste ficheiro e obtém-se do resumo (a linha de transição da série, ou, se estiver
    vazia, a do período seguinte), como decidido no ponto 8 antes de correr; não há um terceiro CSV.
-4. **Por fazer, fora deste ramo.** Ficam para a coordenação, que propaga os resultados: a tabela curta do Anexo G
+4. **Por fazer, fora deste ramo.** Ficam para a integração, que propaga os resultados: a tabela curta do Anexo G
    (exportada pelo `gerar_anexo_g.py`), o parágrafo do cap. 9 com a leitura obtida, o RM7 a passar a «parcial» e as
    contagens de inventário que o registo indica. Este ramo não edita o relatório, o `gerar_anexo_g.py`, o
    `docs/ideias.md`, o `docs/diario.md` nem os ADR.

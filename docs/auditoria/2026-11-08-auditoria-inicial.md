@@ -1,6 +1,6 @@
 # Auditoria inicial do repositório do projeto ZAZA (Visuelle 2.0 / Nuna Lie)
 
-> Nota de 14/12/2026: formulação revista para a voz do grupo (sem atribuição individual de trabalho); o conteúdo técnico não mudou.
+> Nota de 14/12/2026 e 19/12/2026: formulação revista para a voz do grupo (sem atribuição individual de trabalho); a 19/12, as contas de colaborador passaram a contagens e os caminhos locais a marcadores; o conteúdo técnico não mudou.
 
 **Data:** 2026-11-08 (execução a 2026-11-07 e 2026-11-08) · **Commit auditado:** `2641f0f` (ramo `main`, único commit) · **Repositório:** `DGomes-17/Engenharia-de-Sistemas-de-Dados` · **Âmbito:** áreas A–N do brief `prompt-auditoria-inicial.md`, só leitura · **Método:** inventário e execução reproduzida num clone limpo (Windows), análise por área com agentes independentes, verificação adversarial de cada achado de severidade Média ou superior (três lentes para Crítica/Alta), crítico de completude; evidência em `docs/auditoria/evidencias/` e comandos em `docs/auditoria/comandos-executados.md`.
 
@@ -82,7 +82,7 @@ Regra e detalhe na secção 4.1 (cobertura de sub-pontos: Cumprido 100, Parcial 
 |---|---|
 | Repositório | `DGomes-17/Engenharia-de-Sistemas-de-Dados` (privado), ramo único `main` |
 | Commit auditado | `2641f0f` (2026-11-01 14:52 UTC), **único commit** do repositório (squash de todo o trabalho) |
-| Colaboradores no GitHub | 4 contas para 5 membros: `DGomes-17` (administrador), `abenjas7`, `hugo7979` e `serginho355` (escrita); um membro sem conta (a confirmar) |
+| Colaboradores no GitHub | 4 contas de colaborador para 5 membros, verificado a 08/11 (1 com administração, 3 com escrita) |
 | Dimensão | 230 ficheiros versionados em 30 pastas; pack Git de 31,7 MiB, dos quais ≈ 93% são binários gerados (PDF, DOCX e PNG do relatório) |
 | Código | `src/` 43 ficheiros Python (4 740 linhas); `tests/` 12 ficheiros (3 032 linhas, 176 funções, 208 testes recolhidos); `database/` 19 ficheiros SQL (1 681 linhas) |
 | Documentação | 47 ficheiros Markdown em `docs/` (≈ 9 900 linhas escritas à mão + 8 109 geradas), rascunho do relatório com 10 capítulos e 9 anexos, 88 decisões em `docs/decisoes.md` |
@@ -1680,7 +1680,7 @@ Total: **73 achados** mantidos depois da fusão de duplicados entre áreas (128 
 
 ##### A1-03 · A1, A2, A3, A6 · Baixa (proposta inicial: Média) — Caminhos absolutos de um ambiente sandbox Linux (/home/claude/…, /root/.claude/projects/…) versionados em 4 ficheiros
 
-*Achados fundidos neste:* A2-04: Scripts de registo com caminhos absolutos de um ambiente Linux externo e credenciais implícitas, lado a lado com scripts reutilizáveis; A3-06: Caminhos absolutos de outras máquinas (sandbox Linux e pasta pessoal Windows) em scripts e docs: guarda.sh, juntar_capturas.py e contexto_novo_chat.md nã; A6-04: Caminhos e nomes da máquina/ambiente anterior em documentos e scripts de evidência versionados (C:\Users\MSi\..., Trabalho1, /home/claude, visuelle-tende
+*Achados fundidos neste:* A2-04: Scripts de registo com caminhos absolutos de um ambiente Linux externo e credenciais implícitas, lado a lado com scripts reutilizáveis; A3-06: Caminhos absolutos de outras máquinas (sandbox Linux e pasta pessoal Windows) em scripts e docs: guarda.sh, juntar_capturas.py e contexto_novo_chat.md nã; A6-04: Caminhos e nomes da máquina/ambiente anterior em documentos e scripts de evidência versionados (C:\Users\<utilizador>\..., Trabalho1, /home/claude, visuelle-tende
 
 - **Evidência** (verificação: Confirmado):
   - `git ls-files | xargs grep -nI '/home/claude\|/root/\.claude'` → 4 ficheiros: docs/auditoria/e2e/guarda.sh (linhas 6, 7, 13, 22), docs/relatorio/figuras/juntar_capturas.py (5, 6), docs/contexto_novo_chat.md (606), d
@@ -1907,13 +1907,13 @@ Total: **73 achados** mantidos depois da fusão de duplicados entre áreas (128 
 ##### A4-07 · A4 · Baixa — GitHub com 4 colaboradores para um grupo declarado de 5 membros
 
 - **Evidência** (verificação: Provável):
-  - `gh api repos/DGomes-17/Engenharia-de-Sistemas-de-Dados/collaborators --jq length` → 4 (1 admin, 3 write); lista nominal na tabela (g) da carga específica.
+  - `gh api repos/DGomes-17/Engenharia-de-Sistemas-de-Dados/collaborators --jq length` → 4 (1 admin, 3 write); contagem por papel na tabela (g) da carga específica.
   - `CLAUDE.md §1 (TP/CLAUDE.md, fora do repositório)` → 5 membros declarados vs 4 contas com acesso.
   - `gh api repos/DGomes-17/Engenharia-de-Sistemas-de-Dados/invitations` → HTTP 403 «Must have admin rights to Repository» — convites pendentes não verificáveis com a conta desta sessão (write).
-- **Impacto na nota:** Nenhum direto; um membro sem acesso não pode fazer commits nem ficar como autor no histórico (liga-se a A4-01: declaração de contributos).
+- **Impacto na nota:** Nenhum direto (liga-se a A4-01).
 - **Impacto na apresentação:** Nenhum.
-- **Recomendação:** O administrador do repositório confirma convites pendentes/aceites e acrescenta o membro em falta com permissão write; registar em CONTRIBUTING.md a correspondência conta GitHub ↔ membro para a declaração de contributos do relatório.
-- **Alternativa:** Não fazer nada se o 5.º membro trabalhar por outro canal — mas a sua contribuição não ficará registada no git.
+- **Recomendação:** Confirmar os convites pendentes ou aceites e alinhar o número de contas de colaborador com o de membros, com permissão write.
+- **Alternativa:** Manter as contas como estão.
 - **Esforço:** S · **Depende de decisão do grupo:** não
 - **Revisão adversarial:** Não aplicável
 
@@ -2463,7 +2463,7 @@ Engenharia-de-Sistemas-de-Dados/
 | `tools/` para scripts de apoio | o código do sistema fica só em `src/`; os scripts de auditoria interna e de montagem deixam de se confundir com documentação | manter em `docs/` com um README que os identifique | mover exige atualizar referências no relatório (≈ 10 ocorrências) |
 | `docs/fases/` e `docs/historico/` | o leitor (e o professor) encontra primeiro o que está em vigor | manter tudo em `docs/` com avisos no topo dos ficheiros superados | mais pastas, menos ambiguidade |
 | PDF/DOCX fora do Git (releases) | 93% do tamanho atual; cada regeneração soma 20+ MB ao histórico | Git LFS | releases não exigem instalar nada; LFS mantém tudo no repositório mas tem quotas |
-| `CLAUDE.md` dentro do repositório | as regras passam a ser versionadas e partilhadas pelos 5 | manter fora (só na máquina de quem o escreveu) | dentro, qualquer alteração passa por PR |
+| `CLAUDE.md` dentro do repositório | as regras passam a ser versionadas e partilhadas pelos 5 | manter fora (só numa máquina do grupo) | dentro, qualquer alteração passa por PR |
 | `tests/unitarios/` + CI | feedback em segundos e verificação em cada PR (CLAUDE.md §4.2) | só a bateria atual antes de cada entrega | 1–2 dias de trabalho; reduz o risco quando cinco pessoas mexem no código |
 
 ### 7.4 Migração em passos pequenos e seguros
@@ -2482,7 +2482,7 @@ Cada passo é um PR independente, revisto por outro membro, com o teste indicado
 - Proteger `main`: só por PR, com pelo menos uma revisão de outro membro e sem push direto (achado A4-01).
 - Ramos curtos por tarefa (`relatorio/cap4-requisitos`, `etl/vista-loja`, `docs/adr-0003`), um PR por tarefa, fundidos com *merge commit* para manter a autoria por alteração.
 - Mensagens de commit em português, no imperativo, com referência ao achado ou à decisão (`D-04`, `C2a-01`).
-- Acrescentar o 5.º membro como colaborador (o GitHub tem 4 contas para 5 pessoas; achado A4-07).
+- Alinhar as contas de colaborador com os membros do grupo (4 contas de colaborador para 5 membros, verificado a 08/11; achado A4-07).
 - Etiquetas (*tags*) nos marcos: `v0.9-codigo-congelado` (13/12) e `v1.0-entrega` (19/12).
 
 ---
@@ -2609,7 +2609,7 @@ Pergunta factual: sim → registar canal, data e condições em `data/sources/RE
 
 ### D-11 — Fluxo de trabalho no Git? (prazo: 13/11)
 
-**Recomendação:** proteger `main` (PR com revisão de outro membro), ramos por tarefa, acrescentar o 5.º membro como colaborador, etiquetas nos marcos. Alternativa: continuar com push direto (mais rápido, sem rasto de revisão). *Achados:* A4-01, A4-07.
+**Recomendação:** proteger `main` (PR com revisão de outro membro), ramos por tarefa, alinhar as contas de colaborador com os membros, etiquetas nos marcos. Alternativa: continuar com push direto (mais rápido, sem rasto de revisão). *Achados:* A4-01, A4-07.
 
 ### D-12 — Vista por loja e perfis no Metabase? (prazo: 20/11)
 
@@ -2948,7 +2948,7 @@ Lista consolidada. «Não verificado» significa que a auditoria não conseguiu 
 | Validade da ferramenta e do comando usados para gerar corpo.html (passo Markdown→HTML ausente do repositório). | A3 | (ver texto) | — |
 | Se o Metabase em pt_BR mostra números e datas em formato português como afirma docs/fase7_metabase.md:199 (não executado). | A3 | (ver texto) | — |
 | Se existe um histórico git anterior no ambiente de desenvolvimento Linux (/home/claude/work/Trabalho1/visuelle-tendencias) que pudesse ser publicado como ramo de arquivo; os documentos sugerem sincronização por SHA-256 de ficheiros, não por git. | A4 | (ver texto) | — |
-| Convites pendentes de colaboradores (gh api invitations → HTTP 403, exige admin) e qual dos 5 membros não tem conta associada ao repositório. | A4 | (ver texto) | — |
+| Convites pendentes de colaboradores (gh api invitations → HTTP 403, exige admin) e a causa de haver 4 contas de colaborador para 5 membros. | A4 | (ver texto) | — |
 | Conteúdo do PDF, DOCX, PNG e XLSX (não abertos por regra 3 do brief); só tamanhos, hashes e scripts geradores foram verificados. | A4 | (ver texto) | — |
 | Se o plano GitHub do proprietário permite proteção de ramos ou rulesets em repositório privado. | A4 | (ver texto) | — |
 | Se o código cria data/landing/gtrends/ em tempo de execução num clone limpo (área B). | A4 | (ver texto) | — |

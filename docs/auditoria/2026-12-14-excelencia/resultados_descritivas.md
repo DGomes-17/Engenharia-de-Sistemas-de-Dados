@@ -511,7 +511,7 @@ o que a vista calcula antes da média). Notas que não mudam o desenho: (i) os C
 como diz o registo («fora do Anexo G»), e não em `docs/relatorio/anexos/repositorio/`, como pedia a execução; (ii) a
 primeira execução da parte d parou sem resultados por um erro de programação, corrigido antes de a repetir; (iii) as
 partes c, d e e correram com `OMP_NUM_THREADS=1`, com as verificações registadas a reproduzir a execução oficial sem
-diferenças. A figura da P-14 e a tabela da P-16 ficam nesta pasta; a sua entrada no cap. 7 é do coordenador.
+diferenças. A figura da P-14 e a tabela da P-16 ficam nesta pasta; a sua entrada no cap. 7 faz-se na integração.
 
 ## Revisão cética (2026-12-15)
 

@@ -616,7 +616,7 @@ Só descrição. Nenhuma muda as leituras acima.
    porque não houve falhas.
 9. **Publicação:** a P-20 manda pôr os números no RO5 (`cap4.typ:213`), na Tab. 1.3, no cap. 8, no Anexo H e numa
    nota datada no ADR-0020. Nesta execução não se editou o relatório, o `docs/ideias.md`, o diário nem as ADR, como a
-   coordenação pediu. O texto exato está acima, para a coordenação aplicar.
+   integração pediu. O texto exato está acima, para a integração aplicar.
 
 ## Revisão cética (2026-12-15, depois da execução)
 
@@ -688,7 +688,7 @@ leituras foram recalculadas a partir dos ficheiros de medição, com código esc
   - a execução usou o código de `f756b40`. A correção só muda a leitura de planos com `SubPlan` e não toca em nenhum
     valor medido.
 
-**Notas para a coordenação, sem efeito na leitura:**
+**Notas para a integração, sem efeito na leitura:**
 
 - **Sinal menos:** o texto 4 sai com hífen em «-0,020». Na publicação, deve usar-se o sinal menos: «−0,020».
 - **Unidades:**

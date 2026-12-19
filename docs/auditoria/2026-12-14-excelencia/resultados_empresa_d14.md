@@ -187,7 +187,7 @@ Feita depois da execução, sobre os commits `4a19751` e `dc19ea2`, sem mudar o 
   gerado pela regra não dizia o que já se sabia. A frase sobre a validação passou a dizer «validação em dados novos».
   A leitura não muda: **«Confirmada»**.
 
-## Onde se publica (pelo coordenador)
+## Onde se publica (na integração)
 
 Pelo registo: o CSV no Anexo G e o resultado, com o nome «decisão revelada», na 7.7 (`cap7.typ:517`), na Tab. 2.5
 (`cap2.typ:230`) e no cap. 9. Este ficheiro não altera o relatório, o `gerar_anexo_g.py`, o `docs/ideias.md`, o

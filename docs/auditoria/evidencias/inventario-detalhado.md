@@ -1,6 +1,6 @@
 ## Anexo D. Inventário detalhado (área A)
 
-> Nota de 14/12/2026: formulação revista para a voz do grupo (sem atribuição individual de trabalho); o conteúdo técnico não mudou.
+> Nota de 14/12/2026 e 19/12/2026: formulação revista para a voz do grupo (sem atribuição individual de trabalho); a 19/12, as contas de colaborador passaram a contagens e os caminhos locais a marcadores; o conteúdo técnico não mudou.
 
 Tabelas produzidas pela fase de inventário (agentes independentes, só leitura, sobre o commit `2641f0f`). Os achados destas sub-áreas foram fundidos e verificados com os restantes (secção 5); aqui fica só a descrição. Os resumos de cada sub-área estão no início de cada bloco.
 
@@ -435,7 +435,7 @@ Estado atual: pack 31,74 MiB; GitHub diskUsage 32 492 KB. Limites do GitHub: 100
 |---|---|---|
 | Issues | `gh issue list -R DGomes-17/Engenharia-de-Sistemas-de-Dados --state all` | 0 |
 | Pull requests | `gh pr list -R … --state all` | 0 |
-| Colaboradores | `gh api repos/DGomes-17/Engenharia-de-Sistemas-de-Dados/collaborators` | 4 (tabela abaixo) |
+| Colaboradores | `gh api repos/DGomes-17/Engenharia-de-Sistemas-de-Dados/collaborators` | 4 (1 admin, 3 write; contagem abaixo) |
 | Conta autenticada nesta sessão | `gh api user` | conta com permissão write |
 | Convites pendentes | `gh api …/invitations` | HTTP 403 (exige admin) — não verificado |
 | Ramos remotos / proteção | `gh api …/branches`; `…/branches/main/protection`; `…/rulesets` | main, protected=false; 404; 0 rulesets |
@@ -452,14 +452,12 @@ Estado atual: pack 31,74 MiB; GitHub diskUsage 32 492 KB. Limites do GitHub: 100
 
 Colaboradores (facto de inventário):
 
-| Login | Papel | admin | push | pull |
+| Papel | Contas | admin | push | pull |
 |---|---|---|---|---|
-| DGomes-17 | admin (proprietário; conta criada 2025-02-19) | sim | sim | sim |
-| abenjas7 | write | não | sim | sim |
-| hugo7979 | write | não | sim | sim |
-| serginho355 | write | não | sim | sim |
+| admin (proprietário) | 1 | sim | sim | sim |
+| write | 3 | não | sim | sim |
 
-Grupo declarado no CLAUDE.md: 5 membros → 1 membro sem conta associada ou com convite pendente (não verificável; A4-07).
+Grupo declarado no CLAUDE.md: 5 membros → 4 contas de colaborador para 5 membros, verificado a 08/11 (convites pendentes não verificáveis; A4-07).
 
 #### (h) O que o histórico de 1 commit squash impede
 
@@ -770,7 +768,7 @@ Observação adicional: a interface do Metabase é provisionada com `site_locale
 
 ### D.6 A6 — Instruções anteriores para assistentes e conflitos com o CLAUDE.md atual
 
-*Resumo:* O repositório (commit único 2641f0f, 01/11/2026, 230 ficheiros) não contém nenhum CLAUDE.md, AGENTS.md nem outro ficheiro de instruções para assistentes; as regras de trabalho anteriores vivem em docs/contexto_novo_chat.md §0 e §13-14, em docs/plano_implementacao.md (fases e testes de aceitação) e em docs/decisoes.md (D1-D10, C1-C3, I1-I75). No essencial são compatíveis com o CLAUDE.md atual (trabalho por fases, nada concluído sem testes executados, decisões datadas e justificadas, português de Portugal, dados brutos fora do Git), mas divergem em pontos concretos: empresa (Nuna Lie descrita como empresa real; 0 ocorrências de ZAZA), portas (DW em 5433, a porta dos laboratórios), ferramenta de visualização (Metabase, sem pgAdmin e sem ADR no formato pedido), estrutura documental (um único decisoes.md em vez de docs/decisoes/ADR-NNNN; registo_progresso.md em vez de diario.md; sem ideias.md, rastreabilidade.md nem apresentacao/) e factos de dados do CLAUDE.md §6 já contrariados pelos ficheiros verificados. O processo descrito (validação no computador do grupo e aprovação por fase, datadas de 30-31/10/2026) está registado só em prosa, num único commit, sem trilho de revisão verificável; a confirmação coletiva fica por obter junto do grupo. A regra de escrita sem as duas palavras proibidas pelo §9 é violada em 23 linhas fora do relatório consolidado, 12 delas em capítulos do relatório. Os caminhos de máquina (C:\Users\MSi\..., /home/claude/...) só aparecem em documentação e scripts de evidência; o pipeline resolve caminhos a partir da raiz do projeto e do .env.
+*Resumo:* O repositório (commit único 2641f0f, 01/11/2026, 230 ficheiros) não contém nenhum CLAUDE.md, AGENTS.md nem outro ficheiro de instruções para assistentes; as regras de trabalho anteriores vivem em docs/contexto_novo_chat.md §0 e §13-14, em docs/plano_implementacao.md (fases e testes de aceitação) e em docs/decisoes.md (D1-D10, C1-C3, I1-I75). No essencial são compatíveis com o CLAUDE.md atual (trabalho por fases, nada concluído sem testes executados, decisões datadas e justificadas, português de Portugal, dados brutos fora do Git), mas divergem em pontos concretos: empresa (Nuna Lie descrita como empresa real; 0 ocorrências de ZAZA), portas (DW em 5433, a porta dos laboratórios), ferramenta de visualização (Metabase, sem pgAdmin e sem ADR no formato pedido), estrutura documental (um único decisoes.md em vez de docs/decisoes/ADR-NNNN; registo_progresso.md em vez de diario.md; sem ideias.md, rastreabilidade.md nem apresentacao/) e factos de dados do CLAUDE.md §6 já contrariados pelos ficheiros verificados. O processo descrito (validação no computador do grupo e aprovação por fase, datadas de 30-31/10/2026) está registado só em prosa, num único commit, sem trilho de revisão verificável; a confirmação coletiva fica por obter junto do grupo. A regra de escrita sem as duas palavras proibidas pelo §9 é violada em 23 linhas fora do relatório consolidado, 12 delas em capítulos do relatório. Os caminhos de máquina (C:\Users\<utilizador>\..., /home/claude/...) só aparecem em documentação e scripts de evidência; o pipeline resolve caminhos a partir da raiz do projeto e do .env.
 
 Histórico git (facto de inventário): 1 commit `2641f0f` (2026-11-01 14:52:06 UTC, mensagem «Trabalho prático ESD 2026/27: sistema de dados Nuna Lie / Visuelle 2.0»), ramo `main` = `origin/main`, 230 ficheiros, pack 31,74 MiB. Nenhum CLAUDE.md, AGENTS.md, .cursor, .github ou copilot-instructions versionado (`git ls-files | grep -iE 'claude|agents|cursor|copilot|\.github|instructions'` → 0).
 
@@ -827,7 +825,7 @@ Histórico git (facto de inventário): 1 commit `2641f0f` (2026-11-01 14:52:06 U
 
 | Onde (ficheiro:linhas) | Caminho ou nome | Implicação para a reprodutibilidade |
 |---|---|---|
-| `docs/contexto_novo_chat.md:33-34` | `C:\Users\MSi\Desktop\Mestrado\1\Engenharia de Sistemas de Dados\Trabalho1\visuelle-tendencias` | pasta do utilizador anterior; o clone nesta máquina chama-se `Engenharia-de-Sistemas-de-Dados`; um assistente que siga o documento procura a pasta errada |
+| `docs/contexto_novo_chat.md:33-34` | `C:\Users\<utilizador>\Desktop\Mestrado\1\Engenharia de Sistemas de Dados\Trabalho1\visuelle-tendencias` | pasta do utilizador anterior; o clone nesta máquina chama-se `Engenharia-de-Sistemas-de-Dados`; um assistente que siga o documento procura a pasta errada |
 | `contexto:35,84`; `.env.example:35`; `README.md:60`; `data/sources/README.md:4`; `fase0_ambiente.md:35`; `anexos/H_guia_instalacao.md:11`; `tests/test_fase0_config.py:14,28` | `Trabalho1\visuelle2\visuelle2` / `../visuelle2/visuelle2` | convenção de pasta irmã, resolvida a partir da raiz do projeto (`src/config.py:23,119`); funciona em qualquer máquina desde que a pasta irmã exista com esse nome ou `DADOS_ORIGEM_DIR` seja definido; o teste usa o valor só como entrada sintética |
 | `contexto:42` | `Trabalho1\202627-UM-MIA-ESD-Enunciado-Trabalho-Pratico.pdf` | enunciado fora do repositório; o CLAUDE.md `:11` espera `docs/enunciado/` |
 | `contexto:271-275`; `README.md:30` | árvore `Trabalho1/` e nome `visuelle-tendencias/` | nome do repositório diferente do clone real; só documental |
