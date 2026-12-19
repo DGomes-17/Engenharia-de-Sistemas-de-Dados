@@ -49,9 +49,10 @@ Os ADR-0001 a ADR-0018 estão reservados para as decisões já tomadas durante a
   - o ADR-0014, com os binários na *release* (D-06) e o *hook* de pré-commit (D-08);
   - o ADR-0018, com o MongoDB (ADR-0019) e os micro-lotes (D-02).
 - No mesmo dia foi aceite o ADR-0017 (ZAZA), com a D-04 aplicada à interface.
-- Já não há rascunhos por aprovar: os ADR-0001 a ADR-0021 estão todos aceites.
+- Já não há rascunhos por aprovar: os ADR-0001 a ADR-0021 estão todos aceites, e os que entraram depois (ADR-0022 a ADR-0025, abaixo) entraram já aceites.
 - A 2026-12-10, a auditoria final acrescentou o ADR-0021 e o ADR-0022 (relatório em Typst, registado a 2026-12-11) e corrigiu vários ADR aceites: a correção vai no próprio texto e fica descrita numa «Emenda de 2026-12-10» no topo de cada um.
 - A 2026-12-15, o programa de excelência acrescentou o ADR-0023, também retroativo: regista a decisão I50 (indicadores de tendência e alerta por *z*-score robusto), com as alternativas reconstruídas depois e nenhuma testada.
 - No programa de excelência, a 2026-12-14, entraram também o ADR-0024 (cópias de segurança, RM8) e o ADR-0025 (operação: agendamento, aviso de falhas e monitorização dos modelos, RO7 e RM7), registados com a implementação. A 2026-12-15, os itens de código e as experiências pré-registadas (P-08 a P-12, P-14 a P-18 e P-21) deram emendas datadas a vários ADR, descritas na coluna «Relação»; os resultados publicam-se tal como as regras de leitura os fixaram, incluindo a H3 refutada (P-09, emenda ao ADR-0011).
+- A 2026-12-19, emendas datadas ao ADR-0005 e ao ADR-0018 juntam aos tempos dos micro-lotes de 2026-11-10 os de 2026-12-10, que são os publicados no relatório.
 
 O registo histórico `docs/decisoes.md` (decisões D, C e I da implementação) mantém-se como fonte dos rascunhos.

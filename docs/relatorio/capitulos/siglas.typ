@@ -9,7 +9,7 @@
     align: (left,left,),
     table.header([Sigla ou código], [Significado],),
     table.hline(),
-    [ADR], [registo de decisão de arquitetura (#emph[architecture decision record]), em `docs/decisoes/` (ADR-0001 a ADR-0022)],
+    [ADR], [registo de decisão de arquitetura (#emph[architecture decision record]), em `docs/decisoes/` (ADR-0001 a ADR-0025)],
     [API], [interface de programação de aplicações],
     [B0], [sazonal ingénuo (referência de previsão)],
     [BI], [#emph[business intelligence]],

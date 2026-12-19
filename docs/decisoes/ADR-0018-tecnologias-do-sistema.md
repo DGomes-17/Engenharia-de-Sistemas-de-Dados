@@ -67,7 +67,7 @@ Cada tecnologia entra só onde os dados a exigem: o MongoDB porque as reviews s�
 
 - Execução completa da auditoria: pico de 1,4 GB no Python e ≈ 4,6 GB nos contentores, com o Metabase.
 - Fase 9: o ETL das reviews em blocos de 13 semanas baixou o pico do processo de 2,7 GB para 0,6 GB; `verificar_fase9` passa 14/14.
-- Fase 10: um micro-lote de uma semana demora ≈ 93 s com as tendências e 182 s com a deteção; testes em `tests/test_fase10_microlotes.py`.
+- Fase 10: um micro-lote de uma semana demorou ≈ 93 s com as tendências e 182 s com a deteção a 2026-11-10, e cerca de 52 s e 232 s a 2026-12-10 (emenda de 2026-12-19; `docs/fase10_microlotes.md`); testes em `tests/test_fase10_microlotes.py`.
 
 ## Como explicar ao professor
 

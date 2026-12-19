@@ -6,6 +6,8 @@
 
 > **Emenda de 2026-12-10 (auditoria final; LING-20):** «corretude» (forma do português do Brasil) passa a «correção».
 
+> **Emenda de 2026-12-19 (programa de excelência; tempos dos micro-lotes):** os tempos de «Validação» são os de 2026-11-10 e ficam como registo. A 2026-12-10, com as mesmas linhas, um lote com as tendências demorou cerca de 52 s, com o ETL em 13 a 14 s, e um lote com a deteção 232 s (`docs/fase10_microlotes.md`; relatório, cap. 10 e Anexo H, H.6). A resposta do júri sobre a velocidade passa a usar estes valores. Os tempos dependem da máquina e da memória livre: na gravação do plano B de 2026-12-19, com pouca memória livre, o lote com as tendências levou 137 s de relógio (`docs/apresentacao/roteiro-demo.md`).
+
 ## Contexto
 
 Os dados são históricos e não mudam. Os laboratórios da UC mostraram *streaming* (PL02, MQTT) e CDC sobre PostgreSQL (PL04). O enunciado pede um cenário de big data, e a velocidade é um dos 5 V. As decisões que o sistema apoia (reforçar ou repor um produto, ler uma tendência) são semanais.
@@ -62,7 +64,7 @@ Os nossos dados são históricos, por isso simulámos a passagem do tempo. Cada 
 ## Perguntas prováveis do júri
 
 - **P:** Isto é CDC? — **R:** Não. É extração incremental por data de negócio. Um CDC leria o *log* de alterações da base; descrevemos como o faríamos com o Debezium.
-- **P:** Então onde está a velocidade? — **R:** É emulada e medida. Em micro-lotes de uma semana, o ETL demora 17 a 28 s, e o lote completo com as tendências cerca de 93 s. Mostramos um lote ao vivo e a dashboard a mudar.
+- **P:** Então onde está a velocidade? — **R:** É emulada e medida. Em micro-lotes de uma semana, o ETL demora 13 a 14 s, e o lote completo com as tendências cerca de 52 s (medição de 2026-12-10; a 2026-11-10 tinham sido 17 a 28 s e cerca de 93 s). Mostramos um lote ao vivo e a dashboard a mudar.
 - **P:** Porque não Kafka? — **R:**
   - são 2 a 3 serviços novos e mais memória numa máquina de 8–16 GB;
   - as decisões que apoiamos são semanais, por isso um fluxo ao segundo não muda nenhuma decisão;

@@ -395,7 +395,7 @@ Não é uma reprodução a partir de bases vazias, mas usa os mesmos scripts sob
     table.hline(),
     [`README.md`], [arquitetura, estrutura, comandos de instalação e de execução, testes e execuções presas], [quem instala e opera o sistema],
     [`docs/fase0_ambiente.md` a `docs/fase10_microlotes.md`], [desenho, decisões, testes, resultados e limitações de cada fase, com notas datadas quando os números mudaram], [engenharia e ciência de dados],
-    [`docs/decisoes/`], [22 ADR, com opções, #emph[trade-off], consequências, validação, explicação para o professor e perguntas do júri; índice em `README.md`], [todo o grupo; base da justificação deste relatório],
+    [`docs/decisoes/`], [25 ADR, com opções, #emph[trade-off], consequências, validação, explicação para o professor e perguntas do júri; índice em `README.md`], [todo o grupo; base da justificação deste relatório],
     [`docs/decisoes.md`], [registo histórico: decisões D1--D10, cuidados C1--C3 e decisões de implementação I1--I75, com data e justificação], [todo o grupo],
     [`docs/ideias.md`], [propostas e pré-registos P-01 a P-23 e decisões D-01 a D-14, com estado e resultado (#ref(<sec-3-2>))], [todo o grupo],
     [`docs/diario.md`], [registo de cada sessão de trabalho desde 07/11/2026: o que foi feito, decisões menores, testes e resultados], [acompanhamento],
@@ -436,7 +436,7 @@ A documentação também foi corrigida quando se afastava do código. Por exempl
     [Reprodução do sistema completo, com um Metabase isolado], [#strong[validada] na auditoria de 07--08/11/2026 (Windows, stack Compose isolada), também antes do MongoDB e dos micro-lotes; RM1 implementado],
     [Reprodução de raiz do sistema final, sem o Metabase, num clone limpo (P-22)], [#strong[não equivalente] pela regra registada (15/12/2026): 41 de 42 tabelas e 2 de 2 coleções iguais pelo critério; difere só o SHA-256 de 6 scripts em `ctl.script_sql`, por fins de linha; nenhum número publicado muda (@sec-8-6)],
     [Reprodução noutra máquina, por outra pessoa], [#strong[por validar]],
-    [Justificação das ferramentas, com as alternativas], [22 ADR aceites; as alternativas dos ADR-0001 a ADR-0018 e do ADR-0023 foram reconstruídas depois da implementação; mapa na #ref(<tab-3-mapa-adr>)],
+    [Justificação das ferramentas, com as alternativas], [25 ADR aceites; as alternativas dos ADR-0001 a ADR-0018 e do ADR-0023 foram reconstruídas depois da implementação; mapa na #ref(<tab-3-mapa-adr>)],
     [Documentação por fase, decisões e registo], [implementado e mantido],
   )]
 

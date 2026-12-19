@@ -75,7 +75,7 @@ A conclusão é esta: #strong[os talões dos primeiros 14 dias têm informação
 #heading(level: 2, numbering: none)[Contributos]
 Os contributos concretos do trabalho são:
 
-+ #strong[Um sistema de dados funcional e reprodutível,] com quatro serviços, fontes estruturadas e semiestruturadas, testes de aceitação por fase, decisões registadas em 22 ADR e evidência verificável.
++ #strong[Um sistema de dados funcional e reprodutível,] com quatro serviços, fontes estruturadas e semiestruturadas, testes de aceitação por fase, decisões registadas em 25 ADR e evidência verificável.
 + #strong[Uma separação explícita entre fontes e níveis de análise:] talões e relatório de vendas nunca são somados, e as previsões por produto e por atributo nunca são misturadas.
 + #strong[Uma avaliação que declara a sua própria validade.] Usa comparação emparelhada com intervalos de confiança, regista as regras de leitura antes de correr (P-04 a P-07 e, nas experiências complementares, P-08 a P-23) e reporta os resultados negativos com o mesmo destaque que os positivos. Distingue três coisas:
   - os resultados exploratórios, que orientaram o desenho;
