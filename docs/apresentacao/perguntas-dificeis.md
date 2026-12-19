@@ -20,7 +20,7 @@ Treinar primeiro estas, por esta ordem: 1 (big data), 9 (CDC e velocidade), 76 (
   - **Variedade:** relacional, séries externas e JSON (ADR-0019).
   - **Veracidade:** 13 regras de qualidade e 14 631 registos em quarentena.
   - **Valor:** a deteção poupa 14 dias de vendas nos cortes de 2019; nos de 2018, a regra sem modelo fica à frente (pergunta 46).
-  - **Escala:** estimada, não medida (§1.4, «Caminho de escala»; P-19, pergunta 81). A 10×, os primeiros limites são a carga inicial, que passa a janela inteira pela memória (≈ 14 GB), e a análise, que relê o histórico em cada lote. Spark, só depois de agregar no motor (pergunta 77).
+  - **Escala:** medida ao volume atual e na semana de pico (P-19, 18/12/2026; pergunta 81); a 10× e a 100×, estimada, não medida (§1.4, «Caminho de escala»). Os primeiros limites são a carga inicial, que passa a janela inteira pela memória (a reta da P-19 chega a 8 GB com cerca de 17 milhões de linhas de talões, 5,4 vezes as de hoje), e a análise, que relê o histórico em cada lote. Spark, só depois de agregar no motor (pergunta 77).
 - **Evidência:** `docs/enquadramento_5v.md` (tabela dos 5 V, com números de 10/11/2026); `docs/fase10_microlotes.md` §4; `docs/auditoria/2026-12-14-excelencia/e16_escala.py`.
 - **Feito:** cap. 1, secção 1.4 (Tabela 1.2).
 
@@ -577,13 +577,13 @@ Treinar primeiro estas, por esta ordem: 1 (big data), 9 (CDC e velocidade), 76 (
 - **Evidência:** `docs/auditoria/2026-12-14-excelencia/resultados_desempenho.md`; `docs/auditoria/desempenho-2026-12-15/planos/`; cap. 4, RO5; cap. 8, tabela do desempenho; cap. 6, «Desempenho da carga inicial».
 
 **81. Mediram a escala, ou é tudo estimativa? (P-19; bloco 16)**
-- **Em 20 s:** A tabela do caminho de escala é estimativa linear, e dizemo-lo. Para a medir, registámos antes a P-19: o lote da semana de pico, com o dobro dos talões de uma semana normal, a memória de cinco cargas iniciais e o custo dos incrementos.
+- **Em 20 s:** Ao volume que temos, medimos. A P-19, registada a 14/12 antes de medir, correu a 18/12 o lote da semana de pico, com o dobro dos talões de uma semana normal, cinco cargas iniciais e 15 incrementos, e as três hipóteses confirmaram-se. A 10× e a 100×, a tabela do caminho de escala continua a ser estimativa linear, e dizemo-lo.
 - **Resposta:**
-  - **Já medido:** micro-lotes de semanas normais (cerca de 21 a 25 mil talões; ETL de 13 a 14 s) e um pico de 1 439 MB numa carga inicial de 08/11, que somava vários processos.
-  - **P-19, registada a 14/12, antes de medir:** (i) o lote de 2019-12-02, a semana de maior volume (49 475 talões); (ii) o pico de memória de um só processo em cargas iniciais a 5 datas de referência; (iii) 15 incrementos, em passos de 4 semanas. Três hipóteses com limiares fixos: tempo proporcional às linhas (H1), memória linear, com extrapolação só se R² ≥ 0,95 (H2), e incremental mais caro por linha do que a carga em massa (H3).
-  - **Alcance:** uma máquina e uma execução por passo, sem IC.
-- **Evidência:** P-19 em `docs/ideias.md`; cap. 1, tabela «Caminho de escala»; `docs/fase10_microlotes.md`.
-- **Falta:** pôr aqui as leituras da P-19 (H1, H2 e H3) e acertar a linha «Em 20 s» quando forem publicadas. Até lá, dizer «registada e a correr», sem números.
+  - **Semana de pico (H1 confirmada):** 49 475 talões, 2,19 vezes a mediana das 4 semanas anteriores; o passo dos talões demorou 8,2 s, contra 5,0 s (r_tempo = 1,64): aproximadamente proporcional. Na repetição deu 1,20, perto do limite de 1,5, mas nas duas sessões o tempo não cresce mais do que as linhas. O lote inteiro demorou 66,7 s, 1,01 vezes a mediana dos anteriores, e a deteção 205,8 s.
+  - **Memória da carga inicial (H2 confirmada):** pico de um só processo de 451 MB, com 742 150 linhas de talões, a 1 596 MB, com 3 150 685; linear (R² = 0,9999; 477 MB por milhão de linhas). A reta chegaria a 8 GB com cerca de 17 milhões de linhas de talões (5,4 vezes as de hoje): extrapolação linear, não medida. Não se compara com os 1 439 MB de 08/11, que somavam vários processos.
+  - **Incrementos (H3 confirmada):** 0,065 s por mil linhas nos incrementos de 4 semanas, contra 0,030 s na carga em massa; o modelo de custo que usa o declive da carga em massa é um limite inferior.
+  - **Alcance:** uma máquina, uma data e uma execução por passo, sem IC. Dois desvios publicados (compilações do relatório e a bateria de testes durante 2 lotes da repetição) não mudam as leituras.
+- **Evidência:** P-19 em `docs/ideias.md`; `docs/auditoria/2026-12-14-excelencia/resultados_escala.md`; relatório, §1.4 (tabela «Caminho de escala») e Anexo H.8; `docs/fase10_microlotes.md` §4.2.
 
 ## Experiências pré-registadas e requisitos parciais (2026-12-18)
 

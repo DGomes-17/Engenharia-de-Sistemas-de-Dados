@@ -120,3 +120,4 @@ O sistema foi validado com 444 testes automáticos aprovados, verificadores só 
 #include "anexos/G.typ"
 #include "anexos/H.typ"
 #include "anexos/I.typ"
+#include "anexos/J.typ"

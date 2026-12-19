@@ -1097,25 +1097,35 @@ Os dashboards não mostram valores em euros, preços, mapas nem imagens de produ
 
 ] <tab-7-19>
 === Os dashboards no Metabase
-As Figuras #ref(<fig-7-3>, supplement: none) a #ref(<fig-7-9>, supplement: none) mostram os sete dashboards no Metabase do grupo, capturados a 11/12/2026 com o DW da execução final (data de referência 2020-02-24) e os filtros nos valores por omissão. Estão lá os 47 cartões de então: as capturas ainda não mostram as mudanças de 15/12/2026 (os blocos «Como usar», a nova ordem do dashboard 1, a coluna do dashboard 2 e os 2 cartões novos). As tabelas longas mostram só as primeiras linhas, porque no Metabase têm deslocamento próprio.
+As Figuras #ref(<fig-7-3>, supplement: none) a #ref(<fig-7-9>, supplement: none) mostram os sete dashboards no Metabase do grupo, capturados a 19/12/2026 com o DW da execução final, com o script 18 aplicado a 15/12/2026 (data de referência 2020-02-24), e os filtros nos valores por omissão. Mostram os 49 cartões, com as mudanças de 15/12/2026: os blocos «Como usar», a nova ordem do dashboard 1, a coluna do dashboard 2 e os 2 cartões novos (a monitorização no dashboard 4 e o aviso de execuções a rever no dashboard 6). As tabelas longas mostram só as primeiras linhas, porque no Metabase têm deslocamento próprio.
 
-#figure(image("../figuras/fig7_3_dashboard1_tendencias.jpg", height: 19cm), caption: legenda(sep: [. ])[Dashboard 1: tendências por categoria, cor e tecido][Filtro #emph[Tipo] = categoria. Intensidade semanal dos 6 atributos com mais unidades, crescimento homólogo e momentum, situação de cada atributo na última semana e semanas com alerta.]) <fig-7-3>
+#strong[Como foram obtidas.] Cada dashboard foi aberto no Microsoft Edge sem janela, com 1~560 px de largura e a altura do dashboard, e gravado numa só imagem depois de terminadas as consultas, à escala 1:1 e em JPEG com qualidade 75, para o PDF ficar abaixo do limite de tamanho. O script `docs/relatorio/figuras/capturar_dashboards.mjs` faz isto pelo protocolo DevTools, sem dependências, e inicia sessão com a conta de administração do `.env`. Força o tema claro, porque o Metabase segue o tema do sistema, e esconde os avisos flutuantes do Metabase, que podem tapar os cartões de baixo. Não foi alterado nenhum valor.
 
-#figure(image("../figuras/fig7_4_dashboard2_deteccao.jpg", height: 19cm), caption: legenda(sep: [. ])[Dashboard 2: deteção precoce e alertas][Modelo M2. Mostra lado a lado a percentagem de produtos sinalizados (20,6%), a precisão dos alertas (33,1%) e a cobertura (67,4%), e a tabela por corte com a precisão de ordenação (#ref(<tab-7-15>)).]) <fig-7-4>
-
-#figure(image("../figuras/fig7_5_dashboard3_previsoes.jpg", height: 19cm), caption: legenda(sep: [. ])[Dashboard 3: previsões e valores observados][Nível atributo (categoria #emph[long dress], momentum, #emph[h] = 1) e, em secção separada, nível produto (M2). Na tabela de detalhe, a semana-alvo começa 7 dias depois da origem, de acordo com a convenção da #ref(<sec-7-3>).]) <fig-7-5>
-
-#figure(image("../figuras/fig7_6_dashboard4_avaliacao.jpg", height: 19cm), caption: legenda(sep: [. ])[Dashboard 4: avaliação e comparação dos modelos][Categoria, origens de 2019. Inclui o aviso de validade, o quadro «exploratório vs DW» (WAPE de 0,490 → 0,426), os ganhos com IC e as métricas da deteção por produto, com o sMAPE e o RMSE. O 0,4368 do quadro é o MAE do sazonal ingénuo com a seleção de termos da análise exploratória; com a seleção sem informação futura, é 0,424 (#ref(<tab-7-13>)).]) <fig-7-6>
-
-#figure(image("../figuras/fig7_7_dashboard5_google_trends.jpg", width: 100%), caption: legenda(sep: [. ])[Dashboard 5: procura e Google Trends (descritivo)][Categoria #emph[long dress]. Aviso de que a utilidade preditiva não foi demonstrada; talões e relatório em gráficos separados.]) <fig-7-7>
-
-#figure(image("../figuras/fig7_8_dashboard6_qualidade.jpg", width: 100%), caption: legenda(sep: [. ])[Dashboard 6: qualidade dos dados e quarentena][Data de referência, quarentena por regra (Q01–Q13, com as regras Q11–Q13 das reviews), qualidade das séries do Google Trends, estado das cargas, watermarks e limitações dos dados. A execução com falha é a análise de sensibilidade de 09/11/2026: o sistema terminou-a por falta de memória e foi repetida com sucesso.]) <fig-7-8>
-
-#figure(image("../figuras/fig7_9_dashboard7_loja.jpg", height: 19cm), caption: legenda(sep: [. ])[Dashboard 7: planeamento e reposição por loja][Semana por omissão 2019-10-28. Vendas nos talões e unidades repostas por semana, lojas com mais produtos em alerta e com maior variação das vendas na semana escolhida, e a tabela loja × semana, que começa pela semana mais recente.]) <fig-7-9>
-
-#strong[Como foram obtidas.] Cada dashboard foi aberto no Microsoft Edge sem janela, com 1~560 px de largura e a altura do dashboard, e gravado numa só imagem depois de terminadas as consultas, à escala 1:1 e em JPEG. O script `docs/relatorio/figuras/capturar_dashboards.mjs` faz isto pelo protocolo DevTools, sem dependências, e inicia sessão com a conta de administração do `.env`. Força o tema claro, porque o Metabase segue o tema do sistema. Não foi alterado nenhum valor.
+#strong[Como ler as figuras.] Cada figura tem a maior escala que cabe numa página (de 11 a 15 cm de largura) e guarda os 1~560 px da captura. No papel, o texto corrido dos cartões fica com 3,2 a 4,4 pt, por isso lê-se ampliando o PDF (a 200% ou mais). O #ref(<anexo-j>) repete o topo de cada dashboard (o título, os filtros, os textos «Para que serve» e «Como usar», os avisos e os indicadores do topo) em página horizontal, com 21 a 23,7 cm de largura. Aí o texto corrido fica com 6 a 7 pt e lê-se sem ampliar.
 
 #strong[Uma limitação de apresentação e uma correção.] O gráfico de intensidade e Google Trends do dashboard 5 usa dois eixos verticais, porque as duas séries têm escalas diferentes (unidades por par e índice de 0 a 100); o título indica-o. As capturas mostraram também um defeito, entretanto corrigido. No Metabase 0.58, as barras horizontais juntam em «Outros» as linhas que não cabem na altura do cartão, mesmo com a opção que desliga esse agrupamento (a correção do achado B4 da auditoria da Fase 8). No dashboard 4, a barra «Outros (2)» somava os ganhos de dois modelos. As listas longas dos dashboards 2, 3 e 4 passaram a barras verticais, e um teste verifica que só as listas curtas (até 13 linhas) usam barras horizontais.
+
+// Cada captura à maior escala que cabe na página: a largura do texto (15 cm) ou a altura dada, o que der a imagem
+// mais pequena. A largura e a altura em px vêm de capturas_dashboards.json, gravado pelo script das capturas.
+#let capturas = json("../figuras/capturas_dashboards.json").figuras
+#let captura(nome, altura) = {
+  let f = capturas.at(nome)
+  image("../figuras/" + nome + ".jpg", width: calc.min(15cm, altura * f.largura / f.altura))
+}
+
+#figure(captura("fig7_3_dashboard1_tendencias", 22.3cm), caption: legenda(sep: [. ])[Dashboard 1: tendências por categoria, cor e tecido][Filtro #emph[Tipo] = categoria. Intensidade semanal dos 6 atributos com mais unidades, crescimento homólogo e momentum, situação de cada atributo na última semana, ordenada pelo alerta, e semanas com alerta.]) <fig-7-3>
+
+#figure(captura("fig7_4_dashboard2_deteccao", 22.3cm), caption: legenda(sep: [. ])[Dashboard 2: deteção precoce e alertas][Modelo M2. Mostra lado a lado a percentagem de produtos sinalizados (20,6%), a precisão dos alertas (33,1%) e a cobertura (67,4%), a tabela por corte com a precisão de ordenação (#ref(<tab-7-15>)) e a lista de alertas, que diz se cada produto ficou no top-10% real.]) <fig-7-4>
+
+#figure(captura("fig7_5_dashboard3_previsoes", 22.3cm), caption: legenda(sep: [. ])[Dashboard 3: previsões e valores observados][Nível atributo (categoria #emph[long dress], momentum, #emph[h] = 1) e, em secção separada, nível produto (M2). Na tabela de detalhe, a semana-alvo começa 7 dias depois da origem, de acordo com a convenção da #ref(<sec-7-3>).]) <fig-7-5>
+
+#figure(captura("fig7_6_dashboard4_avaliacao", 21.3cm), caption: legenda(sep: [. ])[Dashboard 4: avaliação e comparação dos modelos][Categoria, origens de 2019. Inclui o aviso de validade, o quadro «exploratório vs DW» (WAPE de 0,490 → 0,426), os ganhos com IC, a monitorização das últimas 4 origens (RM7) e as métricas da deteção por produto, com o sMAPE e o RMSE. O 0,4368 do quadro é o MAE do sazonal ingénuo com a seleção de termos da análise exploratória; com a seleção sem informação futura, é 0,424 (#ref(<tab-7-13>)).]) <fig-7-6>
+
+#figure(captura("fig7_7_dashboard5_google_trends", 21cm), caption: legenda(sep: [. ])[Dashboard 5: procura e Google Trends (descritivo)][Categoria #emph[long dress]. Aviso de que a utilidade preditiva não foi demonstrada; talões e relatório em gráficos separados.]) <fig-7-7>
+
+#figure(captura("fig7_8_dashboard6_qualidade", 21.3cm), caption: legenda(sep: [. ])[Dashboard 6: qualidade dos dados e quarentena][Data de referência, aviso de execuções a rever (RO7; nenhuma por resolver), quarentena por regra (Q01–Q13, com as regras Q11–Q13 das reviews), qualidade das séries do Google Trends, estado das cargas, watermarks e limitações dos dados. A execução com falha é a análise de sensibilidade de 09/11/2026: o sistema terminou-a por falta de memória e foi repetida com sucesso.]) <fig-7-8>
+
+#figure(captura("fig7_9_dashboard7_loja", 22.3cm), caption: legenda(sep: [. ])[Dashboard 7: planeamento e reposição por loja][Semana por omissão 2019-10-28. Vendas nos talões e unidades repostas por semana, lojas com mais produtos em alerta (com a percentagem dos produtos vendidos que estão em alerta) e com maior variação das vendas, em percentagem, na semana escolhida, e a tabela loja × semana com essa semana e as 4 anteriores.]) <fig-7-9>
 
 === Verificação
 - Na execução final de 2026-12-10, os 47 cartões executaram no Metabase do grupo e todos devolveram dados, e o `verificar_fase7` passou 13/13 verificações, incluindo a de que cada uma das 7 contas de perfil só vê os seus dashboards.

@@ -115,6 +115,56 @@ Leitura:
 - **A prova anti-fuga repete-se com o código final:** na semana de 2019-10-28, 71 produtos chegam ao dia 14 e 14 ficam em alerta do M2, e as 71 previsões são iguais às do DW principal. No lote de 2019-10-28, os alertas por atributo, que são os da última semana terminada (2019-10-21), são *miniskirt* (queda), *frise* (queda) e *satin cotton* (subida).
 - **Variabilidade:** as duas medições são de uma só máquina, com cargas diferentes; a diferença na preparação (1 661 s contra 528 s) mostra quanto o estado da máquina pesa.
 
+### 4.2 Semana de pico (P-19, 2026-12-18)
+
+Medição pré-registada (P-19 em `docs/ideias.md`); decisões, verificações, regra aplicada e evidências em
+`docs/auditoria/2026-12-14-excelencia/resultados_escala.md` e `docs/auditoria/escala-2026-12-18/`. Mesma máquina
+(Windows 11, 31,6 GB de RAM, Docker Desktop 4.73.1), numa cópia do instantâneo (`visuelle_dw_teste_pico`), nunca na
+base de demonstração. Cada lote correu no seu processo, com a cache do WSL libertada antes; os 5 lotes avançam de
+2019-10-28 até à semana de maior volume (2019-11-25 a 2019-12-01, com a Black Friday).
+
+O que já se sabia: os lotes das secções 4 e 4.1 eram de semanas normais, com 22 a 24 mil talões; a semana de
+2019-11-25, com 49 475 talões, já estava identificada no registo (contagem de 2026-12-14), mas nunca tinha passado por
+um micro-lote.
+
+| Passo | Lote 2019-11-04 | Lote 2019-11-11 | Lote 2019-11-18 | Lote 2019-11-25 | Lote 2019-12-02 (pico) |
+|---|---|---|---|---|---|
+| `etl.dimensoes` | 6,3 s | 3,7 s | 3,8 s | 3,7 s | 5,4 s |
+| `etl.fact_compra` (linhas lidas) | 24 965 em 9,2 s | 23 450 em 4,7 s | 21 776 em 4,9 s | 21 331 em 5,0 s | 49 475 em 8,2 s |
+| `etl.fact_reposicao` | 9 254 em 4,1 s | 13 639 em 3,2 s | 8 602 em 3,0 s | 10 052 em 3,3 s | 8 548 em 3,3 s |
+| `etl.fact_relatorio_vendas` (lidas) | 34 674 em 5,7 s | 37 359 em 4,1 s | 39 342 em 4,1 s | 42 039 em 4,2 s | 44 499 em 4,6 s |
+| `etl.fact_interesse_pesquisa` | 96 em 0,4 s | 96 em 0,4 s | 96 em 0,4 s | 96 em 0,3 s | 96 em 0,3 s |
+| `analise.tendencias` | 36,7 s | 34,6 s | 35,4 s | 29,3 s | 30,2 s |
+| **Total do lote** | **77,2 s** | **65,4 s** | **66,4 s** | **60,5 s** | **66,7 s** |
+| Pico de memória do processo | 205 MB | 206 MB | 206 MB | 206 MB | 213 MB |
+
+Leitura (regra registada):
+- **Talões:** o passo dos talões demorou 8,2 s com 49 475 linhas, contra 5,0 s na mediana das 4 semanas anteriores
+  (22 613 linhas): r_tempo = 1,64 para r_linhas = 2,19, **aproximadamente proporcional** (H1 confirmada).
+- **Repetição:** noutra cópia (i-b), o mesmo passo deu 6,6 s contra 5,5 s (r_tempo = 1,20), abaixo do limite de 1,5.
+  Dois dos 4 lotes anteriores dessa repetição correram ao mesmo tempo que a bateria de testes unitários; só com os
+  outros dois, a razão é 1,46. A classificação está perto do limite de 1,5: cerca de 2,3 s do passo são fixos. Nas
+  duas sessões, o tempo não cresce mais do que proporcionalmente, por isso não há sinal de limite do ETL na semana de
+  pico.
+- **O lote inteiro quase não mudou:** 66,7 s, 1,01 vezes a mediana dos 4 anteriores. O passo dos talões cresceu cerca de
+  3 s, menos do que a variação das tendências de lote para lote (29,3 a 36,7 s).
+- **Deteção na semana de pico** (i-b, com `--analise tendencias,deteccao`): 205,8 s, 1,16 vezes os 177,8 s do lote de
+  2019-10-28. Nessa semana só 20 produtos chegaram ao dia 14 (4 com alerta do M2), contra 71, o que condiz com a
+  deteção reler todo o histórico em cada lote.
+- **Alcance:** uma máquina, uma data e uma execução por lote. Durante a medição, outros processos compilaram o relatório
+  de vez em quando (uma compilação acabou a meio do primeiro lote), e a bateria de testes unitários correu durante os
+  2 primeiros lotes de (i-b), contra o que o registo pedia. Nenhuma das duas coincidiu com o lote de pico de (i) nem
+  com a deteção.
+
+Desvios: os dois do ponto «Alcance». O primeiro foi declarado antes de medir; o segundo foi encontrado na revisão
+cética. Nenhum dos dois muda as leituras: o lote de 2019-11-04 de (i) entra só na mediana dos 4 anteriores (com
+qualquer valor nesse lote, o r_tempo fica entre 1,64 e 1,69), e a repetição (i-b) publica-se sem classificação. Cada
+passo correu uma vez, como o registo fixa, e nenhum se repetiu.
+
+Na mesma medição, a carga inicial dos factos internos e os incrementos de 4 semanas também foram medidos. O pico de
+memória do processo é linear nas linhas lidas, com 477 MB por milhão de talões. Nos incrementos, os talões custam
+0,065 s por mil linhas, contra 0,030 s na carga em massa. Os pormenores estão no relatório (§1.4, tabela «Caminho de escala», e Anexo H.8).
+
 ## 5. Testes
 
 `tests/test_fase10_microlotes.py`:

@@ -18,9 +18,10 @@
     [G], [resultados completos da avaliação da deteção e da previsão por atributo], [#ref(<cap-7>, supplement: [Cap.])],
     [H], [guia de instalação e execução, com credenciais só como marcadores], [#ref(<cap-8>, supplement: [Cap.])],
     [I], [inventário dos ficheiros SQL e Python: caminho e função, sem código], [#ref(<cap-8>, supplement: [Cap.])],
+    [J], [topo de cada dashboard do Metabase (textos «Para que serve» e «Como usar», avisos e indicadores), ampliado em página horizontal a partir das Figuras #ref(<fig-7-3>, supplement: none)--#ref(<fig-7-9>, supplement: none)], [#ref(<cap-7>, supplement: [Cap.])],
   )]
 
-A #ref(<sec-1-6>) enumera os nove anexos.
+A #ref(<sec-1-6>) enumera os dez anexos.
 
 #heading(level: 2, numbering: none, outlined: false)[Material que fica só no repositório]
 #align(center)[#table(

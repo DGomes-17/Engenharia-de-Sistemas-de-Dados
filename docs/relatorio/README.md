@@ -10,7 +10,7 @@ e verifica o relatório, e como se lê o `numeros_chave.csv`, a proveniência ex
 | `main.typ`, `cover.typ`, `template.typ` | modelo do docente. Só o `main.typ` muda (os `#include`, o Resumo e as regras próprias); o `cover.typ` e o `template.typ` ficam como vieram do projeto web |
 | `zaza.typ` | regras próprias do relatório (ADR-0022) |
 | `capitulos/` | Abstract, página de conformidade, Capítulos 1 a 10, referências e siglas |
-| `anexos/` | Anexos A a I. Os `gerar_anexo_*.py` geram os anexos de dados; `anexos/repositorio/` tem os CSV versionados do Anexo G (`G_*.csv`) e as listas do repositório |
+| `anexos/` | Anexos A a J. Os `gerar_anexo_*.py` geram os anexos de dados; `anexos/repositorio/` tem os CSV versionados do Anexo G (`G_*.csv`) e as listas do repositório |
 | `figuras/` | figuras (Typst, PNG, SVG e BPMN) e os scripts que as geram |
 | `fonts/`, `images/` | fontes Carlito e logótipo do modelo |
 | `numeros_chave.csv` | proveniência dos números-chave do texto (secção seguinte) |

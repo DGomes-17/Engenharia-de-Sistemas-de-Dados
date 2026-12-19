@@ -21,17 +21,17 @@ A velocidade é emulada e medida em micro-lotes semanais.
 | **Veracidade** | **Quarentena:** 13 regras de qualidade (Q01–Q13), com 14 631 registos no DW principal. Os maiores grupos são 11 013 reviews repetidas (Q11), 3 381 unidades negativas no relatório (Q01) e 222 produtos sem atributos (Q07). **Clientes anómalos:** 3, por lista fechada. **Ligação das reviews por atributo:** 96 % de precisão [90,2; 98,4] numa amostra de 100. **Regras anti-fuga testadas:** a base de demonstração, só com dados até 2019-10-28, reproduz exatamente as previsões do DW principal. | **Ligação por atributo:** é um pressuposto documentado. As reviews são opinião online, não procura da empresa. | ADR-0013; ADR-0009; `docs/fase9_reviews.md` §9.2; `docs/fase10_microlotes.md` §4 |
 | **Valor** | **Deteção precoce:** ao dia 14, nos cortes de 2019, o M2 ordena os produtos como a regra sem modelo depois de mais 14 dias de vendas. Os alertas acertam 33,1 % no top-10 %, contra 10 % ao acaso. **Previsão:** a 1 semana, o *momentum* dos talões melhora o MAE da categoria em 12 % face ao sazonal ingénuo. **Alertas por atributo:** persistem 3,7 a 4 vezes mais do que a taxa de base. | **Resultados negativos, com o mesmo destaque:** o Google Trends e as reviews não melhoram a previsão. Nos cortes de 2018, nunca usados no desenho, a regra sem modelo fica à frente do M2 no top-10 % (H2 refutada). **Sem efeito no negócio medido:** não há dados de margens nem de decisões tomadas. | ADR-0010; `docs/fase5_analise.md` §7.5 e §7.7; `docs/fase6_previsao.md` |
 
-## Escala (estimada a partir das medições atuais, não demonstrada)
+## Escala (medida ao volume atual e na semana de pico; a 10× e a 100×, estimada, não demonstrada)
 
 | Componente | Carga hoje (medida) | Primeiro limite | Mitigação |
 |---|---|---|---|
-| Carga inicial dos factos internos | pico de 1 439 MB no Python (08/11/2026, soma amostrada do working set); a janela inteira passa pela memória | ≈ 14 GB a 10× (estimativa linear): não cabe em 8–16 GB | carga inicial a uma referência antiga e depois incrementos (equivalência testada; sem código novo) |
-| ETL incremental (semana) | 13–14 s para 62–67 mil linhas (10/12/2026) | nenhum próximo: ≈ 28 s a 10×, ≈ 2,8 min a 100× (limite inferior) | a 100×, extração por blocos, como nas reviews |
+| Carga inicial dos factos internos | pico de 1 596 MB num só processo Python com os 3,15 M talões (P-19, 18/12/2026), linear nas linhas: 477 MB por milhão de talões; não comparável com os 1 439 MB de 08/11/2026 (soma amostrada de vários processos) | a reta chega a 8 GB com ≈ 17 M talões e a 16 GB com ≈ 34 M (extrapolação linear, não medida) | carga inicial a uma referência antiga e depois incrementos (equivalência testada; na P-19, 15 incrementos chegam aos mesmos 3 150 684 talões) |
+| ETL incremental (semana) | 13–14 s para 62–67 mil linhas (10/12/2026); na semana de pico (49 475 talões, 2,2 vezes uma semana normal), os talões passaram de 5,0 para 8,2 s, aproximadamente proporcional (P-19, 18/12/2026) | nenhum próximo: ≈ 28 s a 10×, ≈ 2,8 min a 100× (limite inferior: no incremental, os talões custam 0,065 s por mil linhas; na carga em massa, 0,030) | a 100×, extração por blocos, como nas reviews |
 | Análise (por lote) | tendências 24 s, deteção 178 s; reconstrói o painel (4 521 954 linhas) e a deteção lê 2 743 737 linhas para o pandas | o primeiro a pesar: relê todo o histórico em cada lote | variáveis D1–14 agregadas no DW; painel incremental |
 | Armazenamento | DW 2,6 GB, 1,4 GB na `raw` | ≈ 26 GB de DW a 10×: num servidor | conservação da `raw` (P-03) com partição mensal (pela retenção, não pela velocidade) |
 | Processamento distribuído | um só nó | só quando o conjunto de trabalho, já agregado no motor, excede um nó | agregar no motor → armazenamento colunar → só depois distribuir |
 
-Fonte: relatório, §1.4, tabela «Caminho de escala»; `docs/auditoria/2026-12-14-excelencia/e16_escala.py`.
+Fonte: relatório, §1.4, tabela «Caminho de escala»; `docs/auditoria/2026-12-14-excelencia/e16_escala.py`; P-19 (`docs/auditoria/2026-12-14-excelencia/resultados_escala.md`).
 
 ## Frase para a defesa
 

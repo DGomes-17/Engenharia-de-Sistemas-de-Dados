@@ -5,7 +5,7 @@
 #attachment(caption: [Guia de instalação e execução], numbering: "A")[
 #show raw.where(block: true): set text(size: 7pt)
 
-Este guia reproduz a secção «Utilização» do `README.md` tal como está no repositório depois da auditoria final (10/12/2026) e do código do programa de excelência (14--15/12/2026). Os passos e os comandos são os mesmos; aqui acrescenta-se o porquê de cada passo. O README foi corrigido a 01/11/2026 (H.4) e atualizado depois com a fonte semiestruturada (Fase 9), os micro-lotes (Fase 10), os testes unitários e o _hook_ (D-08), as portas novas (D-07) e, a 14--15/12/2026, com os comandos de operação, que aqui se juntam no passo 12. A H.6 junta os tempos registados, e a H.7 tem o pormenor da medição de desempenho das consultas e de tamanho por camada (P-20, 15/12/2026).
+Este guia reproduz a secção «Utilização» do `README.md` tal como está no repositório depois da auditoria final (10/12/2026) e do código do programa de excelência (14--15/12/2026). Os passos e os comandos são os mesmos; aqui acrescenta-se o porquê de cada passo. O README foi corrigido a 01/11/2026 (H.4) e atualizado depois com a fonte semiestruturada (Fase 9), os micro-lotes (Fase 10), os testes unitários e o _hook_ (D-08), as portas novas (D-07) e, a 14--15/12/2026, com os comandos de operação, que aqui se juntam no passo 12. A H.6 junta os tempos registados; a H.7 tem o pormenor da medição de desempenho das consultas e de tamanho por camada (P-20, 15/12/2026), e a H.8 o da medição de escala (P-19, 18/12/2026).
 
 Os comandos usam só scripts, opções e serviços que existem no repositório. Os serviços são os quatro do `docker/docker-compose.yml`: `postgres_origem`, `postgres_dw`, `metabase` e `mongo_reviews`. As credenciais e os segredos aparecem só como marcadores (`<...>`): os valores reais ficam no `.env` de cada instalação, que não é versionado.
 
@@ -518,4 +518,117 @@ Das 6 tabelas `raw` de cópias por execução, só a `raw.reviews_amazon` tem du
 - #strong[Correção na revisão cética:] a leitura dos `SubPlan` no script dava ao `GroupAggregate` da `a_mase` o tempo da subconsulta; corrigida, com um teste novo, o nó passa a `Seq Scan on dim_data d` (#ref(<tab-h-4>)). Não muda nenhum valor medido, nenhuma leitura nem nenhum texto publicado, porque os planos da vista não têm `SubPlan`.
 
 Evidência: `docs/auditoria/2026-12-14-excelencia/resultados_desempenho.md` (decisões antes de medir, execução, resultados, aplicação da regra e revisão cética) e `docs/auditoria/desempenho-2026-12-15/` (script, `tempos_sql.csv`, `tempos_api.csv`, `planos/`, `tamanhos_*.csv`, `raw_execucoes.csv`, `entradas.csv`, `mongo_dbstats.json`, `maquina.json` e `resumo.json`).
+
+=== H.8 Escala medida: semana de pico e memória da carga inicial (P-19, 18/12/2026)
+<sec-h-8>
+#strong[O que já se sabia.] A #ref(<tab-1-4>) era descrita, não medida. A única medição de memória da carga inicial era o pico de 1~439 MB de 08/11/2026, uma soma amostrada (cerca de 10 s) do #emph[working set] de todos os processos `python`, noutra stack. Os micro-lotes só tinham sido medidos em semanas normais, com 22 a 24 mil talões (#ref(<tab-7-microlotes>)). E o modelo de custo do ETL incremental usava o declive da carga em massa, apresentado como limite inferior.
+
+#strong[Protocolo e ambiente.] O registo P-19 (`docs/ideias.md`) fixou as hipóteses, o desenho e a regra de leitura antes de medir, e as decisões de interpretação ficaram gravadas antes da execução. Cada passo correu uma vez, com o script `docs/auditoria/escala-2026-12-18/p19_escala.py` (commit `842c57b`), a 18/12/2026, das 22:00 às 23:00 UTC, no portátil das medições anteriores: Intel Core i7-1065G7 (4 núcleos, 8 processadores lógicos), 31,6 GB de RAM, Windows 11 Pro, Docker Desktop 4.73.1 (VM WSL2 com 8 CPU e 15,4 GiB) e Python 3.14.7; PostgreSQL 16.15, com `shared_buffers` = 128MB e `work_mem` = 4MB no DW e na origem. Em paralelo, outros processos editaram e compilaram o relatório de vez em quando (carga leve e intermitente; uma compilação acabou às 22:02, a meio do primeiro lote de (i)). E, contra o que o registo pedia, a bateria de testes unitários de outra tarefa correu das 22:11 às 22:15, durante os 2 primeiros lotes de (i-b). Nenhuma das duas cargas coincidiu com o lote de pico de (i), que a regra lê, nem com a deteção, (ii) ou (iii).
+- #strong[Processos:] cada passo correu num processo próprio (55 ao todo), com a cache do WSL libertada antes. O pico de memória é o `PeakWorkingSetSize` lido dentro do próprio interpretador, porque o `python.exe` do `.venv` é um lançador: nos 55 processos, o PID do lançador e o do interpretador são diferentes.
+- #strong[Contentores:] o `docker stats` do DW e da origem foi lido em ciclo durante cada processo (2~272 amostras, com 2,0 s de intervalo mediano).
+- #strong[Bases:] só se escreveu em `visuelle_dw_teste_pico` (cópia do instantâneo da demonstração, a 2019-10-28) e em `visuelle_dw_teste_carga` (criada vazia). Antes de cada passo, confirmou-se a base com `current_database()`, e as duas foram apagadas no fim.
+- #strong[Passos:]
+  - (i) 5 micro-lotes, de 2019-11-04 a 2019-12-02. O último é a semana de pico, de 2019-11-25 a 2019-12-01.
+  - (i-b) a mesma sequência noutra cópia, com a deteção no lote de pico.
+  - (ii) cargas iniciais dos factos internos e do Google Trends a 5 referências.
+  - (iii) 15 incrementos sobre a carga de 2019-01-07, de 4 semanas e o último de 3.
+- #strong[Verificações:] todas passaram.
+  - O lote de pico leu 49~475 talões, com 0 em quarentena, e a base ficou com os mesmos 49~475 talões nessa semana que o DW principal.
+  - As 161 execuções acabaram em «sucesso».
+  - O DW principal ficou igual: `ctl.execucao` com 115 linhas e `max(execucao_id)` = 129, e as mesmas contagens nas 7 tabelas de factos.
+  - A base de demonstração continuou a 2019-10-28.
+  - (iii) acabou com 3~150~684 talões, como o DW principal.
+  - Não ficou nenhuma das duas bases de teste.
+
+#strong[Texto publicado.] Gerado pelo script a partir das frases fixadas antes de medir; na passagem para Typst só mudou a formatação.
+
++ Semana de pico (2019-11-25 a 2019-12-01, 49~475 talões; P-19, 2026-12-18): o `etl.fact_compra` demorou 8,2 s, contra 5,0 s na mediana das 4 semanas anteriores (22~613 talões): r#sub[tempo] = 1,64 para r#sub[linhas] = 2,19, aproximadamente proporcional (H1 confirmada).
++ Na semana de pico, o tempo dos talões cresceu aproximadamente na proporção das linhas, como previa a extração da janela inteira para memória.
++ O lote inteiro de 2019-12-02 (ETL e tendências) demorou 66,7 s, 1,01 vezes a mediana dos 4 anteriores (65,9 s); sem classificação.
++ Deteção na semana de pico (P-19, 2026-12-18): 205,8 s, 1,16 vezes os 177,8 s do lote de 2019-10-28 (10/12/2026); 20 produtos chegaram ao dia 14 nessa semana (4 com alerta do M2), contra 71 a 2019-10-28. Sem classificação: o registo não fixa limiares para a deteção.
++ Pico de memória do processo Python da carga inicial dos factos internos (P-19, 2026-12-18; `PeakWorkingSetSize` do próprio processo, uma execução por referência): 451 MB com 742~150 linhas de talões lidas e 1~596 MB com 3~150~685. O pico novo não é comparável com os 1~439 MB de 08/11/2026: esse valor era uma soma amostrada (cerca de 10 s) do #emph[working set] de vários processos `python`, lançadores incluídos, noutra stack; este é o pico de um só processo, lido do contador do sistema.
++ Pico de memória linear no intervalo medido (R² = 1,000; H2 confirmada): 477 MB por milhão de linhas, com 93 MB na ordenada na origem. A reta chegaria a 8 GB com ≈ 17,0 milhões de linhas de talões (5,4 vezes os 3~150~684 de hoje) e a 16 GB com ≈ 34,2 milhões de linhas de talões (10,8 vezes os 3~150~684 de hoje) (extrapolação linear, não medida).
++ Incrementos medidos (P-19, 2026-12-18; 15 incrementos de 2019-02-04 a 2020-02-24, de 4 semanas e o último de 3): o `etl.fact_compra` custa 0,0653 s por mil linhas lidas, com 2,3 s fixos (ajuste linear); na carga em massa a 2020-02-24 custou 0,0300 s por mil linhas.
++ Como 0,0653 > 0,0300, o declive da carga em massa é um limite inferior do incremental (H3 confirmada): o texto do E16 mantém-se, com os dois números.
++ Uma máquina (portátil com Intel Core i7-1065G7, 31,6 GB de RAM, Windows 11 e Docker Desktop 4.73.1, com 15,4 GiB para a VM), uma data (2026-12-18) e uma execução por passo: números de ordem de grandeza, sem intervalos de confiança. Durante a medição, outros processos compilaram o relatório de vez em quando (carga de CPU leve e intermitente).
+
+#strong[Nota da revisão cética.]
+- #strong[Lote de pico:] na repetição (i-b), noutra cópia da mesma base, o mesmo passo deu r#sub[tempo] = 1,20 (6,6 s contra 5,5 s), que cairia em «dominado por custos fixos». Dois dos 4 lotes anteriores dessa repetição correram ao mesmo tempo que a bateria de testes, o que alonga o denominador; só com os outros dois, a razão é 1,46, também abaixo de 1,5. A regra lê só (i), mas a classificação está perto do limite de 1,5. Com o ajuste dos incrementos de (iii), cerca de 2,3 s fixos e 0,065 s por mil linhas, estes volumes dão 1,47. Nas duas sessões, o tempo não cresce mais do que proporcionalmente (1,64 e 1,20, abaixo de 1,25 · 2,19 = 2,73): não há sinal de limite do ETL na semana de pico.
+- #strong[Memória:] o R² é 0,9999 (1,000 com 3 casas). O declive conta por milhão de talões lidos, mas o mesmo processo lê também as reposições e o relatório de vendas, que crescem com a referência. Por isso, a extrapolação a 8 e a 16 GB supõe que as três fontes continuam a crescer na mesma proporção.
+
+#strong[Desvios.] Os dois desvios estão em «Protocolo e ambiente»: as compilações do relatório, declaradas antes de medir, e a bateria de testes durante 2 lotes de (i-b), encontrada na revisão cética. Nenhum dos dois muda as leituras: o lote em que acabou a compilação entra só na mediana dos 4 anteriores de (i), e, com qualquer valor nesse lote, o r#sub[tempo] de (i) fica entre 1,64 e 1,69; a sessão (i-b) publica-se sem classificação. O registo fixa uma execução por passo, por isso nenhum passo se repetiu. A ordem dos passos, com (iii) entre as cargas de (ii) de 2019-01-07 e de 2019-10-07, foi decidida antes de medir, porque o registo usa uma só base de carga de cada vez e guarda a de 2019-01-07 para (iii).
+
+#[
+#show table: set text(size: 7pt)
+#figure(kind: table, caption: [Micro-lotes da semana de pico: sessão (i) e repetição (i-b) (P-19, 18/12/2026)])[
+
+#nota[Durações em segundos, de `ctl.execucao`. Lote: duração impressa pelo `main_microlotes`; relógio: processo inteiro, com o arranque. Pico: `PeakWorkingSetSize` do processo, em MB (2#super[20] B). Os 4 lotes anteriores de (i-b) correram sem a deteção, como pede o registo; os de 2019-11-04 e 2019-11-11 de (i-b) correram ao mesmo tempo que a bateria de testes unitários.]
+
+#align(center)[#table(
+    columns: (0.5fr, 0.9fr, 0.8fr, 0.6fr, 0.6fr, 0.6fr, 0.6fr, 0.6fr, 0.6fr, 0.6fr, 0.6fr, 0.6fr),
+    align: (left,left,right,right,right,right,right,right,right,right,right,right,),
+    table.header([Sessão], [Lote], [Talões lidos], [Talões (s)], [Dimensões (s)], [Reposições (s)], [Relatório (s)], [Tendências (s)], [Deteção (s)], [Lote (s)], [Relógio (s)], [Pico (MB)],),
+    table.hline(),
+    [(i)], [2019-11-04], [24~965], [9,2], [6,3], [4,1], [5,7], [36,7], [—], [77,2], [92,6], [205],
+    [(i)], [2019-11-11], [23~450], [4,7], [3,7], [3,2], [4,1], [34,6], [—], [65,4], [81,1], [206],
+    [(i)], [2019-11-18], [21~776], [4,9], [3,8], [3,0], [4,1], [35,4], [—], [66,4], [84,1], [206],
+    [(i)], [2019-11-25], [21~331], [5,0], [3,7], [3,3], [4,2], [29,3], [—], [60,5], [73,4], [206],
+    [(i)], [#strong[2019-12-02]], [#strong[49~475]], [#strong[8,2]], [5,4], [3,3], [4,6], [30,2], [—], [66,7], [79,5], [213],
+    [(i-b)], [2019-11-04], [24~965], [8,4], [5,3], [4,0], [5,2], [49,9], [—], [88,1], [104,2], [207],
+    [(i-b)], [2019-11-11], [23~450], [6,4], [4,8], [4,0], [5,0], [42,6], [—], [78,0], [93,5], [206],
+    [(i-b)], [2019-11-18], [21~776], [4,5], [3,7], [2,9], [4,1], [29,4], [—], [59,6], [73,0], [207],
+    [(i-b)], [2019-11-25], [21~331], [4,5], [4,0], [3,3], [4,3], [29,3], [—], [60,4], [73,4], [206],
+    [(i-b)], [#strong[2019-12-02]], [#strong[49~475]], [#strong[6,6]], [3,4], [3,0], [4,1], [27,4], [#strong[205,8]], [267,6], [281,2], [930],
+  )]
+
+] <tab-h-7>
+
+#figure(kind: table, caption: [Cargas iniciais dos factos internos a 5 referências (P-19, 18/12/2026)])[
+
+#nota[Linhas lidas e duração de cada passo, de `ctl.execucao`; relógio e pico do processo de `factos_internos`. DW e origem: máximo da memória do contentor no `docker stats`, em MiB. O Google Trends e o `criar_dw` correram em processos à parte (pico de 114 a 120 MB e de 59 a 60 MB).]
+
+#align(center)[#table(
+    columns: (0.8fr, 1.1fr, 0.6fr, 1fr, 1.1fr, 0.6fr, 0.6fr, 0.6fr, 0.6fr),
+    align: (left,right,right,right,right,right,right,right,right,),
+    table.header([Referência], [Talões: lidos em s], [Dimensões (s)], [Reposições: lidas em s], [Relatório: lidas em s], [Relógio (s)], [Pico (MB)], [DW (MiB)], [Origem (MiB)],),
+    table.hline(),
+    [2018-01-01], [742~150 em 16,7], [3,6], [253~281 em 6,2], [657~131 em 11,2], [50,3], [451], [342], [387],
+    [2018-07-02], [1~189~880 em 24,7], [3,7], [388~045 em 9,1], [1~062~466 em 18,0], [68,0], [660], [430], [430],
+    [2019-01-07], [1~705~942 em 34,5], [3,4], [545~132 em 11,4], [1~504~685 em 23,5], [85,2], [898], [434], [595],
+    [2019-10-07], [2~617~730 em 59,1], [3,5], [819~612 em 16,8], [2~245~847 em 36,6], [128,6], [1~343], [1~052], [542],
+    [2020-02-24], [3~150~685 em 94,6], [4,0], [939~679 em 26,0], [2~667~682 em 93,3], [231,0], [1~596], [1~230], [593],
+  )]
+
+] <tab-h-8>
+
+#figure(kind: table, caption: [Incrementos de 4 semanas sobre a carga de 2019-01-07 (P-19, 18/12/2026)])[
+
+#nota[Talões: linhas lidas e duração do `etl.fact_compra`; relógio e pico do processo de `factos_internos` (o Google Trends correu à parte, em 4,1 a 4,8 s de relógio). O último incremento tem 3 semanas.]
+
+#align(center)[#table(
+    columns: (0.9fr, 0.8fr, 0.6fr, 0.6fr, 0.6fr),
+    align: (left,right,right,right,right,),
+    table.header([Referência], [Talões lidos], [Talões (s)], [Relógio (s)], [Pico (MB)],),
+    table.hline(),
+    [2019-02-04], [106~346], [9,5], [33,9], [161],
+    [2019-03-04], [78~872], [6,7], [30,5], [147],
+    [2019-04-01], [67~178], [6,0], [29,5], [144],
+    [2019-04-29], [78~294], [6,9], [31,0], [148],
+    [2019-05-27], [81~215], [7,1], [32,7], [151],
+    [2019-06-24], [87~334], [7,5], [33,9], [153],
+    [2019-07-22], [145~719], [11,5], [37,9], [180],
+    [2019-08-19], [114~372], [9,9], [35,2], [165],
+    [2019-09-16], [89~387], [8,2], [33,1], [153],
+    [2019-10-14], [87~395], [8,0], [34,1], [152],
+    [2019-11-11], [94~039], [8,1], [34,9], [156],
+    [2019-12-09], [114~360], [9,9], [37,2], [166],
+    [2020-01-06], [104~008], [9,3], [35,1], [161],
+    [2020-02-03], [138~008], [11,9], [35,1], [176],
+    [2020-02-24], [58~216], [8,0], [29,3], [140],
+  )]
+
+] <tab-h-9>
+]
+
+Evidência: `docs/auditoria/2026-12-14-excelencia/resultados_escala.md` (decisões antes de medir, execução, verificações, aplicação da regra e revisão cética) e `docs/auditoria/escala-2026-12-18/` (script, CSV das invocações, dos passos, do `docker stats`, da máquina e das verificações).
 ] <anexo-h>

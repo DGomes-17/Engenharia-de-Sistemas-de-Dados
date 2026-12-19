@@ -165,17 +165,17 @@ A #strong[velocidade] é emulada e medida em micro-lotes semanais (decisão D-02
 #strong[Classificação das fontes.] As fontes classificam-se pelo modelo de dados, não pelo formato do ficheiro nem pela qualidade dos valores (proposta P-02). Valores impossíveis, como unidades negativas, são um problema de veracidade, tratado pelas regras de qualidade; não mudam a natureza da fonte (#ref(<cap-5>)).
 
 === Escalabilidade
-O sistema não foi posto à prova com mais volume. A #ref(<tab-1-4>) parte do que foi medido com o volume atual e diz, para cada componente, o que cresce, onde aparece o primeiro limite, como se mitiga e quando agir. A 10× (cerca de 30 milhões de linhas de talões) e a 100×, os valores são estimativas lineares, não medições.
+O sistema não foi posto à prova com mais volume do que o do Visuelle 2.0. Com estes dados, a P-19 (18/12/2026) mediu a semana com mais talões, a memória da carga inicial a 5 datas de referência e o custo dos incrementos (#ref(<anexo-h>), H.8). A #ref(<tab-1-4>) parte do que foi medido com o volume atual e diz, para cada componente, o que cresce, onde aparece o primeiro limite, como se mitiga e quando agir. A 10× (cerca de 30 milhões de linhas de talões) e a 100×, os valores são estimativas lineares, não medições.
 
-#figure(kind: table, caption: legenda[Caminho de escala: carga medida hoje e primeiro limite de cada componente][(«≈»: estimativa linear, não medida; cálculos e contagens em `docs/auditoria/2026-12-14-excelencia/e16_escala.py`, com a saída de 15/12/2026).])[
+#figure(kind: table, caption: legenda[Caminho de escala: carga medida hoje e primeiro limite de cada componente][(«≈»: estimativa linear, não medida; cálculos e contagens em `docs/auditoria/2026-12-14-excelencia/e16_escala.py`, com a saída de 15/12/2026; medições de escala da P-19, de 18/12/2026, no #ref(<anexo-h>), H.8).])[
 
 #align(center)[#table(
-    columns: (1.1fr, 1.3fr, 0.8fr, 1.1fr, 1.1fr, 1fr, 1fr),
+    columns: (1.2fr, 1.9fr, 0.75fr, 1.1fr, 1.2fr, 0.95fr, 0.9fr),
     align: (left,left,left,left,left,left,left,),
     table.header([Componente], [Carga hoje (medida)], [O que cresce], [Primeiro limite], [Mitigação], [Já existe?], [Gatilho],),
     table.hline(),
-    [Carga inicial (factos internos)], [pico de 1~439 MB no Python (08/11/2026; soma amostrada do #emph[working set]): a janela inteira passa por um #emph[buffer] e um #emph[DataFrame], e o carregador copia-a outra vez], [toda a janela, de uma vez], [≈ 14 GB a 10×: não cabe numa máquina de 8 a 16 GB], [carga inicial a uma referência antiga e depois incrementos (por exemplo, mensais), sem código novo], [sim: equivalência à carga única testada (#ref(<sec-6-8>)); é o que fazem os micro-lotes], [uma carga inicial maior do que a de hoje],
-    [ETL incremental (semana)], [13 a 14 s para 62 a 67 mil linhas (10/12/2026, #ref(<tab-7-microlotes>)); ≈ 3 s fixos por fonte (ajuste linear)], [as linhas da semana], [nenhum próximo: ≈ 28 s a 10× e ≈ 2,8 min a 100×, um limite inferior (declive da carga inicial, feita sem índices secundários nem chaves estrangeiras)], [a 100×, extrair por blocos, como nas reviews], [`COPY` e uma transação por fonte; blocos só nas reviews (pico de 2,7 para 0,6 GB)], [latência pedida abaixo da semana (ADR-0018)],
+    [Carga inicial (factos internos)], [pico de 1~596 MB num só processo Python com os 3~150~685 talões lidos a 2020-02-24, e de 451 a 1~596 MB nas 5 referências medidas, linear nas linhas (R² = 0,9999; 477 MB por milhão de linhas; P-19, 18/12/2026, `PeakWorkingSetSize` do próprio processo). Não é comparável com os 1~439 MB de 08/11/2026, uma soma amostrada de vários processos noutra stack. A janela inteira passa por um #emph[buffer] e um #emph[DataFrame], e o carregador copia-a outra vez], [toda a janela, de uma vez], [a reta chegaria a 8 GB com ≈ 17 milhões de linhas de talões (5,4×) e a 16 GB com ≈ 34 milhões (10,8×) (extrapolação linear, não medida)], [carga inicial a uma referência antiga e depois incrementos (por exemplo, mensais), sem código novo], [sim: equivalência à carga única testada (#ref(<sec-6-8>)); é o que fazem os micro-lotes; na P-19, 15 incrementos a partir de 2019-01-07 (de 4 semanas e o último de 3) chegaram aos mesmos 3~150~684 talões], [uma carga inicial maior do que a de hoje],
+    [ETL incremental (semana)], [13 a 14 s para 62 a 67 mil linhas (10/12/2026, #ref(<tab-7-microlotes>)); ≈ 3 s fixos por fonte (ajuste linear). Na semana de pico (49~475 talões, 2,2 vezes a mediana das 4 anteriores; P-19, 18/12/2026), o passo dos talões demorou 8,2 s, contra 5,0 s (r#sub[tempo] = 1,64): aproximadamente proporcional (H1 confirmada; 1,20 na repetição)], [as linhas da semana], [nenhum próximo: ≈ 28 s a 10× e ≈ 2,8 min a 100×, um limite inferior (declive da carga inicial, feita sem índices secundários nem chaves estrangeiras); nos incrementos de 4 semanas da P-19, o passo dos talões custa 0,065 s por mil linhas, contra 0,030 s na carga em massa (H3 confirmada)], [a 100×, extrair por blocos, como nas reviews], [`COPY` e uma transação por fonte; blocos só nas reviews (pico de 2,7 para 0,6 GB)], [latência pedida abaixo da semana (ADR-0018)],
     [Análise (por lote)], [tendências em 24 s, deteção em 178 s (#ref(<tab-7-microlotes>)); cada execução reconstrói o painel, e a deteção lê para o pandas o grão produto × loja × dia: 4~521~954 e 2~743~737 linhas no DW principal], [todo o histórico, não só a semana], [o primeiro a pesar: a 10×, ≈ 45 M linhas de painel e ≈ 27 M lidas pela deteção, em cada lote], [agregar no DW as variáveis D1–14 (uma linha por produto); painel incremental], [em parte: o painel e os agregados por atributo já são calculados em SQL], [o lote deixar de terminar antes dos dashboards de segunda-feira (#ref(<sec-1-cenarios>))],
     [Armazenamento (DW e `raw`)], [DW de 2,6 GB, 1,4 GB dos quais na `raw` (10/12/2026); 100 a 140 B por linha de talão (P-03)], [as linhas; na `raw`, cada execução], [a 10×, ≈ 26 GB de DW e ≈ 8 GB de origem: pede um servidor; a `raw` é o ponto fraco], [conservação da `raw` por 13 semanas (P-03), com partição mensal para apagar partições inteiras; não acelera a análise, que lê todo o histórico], [não: a P-03 é proposta; não há partições], [a `raw` passar de metade do DW (já acontece) ou a passagem a produção],
     [Processamento distribuído], [um só nó; num lote, a maior leitura para o Python é a da deteção], [o conjunto de trabalho de cada consulta], [a 100×, ≈ 260 GB de DW (≈ 33 a 44 GB por cópia dos talões): ainda num servidor], [por esta ordem: agregar no motor; armazenamento colunar; só depois distribuir (por exemplo, Spark)], [não], [o conjunto de trabalho, já agregado no motor, exceder um nó (por exemplo, a navegação da loja online: #ref(<fig-4-si-zaza>))],
@@ -322,7 +322,7 @@ O relatório segue os pontos do enunciado (Universidade do Minho, 2026a):
 - #strong[#ref(<cap-9>):] análise crítica e propostas de melhoria.
 - #strong[#ref(<cap-10>):] conclusão.
 
-Seguem-se as referências e nove anexos:
+Seguem-se as referências e dez anexos:
 
 - A: dicionário de dados;
 - B: mapeamentos fonte-destino;
@@ -332,4 +332,5 @@ Seguem-se as referências e nove anexos:
 - F: auditoria e validação de ponta a ponta;
 - G: resultados completos;
 - H: guia de instalação;
-- I: inventário de scripts e consultas.
+- I: inventário de scripts e consultas;
+- J: topo de cada dashboard do Metabase, ampliado.
