@@ -18,7 +18,7 @@ O capítulo termina com as decisões de modelação, cada uma com o requisito qu
 
 O processo de integração que povoa estes sistemas é descrito no #ref(<cap-6>). Os indicadores e modelos analíticos, que usam as tabelas aqui apresentadas, são descritos no #ref(<cap-7>).
 
-#strong[Os sistemas de dados do projeto.] A #ref(<tab-5-sistemas>) resume os seis sistemas de dados: para cada um, o tipo e o modelo de dados, a carga de trabalho que serve, os processos da #ref(<tab-3-6>) que o usam, os requisitos (#ref(<cap-4>)) e os ADR. Os serviços e as portas estão na #ref(<tab-3-4>), e os volumes na #ref(<tab-5-1>), na #ref(<tab-5-mongodb>) e na #ref(<tab-5-3>). A base de metadados do Metabase e a pasta dos modelos não guardam dados de negócio, por isso não têm secção neste capítulo: são descritas no #ref(<cap-7>) (#ref(<sec-7-7>) e #ref(<sec-7-2>)).
+#strong[Os sistemas de dados do projeto.] A #ref(<tab-5-sistemas>) resume os seis sistemas de dados: para cada um, o tipo e o modelo de dados, a carga de trabalho que serve, os processos da #ref(<tab-3-6>) que o usam, os requisitos (#ref(<cap-4>)) e os ADR. Os serviços e as portas estão na #ref(<tab-3-4>), e os volumes na #ref(<tab-5-1>), na #ref(<tab-5-mongodb>) e na #ref(<tab-5-3>), e o tamanho de cada base na #ref(<tab-1-3>). A base de metadados do Metabase e a pasta dos modelos não guardam dados de negócio, por isso não têm secção neste capítulo: ficam descritas na tabela, e o seu uso no #ref(<cap-7>) (#ref(<sec-7-7>) e #ref(<sec-7-2>)).
 
 #figure(kind: table, caption: [Sistemas de dados do projeto: tipo, carga de trabalho, processos, requisitos e ADR])[
 
@@ -36,7 +36,7 @@ O processo de integração que povoa estes sistemas é descrito no #ref(<cap-6>)
   )]
 
 ] <tab-5-sistemas>
-#strong[Porquê estes sistemas.] Cada um serve uma carga de trabalho diferente. O critério do ADR-0018 é que cada tecnologia entra só onde os dados a exigem. Por isso ficou de fora um #emph[lake] de objetos para a aterragem (opção E): duplicaria a pasta externa com manifesto e a camada `raw`, que já fazem esse papel. No MongoDB, decidiu a variedade de sistemas pedida pelo entregável 5, e não a forma dos documentos, que o JSONB também guardaria (#ref(<sec-5-mongodb>)). Duas escolhas trocam isolamento por simplicidade. A `metabase_app` fica no servidor do DW para não acrescentar um serviço (decisão I67); em produção, iria para um servidor próprio (RM8, parcial: desde 14/12/2026, `src/utils/copias.py` faz cópias lógicas com teste de restauro, testadas em bases sintéticas e guardadas no mesmo disco; ADR-0024). A base de demonstração também fica nesse servidor, mas é uma base separada, e `main_microlotes.py` recusa o nome da base principal (RO9). Em `modelos/` ficam guardados os 5 modelos de produto do corte operacional, com o commit, os parâmetros e o SHA-256 do treino, e cada gravação entra num registo de versões (RM9, implementado para esses modelos; emenda de 2026-12-15 ao ADR-0010).
+#strong[Porquê estes sistemas.] Cada um serve uma carga de trabalho diferente. O critério do ADR-0018 é que cada tecnologia entra só onde os dados a exigem. Por isso ficou de fora um #emph[lake] de objetos para a aterragem (opção E): duplicaria a pasta externa com manifesto e a camada `raw`, que já fazem esse papel. No MongoDB, decidiu a variedade de sistemas pedida pelo entregável 5, e não a forma dos documentos, que o JSONB também guardaria (#ref(<sec-5-mongodb>)). Duas escolhas trocam isolamento por simplicidade. A `metabase_app` fica no servidor do DW para não acrescentar um serviço (decisão I67); em produção, iria para um servidor próprio (RM8, parcial; ADR-0024; #ref(<tab-4-7>)). A base de demonstração também fica nesse servidor, mas é uma base separada, e `main_microlotes.py` recusa o nome da base principal (RO9).
 
 == Fontes de dados e heterogeneidade
 <sec-5-1>
@@ -48,14 +48,7 @@ O sistema usa sete ficheiros de duas origens públicas:
 
 Os restantes ficheiros do Visuelle 2.0 ficaram fora do âmbito: as imagens dos produtos (D9; decisão D-01b, fechada como «não fazer») e as partições de treino e teste do #emph[benchmark] publicado (`stfore_train.csv`, `stfore_test.csv`\; D8), que derivam do subconjunto selecionado.
 
-Quatro ficheiros do Visuelle 2.0 representam o sistema operacional da ZAZA:
-
-- talões de clientes fidelizados;
-- relatório de vendas;
-- preços e descontos;
-- reposições.
-
-Os outros três são fontes externas, de natureza distinta, como pede o enunciado: o interesse de pesquisa no Google Trends, que é estruturado, e as reviews da Amazon com os metadados dos produtos, que são semiestruturados.
+Quatro ficheiros do Visuelle 2.0 representam o sistema operacional da ZAZA (talões de clientes fidelizados, relatório de vendas, preços e descontos, reposições). Os outros três são fontes externas, de natureza distinta, como pede o enunciado: o interesse de pesquisa no Google Trends, que é estruturado, e as reviews da Amazon com os metadados dos produtos, que são semiestruturados (#ref(<tab-5-1>)).
 
 #figure(kind: table, caption: [Fontes de dados])[
 
@@ -121,9 +114,7 @@ Além da forma, a heterogeneidade está em quatro dimensões, que condicionam o 
 
 #strong[Integridade das fontes (RC3).] Os ficheiros originais são #strong[preservados sem alterações] e lidos a partir da sua pasta (D5). Antes de cada leitura, o SHA-256 de cada ficheiro é comparado com um manifesto: `data/sources/manifesto_sha256.csv` para o Visuelle 2.0 e `data/sources/manifesto_reviews_sha256.csv` para as reviews. Se não coincidir, a leitura é recusada. O processo de integração só aceita uma carga do MongoDB cujos SHA-256 coincidam com o manifesto.
 
-Os ficheiros não são duplicados no projeto, com #strong[uma exceção controlada]: a cópia datada do Google Trends na zona de aterragem (`data/landing/gtrends/`, I41). Essa cópia é criada pelo processo de integração e tem o #emph[hash] no nome. Só existe uma por conteúdo e serve de registo do que foi efetivamente recebido da fonte externa. O original nunca é modificado. As reviews não precisam desta cópia: o MongoDB guarda os documentos tal como chegaram (#ref(<sec-5-mongodb>)).
-
-Na auditoria da Fase 8 confirmou-se que os cinco #emph[hashes] do Visuelle 2.0 são iguais no ambiente de desenvolvimento e no computador do grupo.
+Os ficheiros não são duplicados no projeto, com #strong[uma exceção controlada]: a cópia datada do Google Trends na zona de aterragem (`data/landing/gtrends/`, I41; #ref(<tab-6-11>)). Essa cópia é criada pelo processo de integração e tem o #emph[hash] no nome. Só existe uma por conteúdo e serve de registo do que foi efetivamente recebido da fonte externa. O original nunca é modificado. As reviews não precisam desta cópia: o MongoDB guarda os documentos tal como chegaram e faz de zona de aterragem, e a `raw` só guarda a projeção extraída (#ref(<sec-5-mongodb>)).
 
 == Sistema operacional simulado: `visuelle_origem`
 <sec-5-2>
@@ -138,13 +129,7 @@ A importação muda apenas a #strong[forma] dos dados, nunca o conteúdo:
 
 #strong[Pressupostos da importação.] Antes de escrever, a importação confirma que os quatro CSV coincidem com o manifesto SHA-256 e que têm a estrutura de que a conversão depende (`validar_pressupostos`): as colunas esperadas; cada par produto × loja uma só vez, e os mesmos pares nas vendas e nos descontos; o mesmo produto com os mesmos atributos em todas as lojas; as 12 semanas com valores inteiros e sem falhas; datas e semanas ISO válidas. Se um pressuposto falhar, a importação aborta sem escrever nada, porque estas verificações correm antes da transação única. As chaves estrangeiras são validadas dentro da transação, e uma referência em falta anula a importação inteira. Os pressupostos não são regras de qualidade: um ficheiro que não os cumpre não é o ficheiro esperado, e nenhuma das suas linhas é de confiança. Os problemas conhecidos, como as unidades negativas, cumprem os pressupostos e ficam na origem, para o processo de integração os tratar (nível (i) da #ref(<tab-6-validacoes>)).
 
-Os problemas de qualidade das fontes são #strong[preservados], para que o processo de integração os detete e trate, tal como na base «suja» da aula PL04. Alguns exemplos:
-
-- unidades negativas no relatório;
-- um desconto em falta;
-- um talão duplicado;
-- uma chave de reposição repetida;
-- clientes com volumes anómalos.
+Os problemas de qualidade das fontes são #strong[preservados], para que o processo de integração os detete e trate, tal como na base «suja» da aula PL04: unidades negativas no relatório, um desconto em falta, um talão duplicado, uma chave de reposição repetida e clientes com volumes anómalos (Q01 a Q05, #ref(<tab-6-10>)).
 
 #figure(image("../figuras/fig5_1_modelo_origem.png", width: 100%), caption: legenda(sep: [. ])[Modelo relacional de `visuelle_origem`][Mostra as 8 tabelas de negócio e as 9 chaves estrangeiras. A tabela de controlo `importacao` não tem relações e foi omitida.]) <fig-5-1>
 
@@ -176,11 +161,7 @@ O modelo está na terceira forma normal e reflete a estrutura das fontes:
 - #strong[Restrições só estruturais] (I13): por exemplo, `semana_ciclo` entre 0 e 11 e `semana_iso` entre 1 e 53. As regras de negócio, como unidades não negativas, pertencem ao processo de integração. A origem tem de aceitar os dados tal como vêm.
 - #strong[Rastreabilidade:] `origem.importacao` regista o #emph[hash] e o número de linhas de cada ficheiro importado (I11).
 
-#strong[Correspondência verificada (auditoria da Fase 8):]
-
-- as contagens, somas e datas da origem são iguais às dos ficheiros em todas as tabelas;
-- os talões coincidem por produto × loja × dia (0 diferenças);
-- as 9 chaves estrangeiras estão validadas.
+A correspondência entre os ficheiros e a origem (#emph[hashes], contagens, somas, datas e chaves estrangeiras) foi verificada na auditoria da Fase 8 (#ref(<sec-6-8>)).
 
 == Base documental das reviews: MongoDB
 <sec-5-mongodb>
@@ -201,13 +182,7 @@ A escolha está registada no ADR-0019 e responde a três necessidades:
 + servir a extração com índices (por produto e por data) e com o #emph[pipeline] de agregação, que filtra, junta as reviews aos produtos e projeta só os campos necessários;
 + acrescentar à arquitetura um tipo de sistema de dados adequado a documentos, como pede o entregável 5.
 
-As alternativas foram:
-
-- #strong[JSONB no PostgreSQL do DW:] era a opção mais simples de operar e funcionaria para este volume, sem serviço novo e com uma só linguagem de consulta. Foi rejeitada porque a arquitetura continuaria com um só tipo de base de dados. A diversidade de sistemas pedida pelo entregável 5 pesou mais do que o custo de mais um serviço.
-- #strong[Ler os ficheiros JSON Lines diretamente no ETL:] os documentos nunca ficariam num sistema consultável, e cada execução teria de reler os dois ficheiros, cerca de 517 MB comprimidos.
-- #strong[Não fazer:] os semiestruturados ficariam em falta face ao enunciado.
-
-O custo de mais um serviço foi limitado por desenho (#ref(<tab-5-mongodb>)): cache de 0,5 GB, porta só local (RO6), versão fixa e carga idempotente. A esta escala, o PostgreSQL também chegaria, e a escalabilidade horizontal do MongoDB fica descrita, não demonstrada (um só nó, sem réplicas). A #ref(<tab-5-criterios-mongodb>) reorganiza por critério os prós e contras das três opções técnicas do ADR-0019, registados a 09/11/2026.
+As alternativas foram o JSONB no PostgreSQL do DW, a opção mais simples de operar, sem serviço novo, mas que deixaria a arquitetura com um só tipo de base de dados, e a leitura direta dos ficheiros JSON Lines no ETL, em que os documentos nunca ficariam num sistema consultável e cada execução releria cerca de 517 MB comprimidos; não fazer deixaria os semiestruturados em falta face ao enunciado. O custo de mais um serviço foi limitado por desenho (#ref(<tab-5-mongodb>)): cache de 0,5 GB, porta só local (RO6), versão fixa e carga idempotente; a escalabilidade horizontal do MongoDB fica descrita, não demonstrada (um só nó, sem réplicas). A #ref(<tab-5-criterios-mongodb>) compara as três opções do ADR-0019 critério a critério.
 
 #figure(kind: table, caption: [Onde guardar as reviews: as três opções técnicas, critério a critério])[
 
@@ -283,9 +258,7 @@ O DW está organizado em cinco esquemas, cada um com uma responsabilidade (#ref(
   )]
 
 ] <tab-5-3>
-A cópia do Google Trends é ainda guardada na zona de aterragem em ficheiro, `data/landing/gtrends/`, com a data e o #emph[hash] no nome (I41). Para as reviews, o MongoDB faz de zona de aterragem: guarda os documentos completos, e a `raw` só guarda a projeção extraída.
-
-#strong[Porquê guardar cada incremento na `raw`.] Permite reconciliar o DW com o que foi extraído (RC4) e reprocessar sem voltar à origem: `verificar_reprocessamento` reconstrói os factos numa base temporária só a partir da `raw`, com o código de carga do ETL, e compara-os com os do DW por chaves naturais (E50; emenda de 2026-12-15 ao ADR-0002). Está testado em bases temporárias; com os dados reais, correu só a primeira extração das reviews, que dá as mesmas 6 433 linhas do facto, e a comparação dos cinco factos com o DW principal não chegou a fazer-se: a 19/12/2026 parou num defeito de integração com a lista de supressão, entretanto corrigido, e ficou por repetir, por falta de espaço em disco (#ref(<sec-8-4>)). A recarga das reviews voltou ao MongoDB, mas não precisava. O custo é o crescimento: a `raw` passou de cerca de 680 MB, antes das reviews, para 1,4 GB, metade do DW. A recarga das reviews de 2026-12-10 acrescentou uma segunda extração (cerca de 300 MB; a tabela passou de 269 MB para 569 MB), mantida para não apagar histórico. O prazo de conservação de 13 semanas continua proposto (P-03); o procedimento de eliminação de um titular está feito e testado em bases temporárias, e falta a base jurídica (RC8, parcial).
+#strong[Porquê guardar cada incremento na `raw`.] Permite reconciliar o DW com o que foi extraído (RC4) e reprocessar sem voltar à origem: `verificar_reprocessamento` reconstrói os factos numa base temporária só a partir da `raw`, com o código de carga do ETL, e compara-os com os do DW por chaves naturais (E50; emenda ao ADR-0002; resultado na #ref(<sec-8-6>)). O custo é o crescimento: a `raw` passou de cerca de 680 MB, antes das reviews, para 1,4 GB, metade do DW; a recarga das reviews de 2026-12-10 acrescentou uma segunda extração (cerca de 300 MB; a tabela passou de 269 MB para 569 MB), mantida para não apagar histórico. O prazo de conservação de 13 semanas continua proposto (P-03); o procedimento de eliminação de um titular está feito e testado em bases temporárias, e falta a base jurídica (RC8, parcial).
 
 #strong[Critério de separação entre `dw` e `ml`:]
 
@@ -489,7 +462,7 @@ Uma restrição `CHECK` obriga a que exatamente uma das duas chaves seja «não 
 
 `dim_data` desempenha quatro papéis neste facto: data de origem, corte do treino, início do alvo e fim do alvo. Assim, a disponibilidade da informação em cada previsão fica explícita no próprio facto.
 
-Guardar os dois níveis no mesmo facto é um #strong[desvio deliberado] à regra de um só grão por facto (Kimball & Ross, 2013): `fact_previsao` tem dois grãos, e `valor_previsto` está em duas unidades, indicadas pela `medida`. A alternativa, dois factos de previsão, daria um grão inequívoco, mas duplicaria a lógica de avaliação e os dashboards, e os dois registariam o mesmo processo: comparar o previsto com o observado, com os mesmos papéis de data e o mesmo catálogo de modelos (ADR-0006). O risco aceite é somar ou comparar os dois níveis por engano. Controlam-no a restrição `CHECK` (`database/dw/08_factos_analiticos.sql:75`) e três testes: `test_niveis_de_previsao_nunca_misturados` exige que todas as consultas dos dashboards a este facto filtrem um só nível, e `test_fact_previsao_nivel_produto` e `test_fact_previsao_nivel_atributo` confirmam que cada nível só tem a sua medida. As métricas são calculadas, por nível, pela mesma vista, `vw_avaliacao_modelo`.
+Guardar os dois níveis no mesmo facto é um #strong[desvio deliberado] à regra de um só grão por facto (Kimball & Ross, 2013): `fact_previsao` tem dois grãos, e `valor_previsto` está em duas unidades, indicadas pela `medida`. A alternativa, dois factos de previsão, daria um grão inequívoco, mas duplicaria a lógica de avaliação e os dashboards, e os dois registariam o mesmo processo: comparar o previsto com o observado, com os mesmos papéis de data e o mesmo catálogo de modelos (ADR-0006). O risco aceite é somar ou comparar os dois níveis por engano. A restrição `CHECK` e os três testes que o controlam estão na #ref(<tab-5-desvios>). As métricas são calculadas, por nível, pela mesma vista, `vw_avaliacao_modelo`.
 
 === Vistas
 O esquema `dw` contém onze vistas, sem tabelas de agregados redundantes:
@@ -499,7 +472,7 @@ O esquema `dw` contém onze vistas, sem tabelas de agregados redundantes:
   - talões e relatório semanais por atributo, em #strong[vistas separadas]\;
   - comparação de modelos com o rótulo de validade;
   - qualidade dos dados agregada (quarentena, cargas e watermarks, em três vistas);
-  - `vw_loja_semana`: talões, reposições e produtos em alerta por loja e semana, para o planeamento da reposição (RSD7; ADR-0020). Junta talões e reposições, mas nunca o relatório, e não tem identificadores de clientes. Não é materializada, porque cada consulta demorava 5 a 7 s a 10/11/2026 (3,8 a 5,1 s pela API na medição de 15/12/2026, #ref(<tab-8-desempenho>)).
+  - `vw_loja_semana`: talões, reposições e produtos em alerta por loja e semana, para o planeamento da reposição (RSD7; ADR-0020). Junta talões e reposições, mas nunca o relatório, e não tem identificadores de clientes. Não é materializada (ADR-0020; #ref(<sec-7-7>)).
   - `vw_execucoes_falhadas` e `vw_monitorizacao_modelo`, do script 18 (ADR-0025): as execuções falhadas ou presas, para o aviso passivo de falhas (RO7), e as janelas de origens com o erro do modelo e a deriva, para a monitorização retrospetiva (RM7).
 - #strong[`vw_opiniao_atributo`:] taxas da opinião online, fora do Metabase.
 
@@ -548,7 +521,7 @@ A #ref(<tab-5-7>) resume as decisões de modelação, com o requisito que justif
   )]
 
 ] <tab-5-desvios>
-#strong[Diferenças face ao desenho inicial.] A proposta inicial previa 10 factos e uma dimensão de semana. No plano de implementação, as estruturas intermédias passaram para `ml`, os alertas foram integrados em `fact_previsao` e a avaliação tornou-se uma vista. A Fase 9 acrescentou a base documental e o facto da opinião online. Só o modelo implementado é descrito neste relatório.
+#strong[Diferenças face ao desenho inicial.] A proposta inicial previa 10 factos e uma dimensão de semana. No plano de implementação, as estruturas intermédias passaram para `ml`, os alertas foram integrados em `fact_previsao` e a avaliação tornou-se uma vista (#ref(<sec-3-2>)).
 
 == Verificação do modelo
 <sec-5-9>
@@ -556,23 +529,12 @@ A correção dos sistemas de dados foi verificada de quatro formas:
 
 #strong[\1. Testes de aceitação por fase] (RM4). Verificam a estrutura (chaves primárias e estrangeiras, índices, camadas), as contagens e as quantidades face à origem, os membros especiais, a ausência de colunas proibidas nas dimensões e a separação entre as bases.
 
-#strong[\2. Auditoria técnica global (Fase 8), com reconciliação independente da implementação:]
+#strong[\2. Reconciliação ficheiros → origem → DW] na auditoria técnica global (Fase 8), com scripts que não reutilizam o código do ETL: os talões coincidem #strong[linha a linha] (3~150~684 linhas, 0 diferenças), e as restantes diferenças são as das regras de qualidade (#ref(<tab-6-15>), #ref(<sec-6-8>)).
 
-- Os ficheiros coincidem com a origem.
-- A origem coincide com o DW. Os talões coincidem #strong[linha a linha] (3~150~684 linhas, 0 diferenças).
-- A única diferença é um talão duplicado rejeitado, e as restantes estão explicadas pelas regras de qualidade.
-- Todas as tabelas têm chave primária e não há chaves estrangeiras por validar.
+#strong[\3. Verificação das reviews] (`verificar_fase9`, 14/14), do MongoDB à `raw` e ao facto (#ref(<sec-6-reviews>)).
 
-#strong[\3. Verificação das reviews (Fase 9).] `verificar_fase9` passou 14/14 na execução final. Confirma que o MongoDB coincide com o registo da última carga e que o número de reviews distintas na `raw` coincide com o do MongoDB; a igualdade semana a semana é verificada pelo teste de integração `test_raw_reconcilia_com_o_mongo_semana_a_semana`. Também reconta o facto a partir dos ficheiros originais, sem passar pelo MongoDB nem pela extração do ETL, em 3 semanas sorteadas com semente fixa: as 109 combinações termo × semana coincidem.
+#strong[\4. Comparação entre ambientes:] o DW do computador do grupo é igual ao do ambiente de desenvolvimento nas contagens e somas (#ref(<sec-8-5>)).
 
-#strong[\4. Comparação entre ambientes.] Comparou-se o DW do computador do grupo com o do ambiente de desenvolvimento, através de contagens e somas obtidas pelo Metabase. São iguais.
-
-#strong[Volumes finais (referência 2020-02-24, medidos a 2026-12-11):]
-
-- `visuelle_origem`: 9 tabelas, 863 MB.
-- MongoDB `reviews_amazon`: 1~276~674 reviews e 448~080 produtos, 890 MB em disco.
-- `visuelle_dw`: 50 tabelas e 11 vistas, 2,6 GB, dos quais 1,4 GB na `raw`. O maior facto é `fact_compra`, com 3,15 M linhas.
-
-#strong[Escalabilidade.] O volume cabe num único computador. O caminho de escala, com a carga medida hoje e o primeiro limite de cada componente, está na #ref(<tab-1-4>), e as limitações no #ref(<cap-9>). Nos sistemas de dados, a 10 vezes o volume o DW passaria para um servidor (cerca de 26 GB, numa estimativa linear). A partição mensal de `fact_compra` e da `raw` justifica-se pela conservação da P-03, que passaria a apagar partições inteiras em vez de linhas, e pela manutenção; não acelera a análise, que relê todo o histórico. A 100 vezes, a agregação no motor e o armazenamento colunar vêm antes de distribuir: a partição horizontal do MongoDB (#emph[sharding]) e um motor distribuído só se justificam quando o conjunto de trabalho deixar de caber num nó. O modelo dimensional e as regras de qualidade não mudariam.
+#strong[Escalabilidade.] O volume cabe num único computador. O caminho de escala, com a carga medida hoje e o primeiro limite de cada componente, incluindo o DW e a `raw`, está na #ref(<tab-1-4>). A partição horizontal do MongoDB (#emph[sharding]) só se justificaria quando o conjunto de trabalho deixasse de caber num nó; o modelo dimensional e as regras de qualidade não mudariam.
 
 O dicionário de dados completo fica no #ref(<anexo-a>).

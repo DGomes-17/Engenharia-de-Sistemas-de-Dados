@@ -163,7 +163,7 @@ passo correu uma vez, como o registo fixa, e nenhum se repetiu.
 
 Na mesma medição, a carga inicial dos factos internos e os incrementos de 4 semanas também foram medidos. O pico de
 memória do processo é linear nas linhas lidas, com 477 MB por milhão de talões. Nos incrementos, os talões custam
-0,065 s por mil linhas, contra 0,030 s na carga em massa. Os pormenores estão no relatório (§1.4, tabela «Caminho de escala», e Anexo H.8).
+0,065 s por mil linhas, contra 0,030 s na carga em massa. Os pormenores estão no relatório (§1.4, tabela «Caminho de escala», e Anexo H.7).
 
 ## 5. Testes
 

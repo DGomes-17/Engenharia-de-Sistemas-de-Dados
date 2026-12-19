@@ -870,3 +870,11 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
 - **Publicado em:** §8.4 e tabela de estado do cap. 8, Anexo E (texto da bateria final e Tab. E.4), `docs/auditoria/2026-12-19-bateria-final.md` (§7, com a tabela por facto), evidência em `docs/auditoria/evidencias/2026-12-19-verificar-reprocessamento.txt`, README, rastreabilidade (E50), `docs/ideias.md` e notas.
 - **P-23, secção E do formulário:** preenchida pelo grupo («sim», 19/12/2026), com a nota, no próprio `registo.md`, de que não foi escrita por quem reproduziu; os textos que diziam que faltava passaram a dizê-lo.
 - **Seguinte:** redução do relatório (só o irrelevante e o redundante; a preparação da defesa sai do relatório).
+
+## 2026-12-19 (noite) — Redução do relatório
+
+- **Feito:** o relatório passou de 299 para 279 páginas (corpo de 187 para 175; anexos de 91 para 83), tirando só o irrelevante e o redundante, com o nível igual ou melhor. A preparação da defesa saiu toda (D-14, R1, R8, calendário de fecho, lâminas, plano B e ensaios); a cronologia interna ficou numa síntese junto da Figura 3.1; cada redundância ficou no sítio canónico, com remissão nos outros. Saíram 12 labels (8 tabelas e 4 secções de anexos), nenhuma citada.
+- **Decisões:** a D-14 não se renumera (o relatório diz «D-01 a D-13» e a D-14 fica em `docs/ideias.md`); 23 propostas rejeitadas, porque cortavam porquês, limitações, publicações obrigatórias de pré-registos ou anexos gerados; as duas revisões adversariais encontraram 18 problemas distintos (4 importantes, de honestidade), todos corrigidos. Pormenores em `docs/auditoria/2026-12-19-reducao-relatorio.md`.
+- **Mudanças fora do relatório:** 16 remissões numéricas em `docs/rastreabilidade.md`, `docs/apresentacao/` (notas, perguntas difíceis e roteiro), ADR-0005, ADR-0020 e `docs/fase10_microlotes.md`.
+- **Testes corridos e resultado:** `python -m src.utils.relatorio verificar`: 10/10 (279 páginas, 14,3 MB, 77 números-chave, 54 referências); `pytest -m unitario tests/unitarios/test_relatorio.py`: 36 aprovados.
+- **Seguinte:** commit da redução; acertar as remissões e as contagens de páginas nas lâminas e nos rascunhos de e-mail, fora do Git.

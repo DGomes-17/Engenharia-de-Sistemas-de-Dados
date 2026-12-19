@@ -7,7 +7,7 @@
 // Código em linha: o hífen que abre uma opção («-m», «--registar») não fica sozinho no fim da linha.
 #show raw.where(block: false): it => { show regex("(^|\s)--?\w"): m => m.text.replace("-", "-\u{2060}"); it }
 
-Este guia reproduz a secção «Utilização» do `README.md` tal como está no repositório depois da auditoria final (10/12/2026) e do código do programa de excelência (14--15/12/2026). Os passos e os comandos são os mesmos; aqui acrescenta-se o porquê de cada passo. O README foi corrigido a 01/11/2026 (H.4) e atualizado depois com a fonte semiestruturada (Fase 9), os micro-lotes (Fase 10), os testes unitários e o _hook_ (D-08), as portas novas (D-07) e, a 14--15/12/2026, com os comandos de operação, que aqui se juntam no passo 12. A H.6 junta os tempos registados; a H.7 tem o pormenor da medição de desempenho das consultas e de tamanho por camada (P-20, 15/12/2026), e a H.8 o da medição de escala (P-19, 18/12/2026).
+Este guia reproduz a secção «Utilização» do `README.md`, com os mesmos passos e comandos, e acrescenta o porquê de cada passo; o passo 12 junta os comandos de operação. A H.4 lista os comandos longos ou destrutivos, a H.5 os tempos registados, a H.6 o pormenor da medição de desempenho e de tamanho por camada (P-20, 15/12/2026) e a H.7 o da medição de escala (P-19, 18/12/2026).
 
 Os comandos usam só scripts, opções e serviços que existem no repositório. Os serviços são os quatro do `docker/docker-compose.yml`: `postgres_origem`, `postgres_dw`, `metabase` e `mongo_reviews`. As credenciais e os segredos aparecem só como marcadores (`<...>`): os valores reais ficam no `.env` de cada instalação, que não é versionado.
 
@@ -17,14 +17,14 @@ Os comandos usam só scripts, opções e serviços que existem no repositório. 
 - Python 3.14: é a versão suportada e testada. As versões exatas das bibliotecas estão em `requirements.lock` (D-07, ADR-0015), que exige Python ≥ 3.12 por causa do numpy 2.5 e do scipy 1.18.
 - A pasta com os CSV do Visuelle 2.0 (Skenderi et al., 2022) ao lado do repositório (`../visuelle2`) ou indicada em `DADOS_ORIGEM_DIR`. Se o zip oficial criar uma subpasta, aponta-se para ela. Os CSV originais nunca são alterados e não fazem parte do repositório.
 - Para a Fase 9, os dois ficheiros do Amazon Reviews 2023 (Hou et al., 2024), `Amazon_Fashion.jsonl.gz` e `meta_Amazon_Fashion.jsonl.gz`, em `../amazon_reviews_2023` ou em `DADOS_REVIEWS_DIR`.
-- Espaço em disco medido a 10/12/2026: origem 863 MB, DW 2,6 GB e MongoDB cerca de 1,1 GB. A demonstração dos micro-lotes pede mais 1,6 GB para a base e 1,6 GB para o instantâneo.
-- Requisitos medidos na reprodução de raiz de 15/12/2026 (P-22, #ref(<anexo-f>), F.7), no computador do grupo (Windows 11, Docker/WSL2 com 8 CPU e 15,4 GiB, Python 3.14.7; contentores já criados, sem o Metabase nem os micro-lotes):
+- A demonstração dos micro-lotes pede mais 1,6 GB para a base e 1,6 GB para o instantâneo.
+- Requisitos medidos na reprodução de raiz de 15/12/2026 (P-22, #ref(<anexo-f>), F.6), no computador do grupo (Windows 11, Docker/WSL2 com 8 CPU e 15,4 GiB, Python 3.14.7; contentores já criados, sem o Metabase nem os micro-lotes):
   - tempo: cerca de 38 min de execução dos comandos dos passos 1, 3 a 8 e 10 (39 min de relógio nos passos 3 a 10); os mais longos são a análise do passo 8 (≈ 17 min) e as reviews do passo 10 (≈ 9 min). Não inclui a criação dos contentores (passo 2);
   - memória: pico de 1,6 GiB num processo Python (carga dos factos internos); os contentores chegaram a 0,7 GiB (origem), 1,3 GiB (DW) e 1,5 GiB (MongoDB), segundo o `docker stats`, que inclui a cache;
   - disco, num DW criado de raiz: origem 0,9 GB, DW 2,9 GB, MongoDB 0,9 GB e `.venv` 0,5 GB; as imagens Docker ocupam cerca de 0,6 GB (PostgreSQL), 1,3 GB (MongoDB) e 1,5 GB (Metabase);
   - sem dados, corre só a bateria unitária (`python -m pytest -m unitario`, ≈ 3 min), que a CI corre sem bases nem `.env`.
-- Na reprodução noutra máquina, por um membro do grupo (P-23, 19/12/2026; Intel Core i9-14900HX, 29,7 GB de RAM, 32 CPU e 14,5 GiB no Docker/WSL2), com os contentores e as imagens criados de raiz, os comandos medidos na P-22 levaram cerca de 13 min, e todo o âmbito obrigatório cerca de 45 min de execução; o primeiro arranque do MongoDB levou 13,5 min, quase todo a transferir a imagem, e o espaço livre desceu 15,8 GB.
-- No Windows, para guardar a saída de um comando num ficheiro (`Tee-Object`, `>` ou `|`), define-se antes `PYTHONUTF8=1` na mesma sessão: com a saída redirecionada, o Python escreve em cp1252, e um comando que imprima um carácter fora dela, como «−», termina com erro (H.4).
+- Numa reprodução noutra máquina, com os contentores e as imagens criados de raiz (P-23, #ref(<sec-8-6>)), o primeiro arranque do MongoDB levou 13,5 min, quase todo a transferir a imagem, e o espaço livre desceu 15,8 GB; os tempos estão na #ref(<tab-h-2>).
+- No Windows, para guardar a saída de um comando num ficheiro (`Tee-Object`, `>` ou `|`), define-se antes `PYTHONUTF8=1` na mesma sessão: com a saída redirecionada, o Python escreve em cp1252, e um comando que imprima um carácter fora dela, como «−», termina com erro.
 
 === H.2 Configuração
 <sec-h-2>
@@ -68,7 +68,7 @@ docker compose -p <nome> --env-file <ficheiro> -f docker/docker-compose.yml `
   up -d postgres_origem postgres_dw
 ```
 
-#strong[Bases temporárias nos mesmos servidores.] Na reprodução de raiz de 15/12/2026 (P-22, #ref(<anexo-f>), F.7), uma cópia do `.env` principal, só com `ORIGEM_DB`, `DW_DB` e `MONGO_DB` mudados para bases temporárias e com `DADOS_ORIGEM_DIR` e `DADOS_REVIEWS_DIR` absolutos, chegou para correr a sequência em bases vazias nos mesmos servidores, sem nenhum `docker compose`. As mesmas variáveis foram definidas também no ambiente de cada passo, que se sobrepõe ao `.env`. As bases criaram-se à mão (`CREATE DATABASE … OWNER origem` e `… OWNER dw`), porque o `importar_origem` e o `criar_dw` só criam os esquemas numa base que já existe; no Compose, quem as cria é o contentor. As impressões digitais das bases principais ficaram iguais antes e depois.
+#strong[Bases temporárias nos mesmos servidores.] Na reprodução de raiz de 15/12/2026 (P-22, #ref(<anexo-f>), F.6), uma cópia do `.env` principal, só com `ORIGEM_DB`, `DW_DB` e `MONGO_DB` mudados para bases temporárias e com `DADOS_ORIGEM_DIR` e `DADOS_REVIEWS_DIR` absolutos, chegou para correr a sequência em bases vazias nos mesmos servidores, sem nenhum `docker compose`. As mesmas variáveis foram definidas também no ambiente de cada passo, que se sobrepõe ao `.env`. As bases criaram-se à mão (`CREATE DATABASE … OWNER origem` e `… OWNER dw`), porque o `importar_origem` e o `criar_dw` só criam os esquemas numa base que já existe; no Compose, quem as cria é o contentor. As impressões digitais das bases principais ficaram iguais antes e depois.
 
 #strong[Segurança.] As palavras-passe predefinidas de `.env.example` servem só para desenvolvimento local, com as portas ligadas a `127.0.0.1`. Não são adequadas a produção e têm de ser substituídas antes de qualquer disponibilização a terceiros (#ref(<cap-9>)).
 
@@ -108,7 +108,7 @@ python -m src.utils.bd                       # ligação às duas bases
 python -m src.bootstrap.importar_origem      # cria e povoa visuelle_origem
 ```
 
-A opção `--recriar` apaga e reimporta a origem (H.5). No fim de cada importação, o `importar_origem` cria ou atualiza o papel só de leitura `ORIGEM_LEITURA_USER`, com que o ETL lê a origem (E51), porque os privilégios se perdem quando o esquema é recriado. Numa origem já importada, `python -m src.bootstrap.configurar_leitura_origem` faz o mesmo e pode repetir-se.
+A opção `--recriar` apaga e reimporta a origem (H.4). No fim de cada importação, o `importar_origem` cria ou atualiza o papel só de leitura `ORIGEM_LEITURA_USER`, com que o ETL lê a origem (E51), porque os privilégios se perdem quando o esquema é recriado. Numa origem já importada, `python -m src.bootstrap.configurar_leitura_origem` faz o mesmo e pode repetir-se.
 
 ==== 5. Data warehouse e dimensões (Fase 2)
 ```powershell
@@ -132,6 +132,7 @@ python -m src.main_etl --etapa factos_internos --modo incremental `
 ==== 7. Google Trends (Fase 4)
 ```powershell
 python -m src.main_etl --etapa google_trends --modo inicial --data-referencia 2020-02-24
+python -m src.utils.verificar_fase4          # verificação só de leitura (30 verificações)
 ```
 
 ==== 8. Análise: indicadores, deteção precoce, previsão e avaliação (Fases 5 e 6)
@@ -224,7 +225,7 @@ python -m src.agendamento --registar
 python -m src.agendamento --verificar
 ```
 
-O aviso é passivo: além do `--verificar`, fica no código de saída do micro-lote (no Agendador ou no registo do cron) e no cartão «Aviso: execuções a rever» do dashboard 6. Não há e-mail. Antes da apresentação, corre-se `--remover`, porque uma tarefa esquecida avança a base de demonstração.
+O aviso é passivo: além do `--verificar`, fica no código de saída do micro-lote (no Agendador ou no registo do cron) e no cartão «Aviso: execuções a rever» do dashboard 6. Não há e-mail. Quando a tarefa deixa de ser precisa, corre-se `--remover`, porque uma tarefa esquecida avança a base de demonstração.
 
 #strong[Cópias de segurança e teste de restauro] (RM8, parcial; ADR-0024). Correm com a stack ligada. O destino é obrigatório e é recusado dentro do repositório, de outro repositório Git ou do OneDrive, porque os ficheiros têm os identificadores pseudónimos dos clientes.
 
@@ -249,9 +250,9 @@ python -m src.utils.verificar_reprocessamento `
   --fontes fact_opiniao_atributo --reviews-primeira-extracao
 ```
 
-Com diferenças, o comando termina com o código 1, e as diferenças reportam-se sem ajustar nada (ADR-0009). A comparação dos cinco factos cria uma base temporária grande e carrega todos os talões em memória; a 15/12/2026, com os dados reais, só tinha corrido a das reviews. A 19/12/2026, a comparação dos cinco factos parou com um erro de argumentos no extrator da `raw` (um defeito de integração com a lista de supressão, corrigido no commit `fe2534d`; #ref(<sec-8-4>)); depois da correção, ficou por repetir, por falta de espaço em disco para a base temporária.
+Com diferenças, o comando termina com o código 1, e as diferenças reportam-se sem ajustar nada (ADR-0009). A comparação dos cinco factos cria uma base temporária grande e carrega todos os talões em memória; o resultado com os dados reais está na #ref(<sec-8-4>).
 
-#strong[Eliminação de um titular] (RC8, parcial). Por omissão, o comando só simula: conta, por tabela, o que apagaria, sem alterar nada. Com `--executar`, apaga o titular das bases indicadas e regista-o na lista de supressão (H.5).
+#strong[Eliminação de um titular] (RC8, parcial). Por omissão, o comando só simula: conta, por tabela, o que apagaria, sem alterar nada. Com `--executar`, apaga o titular das bases indicadas e regista-o na lista de supressão (H.4).
 
 ```powershell
 # simulação (as bases vêm sempre da linha de comandos, nunca do .env)
@@ -282,25 +283,7 @@ docker compose --env-file .env -f docker/docker-compose.yml stop
 
 `stop` para os contentores e mantém os volumes de dados.
 
-=== H.4 Correções em relação à versão anterior do README
-<sec-h-4>
-Registo das correções à secção «Utilização», de 01/11/2026 e das reproduções de 15 e 19/12/2026 (alteração só documental: nenhum script, opção ou serviço mudou), com o estado atual de cada ponto.
-
-#align(center)[#table(
-    columns: 4,
-    align: (left,left,left,left,),
-    table.header([Ponto], [README até 31/10/2026], [README atual e este guia], [Razão],),
-    table.hline(),
-    [Arranque], [`up -d` sem serviços no passo 2, o que arranca também o Metabase], [`up -d postgres_origem postgres_dw` no passo 2; `up -d metabase` só depois de `configurar_metabase`], [o `docker-compose.yml` diz que a base `metabase_app` tem de existir antes do 1.º arranque do Metabase. `configurar_metabase.py` recusa correr se algum dos objetos do `dw` autorizados ainda não existir (hoje 15) e no fim indica como passo seguinte `docker compose … up -d metabase`],
-    [Ativação em PowerShell], [`.venv\Scripts\activate`], [`.\.venv\Scripts\Activate.ps1`], [forma explícita para PowerShell],
-    [Previsão], [`--etapa previsao` como passo próprio], [omitido da sequência], [já incluída em `--etapa todas`],
-    [Testes], [`python -m pytest` listado ao lado dos outros], [`python -m pytest` é a bateria de aceitação; os outros comandos em H.5], [em 31/10/2026, `python -m pytest` incluía os testes `lento`, que recriam a origem. Desde 10/12/2026, o `pytest.ini` deixa-os de fora por omissão (TST-12)],
-    [Parar], [`down` (e `down -v`)], [`stop`], [`stop` não remove contentores nem volumes],
-    [Verificação da Fase 4], [não listada], [listada no passo 7 desde 15/12/2026], [o módulo `src.utils.verificar_fase4` existe e foi usado na validação (Anexos #ref(<anexo-e>, supplement: none) e #ref(<anexo-f>, supplement: none)); a reprodução de raiz de 15/12/2026 (F.7) mostrou a falta, e o README passou a listá-lo],
-    [Saída redirecionada para um ficheiro, no Windows], [nada dito], [`PYTHONUTF8=1` antes de redirecionar, desde 19/12/2026], [na reprodução noutra máquina (P-23), um comando do passo 8 terminou com `UnicodeEncodeError` ao imprimir «−» com a saída em cp1252, depois de gravar os resultados; o README não dizia como o evitar (`docs/auditoria/reproducao-membro-2026-12-16/`)],
-  )]
-
-=== H.5 Comandos longos ou destrutivos (não usar nas bases principais)
+=== H.4 Comandos longos ou destrutivos (não usar nas bases principais)
 <sec-h-5>
 #align(center)[#table(
     columns: 3,
@@ -314,14 +297,14 @@ Registo das correções à secção «Utilização», de 01/11/2026 e das reprod
     [reposição a partir do instantâneo (`DROP DATABASE visuelle_dw_demo WITH (FORCE)` e `CREATE DATABASE … TEMPLATE visuelle_dw_demo_inst`, passo 11)], [apaga a base de demonstração, fecha as ligações abertas a ela e recria-a a partir do instantâneo], [antes de repetir a demonstração],
     [`docker compose … down -v`], [remove os contentores #strong[e os volumes de dados]], [nunca sobre uma instalação que se queira manter],
     [`python -m src.utils.eliminar_titular … --executar`], [apaga um titular das bases indicadas (origem, `raw`, `stg`, `dw.fact_compra`, quarentena e MongoDB) e regista-o na lista de supressão; recusa as bases principais, salvo com `--permitir-base-principal`], [só em bases temporárias; a opção `--permitir-base-principal` não se usa no sistema académico (RC8)],
-    [`python -m src.agendamento --registar`], [regista uma tarefa que avança a base de demonstração uma semana por semana], [só para mostrar o agendamento; `--remover` antes da apresentação],
+    [`python -m src.agendamento --registar`], [regista uma tarefa que avança a base de demonstração uma semana por semana], [só para mostrar o agendamento; `--remover` depois],
   )]
 
 #strong[Carga inicial interrompida.] Repete-se `--modo inicial` à mesma data de referência: a carga retoma as fontes em falta (I75).
 
 #strong[Execuções presas.] Cada etapa regista-se em `ctl.execucao` e, se terminar com erro ou for interrompida (Ctrl+C), marca-se como `falha` antes de sair (ETL-05). Só fica `em_curso` se não conseguir escrever no DW nesse momento (por exemplo, se o contentor parou a meio); o terminal mostra então um aviso, e o `verificar_fase4` e o `verificar_fase5` contam essas linhas. O README tem as duas consultas SQL para as encontrar e fechar como `falha`, depois de confirmar que nenhuma etapa está a correr.
 
-=== H.6 Tempos medidos
+=== H.5 Tempos medidos
 <sec-h-6>
 #figure(kind: table, caption: [Tempos registados])[
 
@@ -334,7 +317,6 @@ Registo das correções à secção «Utilização», de 01/11/2026 e das reprod
     table.hline(),
     [Importação da origem], [48 s; 214 s], [desenvolvimento (validação de ponta a ponta); auditoria de 07--08/11/2026],
     [Carga inicial dos factos internos], [cerca de 1 min 40 s (Fase 3); 1 min 52 s (validação de ponta a ponta)], [desenvolvimento],
-    [Sequência do README de então (Fases 0 a 7)], [cerca de 24,5 min], [auditoria de 07--08/11/2026, num clone limpo],
     [Sequência do README do sistema final (passos 1, 3 a 8 e 10, sem o Metabase nem os micro-lotes)], [cerca de 38 min (soma das durações dos comandos; 39 min de relógio nos passos 3 a 10)], [reprodução de raiz no computador do grupo, num clone limpo, 15/12/2026 (P-22)],
     [A mesma sequência, noutra máquina, com os contentores e as imagens criados de raiz], [cerca de 13 min nos comandos da linha anterior; cerca de 45 min em todo o âmbito obrigatório (2 h 25 min de relógio); o primeiro `up -d mongo_reviews` 811 s], [reprodução por um membro do grupo, na sua máquina, 19/12/2026 (P-23)],
     [Carga inicial das reviews (etapa `reviews`)], [317 s], [computador do grupo, 10/12/2026],
@@ -343,14 +325,14 @@ Registo das correções à secção «Utilização», de 01/11/2026 e das reprod
     [`provisionar` (7 dashboards, 47 cartões)], [459 s], [computador do grupo, 10/12/2026],
     [Preparação da base de demonstração], [cerca de 9 min], [computador do grupo, 10/12/2026],
     [Um micro-lote com deteção precoce], [232 s por semana], [computador do grupo, 10/12/2026],
-    [Bateria de aceitação (`python -m pytest`)], [20 min 38 s (201 testes); 48 min 08 s (390 testes); 30 min 19 s (434 testes); 46 min 27 s (957 testes)], [computador do grupo, 31/10/2026, 10/12/2026, 11/12/2026 e 19/12/2026],
-    [Testes `completo`], [entre 6 min 30 s e 9 min 27 s; 21 min 49 s; 16 min 45 s; 18 min 05 s (6 testes)], [desenvolvimento; computador do grupo, 10/12/2026, 11/12/2026 e 19/12/2026],
-    [Testes `lento`], [7 min 59 s (6 testes); 6 min 04 s (6); 8 min 49 s (7)], [computador do grupo, 10/12/2026, 11/12/2026 e 19/12/2026],
+    [Bateria de aceitação (`python -m pytest`)], [46 min 27 s (957 testes)], [computador do grupo, 19/12/2026; execuções anteriores na #ref(<tab-8-6>)],
+    [Testes `completo`], [18 min 05 s (6 testes); no ambiente de desenvolvimento, entre 6 min 30 s (4 testes) e 9 min 27 s (5 testes)], [computador do grupo, 19/12/2026; desenvolvimento, até 31/10/2026; execuções anteriores no computador do grupo na #ref(<tab-8-6>)],
+    [Testes `lento`], [8 min 49 s (7 testes)], [computador do grupo, 19/12/2026; execuções anteriores na #ref(<tab-8-6>)],
   )]
 
 ] <tab-h-2>
 
-=== H.7 Desempenho das consultas e tamanho por camada (P-20, 15/12/2026)
+=== H.6 Desempenho das consultas e tamanho por camada (P-20, 15/12/2026)
 <sec-h-7>
 #strong[O que já se sabia.] Antes desta medição havia o limite de 120 s por consulta e três medições pontuais: na auditoria inicial (08/11/2026), o SQL dos 43 cartões de então demorou entre 12 e 72 ms na mediana; o cartão dos talões passou de cerca de 10 s para 0,4 s; e a `dw.vw_loja_semana` demorou 5 a 7 s (10/11/2026, ADR-0020). Os volumes do #ref(<cap-1>) eram de datas diferentes (DW de 10/12, MongoDB de 09/11), e a verificação do registo (14/12/2026) já tinha dado 1~479 MB na `raw`, 721 MB na `dw`, 393 MB na `ml` e 17 MB na `ctl`. As entradas são as dos manifestos: 154~452~661 B nos 5 CSV e 516~724~563 B nos 2 JSONL comprimidos com gzip.
 
@@ -362,22 +344,7 @@ Registo das correções à secção «Utilização», de 01/11/2026 e das reprod
 - #strong[Tamanhos:] `pg_database_size` e `pg_total_relation_size` por esquema e por tabela, com o utilizador `dw` numa transação só de leitura; `db.stats` do MongoDB, com o utilizador de leitura. A soma por esquema fica 220~183 B (0,008%) abaixo do `pg_database_size`, dentro do limite de 0,5% registado.
 - #strong[O DW não muda:] o resumo MD5 de 9 tabelas (8 de resultados e o `ctl.execucao`) é o mesmo antes e depois da execução.
 
-#strong[Texto publicado.] Gerado pelo script a partir das frases fixadas antes de medir, sem edição. Na publicação, só mudaram o sinal menos (texto 4) e a `stg` (texto 9: 0,8 MB, e não 1 MB), pelas notas da revisão cética, e a remissão dos textos 3 e 4 para este anexo, que aqui aponta para a #ref(<tab-h-3>).
-
-+ Desempenho medido a 2026-12-15, num portátil (Intel Core i7-1065G7, 4 núcleos e 8 processadores lógicos, 31,6 GB de RAM, Windows 11, Docker Desktop 4.73.1 com 15,4 GiB para a VM): dos 47 cartões registados dos dashboards, a quente e pela API do Metabase (mediana de 5 execuções, relógio do cliente), 42 respondem em 1 s ou menos, 5 em mais de 1 s e até 10 s, e 0 em mais de 10 s (limites de tempo de resposta de Nielsen, 1993). São tempos de ordem de grandeza, de uma máquina e de uma data, e não se comparam entre máquinas.
-+ H1 confirmada: todos os cartões respondem em 10 s ou menos.
-+ A frio (primeira execução depois de reiniciar o contentor do DW, sem controlar a cache do sistema operativo), a razão entre o tempo a frio e a mediana a quente vai de 0,9 a 9,2 nas 47 consultas (mediana 2,3); o valor de cada consulta está na #ref(<tab-h-3>).
-+ O custo do Metabase (mediana pela API menos mediana em SQL, a quente) vai de −0,020 a 0,39 s nos 47 cartões (mediana 0,053 s); o valor de cada cartão está na #ref(<tab-h-3>).
-+ Na `dw.vw_loja_semana`, as CTE `reposicoes` e `taloes` ficam materializadas: o plano mostra `CTE Scan` em `reposicoes` e `taloes`.
-+ Nota de 2026-12-15 (P-20): medido a quente com `EXPLAIN (ANALYZE, BUFFERS)`, a consulta `l_tabela` («Loja × semana») executa em 5~900 ms. O nó com o maior tempo exclusivo é «Incremental Sort», com 1~300 ms (22,4% do tempo de execução).
-+ A extração semanal de talões (janela do lote de pico, referência 2019-12-02) usa o índice `ix_compra_data_hora` («`Index Scan using ix_compra_data_hora on compra_cliente`»).
-+ H2 refutada: o plano da carga inicial não mostra `Seq Scan` em `compra_cliente`. Plano obtido: semanal: `Index Scan using ix_compra_data_hora on compra_cliente`\; inicial: `Index Scan using compra_cliente_pkey on compra_cliente`.
-+ Volumes medidos a 2026-12-15: DW 2,6 GB (1~479 MB na `raw`, 721 MB na `dw`, 393 MB na `ml`, 17 MB na `ctl` e 0,8 MB na `stg`); base de demonstração 1,5 GB; base da aplicação do Metabase 24 MB; origem 863 MB; MongoDB com 890 MB em disco (639 MB de dados comprimidos e 251 MB de índices).
-+ Fator de amplificação face às entradas: a `raw` dos CSV ocupa 4,6 vezes os 154,5 MB dos CSV; a `raw` das reviews ocupa 1,6 vezes os 516,7 MB dos JSONL comprimidos com gzip (um fator que não se compara com o dos CSV, porque a entrada vem comprimida); o DW inteiro ocupa 4,1 vezes a soma das duas entradas (671,2 MB); a origem, 5,9 vezes os CSV; e o MongoDB (dados e índices em disco), 1,8 vezes os JSONL comprimidos.
-+ Decomposição medida: os índices ocupam 1~000 MB do DW (38,2%); a `ml.painel_par_semana` ocupa 391 MB; as 6 tabelas `raw` de cópias por execução têm 3~119~561 linhas, de 4 execuções, das quais 1~842~887 da última execução de cada tabela.
-+ Uma máquina, uma data e uma execução; os tempos são de ordem de grandeza, sem intervalos de confiança.
-
-Nos textos 9 a 11, 1 MB = 2#super[20] B nos volumes, e as entradas (154,5 e 516,7 MB) estão em MB decimais (10#super[6] B); os fatores dividem bytes por bytes e não dependem da unidade.
+#strong[Leituras.] As frases fixadas antes de medir, que o script preencheu sem edição, estão em `resultados_desempenho.md`; o relatório publica-as resumidas onde o registo manda: as classes dos cartões, textualmente, no RO5 (#ref(<cap-4>)), as leituras pela regra na #ref(<tab-8-desempenho>) e os volumes na #ref(<tab-1-3>); o valor de cada consulta está na #ref(<tab-h-3>) e os fatores de amplificação na #ref(<tab-h-6>), onde o fator das reviews não se compara com o dos CSV, porque a entrada vem comprimida com gzip. #strong[Decomposição medida:] os índices ocupam 1~000 MB do DW (38,2%); a `ml.painel_par_semana`, 391 MB; e as 6 tabelas `raw` de cópias por execução têm 3~119~561 linhas, de 4 execuções, das quais 1~842~887 da última execução de cada tabela (só a `raw.reviews_amazon` tem duas cópias, das execuções 12 e 95, com 1~276~674 linhas cada, pelo reprocessamento da P-07). Nos volumes, 1 MB = 2#super[20] B; as entradas (154,5 e 516,7 MB) estão em MB decimais (10#super[6] B), e os fatores dividem bytes por bytes.
 
 #[
 #show table: set text(size: 7pt)
@@ -509,7 +476,6 @@ Não há nenhum `Seq Scan`, por isso a condição da carga inicial falha e a H2 
   )]
 
 ] <tab-h-6>
-Das 6 tabelas `raw` de cópias por execução, só a `raw.reviews_amazon` tem duas cópias (execuções 12 e 95, com 1~276~674 linhas cada, pelo reprocessamento da P-07); as outras têm uma.
 
 #strong[Desvios declarados] (com a razão de cada um em `resultados_desempenho.md`):
 
@@ -525,11 +491,11 @@ Das 6 tabelas `raw` de cópias por execução, só a `raw.reviews_amazon` tem du
 
 Evidência: `docs/auditoria/2026-12-14-excelencia/resultados_desempenho.md` (decisões antes de medir, execução, resultados, aplicação da regra e revisão cética) e `docs/auditoria/desempenho-2026-12-15/` (script, `tempos_sql.csv`, `tempos_api.csv`, `planos/`, `tamanhos_*.csv`, `raw_execucoes.csv`, `entradas.csv`, `mongo_dbstats.json`, `maquina.json` e `resumo.json`).
 
-=== H.8 Escala medida: semana de pico e memória da carga inicial (P-19, 18/12/2026)
+=== H.7 Escala medida: semana de pico e memória da carga inicial (P-19, 18/12/2026)
 <sec-h-8>
 #strong[O que já se sabia.] A #ref(<tab-1-4>) era descrita, não medida. A única medição de memória da carga inicial era o pico de 1~439 MB de 08/11/2026, uma soma amostrada (cerca de 10 s) do #emph[working set] de todos os processos `python`, noutra stack. Os micro-lotes só tinham sido medidos em semanas normais, com 22 a 24 mil talões (#ref(<tab-7-microlotes>)). E o modelo de custo do ETL incremental usava o declive da carga em massa, apresentado como limite inferior.
 
-#strong[Protocolo e ambiente.] O registo P-19 (`docs/ideias.md`) fixou as hipóteses, o desenho e a regra de leitura antes de medir, e as decisões de interpretação ficaram gravadas antes da execução. Cada passo correu uma vez, com o script `docs/auditoria/escala-2026-12-18/p19_escala.py` (commit `842c57b`), a 18/12/2026, das 22:00 às 23:00 UTC, no portátil das medições anteriores: Intel Core i7-1065G7 (4 núcleos, 8 processadores lógicos), 31,6 GB de RAM, Windows 11 Pro, Docker Desktop 4.73.1 (VM WSL2 com 8 CPU e 15,4 GiB) e Python 3.14.7; PostgreSQL 16.15, com `shared_buffers` = 128MB e `work_mem` = 4MB no DW e na origem. Em paralelo, outros processos editaram e compilaram o relatório de vez em quando (carga leve e intermitente; uma compilação acabou às 22:02, a meio do primeiro lote de (i)). E, contra o que o registo pedia, a bateria de testes unitários de outra tarefa correu das 22:11 às 22:15, durante os 2 primeiros lotes de (i-b). Nenhuma das duas cargas coincidiu com o lote de pico de (i), que a regra lê, nem com a deteção, (ii) ou (iii).
+#strong[Protocolo e ambiente.] O registo P-19 (`docs/ideias.md`) fixou as hipóteses, o desenho e a regra de leitura antes de medir, e as decisões de interpretação ficaram gravadas antes da execução. Cada passo correu uma vez, com o script `docs/auditoria/escala-2026-12-18/p19_escala.py` (commit `842c57b`), a 18/12/2026, das 22:00 às 23:00 UTC, no mesmo portátil e com a mesma configuração do PostgreSQL da H.6.
 - #strong[Processos:] cada passo correu num processo próprio (55 ao todo), com a cache do WSL libertada antes. O pico de memória é o `PeakWorkingSetSize` lido dentro do próprio interpretador, porque o `python.exe` do `.venv` é um lançador: nos 55 processos, o PID do lançador e o do interpretador são diferentes.
 - #strong[Contentores:] o `docker stats` do DW e da origem foi lido em ciclo durante cada processo (2~272 amostras, com 2,0 s de intervalo mediano).
 - #strong[Bases:] só se escreveu em `visuelle_dw_teste_pico` (cópia do instantâneo da demonstração, a 2019-10-28) e em `visuelle_dw_teste_carga` (criada vazia). Antes de cada passo, confirmou-se a base com `current_database()`, e as duas foram apagadas no fim.
@@ -562,7 +528,7 @@ Evidência: `docs/auditoria/2026-12-14-excelencia/resultados_desempenho.md` (dec
 - #strong[Lote de pico:] na repetição (i-b), noutra cópia da mesma base, o mesmo passo deu r#sub[tempo] = 1,20 (6,6 s contra 5,5 s), que cairia em «dominado por custos fixos». Dois dos 4 lotes anteriores dessa repetição correram ao mesmo tempo que a bateria de testes, o que alonga o denominador; só com os outros dois, a razão é 1,46, também abaixo de 1,5. A regra lê só (i), mas a classificação está perto do limite de 1,5. Com o ajuste dos incrementos de (iii), cerca de 2,3 s fixos e 0,065 s por mil linhas, estes volumes dão 1,47. Nas duas sessões, o tempo não cresce mais do que proporcionalmente (1,64 e 1,20, abaixo de 1,25 · 2,19 = 2,73): não há sinal de limite do ETL na semana de pico.
 - #strong[Memória:] o R² é 0,9999 (1,000 com 3 casas). O declive conta por milhão de talões lidos, mas o mesmo processo lê também as reposições e o relatório de vendas, que crescem com a referência. Por isso, a extrapolação a 8 e a 16 GB supõe que as três fontes continuam a crescer na mesma proporção.
 
-#strong[Desvios.] Os dois desvios estão em «Protocolo e ambiente»: as compilações do relatório, declaradas antes de medir, e a bateria de testes durante 2 lotes de (i-b), encontrada na revisão cética. Nenhum dos dois muda as leituras: o lote em que acabou a compilação entra só na mediana dos 4 anteriores de (i), e, com qualquer valor nesse lote, o r#sub[tempo] de (i) fica entre 1,64 e 1,69; a sessão (i-b) publica-se sem classificação. O registo fixa uma execução por passo, por isso nenhum passo se repetiu. A ordem dos passos, com (iii) entre as cargas de (ii) de 2019-01-07 e de 2019-10-07, foi decidida antes de medir, porque o registo usa uma só base de carga de cada vez e guarda a de 2019-01-07 para (iii).
+#strong[Desvios.] Em paralelo, outros processos compilaram o relatório de vez em quando (carga leve; uma compilação acabou às 22:02, a meio do primeiro lote de (i)) e, contra o registo, a bateria de testes unitários de outra tarefa correu das 22:11 às 22:15, durante os 2 primeiros lotes de (i-b). Nenhuma das duas coincidiu com o lote de pico de (i), que a regra lê, nem com a deteção, (ii) ou (iii). Nenhum dos dois muda as leituras: o lote em que acabou a compilação entra só na mediana dos 4 anteriores de (i), e, com qualquer valor nesse lote, o r#sub[tempo] de (i) fica entre 1,64 e 1,69; a sessão (i-b) publica-se sem classificação. O registo fixa uma execução por passo, por isso nenhum passo se repetiu. A ordem dos passos, com (iii) entre as cargas de (ii) de 2019-01-07 e de 2019-10-07, foi decidida antes de medir, porque o registo usa uma só base de carga de cada vez e guarda a de 2019-01-07 para (iii).
 
 #[
 #show table: set text(size: 7pt)

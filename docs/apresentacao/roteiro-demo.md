@@ -105,7 +105,7 @@ db.produtos.findOne({}, {title: 1, features: 1, details: 1})                    
 | Metabase não arranca ou falha a meio | lâminas ocultas 17 a 23, com o topo de cada dashboard (os dashboards completos estão nas Figuras 7.7 a 7.13 do relatório), ou o troço do vídeo; consultar no pgAdmin `dw.vw_qualidade_quarentena`, `dw.vw_avaliacao_modelo` e `dw.vw_comparacao_modelos` |
 | Porta ocupada | parar o contentor que a ocupa (sem apagar volumes) ou mudar a porta no `.env` e voltar a arrancar só o serviço afetado |
 | Micro-lote lento ou com erro | mostrar o resumo de um lote anterior (`--estado` e a tabela de tempos em `docs/fase10_microlotes.md` §4) e a dashboard «Micro-lotes»; explicar o teste de equivalência (`tests/test_fase3_factos.py`) e o da Fase 10 |
-| Base de dados indisponível | mostrar o registo da bateria final de 19/12/2026 (969 de 970 testes aprovados; relatório, Tabela 8.7, e `docs/auditoria/2026-12-19-bateria-final.md`) e da reprodução de ponta a ponta (secção 3 de `docs/auditoria/2026-11-08-auditoria-inicial.md`) |
+| Base de dados indisponível | mostrar o registo da bateria final de 19/12/2026 (969 de 970 testes aprovados; relatório, Tabela 8.6, e `docs/auditoria/2026-12-19-bateria-final.md`) e da reprodução de ponta a ponta (secção 3 de `docs/auditoria/2026-11-08-auditoria-inicial.md`) |
 | MongoDB indisponível | o troço «Reviews» do vídeo (documento e agregado); o facto no DW continua consultável |
 
 Durante as perguntas, não parar contentores: o júri pode pedir para ver outra coisa.

@@ -6,7 +6,7 @@
 
 > **Emenda de 2026-12-10 (auditoria final; LING-20):** «corretude» (forma do português do Brasil) passa a «correção».
 
-> **Emenda de 2026-12-19 (programa de excelência; tempos dos micro-lotes):** os tempos de «Validação» são os de 2026-11-10 e ficam como registo. A 2026-12-10, com as mesmas linhas, um lote com as tendências demorou cerca de 52 s, com o ETL em 13 a 14 s, e um lote com a deteção 232 s (`docs/fase10_microlotes.md`; relatório, cap. 10 e Anexo H, H.6). A resposta do júri sobre a velocidade passa a usar estes valores. Os tempos dependem da máquina e da memória livre: na gravação do plano B de 2026-12-19, com pouca memória livre, o lote com as tendências levou 137 s de relógio (`docs/apresentacao/roteiro-demo.md`).
+> **Emenda de 2026-12-19 (programa de excelência; tempos dos micro-lotes):** os tempos de «Validação» são os de 2026-11-10 e ficam como registo. A 2026-12-10, com as mesmas linhas, um lote com as tendências demorou cerca de 52 s, com o ETL em 13 a 14 s, e um lote com a deteção 232 s (`docs/fase10_microlotes.md`; relatório, cap. 10 e Anexo H, H.5). A resposta do júri sobre a velocidade passa a usar estes valores. Os tempos dependem da máquina e da memória livre: na gravação do plano B de 2026-12-19, com pouca memória livre, o lote com as tendências levou 137 s de relógio (`docs/apresentacao/roteiro-demo.md`).
 
 ## Contexto
 

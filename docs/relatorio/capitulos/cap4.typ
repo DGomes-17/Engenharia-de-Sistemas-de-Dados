@@ -6,18 +6,7 @@
 
 = Levantamento de Requisitos e Perfis de Utilização
 <cap-4>
-Este capítulo apresenta:
-
-- o plano de levantamento de requisitos, para o sistema e para cada processo (4.1);
-- o método efetivamente seguido e a ligação às técnicas das aulas práticas (4.2);
-- os perfis de utilização (4.3);
-- os requisitos de suporte à decisão, RSD (4.4);
-- os requisitos operacionais (RO), de controlo (RC) e de manutenção (RM) (4.5);
-- os requisitos por processo (4.6);
-- as matrizes perfil × processo e perfil × requisito (4.7);
-- as áreas operacionais da ZAZA (4.8);
-- a integração do sistema no sistema de informação da ZAZA (4.9);
-- a rastreabilidade entre requisitos, implementação e testes (4.10).
+Este capítulo apresenta o plano de levantamento de requisitos, para o sistema e para cada processo, e o método efetivamente seguido; os perfis de utilização e a sua associação aos processos; os requisitos de suporte à decisão (RSD), operacionais (RO), de controlo (RC) e de manutenção (RM); as áreas operacionais e a integração no sistema de informação da ZAZA; e a rastreabilidade entre requisitos, implementação e testes.
 
 == Plano de levantamento de requisitos
 <sec-4-1>
@@ -77,7 +66,7 @@ Neste trabalho não houve acesso a uma empresa. O plano da #ref(<sec-4-1>) foi, 
 - #strong[Consolidação e priorização (etapa 3):] requisitos formalizados e prioridades MoSCoW atribuídas pelo grupo na redação deste capítulo.
 - #strong[Prototipagem e validação (etapa 4):] dashboards construídos na Fase 7 e verificados por testes automáticos; não houve validação por utilizadores reais.
 - #strong[Formalização (etapa 5):] capítulo aprovado pelo grupo a 31/10/2026.
-- #strong[Gestão de alterações (etapa 6):] decisões registadas em `docs/decisoes.md` e, a partir de 09/11/2026, em ADR (`docs/decisoes/`). As duas auditorias (#ref(<sec-3-2>)) funcionaram como revisões dos requisitos. A inicial acrescentou o RSD7 e completou o RO8 (D-12), e as decisões D-01a e D-02 trouxeram as Fases 9 e 10. A final levou à implementação do RM9 e à formalização dos RO9 e RO10.
+- #strong[Gestão de alterações (etapa 6):] decisões registadas em `docs/decisoes.md` e em ADR (`docs/decisoes/`). As duas auditorias (#ref(<sec-3-2>)) funcionaram como revisões dos requisitos. A inicial acrescentou o RSD7 e completou o RO8 (D-12), e as decisões D-01a e D-02 trouxeram as Fases 9 e 10. A final levou à implementação do RM9 e à formalização dos RO9 e RO10.
 
 === Fontes do levantamento
 #strong[Não houve entrevistas nem contacto com a Nuna Lie.] Os requisitos foram levantados por #strong[análise documental e dos dados], a partir de cinco fontes:
@@ -111,7 +100,7 @@ Os perfis e os requisitos são, portanto, #strong[propostos para o cenário acad
   )]
 
 ] <tab-4-momento>
-Os RO, RC e RM descrevem, em grande parte, propriedades que o sistema já tinha quando foram escritos. Não são apresentados como requisitos levantados antes da implementação. Cada um indica se está #strong[implementado] ou #strong[parcialmente implementado]\; nos parciais, a coluna «Evidência» diz o que falta. Até 11/12/2026, três requisitos (RO7, RM7 e RM8) eram apenas propostas para um sistema em produção; a 14/12/2026 passaram a parciais (#ref(<sec-4-9>)).
+Os RO, RC e RM descrevem, em grande parte, propriedades que o sistema já tinha quando foram escritos. Não são apresentados como requisitos levantados antes da implementação. Cada um indica se está #strong[implementado] ou #strong[parcialmente implementado]\; nos parciais, a coluna «Evidência» diz o que falta.
 
 #strong[Prioridades MoSCoW:]
 
@@ -170,11 +159,11 @@ Os sete perfis seguintes são #strong[propostos para o cenário]. No projeto, os
   )]
 
 ] <tab-4-3>
-No Metabase, o acesso de cada perfil segue a #ref(<tab-4-10>), como utilizador principal ou secundário (decisão D-12). Por isso é um pouco mais largo do que a coluna «Acesso proposto»: por exemplo, o planeamento vê também o dashboard 1. As contas de demonstração de todos os perfis são só de leitura: nenhuma cria nem altera consultas. O analista de BI mantém os dashboards por código: as consultas estão em `database/queries/`, e o `provisionar.py` publica-as com a conta de administrador (RM3). Assim, cada alteração fica no Git e é testada. O engenheiro e o cientista de dados acedem às bases e ao esquema `ml` fora do Metabase, com as credenciais do `.env` ou o pgAdmin.
+No Metabase, o acesso de cada perfil segue a #ref(<tab-4-10>) (utilizador principal ou secundário; decisão D-12), por isso é um pouco mais largo do que a coluna «Acesso proposto»: por exemplo, o planeamento vê também o dashboard 1. O analista de BI mantém os dashboards por código (`database/queries/`, publicadas pelo `provisionar.py`; RM3), para que cada alteração fique no Git e seja testada; o engenheiro e o cientista de dados acedem às bases e ao esquema `ml` fora do Metabase.
 
 == Requisitos de suporte à decisão (RSD)
 <sec-4-4>
-Cada RSD corresponde a um dashboard (#ref(<sec-7-7>)). Os RSD1 a RSD6 foram definidos a 31/10/2026, na Fase 7, e o RSD7 a 10/11/2026 (decisão D-12).
+Cada RSD corresponde a um dashboard (#ref(<sec-7-7>)).
 
 #figure(kind: table, caption: [Requisitos de suporte à decisão])[
 
@@ -189,21 +178,21 @@ Cada RSD corresponde a um dashboard (#ref(<sec-7-7>)). Os RSD1 a RSD6 foram defi
     [RSD4], [Escolher modelos com base numa avaliação comparável e com a validade indicada], [cientista de dados, direção], [Must], [avaliação com métricas apropriadas pedida pelo enunciado], [implementado (dashboard 4)],
     [RSD5], [Comparar a procura com o interesse de pesquisa, de forma descritiva], [marketing e CRM], [Should], [mostra uma das fontes de natureza distinta, o Google Trends; a utilidade preditiva não foi demonstrada], [implementado (dashboard 5), só descritivo],
     [RSD6], [Confiar nos dados: qualidade, cargas e limitações], [engenheiro de dados, analista de BI], [Should], [sem confiança nos dados, os restantes requisitos perdem valor], [implementado (dashboard 6)],
-    [RSD7], [Planear a reposição por loja e semana: vendas dos talões, reposições e produtos em alerta ativos na loja], [planeamento e reposição], [Should], [a reposição é decidida loja a loja; acrescentado a 10/11/2026 (decisão D-12)], [implementado (dashboard 7, `dw.vw_loja_semana`, sem identificadores de clientes)],
+    [RSD7], [Planear a reposição por loja e semana: vendas dos talões, reposições e produtos em alerta ativos na loja], [planeamento e reposição], [Should], [a reposição é decidida loja a loja; acrescentado com a decisão D-12], [implementado (dashboard 7, `dw.vw_loja_semana`, sem identificadores de clientes)],
   )]
 
 ] <tab-4-4>
 #strong[Fora do âmbito (Won\'t nesta versão):]
 
 - requisitos financeiros (margem, valor das vendas em euros, custo de ruturas): o dataset não tem preços absolutos nem custos;
-- requisitos por região ou por tipo de loja: o Visuelle 2.0 não tem região nem tipo de loja. Liga 99 das 110 lojas do relatório de vendas e das reposições a 61 localidades com código anónimo; as 19 lojas que só aparecem nos talões (129 no total) não têm localidade. Essa ligação não foi integrada no DW (ADR-0003, ADR-0006): só serviu para a meteorologia, testada na análise exploratória sem ganho (`teste3_meteorologia.py`\; D10). A análise por loja individual passou a RSD7;
+- requisitos por região ou por tipo de loja: o Visuelle 2.0 não tem região nem tipo de loja, só uma localidade com código anónimo para parte das lojas, não integrada no DW (ADR-0003, ADR-0006; #ref(<tab-9-1>)); a análise por loja individual passou a RSD7;
 - requisitos sobre imagens de produto (D9 e D-01b);
 - requisitos sobre a loja online: o Visuelle 2.0 não tem dados dela (#ref(<sec-4-integracao-si>));
 - um dashboard das opiniões das reviews: as reviews não melhoraram a previsão (P-07), e um cartão num dashboard de decisão sugeria um uso que elas não têm. Ficam no DW, na vista `dw.vw_opiniao_atributo`, para consulta (ADR-0019). A integração fica coberta pelo RO10.
 
 == Requisitos operacionais, de controlo e de manutenção
 <sec-4-5>
-As colunas «Estado» e «Evidência» ligam cada requisito ao que existe no repositório. A #ref(<sec-4-9>) resume esta rastreabilidade. A pergunta da Integração na #ref(<tab-4-2>), «com que frequência e atraso os dados têm de estar disponíveis?», tem resposta no critério de frescura do RO1 (frequência) e do RO9 (atraso). Esses critérios foram escritos a 15/12/2026, com testes e tempos que já existiam, e não são requisitos novos: a contagem da #ref(<tab-4-12>) não muda.
+As colunas «Estado» e «Evidência» ligam cada requisito ao que existe no repositório. A #ref(<sec-4-9>) resume esta rastreabilidade. A pergunta da Integração na #ref(<tab-4-2>), «com que frequência e atraso os dados têm de estar disponíveis?», tem resposta no critério de frescura do RO1 (frequência) e do RO9 (atraso). Esses critérios foram escritos depois, a partir de testes e tempos que já existiam (#ref(<tab-4-momento>)).
 
 #figure(kind: table, caption: [Requisitos operacionais (RO)])[
 
@@ -216,7 +205,7 @@ As colunas «Estado» e «Evidência» ligam cada requisito ao que existe no rep
     [RO2], [Permitir repetir e retomar cargas sem duplicar dados], [Must], [implementado], [idempotência por `ON CONFLICT` no DW e por `_id` determinístico no MongoDB; retoma da carga inicial (I75); testes de idempotência e retoma],
     [RO3], [O ETL não escreve nos sistemas de origem], [Must], [implementado], [extração em transação só de leitura; teste «origem intacta»\; no MongoDB, o ETL usa o utilizador `reviews_leitura`, só com permissão de leitura. Na origem relacional, desde 15/12/2026, o ETL lê com o papel `etl_leitura`, só com `SELECT`, quando as variáveis `ORIGEM_LEITURA_*` estão definidas (testado em bases temporárias: `test_papel_so_de_leitura_le_a_origem_mas_nao_a_altera`); no computador do grupo, a 15/12/2026, o papel ainda não estava configurado, e a barreira continua a ser a transação. A restrição aplica-se ao ETL: as importações iniciais (#emph[bootstrap]) escrevem necessariamente em `visuelle_origem` e no MongoDB, antes de qualquer carga],
     [RO4], [Executar a análise depois da carga, à mesma data de referência, e recusar datas inconsistentes], [Must], [implementado], [`main_analise.py`\; testes de recusas (Fases 5 e 6)],
-    [RO5], [Disponibilizar os dashboards com os dados do DW à data de referência], [Should], [implementado], [os 49 cartões executam no Metabase do grupo e devolvem dados (15/12/2026 e de novo a 19/12/2026). #strong[P-20 (desempenho):] Desempenho medido a 2026-12-15, num portátil (Intel Core i7-1065G7, 4 núcleos e 8 processadores lógicos, 31,6 GB de RAM, Windows 11, Docker Desktop 4.73.1 com 15,4 GiB para a VM): dos 47 cartões registados dos dashboards, a quente e pela API do Metabase (mediana de 5 execuções, relógio do cliente), 42 respondem em 1 s ou menos, 5 em mais de 1 s e até 10 s, e 0 em mais de 10 s (limites de tempo de resposta de Nielsen, 1993). São tempos de ordem de grandeza, de uma máquina e de uma data, e não se comparam entre máquinas. H1 confirmada: todos os cartões respondem em 10 s ou menos. Os 5 acima de 1 s são os 4 da `dw.vw_loja_semana` e o do MASE. O cliente pediu ao Metabase em `127.0.0.1`, e não no `localhost` do `.env`, que somaria cerca de 2 s a cada pedido (desvio declarado; pelo `running_time` do Metabase, as classes são as mesmas). Pormenor no #ref(<anexo-h>) (H.7). Antes desta medição, havia só um limite de 120 s por consulta, como salvaguarda, e três medições pontuais: na auditoria inicial (08/11/2026), com o sistema de então, o SQL dos 43 cartões demorou entre 12 e 72 ms na mediana e entre 23 e 251 ms no percentil 95; o cartão dos talões passou de cerca de 10 s para 0,4 s; e a `dw.vw_loja_semana` respondia em 5 a 7 s, por isso não foi materializada (ADR-0020)],
+    [RO5], [Disponibilizar os dashboards com os dados do DW à data de referência], [Should], [implementado], [os 49 cartões executam no Metabase do grupo e devolvem dados (15 e 19/12/2026). #strong[P-20 (desempenho):] Desempenho medido a 2026-12-15, num portátil (Intel Core i7-1065G7, 4 núcleos e 8 processadores lógicos, 31,6 GB de RAM, Windows 11, Docker Desktop 4.73.1 com 15,4 GiB para a VM): dos 47 cartões registados dos dashboards, a quente e pela API do Metabase (mediana de 5 execuções, relógio do cliente), 42 respondem em 1 s ou menos, 5 em mais de 1 s e até 10 s, e 0 em mais de 10 s (limites de tempo de resposta de Nielsen, 1993). São tempos de ordem de grandeza, de uma máquina e de uma data, e não se comparam entre máquinas. A leitura das hipóteses, o desvio declarado e as medições anteriores estão na #ref(<tab-8-desempenho>) e no #ref(<anexo-h>) (H.6)],
     [RO6], [Correr num único computador, com os serviços acessíveis só localmente], [Must], [implementado], [Docker Compose; portas em `127.0.0.1` (I74)],
     [RO7], [Agendar as cargas e as análises semanais e notificar falhas], [Could], [#strong[parcial] (14/12/2026): agendamento pelo sistema operativo e aviso de falhas passivo, sem notificação], [`python -m src.agendamento` mostra, sem registar, a tarefa semanal (um micro-lote na base de demonstração, à segunda-feira às 06:00, porque o DW principal já está no fim do período) e só a regista com `--registar`, no Agendador de Tarefas do Windows ou no cron, sem orquestrador (ADR-0025). O aviso de falhas fica em três sítios: o código de saída do micro-lote, o cartão «Aviso: execuções a rever» do dashboard 6 (`dw.vw_execucoes_falhadas`) e o código de saída de `python -m src.agendamento --verificar`\; `tests/unitarios/test_agendamento.py`, `tests/test_operacao_monitorizacao.py`. #strong[Fica parcial porque] o requisito pede que as falhas sejam notificadas, e o aviso é passivo: sem e-mail nem mensagem, alguém tem de abrir o dashboard ou correr o comando. O registo real da tarefa no Agendador e no cron não foi ensaiado: só o comando foi validado pelo analisador do PowerShell, e a linha do cron num `sh`, com outro comando no lugar do micro-lote],
     [RO8], [Dar a cada utilizador de negócio uma conta própria, com acesso só aos seus dashboards], [Should], [#strong[implementado] (D-12, 10/11/2026): um grupo e uma conta de demonstração por perfil; cada grupo só lê as coleções dos seus dashboards (#ref(<tab-4-10>)); os outros dashboards são recusados], [`provisionar.py` (`utilizadores_demo()`, `seguranca()`); `tests/test_fase7_metabase.py` (`test_cada_perfil_ve_so_os_seus_dashboards`); `verificar_fase7`],
@@ -226,7 +215,6 @@ As colunas «Estado» e «Evidência» ligam cada requisito ao que existe no rep
 
 ] <tab-4-5>
 #figure(kind: table, caption: [Requisitos de controlo (RC)])[
-// A linha RC8 ocupa quase uma página: aqui pode continuar na página seguinte, para não deixar meia página em branco.
 #set table.cell(breakable: true)
 
 #align(center)[#table(
@@ -241,7 +229,7 @@ As colunas «Estado» e «Evidência» ligam cada requisito ao que existe no rep
     [RC5], [Registar execuções, erros e watermarks], [Must], [implementado], [esquema `ctl`],
     [RC6], [Dar ao Metabase só o acesso necessário], [Must], [implementado], [papel `metabase_leitura`: só `SELECT` em 17 objetos de `dw`\; 13 acessos recusados nos testes; partilha pública desligada],
     [RC7], [Nunca somar talões e relatório; nunca misturar níveis produto e atributo], [Must], [implementado], [medidas com nomes distintos; testes sobre vistas e consultas],
-    [RC8], [Proteger os dados dos clientes], [Must], [#strong[parcial]: o procedimento técnico de eliminação está feito; a base jurídica, por fazer], [Nenhuma fonte tem identificadores diretos (nome, contacto, morada). Mas há dois identificadores pseudónimos persistentes: o de cliente do Visuelle 2.0, que liga todas as compras do mesmo cliente, e o `user_id` da Amazon, dentro do `review_id` (o `_id` no MongoDB). Ambos podem continuar a constituir dados pessoais (#ref(<cap-5>)). #strong[Implementado:] os identificadores não são enriquecidos com outros dados; nem as linhas de talão nem as reviews estão acessíveis no Metabase; os modelos guardados (RM9) não têm dados de clientes. #strong[Implementado e testado só em bases temporárias] (15/12/2026): `python -m src.utils.eliminar_titular` apaga um titular, pelo identificador de cliente ou pelo `user_id`, da origem, da `raw`, da `stg`, de `dw.fact_compra`, da quarentena e do MongoDB. Por omissão só simula, e recusa as bases principais sem uma opção explícita. Regista o titular numa lista de supressão, fora do Git, que a reimportação da origem e das reviews e a extração do ETL aplicam, para que não volte numa recarga (`tests/test_protecao_dados.py`). Não foi aplicado ao sistema académico, porque mudaria os números publicados, e não recalcula os agregados: só os lista. #strong[Por fazer:] a janela de retenção de 13 semanas nos incrementos da `raw` (as 12 semanas de vida de cada série, mais uma de margem; proposta P-03) e a base jurídica, a finalidade e os prazos de conservação, que são decisões da organização. O sistema não é apresentado como conforme com o RGPD],
+    [RC8], [Proteger os dados dos clientes], [Must], [#strong[parcial]: o procedimento técnico de eliminação está feito; a base jurídica, por fazer], [Nenhuma fonte tem identificadores diretos (nome, contacto, morada), mas há dois identificadores pseudónimos persistentes, que podem continuar a constituir dados pessoais: o de cliente do Visuelle 2.0 e o `user_id` da Amazon, dentro do `_id` das reviews (#ref(<sec-2-4>)). #strong[Implementado:] os identificadores não são enriquecidos com outros dados; nem as linhas de talão nem as reviews estão acessíveis no Metabase; os modelos guardados (RM9) não têm dados de clientes; e `python -m src.utils.eliminar_titular` apaga um titular de todas as camadas e do MongoDB, com uma lista de supressão para que não volte numa recarga. Está testado só em bases temporárias e não foi aplicado ao sistema académico, porque mudaria os números publicados (`tests/test_protecao_dados.py`; pormenor e limites na #ref(<tab-2-4>)). #strong[Por fazer:] a janela de retenção de 13 semanas nos incrementos da `raw` (proposta P-03) e a base jurídica, a finalidade e os prazos de conservação, que são decisões da organização. O sistema não é apresentado como conforme com o RGPD],
     [RC9], [Mostrar a validade e as limitações junto dos resultados], [Should], [implementado], [textos dos dashboards 2 a 7; teste dos avisos obrigatórios],
   )]
 
@@ -253,13 +241,13 @@ As colunas «Estado» e «Evidência» ligam cada requisito ao que existe no rep
     align: (left,left,left,left,left,),
     table.header([ID], [Requisito], [Prioridade], [Estado], [Evidência],),
     table.hline(),
-    [RM1], [Recriar o sistema a partir dos scripts], [Must], [implementado], [criação por scripts (`criar_dw`, `importar_origem`, `importar_reviews`, `configurar_metabase`, `provisionar`); cadeia de dados e análise reproduzida a partir de bases vazias (ambiente de desenvolvimento, 31/10/2026); sistema completo, incluindo o Metabase, recriado num clone limpo em Windows, numa stack Docker Compose isolada (auditoria de 07--08/11/2026; #ref(<cap-8>)); DW e base de demonstração reexecutados com o código final (10/12/2026)],
+    [RM1], [Recriar o sistema a partir dos scripts], [Must], [implementado], [criação por scripts (`criar_dw`, `importar_origem`, `importar_reviews`, `configurar_metabase`, `provisionar`); sistema completo de então, com o Metabase, recriado num clone limpo, e sistema final reproduzido de raiz (#ref(<sec-8-6>)); DW e base de demonstração reexecutados com o código final (10/12/2026)],
     [RM2], [Evoluir o esquema do DW sem o recriar], [Should], [implementado], [`criar_dw --atualizar`\; registo em `ctl.script_sql`\; teste de atualização; usado na reexecução de 10/12/2026 (script 16)],
     [RM3], [Manter os dashboards como código], [Should], [implementado], [`database/queries/`, `src/metabase/`\; provisionamento idempotente],
-    [RM4], [Ter testes de aceitação automáticos para cada fase], [Must], [implementado], [970 testes, 712 deles unitários; 969 aprovados e 1 ignorado na bateria final (19/12/2026), depois de corrigido um defeito de integração que a 1.ª passagem encontrou (#ref(<sec-8-4>)); a 11/12/2026, 444 de 445; `verificar_faseN`\; CI com os testes unitários em cada PR],
+    [RM4], [Ter testes de aceitação automáticos para cada fase], [Must], [implementado], [970 testes, 712 deles unitários; 969 aprovados e 1 ignorado na bateria final (#ref(<tab-8-6>)); `verificar_faseN`\; CI com os testes unitários em cada PR],
     [RM5], [Documentar o sistema e as decisões], [Must], [implementado], [`docs/faseN_*.md`\; `decisoes.md` (D, C, I); 25 ADR em `docs/decisoes/`\; `docs/diario.md`\; propostas em `docs/ideias.md`],
     [RM6], [Treinar os modelos de forma determinística e identificar a configuração usada em cada previsão], [Should], [implementado], [`random_state = 0`\; os modelos são retreinados em cada execução; catálogo `dim_modelo` (código, variáveis, alvo); cada previsão liga ao modelo e à execução. A coluna `versao` vale 1 em todas as linhas: as correções de configuração foram aplicadas por reexecução, com o histórico no Git e nos ADR (#ref(<tab-5-scd>))],
-    [RM7], [Monitorizar o desempenho dos modelos ao longo do tempo e decidir retreinos], [Could], [#strong[parcial] (14/12/2026): monitorização retrospetiva], [`dw.vw_monitorizacao_modelo` segue a regra pré-registada na P-08: em cada tipo × modelo × horizonte do nível atributo, janelas de 4 origens consecutivas, com «deriva» quando o MAE do modelo é maior ou igual ao do sazonal ingénuo nas mesmas linhas; cartão «Monitorização» no dashboard 4 (ADR-0025); `tests/test_operacao_monitorizacao.py`. Com essa regra, o mecanismo comporta-se como descrito (nas 13 séries em que o modelo bate a referência no agregado de 2019, ficam assinaladas 100 de 611 janelas de 2019 (16,4 %) e 17 de 29 do período de 2019-12-23 a 2020-02 (58,6 %)); não é validação, porque o resultado agregado desse período já era conhecido e são 29 janelas sobrepostas (#ref(<anexo-g>)). #strong[Falta:] guardar previsões prospetivas sem as reescrever e uma regra de revisão validada. A vista só lê as previsões já avaliadas: o nível atributo só guarda previsões com o alvo observado, e mudá-lo obrigaria a reexecutar a análise e a mudar os números publicados],
+    [RM7], [Monitorizar o desempenho dos modelos ao longo do tempo e decidir retreinos], [Could], [#strong[parcial] (14/12/2026): monitorização retrospetiva], [`dw.vw_monitorizacao_modelo` segue a regra pré-registada na P-08: em cada tipo × modelo × horizonte do nível atributo, janelas de 4 origens consecutivas, com «deriva» quando o MAE do modelo é maior ou igual ao do sazonal ingénuo nas mesmas linhas; cartão «Monitorização» no dashboard 4 (ADR-0025); `tests/test_operacao_monitorizacao.py`. A leitura da P-08, que não é validação, está na #ref(<sec-9-1>) («Experiências complementares») e na G.6 do #ref(<anexo-g>). #strong[Falta:] guardar previsões prospetivas sem as reescrever e uma regra de revisão validada. A vista só lê as previsões já avaliadas: o nível atributo só guarda previsões com o alvo observado, e mudá-lo obrigaria a reexecutar a análise e a mudar os números publicados],
     [RM8], [Ter cópias de segurança e separar os metadados do Metabase num servidor próprio], [Could], [#strong[parcial] (14/12/2026): cópias de segurança com teste de restauro, sem servidor próprio], [`python -m src.utils.copias`: cópias lógicas por base (`pg_dump -Fc` da origem, do DW e do `metabase_app`\; `mongodump` das reviews), com manifesto SHA-256 e teste de restauro em bases temporárias (ADR-0024); `tests/test_copias_restauro.py`, sobre bases sintéticas criadas pelo teste. Ficam no mesmo disco, sem agendamento nem cifra, e a execução sobre as quatro bases principais estava por fazer a 15/12/2026. O servidor próprio para os metadados do Metabase fica de fora: no mesmo computador, não separa a falha. Os dois instantâneos da reexecução (`visuelle_dw_antes` e `visuelle_dw_demo_inst`) continuam a não ser cópias de segurança: estão no mesmo servidor do DW e servem para comparar antes e depois],
     [RM9], [Guardar e versionar os modelos treinados (artefactos)], [Could], [#strong[implementado] para os modelos de produto do corte operacional (14/12/2026)], [`src/analise/artefactos.py`: os 4 HistGradientBoosting e o ingénuo do corte operacional ficam em `modelos/` (fora do Git), com o SHA-256, o commit, os parâmetros, o SHA-256 do treino e a distribuição fora da dobra; cada gravação entra no registo de versões (`modelos/registo.jsonl`), e `python -m src.analise.artefactos` lista e confere os artefactos; um produto novo é pontuado sem retreinar (`test_artefactos_dos_cinco_modelos_reproduzem_previsoes_percentis_e_classes`, `test_registo_de_versoes_e_listar_recusa_artefactos_alterados`, `test_artefacto_alterado_e_recusado`). Não se guardam os modelos dos cortes de avaliação nem os da previsão por atributo, que são retreinados em cada execução (RM6). Repetir a mesma base e data substitui o ficheiro: o registo guarda os metadados da versão substituída, não o modelo],
   )]
@@ -407,12 +395,12 @@ A #ref(<tab-4-fluxos-si>) classifica cada fluxo pelo modo (lote ou fluxo contín
 
 ] <tab-4-fluxos-si>
 === Ciclo semanal de decisão (proposto)
-A #ref(<fig-4-ciclo-semanal>) desenha em BPMN 2.0 o ciclo semanal da #ref(<sec-2-3>), com uma raia por perfil, e mostra onde a informação do sistema entra nas decisões dos cenários da #ref(<tab-1-5>). É um processo #strong[proposto], não observado: os perfis de negócio não têm utilizadores reais. Da raia do sistema de dados, o ETL, a análise e os dashboards estão implementados; a tarefa semanal é só para a base de demonstração, o seu registo real no agendador não foi ensaiado, e o aviso de falhas é passivo (RO7, parcial). Nas outras raias, o engenheiro de dados confirma as cargas antes de os outros perfis decidirem (S5). O gestor de categoria revê as anomalias por atributo (S2) e a lista de produtos em alerta, e o cientista de dados só entra se houver dúvidas sobre o modelo. O planeamento aprova o reforço da reposição (S1) e ajusta as quantidades por categoria (S3), e o marketing usa o dashboard 5 só como contexto (S4). A direção e o analista de BI ficam fora do ciclo semanal: entram na mudança de modelo ou de limiar (#ref(<tab-4-9>)). O registo das decisões sobre os alertas fica fora do sistema, como no piloto da #ref(<sec-2-5>). Nas aulas (PL02 2.5), o BPMN modela a ingestão, como na #ref(<sec-6-6>); aqui, a mesma técnica é estendida a um processo de negócio.
+A #ref(<fig-4-ciclo-semanal>) desenha em BPMN 2.0 o ciclo semanal da #ref(<sec-2-3>), com uma raia por perfil, e mostra onde a informação do sistema entra nas decisões dos cenários da #ref(<tab-1-5>). É um processo #strong[proposto], não observado: os perfis de negócio não têm utilizadores reais. Da raia do sistema de dados, o ETL, a análise e os dashboards estão implementados, e a tarefa semanal só existe para a base de demonstração (RO7, parcial; #ref(<tab-4-5>)). Nas outras raias, o engenheiro de dados confirma as cargas antes de os outros perfis decidirem (S5). O gestor de categoria revê as anomalias por atributo (S2) e a lista de produtos em alerta, e o cientista de dados só entra se houver dúvidas sobre o modelo. O planeamento aprova o reforço da reposição (S1) e ajusta as quantidades por categoria (S3), e o marketing usa o dashboard 5 só como contexto (S4). A direção e o analista de BI ficam fora do ciclo semanal: entram na mudança de modelo ou de limiar (#ref(<tab-4-9>)). O registo das decisões sobre os alertas fica fora do sistema, como no piloto da #ref(<sec-2-5>). Nas aulas (PL02 2.5), o BPMN modela a ingestão, como na #ref(<sec-6-6>); aqui, a mesma técnica é estendida a um processo de negócio.
 
 #figure(image("../figuras/fig4_2_bpmn_ciclo_semanal.png", width: 100%), caption: legenda(sep: [. ])[Ciclo semanal de decisão da ZAZA (proposto)][Uma raia por perfil que intervém na semana. O ciclo começa à segunda-feira, depois do fecho da semana; o engenheiro de dados confirma as cargas, e as revisões dos perfis correm em paralelo. Ampliada no #ref(<anexo-d>).]) <fig-4-ciclo-semanal>
 == Rastreabilidade
 <sec-4-9>
-A #ref(<tab-4-12>) resume o estado dos 35 requisitos. São os 33 que existiam a 10/11/2026, já com o RSD7 e o RO8 da D-12, mais os RO9 e RO10, formalizados a 11/12/2026 para as Fases 10 e 9. O detalhe de cada um, com a evidência, está nas Tabelas #ref(<tab-4-4>, supplement: none) a #ref(<tab-4-7>, supplement: none). Os estados são os de 15/12/2026. A 11/12/2026 eram 30 implementados, 2 parciais (RC8 e RM9) e 3 não implementados (RO7, RM7 e RM8). Os requisitos não mudaram: mudou o código, com o RM9 completo para o corte operacional (14/12/2026), as cópias de segurança (ADR-0024), o agendamento, o aviso de falhas e a monitorização (ADR-0025) e o procedimento de eliminação do RC8.
+A #ref(<tab-4-12>) resume o estado dos 35 requisitos, com o detalhe e a evidência nas Tabelas #ref(<tab-4-4>, supplement: none) a #ref(<tab-4-7>, supplement: none). Os requisitos não mudaram depois de formalizados; os estados do RO7, RC8, RM7, RM8 e RM9 mudaram com o código (#ref(<tab-4-momento>)).
 
 #block(breakable: false)[#figure(kind: table, caption: [Estado dos requisitos (15/12/2026)])[
 
@@ -429,19 +417,7 @@ A #ref(<tab-4-12>) resume o estado dos 35 requisitos. São os 33 que existiam a 
   )]
 
 ] <tab-4-12>]
-Todos os requisitos #strong[Must] estão implementados, exceto um, que está parcial:
-
-- #strong[RC8:] o procedimento de eliminação de um titular e a lista de supressão estão feitos e testados em bases temporárias, mas não foram aplicados ao sistema académico. A janela de retenção continua proposta (P-03), e a base jurídica, a finalidade e os prazos de conservação são decisões da organização, por tomar.
-
-Os outros três requisitos parciais têm prioridade Could:
-
-- #strong[RO7:] a tarefa semanal regista-se no agendador do sistema operativo, e as falhas ficam visíveis num cartão e num código de saída; falta a notificação ativa, e o registo real da tarefa não foi ensaiado;
-- #strong[RM7:] a monitorização é só retrospetiva, sobre as previsões já avaliadas; faltam previsões prospetivas guardadas sem reescrita e uma regra de revisão validada;
-- #strong[RM8:] há cópias lógicas com teste de restauro, no mesmo disco; falta o servidor próprio para os metadados do Metabase, e a execução sobre as bases principais estava por fazer a 15/12/2026.
-
-O #strong[RM9] passou a implementado com o âmbito escrito na #ref(<tab-4-7>): os 5 modelos de produto do corte operacional ficam guardados e versionados; os dos cortes de avaliação e os da previsão por atributo são retreinados em cada execução (limitações técnicas, #ref(<sec-9-2>)).
-
-Nenhum requisito ficou por implementar. Até 11/12/2026, os requisitos em falta eram justificados por fazerem sentido «apenas num sistema em produção». Esse argumento deixou de se aplicar ao que foi feito, e o que falta nos parciais tem três razões diferentes:
+Todos os requisitos #strong[Must] estão implementados, exceto o RC8, que está parcial; os outros três parciais (RO7, RM7 e RM8) têm prioridade Could. Nenhum requisito ficou por implementar. O que falta em cada parcial está na coluna «Evidência» e, como limitação, na #ref(<sec-9-2>) («Funcionalidades de produção em falta»). O que falta tem três razões diferentes:
 
 - #strong[infraestrutura] que um protótipo num só computador não tem: um canal de correio ou de mensagens para notificar (RO7), um segundo servidor para os metadados e um suporte fora do computador para as cópias (RM8);
 - #strong[números publicados:] as previsões prospetivas (RM7) obrigariam a mudar a previsão por atributo e a reexecutar a análise, o que muda os números publicados (ADR-0025); sem dados posteriores a fevereiro de 2020, seriam ainda uma simulação;
@@ -449,7 +425,7 @@ Nenhum requisito ficou por implementar. Até 11/12/2026, os requisitos em falta 
 
 #figure(kind: table, caption: [Ligação entre os RSD, a implementação e os testes])[
 
-#nota[O Metabase só lê objetos do esquema `dw` (papel `metabase_leitura`). A coluna «Origem dos cálculos» indica onde os resultados são produzidos, e a coluna «Publicação no Metabase» indica o que o dashboard lê. Os critérios de aceitação foram escritos a posteriori, a 15/12/2026, a partir dos testes que já existiam: cada um diz que condição verifica o teste indicado. #strong[Aceitação pelo utilizador: não realizada], porque os perfis de negócio não têm utilizadores reais (#ref(<sec-4-2>)). Em todos os RSD, os 49 cartões executam e devolvem dados (`test_sete_dashboards_criados_e_todos_os_cartoes_com_dados`).]
+#nota[O Metabase só lê objetos do esquema `dw` (papel `metabase_leitura`); as vistas publicadas leem as tabelas de que dependem com os privilégios do dono e devolvem só agregados (RC6; #ref(<sec-5-4>)). A coluna «Origem dos cálculos» indica onde os resultados são produzidos, e a coluna «Publicação no Metabase» indica o que o dashboard lê. Os critérios de aceitação foram escritos a posteriori, a 15/12/2026, a partir dos testes que já existiam: cada um diz que condição verifica o teste indicado. #strong[Aceitação pelo utilizador: não realizada], porque os perfis de negócio não têm utilizadores reais (#ref(<sec-4-2>)). Em todos os RSD, os 49 cartões executam e devolvem dados (`test_sete_dashboards_criados_e_todos_os_cartoes_com_dados`).]
 
 #align(center)[#table(
     columns: (auto, 0.75fr, 1.25fr, 1.35fr, 2fr),
@@ -466,4 +442,3 @@ Nenhum requisito ficou por implementar. Até 11/12/2026, os requisitos em falta 
   )]
 
 ] <tab-4-13>
-As vistas publicadas leem as tabelas de que dependem com os privilégios do seu dono e devolvem só agregados: as de qualidade e a das execuções falhadas leem o `ctl`, a de comparação lê o `ml`, e a `dw.vw_loja_semana` lê `dw.fact_compra`, `dw.fact_reposicao` e `dw.dim_loja`. O papel `metabase_leitura` só tem `SELECT` nos 17 objetos publicados, e não nessas tabelas (RC6).

@@ -172,7 +172,7 @@ Treinar primeiro estas, por esta ordem: 1 (big data), 9 (CDC e velocidade), 76 (
 - **Resposta:** cada decisão estrutural tem um ADR com opções, prós e contras e o trade-off, e os 25 (ADR-0001 a ADR-0025) estão aceites. Os ADR-0001 a ADR-0018 e o ADR-0023 (indicadores) são retroativos: as alternativas foram reconstruídas depois, salvo nas partes decididas pelas D-01 a D-14 (Tabela 3.3), e o relatório di-lo. Os outros foram decididos antes de implementar: o ADR-0019 (MongoDB) e o ADR-0020 (perfis); o ADR-0021 (escala do Google Trends) e o ADR-0022 (Typst), da auditoria final; e o ADR-0024 (cópias) e o ADR-0025 (agendamento e monitorização), do programa de excelência.
   - **O que ficou de fora:** o Spark, o Kafka, um orquestrador e um lake de objetos (ADR-0018; perguntas 60 e 77). O MQTT da PL02 só entrou na tabela de alternativas na revisão de 12/2026 (pergunta 76).
 - **Evidência:** `docs/decisoes/README.md`; cap. 3, Tabela 3.3 (mapa das ADR, com a coluna «Alternativas»: na altura ou depois); cap. 8.
-- **Feito:** os ADR são citados nos cap. 5 a 8 (Tabelas 5.13 e 8.4).
+- **Feito:** os ADR são citados nos cap. 5 a 8 (Tabelas 5.13 e 8.3).
 
 **23. O que vê o responsável de reposição de uma loja? (bloco 14)**
 - **Em 20 s:** Vê o dashboard 7, com a sua loja: talões e reposições por semana, produtos em alerta e a variação face às 4 semanas anteriores, sobre uma vista agregada sem clientes. Entra com uma conta própria que só vê os dashboards 1, 2, 3 e 7.
@@ -367,7 +367,7 @@ Treinar primeiro estas, por esta ordem: 1 (big data), 9 (CDC e velocidade), 76 (
 
 **50. Se recomeçassem o projeto, o que fariam de forma diferente?**
 - **Em 20 s:** Escreveríamos cada ADR no momento da decisão, reservaríamos os cortes de avaliação com a regra de leitura antes de explorar, e pediríamos cedo uma reprodução a alguém de fora. Cinco destas seis mudanças acabaram feitas, mas tarde.
-- **Resposta:** está na Tabela 9.6, como juízo do grupo:
+- **Resposta:** está na Tabela 9.5, como juízo do grupo:
   - escrever cada ADR, com as alternativas, no momento da decisão;
   - reservar os cortes de avaliação e registar a regra de leitura antes de explorar;
   - testar a fuga de informação comparando com a informação disponível na data da previsão;
@@ -376,7 +376,7 @@ Treinar primeiro estas, por esta ordem: 1 (big data), 9 (CDC e velocidade), 76 (
   - gerar do código os números que mudam com o sistema;
   - em cinco destes seis pontos, a mudança acabou feita no projeto, mas tarde; a exceção é a verificação de fora do projeto;
   - não mudaríamos a regra C1 (relatório de vendas fora dos modelos).
-- **Evidência:** cap. 9 (9.6, Tabela 9.6); cap. 3 (3.2); cap. 8 (Tabela 8.10).
+- **Evidência:** cap. 9 (9.6, Tabela 9.5); cap. 3 (3.2); cap. 8 (Tabela 8.8).
 
 **51. Porquê HistGradientBoosting, porque não Prophet, e porquê regressão e não classificação? (E02)**
 - **Em 20 s:** O HistGradientBoosting aceita variáveis heterogéneas, corre em CPU e vinha da análise exploratória, sem afinação nos cortes de teste. O Prophet e o SARIMA não foram testados. A regressão, e não a classificação, dá a quantidade e ordena todo o sortido.
@@ -538,7 +538,7 @@ Treinar primeiro estas, por esta ordem: 1 (big data), 9 (CDC e velocidade), 76 (
   - **Classificação (PL02 1.2):** os fluxos que alimentam o DW são lotes semanais por *pull* (Tabela 4.14). A velocidade é emulada em micro-lotes de uma semana de negócio (ADR-0005), porque as decisões apoiadas são semanais.
   - **MQTT:** não foi usado nem avaliado quando se decidiu a velocidade (D-02), que comparou o *replay* dos talões e o Kafka ou Redpanda com Debezium. Entrou na tabela de alternativas do cap. 8 só na revisão de 12/2026: com fontes históricas, seria esse *replay* com um broker, mais um serviço e um resultado que depende do relógio, mais difícil de testar.
   - **Quando compensaria:** com um produtor real de eventos (as caixas das lojas ou a loja online), em *push*, para decisões abaixo da semana.
-- **Evidência:** cap. 4, Tabelas 4.4 (técnicas das aulas) e 4.14 (fluxos); cap. 8, Tabela 8.4 (linha «Como mostrar a velocidade»); ADR-0005; ADR-0018.
+- **Evidência:** cap. 4, Tabelas 4.4 (técnicas das aulas) e 4.14 (fluxos); cap. 8, Tabela 8.3 (linha «Como mostrar a velocidade»); ADR-0005; ADR-0018.
 
 **77. Porque não usaram Spark? (ADR-0018; bloco 16)**
 - **Em 20 s:** Porque cerca de 3 milhões de linhas cabem num PostgreSQL num só computador. Antes de distribuir, a ordem é agregar no motor e usar armazenamento colunar; o Spark só compensa quando o conjunto de trabalho, já agregado, não couber num nó.
@@ -583,7 +583,7 @@ Treinar primeiro estas, por esta ordem: 1 (big data), 9 (CDC e velocidade), 76 (
   - **Memória da carga inicial (H2 confirmada):** pico de um só processo de 451 MB, com 742 150 linhas de talões, a 1 596 MB, com 3 150 685; linear (R² = 0,9999; 477 MB por milhão de linhas). A reta chegaria a 8 GB com cerca de 17 milhões de linhas de talões (5,4 vezes as de hoje): extrapolação linear, não medida. Não se compara com os 1 439 MB de 08/11, que somavam vários processos.
   - **Incrementos (H3 confirmada):** 0,065 s por mil linhas nos incrementos de 4 semanas, contra 0,030 s na carga em massa; o modelo de custo que usa o declive da carga em massa é um limite inferior.
   - **Alcance:** uma máquina, uma data e uma execução por passo, sem IC. Dois desvios publicados (compilações do relatório e a bateria de testes durante 2 lotes da repetição) não mudam as leituras.
-- **Evidência:** P-19 em `docs/ideias.md`; `docs/auditoria/2026-12-14-excelencia/resultados_escala.md`; relatório, §1.4 (tabela «Caminho de escala») e Anexo H.8; `docs/fase10_microlotes.md` §4.2.
+- **Evidência:** P-19 em `docs/ideias.md`; `docs/auditoria/2026-12-14-excelencia/resultados_escala.md`; relatório, §1.4 (tabela «Caminho de escala») e Anexo H.7; `docs/fase10_microlotes.md` §4.2.
 
 ## Experiências pré-registadas e requisitos parciais (2026-12-18)
 
@@ -706,7 +706,7 @@ Treinar primeiro estas, por esta ordem: 1 (big data), 9 (CDC e velocidade), 76 (
 - **Em 20 s:** O MongoDB. A comparação de 09/11 apontou o JSONB no PostgreSQL como a opção de menor custo de operação e de explicação, e que funcionaria. O grupo escolheu o MongoDB, porque a diversidade de sistemas pedida pelo entregável 5 pesou mais.
 - **Resposta:**
   - **O exemplo (ADR-0019):** «Na comparação feita a 2026-11-09, o JSONB (opção B) foi identificado como a opção de menor custo de operação e de explicação, e funcionaria para este volume. O grupo escolheu o MongoDB porque a diversidade de sistemas de dados, pedida pelo entregável 5 e em falta segundo a auditoria (C2b-01, H8), pesou mais do que o custo de mais um serviço.» O custo ficou limitado pelo desenho (perguntas 26 e 30).
-  - **As outras:** cada fase e cada decisão só avançou com aprovação explícita; as D-01 a D-14 estão aprovadas e datadas (cap. 3, Tabela 3.2), e cada ADR tem data e decisores.
+  - **As outras:** cada fase e cada decisão só avançou com aprovação explícita; as D-01 a D-14 estão aprovadas e datadas (`docs/ideias.md`; as D-01 a D-13, as do sistema, na Tabela 3.2 do cap. 3), e cada ADR tem data e decisores.
   - **Não é exemplo:** aceitar números piores com a H-02, que foi aplicar a regra do ADR-0009.
 - **Evidência:** ADR-0019, «Decisão e trade-off»; cap. 3, Tabela 3.2; `docs/ideias.md` (decisões aprovadas a 2026-11-08).
 
@@ -717,7 +717,7 @@ Treinar primeiro estas, por esta ordem: 1 (big data), 9 (CDC e velocidade), 76 (
   - **Os limites:** os dois conjuntos não se sobrepõem, por isso não há medida de concordância; os 4 erros encontrados estão todos nos itens marcados pelo modelo; a amostra mede só os falsos positivos e não foi refeita depois da recarga da P-07.
   - **A correspondência em si** é feita por regras de texto, não pelo modelo de linguagem (pergunta 35).
   - **O que a fortaleceria:** o grupo voltar a marcar parte dos 77 e medir a concordância (não feito).
-- **Evidência:** cap. 6 (validade da correspondência); cap. 9 («Etiquetagem»); Anexo B; `python -m src.utils.verificar_fase9 --precisao`.
+- **Evidência:** cap. 6 (validade da correspondência); cap. 9 («Amostra de validação»); Anexo B; `python -m src.utils.verificar_fase9 --precisao`.
 
 **96. Conseguem explicar o código sem a IA? Quem responde por cada parte?**
 - **Em 20 s:** Sim: escolha uma das funções centrais e explicamo-la ao vivo, sem notas. Respondemos por todo o sistema como grupo, e não por partes; quem vai à defesa, e o que cada um diz, é decisão do grupo.

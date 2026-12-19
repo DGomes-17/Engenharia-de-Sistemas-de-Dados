@@ -155,7 +155,7 @@ O modo é indicado explicitamente e validado antes de qualquer escrita (#ref(<ta
 ] <tab-6-3>
 A retoma da carga inicial (decisão I75) é descrita na #ref(<sec-6-7>).
 
-Uma carga recusada não escreve nada, nem sequer em `ctl.execucao`, e o processo termina com o código 2. Isto distingue uma recusa (proteção, sem efeitos) de uma falha (erro durante a carga, registado; #ref(<sec-6-7>)). A exceção é o ficheiro do Google Trends diferente do manifesto: a execução fica registada como falha (`ctl.execucao` e `ctl.erro`), mas o processo também termina com o código 2 (#ref(<tab-6-14>)).
+Uma carga recusada não escreve nada, nem sequer em `ctl.execucao`, e o processo termina com o código 2. Isto distingue uma recusa (proteção, sem efeitos) de uma falha (erro durante a carga, registado; #ref(<sec-6-7>)). A exceção é o ficheiro do Google Trends diferente do manifesto: a execução fica registada como falha (`ctl.execucao` e `ctl.erro`), mas o processo também termina com o código 2 (#ref(<tab-6-13>)).
 
 === Diferença em relação a um CDC real
 A carga incremental implementada #strong[não é captura de alterações (CDC)]. Um CDC deteta inserções, atualizações e eliminações no sistema de origem. Aqui, as fontes são históricas e só crescem: não há alterações nem eliminações para capturar. A #ref(<tab-6-4>) compara as duas abordagens.
@@ -269,7 +269,6 @@ A junção entre vendas e descontos é completa (#emph[outer join]). Se uma sema
   )]
 
 ] <tab-6-8>
-À data de referência, 5~346 produtos têm a data de lançamento definida pela primeira reposição e 231 pela primeira compra.
 
 #figure(kind: table, caption: legenda[Google Trends: `vis2_gtrends_data.csv` → `dw.fact_interesse_pesquisa`][\(grão: atributo × semana)])[
 
@@ -305,7 +304,7 @@ Um dado inválido pode ser apanhado em quatro níveis, cada um com a sua ação 
   )]
 
 ] <tab-6-validacoes>
-A regra que separa os níveis cabe numa frase: #strong[aborta-se quando o lote deixa de ser de confiança; usa-se a quarentena quando o problema é local e conhecido.] Um ficheiro com outra estrutura ou outro #emph[hash], ou um pedido incoerente com o estado do DW, põe em causa todas as linhas, e carregar só uma parte delas deixaria o DW num estado que não corresponde a nenhum estado da fonte. Uma unidade negativa ou um desconto em falta só afeta o seu registo, tem uma regra no catálogo e não torna suspeito o resto do lote. Os dados reais têm 14~631 destes problemas (#ref(<tab-6-10>)): abortar por eles impediria todas as cargas. A alternativa de pôr também em quarentena as linhas com um tipo inválido não foi seguida. Num ficheiro estático, que cumpre os pressupostos por inteiro, um tipo inválido indicaria que o formato mudou, e a quarentena esconderia essa mudança atrás de linhas soltas. Esta justificação foi reconstruída na revisão de 12/2026; o comportamento descrito é o que o código já tinha.
+A regra que separa os níveis cabe numa frase: #strong[aborta-se quando o lote deixa de ser de confiança; usa-se a quarentena quando o problema é local e conhecido.] Um ficheiro com outra estrutura ou outro #emph[hash], ou um pedido incoerente com o estado do DW, põe em causa todas as linhas, e carregar só uma parte delas deixaria o DW num estado que não corresponde a nenhum estado da fonte. Uma unidade negativa ou um desconto em falta só afeta o seu registo, tem uma regra no catálogo e não torna suspeito o resto do lote. Os dados reais têm 14~631 destes problemas (#ref(<tab-6-10>)): abortar por eles impediria todas as cargas. A alternativa de pôr também em quarentena as linhas com um tipo inválido não foi seguida. Num ficheiro estático, que cumpre os pressupostos por inteiro, um tipo inválido indicaria que o formato mudou, e a quarentena esconderia essa mudança atrás de linhas soltas. Esta justificação foi reconstruída depois da implementação; o comportamento descrito é o que o código já tinha.
 
 Fora dos quatro níveis ficam as incoerências detetadas durante uma transformação, por exemplo uma semana de vendas sem a semana de desconto correspondente (#ref(<tab-6-6>)). Seguem o caminho das falhas: #emph[rollback] da fonte e erro em `ctl.erro` (#ref(<tab-6-13>)).
 
@@ -320,7 +319,7 @@ Em todos os casos, o problema fica registado na quarentena. Nenhum dado é apaga
 
 As alternativas do ADR-0013 eram uma biblioteca de contratos declarativos (Great Expectations, pandera), que traria uma dependência nova e uma curva de aprendizagem, e limpar os dados em silêncio, que perderia a evidência e a explicação de cada correção.
 
-O #ref(<anexo-c>) reproduz o texto exato do catálogo `ctl.regra_qualidade` e as contagens por regra.
+O #ref(<anexo-c>) reproduz o texto exato do catálogo `ctl.regra_qualidade` e diz onde cada regra está implementada.
 
 #figure(kind: table, caption: [Regras de qualidade e resultados à data de referência 2020-02-24])[
 
@@ -358,7 +357,7 @@ Algumas notas sobre as regras:
 - #strong[Q12 e Q13] têm 0 casos nos dados reais. Existem para que a carga não dependa dessa sorte.
 
 === Dimensões de qualidade
-Batini et al. (2009) mostram que não há acordo sobre o conjunto de dimensões de qualidade nem sobre o significado exato de cada uma, mas que a exatidão, a completude, a consistência e a atualidade (#emph[timeliness]) são o núcleo comum à maioria dos autores. A sua tabela de métricas acrescenta, entre outras, a unicidade (número de duplicados) e a quantidade apropriada de dados. A #ref(<tab-6-dimensoes>) liga cada regra a uma só dimensão, para mostrar o que as regras cobrem e o que fica de fora. A classificação foi feita na revisão de 12/2026 e fica só no relatório: o catálogo na base não muda (ETL-09).
+Batini et al. (2009) mostram que não há acordo sobre o conjunto de dimensões de qualidade nem sobre o significado exato de cada uma, mas que a exatidão, a completude, a consistência e a atualidade (#emph[timeliness]) são o núcleo comum à maioria dos autores. A sua tabela de métricas acrescenta, entre outras, a unicidade (número de duplicados) e a quantidade apropriada de dados. A #ref(<tab-6-dimensoes>) liga cada regra a uma só dimensão, para mostrar o que as regras cobrem e o que fica de fora. A classificação é do relatório: o catálogo `ctl.regra_qualidade` não a guarda.
 
 #figure(kind: table, caption: [Dimensão de qualidade de cada regra])[
 
@@ -387,18 +386,18 @@ Quatro classificações pedem uma justificação:
 #strong[O que não se mede.] A exatidão semântica não se mede em nenhuma fonte: saber se um valor coincide com o que se passou nas lojas pediria uma fonte de referência independente. A comparação entre talões e relatório (#ref(<sec-5-1>)) mede a coerência entre duas fontes, não a exatidão de nenhuma delas. Também não se procuram duplicados aproximados: Q03 e Q11 só apanham linhas exatamente iguais, e duas linhas que descrevam a mesma compra com valores diferentes passariam (encontrá-las seria #emph[record linkage]). Por fim, não se mede a completude face ao mundo real: não se sabe que vendas, reposições ou reviews ficaram fora dos ficheiros.
 
 === Quarentena com identidade estável
-Na Fase 2, a quarentena guardava um registo por problema e por execução. Os 222 produtos sem atributos repetiam-se em cada carga. Na Fase 3 a estrutura foi revista (decisão I29) e passou a ter duas tabelas:
+Um registo por problema e por execução repetiria em cada carga os mesmos problemas, como os 222 produtos sem atributos. Por isso, a quarentena tem duas tabelas (decisão I29):
 
 - #strong[`ctl.quarentena`]: um registo por #strong[\(regra, fonte, chave)], imposto por um índice único. Guarda o registo original da primeira deteção, a execução que o detetou primeiro e a última execução que o voltou a ver. Guarda também o estado de resolução.
 - #strong[`ctl.quarentena_detecao`]: uma linha por problema e por execução que o detetou, com o detalhe dessa deteção.
 
 Quando uma regra afeta muitas linhas (Q05, Q06), o indicador fica em cada linha do facto e a quarentena guarda um registo agregado, por cliente ou por semana. Assim, a quarentena fica legível, e cada problema pode ser acompanhado ao longo das cargas sem duplicações.
 
-A Q07 é reavaliada em cada carga das dimensões, e a etapa `factos_internos` corre sempre as dimensões. Por isso, cada execução acrescenta 222 deteções ao histórico, uma por produto sem atributos, mesmo sem dados novos. Os problemas em `ctl.quarentena` continuam a ser 222. A 2026-12-11, o histórico tinha 7~548 deteções da Q07, em 34 execuções.
+A Q07 é reavaliada em cada carga das dimensões, e a etapa `factos_internos` corre sempre as dimensões. Por isso, cada execução acrescenta 222 deteções ao histórico, uma por produto sem atributos, mesmo sem dados novos. Os problemas em `ctl.quarentena` continuam a ser 222.
 
 == Integração da fonte externa: Google Trends
 <sec-6-5>
-O ficheiro `vis2_gtrends_data.csv` é uma das duas fontes externas. Distingue-se das fontes internas pela origem (fornecedor externo), pelo canal (ficheiro e não base de dados), pelo grão (termo × semana) e pela semântica (índice relativo de 0 a 100, normalizado por série). Não se distingue pela estrutura: também é estruturado. A fonte semiestruturada são as reviews (#ref(<sec-6-reviews>)).
+O ficheiro `vis2_gtrends_data.csv` é uma das duas fontes externas. Difere das fontes internas pela origem, pelo canal, pelo grão e pela semântica (#ref(<sec-5-1>)), mas não pela estrutura: também é estruturado; a fonte semiestruturada são as reviews (#ref(<sec-6-reviews>)).
 
 As alternativas do ADR-0004 eram recolher séries novas e usar a Wikipedia Pageviews. A recolha com o pytrends dependia de uma biblioteca arquivada e instável, e a exportação manual não é reprodutível. A Wikipedia seria outra fonte a integrar, sem ligação aos termos já preparados. O ficheiro do dataset é reprodutível e já está ligado aos atributos.
 
@@ -423,9 +422,7 @@ O ficheiro é lido diretamente pelo ETL e não passa por `visuelle_origem`. Por 
 ] <tab-6-11>
 A cópia de aterragem é feita #strong[antes] da transação do DW. Se a carga falhar depois disso, a cópia fica no disco sem registo em `ctl.ficheiro_externo`. Isto não tem efeitos práticos: a cópia é idêntica ao conteúdo verificado e só existe uma por conteúdo. Na repetição da carga, a cópia é reutilizada e registada.
 
-À data de referência, o facto tem 21~120 linhas (220 semanas × 96 termos): 660 valores em falta, que correspondem a 3 termos sem série, e 1~243 zeros. Todos os valores coincidem com o CSV, linha a linha (#ref(<sec-6-8>)). O ficheiro termina em 2019-12-16. Depois dessa data, o índice está indisponível.
-
-#strong[Escala do índice (ADR-0021).] Cada termo vem normalizado ao máximo da janela descarregada, de 2015 a 2019. Para uma origem de previsão em 2017, esse máximo pode estar no futuro. O facto guarda o índice tal como veio, porque assim reconcilia valor a valor com a fonte. A reescala ao máximo das semanas já terminadas faz-se só nas variáveis dos modelos do produto, em cada origem (#ref(<cap-7>)).
+À data de referência, o facto tem 21~120 linhas (220 semanas × 96 termos): 660 valores em falta, que correspondem a 3 termos sem série, e 1~243 zeros. Todos os valores coincidem com o CSV, linha a linha (#ref(<sec-6-8>)). O ficheiro termina em 2019-12-16. Depois dessa data, o índice está indisponível. A escala do índice, guardada no facto tal como veio, e a sua reescala nas variáveis do produto estão na #ref(<sec-5-1>), e o porquê na #ref(<tab-5-7>) (ADR-0021).
 
 A integração #strong[não afirma que o índice antecipa a procura]. O índice é relativo a cada série: não é comparável entre termos nem é uma medida de vendas. A sua utilidade foi avaliada na #ref(<sec-7-6>), e o resultado é discutido na #ref(<sec-9-2>): o ganho preditivo não foi demonstrado.
 
@@ -466,20 +463,7 @@ Separar os dois passos permite repetir o ETL sem reler os cerca de 517 MB de fic
   )]
 
 ] <tab-6-reviews>
-=== Recarga de 2026-12-10
-A auditoria final encontrou falsos negativos no filtro e na correspondência. Títulos como «Dress with Belt» ou «Boot Cut Jeans» eram excluídos por uma palavra de acessório, e «long-sleeve», com hífen, não correspondia ao termo #emph[long sleeve]. A correção acrescentou exceções às exclusões e tratou o hífen entre letras como um espaço, sem partir #emph[t-shirt], com testes unitários para esses títulos.
-
-O facto e o watermark das reviews foram limpos, e a carga inicial correu de novo (317 s). O resultado:
-
-- reviews de vestuário nas 173 semanas: 460~218 → 465~957;
-- correspondências review × termo: 596~458 → 605~837 (+9~379, +1,6%);
-- linhas do facto: 6~402 → 6~433, com os mesmos 67 termos e as mesmas 173 semanas;
-- maiores ganhos: #emph[long sleeve] (+1~397), #emph[maxi] (+1~367) e #emph[black] (+1~130); só o #emph[nylon] perde (−28);
-- a Q11 não muda (11~013).
-
-A regra de leitura foi registada antes da recarga (proposta P-07): as reviews passariam a melhorar a previsão se, juntas ao #emph[momentum], melhorassem o erro em pelo menos 5 das 9 combinações tipo de atributo × horizonte. Melhoraram em 0 das 9. A conclusão negativa mantém-se e é apresentada na #ref(<sec-7-reviews>).
-
-A recarga deixou na `raw` uma segunda extração das reviews, com outro `execucao_id` (cerca de 300 MB; a tabela passou de 269 MB para 569 MB), para não apagar histórico.
+#strong[Correção dos falsos negativos (P-07).] A auditoria final encontrou títulos de vestuário excluídos por uma palavra de acessório («Dress with Belt», «Boot Cut Jeans») e o termo #emph[long sleeve] por encontrar quando escrito com hífen. A correção acrescentou exceções às exclusões e passou a tratar o hífen entre letras como um espaço, sem partir #emph[t-shirt], com testes unitários para esses títulos. Com a carga das reviews repetida, as correspondências review × termo passaram de 596~458 para 605~837 (+1,6%) e o facto de 6~402 para 6~433 linhas, com os mesmos 67 termos e as mesmas 173 semanas; a Q11 não mudou. A regra de leitura registada antes e o resultado, que continua negativo, estão na #ref(<sec-7-reviews>); a segunda extração que a recarga deixou na `raw`, na #ref(<sec-5-4>).
 
 === Validação
 - `verificar_fase9`, só de leitura, passou 14/14 na execução final: os ficheiros coincidem com o manifesto, o MongoDB coincide com o registo da última carga, o número de reviews distintas na `raw` coincide com o do MongoDB, e a Q11 coincide com as reviews repetidas no MongoDB. A igualdade semana a semana é verificada pelo teste de integração `test_raw_reconcilia_com_o_mongo_semana_a_semana`.
@@ -488,7 +472,7 @@ A recarga deixou na `raw` uma segunda extração das reviews, com outro `execuca
 
 == Fluxos de cada carga (BPMN 2.0)
 <sec-6-6>
-As Figuras #ref(<fig-6-2>, supplement: none) a #ref(<fig-6-5>, supplement: none) descrevem as cargas em #strong[BPMN 2.0] (Object Management Group, 2014). Cada diagrama é um ficheiro `.bpmn` (XML normalizado pela OMG), que pode ser aberto e editado no bpmn.io ou no Camunda Modeler. As imagens foram produzidas com o renderizador de referência bpmn-js, e não desenhadas à mão. Os diagramas foram construídos a partir do código de `src/main_etl.py` e, na importação das reviews, de `src/bootstrap/importar_reviews.py`, passo a passo, e refletem o comportamento final, incluindo a retoma da carga inicial (I75). Os quatro ficheiros, e o do ciclo semanal proposto (#ref(<fig-4-ciclo-semanal>)), foram validados: XML bem formado, leitura sem avisos pelo bpmn-moddle (o modelo BPMN do bpmn.io) e 0 problemas nas regras recomendadas do bpmnlint (fluxos sem pontas soltas e elementos com nome).
+As Figuras #ref(<fig-6-2>, supplement: none) a #ref(<fig-6-5>, supplement: none) descrevem as cargas em #strong[BPMN 2.0] (Object Management Group, 2014). Cada diagrama é um ficheiro `.bpmn` (XML normalizado pela OMG), que se abre e edita no bpmn.io ou no Camunda Modeler, construído a partir do código de `src/main_etl.py` e, na importação das reviews, de `src/bootstrap/importar_reviews.py`; refletem o comportamento final, incluindo a retoma da carga inicial (I75). Os cinco ficheiros, incluindo o do ciclo semanal (#ref(<fig-4-ciclo-semanal>)), passam as regras recomendadas do bpmnlint; a geração, a validação e as reproduções em página inteira estão no #ref(<anexo-d>).
 
 #figure(kind: table, caption: [Elementos BPMN usados])[
 
@@ -532,8 +516,6 @@ A anotação identifica as diferenças entre fontes:
 #figure(image("../figuras/fig6_4_bpmn_dimensoes.png", width: 100%), caption: legenda(sep: [. ])[Carga das dimensões][Extração dos produtos, lojas e marcos de lançamento disponíveis à data, transformação (incluindo o calendário e o catálogo de modelos), versões novas em `raw`, `stg`, as cinco dimensões e Q07, numa só transação. Ampliada no #ref(<anexo-d>).]) <fig-6-4>
 
 #figure(image("../figuras/fig6_5_bpmn_reviews.png", width: 100%), caption: legenda(sep: [. ])[Integração das reviews: importação no MongoDB e etapa `reviews` do ETL][Em cima, a importação de arranque: ficheiros conferidos com o manifesto e escrita em lotes, sem transação (se um pressuposto falhar, a carga para e o que já foi escrito fica). Em baixo, a etapa do ETL: verificações prévias sem escrita e, numa só transação no DW, a janela, um subprocesso multi-instância por bloco de 13 semanas, a Q08, o facto e o watermark. Ampliada no #ref(<anexo-d>).]) <fig-6-5>
-
-O #ref(<anexo-d>) reproduz as Figuras #ref(<fig-6-2>, supplement: none) a #ref(<fig-6-5>, supplement: none) e a #ref(<fig-4-ciclo-semanal>) em página inteira.
 
 #strong[Opções de modelação.] A base de dados não é representada como participante (#emph[pool]) separado, porque não troca mensagens com o ETL: é acedida como #emph[data store]. Na #ref(<fig-6-5>), o MongoDB é o mesmo #emph[data store] nos dois #emph[pools], e é por ele que a importação e a etapa se ligam. A arquitetura técnica (módulos e camadas) está na #ref(<fig-6-1>), que não é BPMN.
 
@@ -581,20 +563,7 @@ A atomicidade é, portanto, #strong[por fonte, e não por etapa]. Esta escolha (
 O teste de falha simulada provoca um erro depois de o facto ter sido escrito, numa carga incremental de uma só fonte. Confirma o #emph[rollback], o registo da falha e que a repetição carrega o mesmo lote. As reviews têm um teste equivalente: uma falha simulada depois do facto não deixa nada escrito.
 
 === Retoma de uma carga inicial interrompida
-Na revisão deste capítulo verificou-se que, na versão inicial do ETL, uma carga inicial interrompida a meio não tinha recuperação. A validação do modo exigia que as três fontes estivessem no mesmo estado. Com uma falha nas reposições (a 2.ª fonte), os talões ficavam carregados e as outras duas fontes vazias. A partir daí, o modo `inicial` era recusado porque os talões já tinham carga, e o modo `incremental` também, porque as reposições ainda não tinham. A falha foi reproduzida numa base temporária. Não afetava o DW principal, porque as três fontes estavam carregadas e nenhuma execução tinha terminado em falha.
-
-A correção (I75) alterou apenas a validação do modo e o ciclo que percorre as fontes em `src/main_etl.py`. A transação por fonte, os watermarks e a carga de cada fonte não mudaram. Repetir o comando `--modo inicial` com a mesma data de referência tem agora este comportamento:
-
-- as fontes que já concluíram a carga inicial a essa data são #strong[ignoradas]: não são reprocessadas e o facto, a linhagem, `raw` e o watermark não mudam;
-- as fontes sem watermark e com o facto vazio são carregadas normalmente, cada uma na sua transação.
-
-Continuam a ser recusadas, sem qualquer escrita:
-
-- uma nova carga inicial sobre uma etapa já concluída;
-- uma fonte com dados no facto e sem watermark;
-- uma fonte carregada com outra data de referência.
-
-Uma carga inicial nova, sem nenhuma fonte carregada, funciona como antes.
+Sem retoma, uma falha a meio de uma carga inicial deixava a etapa sem saída. Com uma falha nas reposições (a 2.ª fonte), os talões ficavam carregados e as outras duas fontes vazias: o modo `inicial` passava a ser recusado, porque os talões já tinham carga, e o `incremental` também, porque as reposições ainda não tinham. O defeito, reproduzido numa base temporária, não afetou o DW principal, onde nenhuma carga tinha falhado. A correção (I75) alterou apenas a validação do modo e o ciclo que percorre as fontes em `src/main_etl.py`; a transação por fonte, os watermarks e a carga de cada fonte não mudaram. Repetir `--modo inicial` à mesma data de referência ignora as fontes que já concluíram a carga inicial a essa data (o facto, a linhagem, a `raw` e o watermark não mudam) e carrega, cada uma na sua transação, as que estão sem watermark e com o facto vazio. Os estados incoerentes continuam a ser recusados sem escrita (#ref(<tab-6-3>)), e uma carga inicial nova funciona como antes.
 
 #figure(kind: table, caption: legenda[Testes da recuperação de cargas interrompidas][\(bases temporárias, ambiente de desenvolvimento)])[
 
@@ -609,7 +578,6 @@ Uma carga inicial nova, sem nenhuma fonte carregada, funciona como antes.
   )]
 
 ] <tab-6-14>
-O teste de falha simulada já existente (erro depois de escrito o facto, numa só fonte) continua a confirmar o #emph[rollback], o registo da falha e a repetição do mesmo lote.
 
 === Desempenho da carga inicial
 Na carga inicial, o carregador retira as chaves estrangeiras e os índices secundários do facto e recria-os no fim da mesma transação (`carga_em_massa`, I34). Se algo falhar, o #emph[rollback] repõe também a estrutura. No ambiente de desenvolvimento, a carga inicial das fontes internas passou de cerca de 4,5 min para 1 min 40 s. Uma carga incremental semanal demora poucos segundos. A carga inicial das reviews, nas 173 semanas, demorou 317 s na recarga de 2026-12-10.
@@ -659,19 +627,13 @@ Uma carga incremental só está correta se produzir o mesmo resultado que uma ca
   )]
 
 ] <tab-6-16>
-Os testes que fazem cargas novas, provocam falhas, testam recusas ou comparam cargas incrementais com cargas únicas correm em bases temporárias, criadas e apagadas pelos próprios testes: no servidor do DW e, para as reviews, no MongoDB. Nenhum teste da integração escreve na origem. Os 2 testes `lento` da Fase 1 apagam e recriam a origem do ambiente em que correm; dos outros 5 testes `lento`, os 4 dos micro-lotes usam uma base temporária, e o da P-10 só lê o DW principal. Na integração, as exceções às bases temporárias são os três testes de idempotência (#ref(<sec-6-7>)): repetem a carga das fontes internas, do Google Trends e das reviews no DW principal, à mesma data de referência. Confirmam que os dados de negócio não mudam e deixam apenas metadados técnicos: novas linhas em `ctl.execucao`, a data de `dim_produto.atualizado_em` e as deteções da Q07.
-
-Resultados dos testes:
-
-- #strong[Antes do Metabase.] No computador do grupo, com o Metabase ainda parado, a bateria rápida das Fases 0 a 7 terminou com 195 aprovados e 2 ignorados (os do Metabase).
-- #strong[Depois da correção I75.] A bateria rápida foi repetida no ambiente de desenvolvimento: 198 testes aprovados (os 195 anteriores e os 3 novos) e 2 ignorados; a única falha foi o teste dos contentores Docker, que não existem nesse ambiente. Os testes `completo` voltaram a passar (5/5). No computador do grupo, com o Docker e o Metabase ligados, a bateria rápida completa terminou com 201 testes aprovados, nenhum ignorado e nenhuma falha, incluindo os três testes de retoma.
-- #strong[Execução final (2026-12-10).] Os 401 testes passaram: 390 na bateria por omissão, 5 `completo` (cerca de 22 min) e 6 `lento` (8 min). Na bateria por omissão, a primeira execução teve uma falha num teste com um valor antigo fixo; o teste foi corrigido e repetido. Os verificadores só de leitura das fases 4 e 9, as que tocam a integração das fontes externas, passaram 30/30 e 14/14. Na verificação final de 2026-12-11, 444 dos 445 testes passaram (1 ignorado, por faltar o pandoc) e os mesmos verificadores voltaram a dar 30/30 e 14/14. Na bateria final de 2026-12-19, 969 dos 970 testes passaram (1 ignorado, pelo mesmo motivo), depois de corrigido um defeito de integração entre o reprocessamento a partir da `raw` e a lista de supressão, que a 1.ª passagem encontrou; os mesmos verificadores, corridos nessa passagem, deram 30/30 e 14/14. Os números completos estão no #ref(<cap-8>).
+Os testes que fazem cargas novas, provocam falhas, testam recusas ou comparam cargas incrementais com cargas únicas correm em bases temporárias, criadas e apagadas pelos próprios testes (no servidor do DW e, para as reviews, no MongoDB), e nenhum teste da integração escreve na origem. As exceções são os três testes de idempotência (#ref(<sec-6-7>)), que repetem as cargas no DW principal e só lhe deixam metadados técnicos; onde corre cada teste está na #ref(<sec-8-3>). Na bateria final de 19/12/2026, 969 dos 970 testes passaram (1 ignorado), depois de corrigido o defeito de integração descrito na #ref(<sec-8-4>), e os verificadores só de leitura das Fases 4 e 9, que tocam a integração das fontes externas, deram 30/30 e 14/14; as baterias anteriores estão na #ref(<tab-8-6>), e a validação de cada fase na #ref(<tab-e-3>).
 
 === Limitações da integração
 - A carga incremental é simulada: não trata alterações, eliminações nem registos atrasados na origem (#ref(<sec-6-2>)).
 - A atomicidade é por fonte e não por etapa (#ref(<sec-6-7>)). Depois de uma falha a meio da etapa, as fontes ficam temporariamente em estados diferentes, até a etapa ser repetida no mesmo modo e à mesma data.
 - A heterogeneidade está nas quatro dimensões descritas no #ref(<cap-5>), e também na forma: há uma fonte semiestruturada, as reviews. O texto livre só é usado através da pesquisa de termos no texto dos produtos; o texto das reviews não é analisado.
 - As reviews ligam-se ao catálogo só por atributo, um pressuposto documentado (ADR-0019). Não há transações entre o MongoDB e o PostgreSQL: a consistência entre os dois assenta na idempotência das duas cargas e na verificação `verificar_fase9`.
-- A camada `raw` guarda uma cópia de cada incremento (1,4 GB, metade do DW). É um custo de armazenamento aceite em troca da linhagem e do reprocessamento sem a origem nem o MongoDB, testado em bases temporárias (I31; E50, emenda de 2026-12-15 ao ADR-0002). A recarga das reviews de 2026-12-10 voltou ao MongoDB, mas a primeira extração, lida da `raw`, dá as mesmas 6~433 linhas; a comparação dos cinco factos com o DW principal ficou por fazer (a 19/12/2026 parou num defeito de integração, entretanto corrigido, e não foi repetida, por falta de espaço em disco; #ref(<sec-8-4>)). Um prazo de conservação fica como proposta (P-03).
+- A camada `raw` guarda uma cópia de cada incremento (1,4 GB, metade do DW). É um custo de armazenamento aceite em troca da linhagem e do reprocessamento sem a origem nem o MongoDB (I31; E50, verificado na escala completa: #ref(<sec-8-6>)). Um prazo de conservação fica como proposta (P-03).
 - Na origem relacional, o ETL lê em transações só de leitura, mas com o utilizador que criou a base. O papel só de leitura `etl_leitura` já existe no código e nos testes (E51), mas ainda não foi ativado na origem principal (#ref(<sec-6-1>)).
 - O ficheiro do Google Trends tem uma única versão, por isso a integração de versões sucessivas do ficheiro (novo conteúdo com novo SHA-256) não foi exercitada com dados reais. Os testes cobrem apenas a recusa de um ficheiro alterado.
