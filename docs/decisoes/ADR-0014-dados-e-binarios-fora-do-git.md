@@ -12,6 +12,8 @@
 > - **P (júri):** Porque não apagaram um cliente no DW principal para o demonstrar? — **R:** Porque mudaria os números publicados e as reconciliações origem↔DW. A demonstração é o teste: numa origem e num DW temporários, o titular desaparece de todas as camadas e não volta depois de uma reimportação a partir dos ficheiros originais.
 > - **P (júri):** O comando consegue apagar no DW principal? — **R:** Só com `--executar` e `--permitir-base-principal`; sem esta opção recusa, e foi testado só em bases temporárias.
 
+> **Emenda de 2026-12-19 (revisão de publicação; E21):** três frases afirmavam condições do Visuelle 2.0 que nenhuma fonte oficial indica. A página, o formulário e o artigo não indicam licença nem termos de utilização dos dados; o código e a versão arXiv do artigo têm a licença CC BY-NC-SA 4.0, sem dizerem se esta cobre os dados; e o artigo diz só que a empresa partilhou parte dos dados «for research and innovation purposes» (Skenderi et al., 2022). Na opção A, «cumpre os termos» passou a «não redistribui os dados»; na opção B, «o que os termos não permitem» passou a «sem licença que o permita»; em «Como explicar ao professor», «distribuídos só para investigação» passou a «não têm uma licença declarada que permita redistribuí-los». A decisão não muda: sem licença declarada para os dados, não há permissão para os redistribuir. O Contexto («distribuído para investigação») fica, porque o artigo o apoia. A verificação está em `data/sources/README.md` e em `docs/auditoria/2026-12-19-revisao-publicacao.md`.
+
 ## Contexto
 
 O Visuelle 2.0 é distribuído para investigação, através de um formulário, sem licença explícita de redistribuição. O Amazon Reviews 2023 é público, mas também não é nosso. O `CLAUDE.md` proíbe versionar dados brutos, mesmo no histórico. Os CSV do Visuelle ocupam ≈ 155 MB e os dois ficheiros da Amazon ≈ 517 MB comprimidos. O relatório provisório (PDF e DOCX, ≈ 21 MB) estava versionado, e cada regeneração acrescentaria dezenas de MB incompressíveis ao histórico.
@@ -20,8 +22,8 @@ O Visuelle 2.0 é distribuído para investigação, através de um formulário, 
 
 | Opção | Prós | Contras |
 |---|---|---|
-| **A. Dados numa pasta externa (`DADOS_ORIGEM_DIR`, `DADOS_REVIEWS_DIR`), nunca copiados; manifesto SHA-256 versionado e verificado** — *escolhida para os dados* | cumpre os termos e o `CLAUDE.md`; integridade verificável | cada pessoa tem de obter os dados e configurar o caminho |
-| B. Dados no Git LFS | clone completo num passo | redistribui os dados, o que os termos não permitem |
+| **A. Dados numa pasta externa (`DADOS_ORIGEM_DIR`, `DADOS_REVIEWS_DIR`), nunca copiados; manifesto SHA-256 versionado e verificado** — *escolhida para os dados* | não redistribui os dados e cumpre o `CLAUDE.md`; integridade verificável | cada pessoa tem de obter os dados e configurar o caminho |
+| B. Dados no Git LFS | clone completo num passo | redistribui os dados sem licença que o permita (não há licença declarada para os dados) |
 | C. Binários do relatório no Git (estado inicial) | tudo num sítio | o histórico cresce a cada versão do relatório |
 | **D. Binários do relatório numa *release* do GitHub; no Git ficam as fontes (Markdown até 11/12/2026, Typst depois) e as figuras** — *escolhida para os binários* (D-06) | repositório leve; cada versão entregue fica identificada | um passo extra para obter o PDF |
 | E. D + reescrever o histórico para retirar os binários antigos | pacote do repositório mais pequeno | obriga a um *push* forçado e a refazer os clones; ganho pequeno (o pacote tem 31,7 MiB) |
@@ -36,7 +38,7 @@ Duas barreiras evitam que o problema volte:
   - tudo em `data/`, exceto os README, os manifestos e os `.gitkeep`;
   - os arquivos comprimidos e o Parquet;
   - os PDF do relatório (e os DOCX da antiga montagem em Markdown);
-- o *hook* de pré-commit (`.githooks/pre-commit`, que chama `src/utils/antes_do_commit.py`; D-08) recusa ficheiros com mais de 5 MB e caminhos de dados (`data/`, `visuelle2/`, `amazon_reviews_2023/`), mesmo forçados com `git add -f`.
+- o *hook* de pré-commit (`.githooks/pre-commit`, que chama `src/utils/antes_do_commit.py`; D-08) recusa ficheiros com mais de 5 MB e caminhos de dados (`data/`, `visuelle2/`, `amazon_reviews_2023/`), mesmo forçados com `git add -f`; desde 2026-12-19 recusa também ficheiros de texto com o caminho da pasta pessoal de quem faz o commit (revisão de publicação, `docs/auditoria/2026-12-19-revisao-publicacao.md`).
 
 ## Consequências
 
@@ -58,7 +60,7 @@ Duas barreiras evitam que o problema volte:
 
 ## Como explicar ao professor
 
-Os dados do Visuelle são distribuídos só para investigação e os da Amazon também não são nossos, por isso nenhum entra no repositório. Cada pessoa descarrega-os e o sistema verifica, com uma impressão digital SHA-256 de cada ficheiro, que são exatamente os mesmos; isto também prova que nunca alterámos os originais. O PDF do relatório fica numa *release* do GitHub; no Git fica a fonte em Typst, com as fontes tipográficas e o logótipo necessários à compilação (ADR-0022). Um *hook* de pré-commit recusa ficheiros grandes e caminhos de dados antes de chegarem ao Git.
+Os dados do Visuelle não têm uma licença declarada que permita redistribuí-los (a empresa partilhou-os para investigação e inovação) e os da Amazon também não são nossos, por isso nenhum entra no repositório. Cada pessoa descarrega-os e o sistema verifica, com uma impressão digital SHA-256 de cada ficheiro, que são exatamente os mesmos; isto também prova que nunca alterámos os originais. O PDF do relatório fica numa *release* do GitHub; no Git fica a fonte em Typst, com as fontes tipográficas e o logótipo necessários à compilação (ADR-0022). Um *hook* de pré-commit recusa ficheiros grandes e caminhos de dados antes de chegarem ao Git.
 
 ## Perguntas prováveis do júri
 
