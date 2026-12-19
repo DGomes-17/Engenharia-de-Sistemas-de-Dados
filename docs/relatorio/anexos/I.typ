@@ -50,12 +50,12 @@ As tabelas não são escritas à mão. São geradas pelo script `docs/relatorio/
 
 === I.1 SQL --- base de origem e #emph[data warehouse]
 <sec-i-1>
-#figure(kind: table, caption: legenda[Ficheiros SQL][\(aplicados por ordem numérica: `importar_origem.py` aplica os da origem; `criar_dw.py` aplica os do DW, de 01 a 17)])[
+#figure(kind: table, caption: legenda[Ficheiros SQL][\(aplicados por ordem numérica: `importar_origem.py` aplica os da origem; `criar_dw.py` aplica os do DW, de 01 a 18)])[
 
 #tabela-ficheiros(sql)
 
 ] <tab-i-1>
-Os ficheiros do DW nunca são editados depois de aplicados. Cada mudança à estrutura vai para um ficheiro novo, com o número seguinte: de 12 a 16, a Fase 9, as decisões D-03, D-09 e D-12 e a auditoria final. O `criar_dw.py` guarda o SHA-256 de cada ficheiro aplicado e recusa um ficheiro já aplicado que tenha mudado (ETL-09). Assim, um DW criado numa versão anterior chega ao estado atual com `criar_dw --atualizar`, e o histórico da estrutura fica reprodutível (#ref(<anexo-h>)).
+Os ficheiros do DW nunca são editados depois de aplicados. Cada mudança à estrutura vai para um ficheiro novo, com o número seguinte: de 12 a 18, a Fase 9, as decisões D-03, D-09 e D-12, a auditoria final, a verificação final e a operação e monitorização (ADR-0025). O `criar_dw.py` guarda o SHA-256 de cada ficheiro aplicado e recusa um ficheiro já aplicado que tenha mudado (ETL-09). Assim, um DW criado numa versão anterior chega ao estado atual com `criar_dw --atualizar`, e o histórico da estrutura fica reprodutível (#ref(<anexo-h>)).
 
 === I.2 SQL --- consultas dos dashboards
 <sec-i-2>
@@ -90,7 +90,7 @@ Estes ficheiros não entram na contagem de linhas: são configuração, dados de
     [`.github/workflows/ci.yml`], [CI: `ruff`, validação do `docker-compose.yml` e bateria unitária, em cada PR e _push_ para o `main` (ADR-0016)],
     [`.githooks/pre-commit`], [_hook_ de pré-commit, que chama `src/utils/antes_do_commit.py` (D-08)],
     [`.gitattributes`], [fins de linha: LF no repositório e sempre LF nos scripts de shell, no _hook_ e na fonte Typst],
-    [`tests/`], [#inventario.ficheiros-teste ficheiros de testes: #(inventario.ficheiros-teste - inventario.ficheiros-teste-unitarios) de aceitação e integração, organizados por fase, e #inventario.ficheiros-teste-unitarios unitários em `tests/unitarios/` (#ref(<anexo-e>))],
+    [`tests/`], [#inventario.ficheiros-teste ficheiros de testes: #(inventario.ficheiros-teste - inventario.ficheiros-teste-unitarios) de aceitação e integração, organizados por fase ou por tema, e #inventario.ficheiros-teste-unitarios unitários em `tests/unitarios/` (#ref(<anexo-e>))],
     [`data/sources/manifesto_sha256.csv`, `data/sources/manifesto_reviews_sha256.csv`], [manifestos SHA-256 dos 5 CSV originais do Visuelle 2.0 e dos 2 ficheiros do Amazon Reviews 2023],
     [`notebooks/analise_exploratoria/`], [scripts e resultados da análise exploratória],
     [`docs/relatorio/`], [fonte Typst deste relatório, figuras, ficheiros BPMN e scripts de geração (ADR-0022)],
