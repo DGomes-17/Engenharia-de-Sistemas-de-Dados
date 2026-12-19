@@ -33,6 +33,7 @@ from src.main_etl import (FONTE_REVIEWS, FONTES_INTERNAS, _extrair_mestre, etapa
 from src.utils import controlo
 from src.utils import verificar_reprocessamento as vr
 from src.utils.bd import criar_engine
+from src.utils.supressao import ListaSupressao
 
 CFG = carregar_config()
 PREFIXO = "visuelle_dw_teste_reprocessamento_"
@@ -106,7 +107,10 @@ def test_extrator_da_raw_cobre_cada_fonte_interna():
     for fonte in FONTES_INTERNAS:
         nomes = {n for n, _ in fonte.raw} | {n for n, _, _ in fonte.raw_versionado}
         assert set(extract_raw.EXTRATORES_POR_FONTE[fonte.nome]) == nomes, fonte.nome
-        assert list(inspect.signature(extract_raw.extrator(fonte.nome)).parameters) == ["raw", "ref", "watermark"]
+        # o mesmo contrato que o extrator da origem que substitui (FonteInterna.extrair), incluindo a lista de
+        # supressão do RC8; uma assinatura diferente só falharia nos testes de integração (bateria de 19/12/2026)
+        assert (len(inspect.signature(extract_raw.extrator(fonte.nome)).parameters)
+                == len(inspect.signature(fonte.extrair).parameters)), fonte.nome
 
 
 @pytest.mark.unitario
@@ -280,12 +284,26 @@ def fonte_interna():
 def test_extracao_da_raw_igual_a_da_origem(fonte_interna, origem, ref, watermark):
     """Mesmas colunas, tipos, linhas e ordem que os extratores da origem, para qualquer janela já extraída."""
     for fonte in FONTES_INTERNAS:
-        da_origem = fonte.extrair(origem, ref, watermark)
-        da_raw = extract_raw.extrator(fonte.nome)(fonte_interna.engine, ref, watermark)
+        da_origem = fonte.extrair(origem, ref, watermark, ListaSupressao())
+        da_raw = extract_raw.extrator(fonte.nome)(fonte_interna.engine, ref, watermark, ListaSupressao())
         assert set(da_raw) == set(da_origem)
         for nome, df in da_origem.items():
             pd.testing.assert_frame_equal(da_raw[nome], df, obj=f"{fonte.nome}.{nome}")
     assert len(da_origem["vendas"]) > 0
+
+
+@integracao
+def test_extracao_da_raw_aplica_a_lista_de_supressao(fonte_interna, origem):
+    """Um titular na lista de supressão (RC8) não volta num reprocessamento: a raw exclui-o como a origem."""
+    compras = next(f for f in FONTES_INTERNAS if f.nome == "origem.compra_cliente")
+    todas = compras.extrair(origem, REF_FONTE, None, ListaSupressao())["compras"]
+    cliente = int(todas["cliente_id"].mode().iloc[0])
+    lista = ListaSupressao(clientes=frozenset({cliente}))
+    da_origem = compras.extrair(origem, REF_FONTE, None, lista)["compras"]
+    da_raw = extract_raw.extrator(compras.nome)(fonte_interna.engine, REF_FONTE, None, lista)["compras"]
+    pd.testing.assert_frame_equal(da_raw, da_origem)
+    assert cliente not in set(da_raw["cliente_id"])
+    assert len(da_raw) == len(todas) - int((todas["cliente_id"] == cliente).sum()) > 0
 
 
 @integracao

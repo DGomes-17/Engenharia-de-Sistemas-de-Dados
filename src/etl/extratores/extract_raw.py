@@ -6,7 +6,10 @@ Cada função devolve o mesmo que o extrator que substitui (mesmas colunas, tipo
   * incrementos (talões, reposições, relatório, descontos, Google Trends, reviews): uma chave extraída mais de uma
     vez, como as reviews na recarga de 2026-12-10, conta pela última cópia (maior execucao_id). A raw não regista
     ausências: uma chave que uma extração posterior já não trouxe continua a contar, e a comparação com o DW mostra-o;
-  * dados versionados (produtos, lojas, marcos, preços dos pares, produtos da Amazon): a última versão de cada chave.
+  * dados versionados (produtos, lojas, marcos, preços dos pares, produtos da Amazon): a última versão de cada chave;
+  * lista de supressão (RC8): os talões dos clientes da lista ficam de fora, como na extração da origem, para que um
+    titular eliminado não volte num reprocessamento. Os marcos dos produtos são os guardados na raw, calculados com a
+    lista que existia à data de cada extração.
 Todas as leituras correm numa transação só de leitura: o DW de onde se lê a raw nunca é alterado.
 """
 from __future__ import annotations
@@ -19,6 +22,7 @@ from sqlalchemy.engine import Engine
 
 from src.etl.extratores.extract_origem import _copiar_para_dataframe, _janela, _ler
 from src.etl.extratores.extract_reviews import COLUNAS_PRODUTOS, COLUNAS_REVIEWS
+from src.utils.supressao import ListaSupressao
 
 Extrator = Callable[[Engine, date, datetime | None], pd.DataFrame]
 
@@ -29,10 +33,13 @@ def _ultima(chave: str, colunas: str, tabela: str, condicao: str = "true") -> st
 
 
 # ====================================================================== fontes internas (extract_origem)
-def extrair_compras(raw: Engine, ref: date, watermark: datetime | None) -> pd.DataFrame:
+def extrair_compras(raw: Engine, ref: date, watermark: datetime | None,
+                    excluir: frozenset[int] = frozenset()) -> pd.DataFrame:
+    sem_suprimidos = " AND NOT (cliente_id = ANY(%(excluir)s))" if excluir else ""
     sql = _ultima("linha_id", "linha_id, cliente_id, loja_id, produto_id, data_hora, quantidade",
-                  "raw.compra_cliente", _janela("data_hora", semanal=False))
-    return _copiar_para_dataframe(raw, sql, {"ref": ref, "wm": watermark}, ["data_hora"])
+                  "raw.compra_cliente", _janela("data_hora", semanal=False) + sem_suprimidos)
+    params = {"ref": ref, "wm": watermark} | ({"excluir": sorted(excluir)} if excluir else {})
+    return _copiar_para_dataframe(raw, sql, params, ["data_hora"])
 
 
 def extrair_reposicoes(raw: Engine, ref: date, watermark: datetime | None) -> pd.DataFrame:
@@ -73,12 +80,16 @@ EXTRATORES_POR_FONTE: dict[str, dict[str, Extrator]] = {
 }
 
 
-def extrator(fonte: str) -> Callable[[Engine, date, datetime | None], dict[str, pd.DataFrame]]:
-    """O `extrair` de uma FonteInterna, a ler da raw do DW cujo engine recebe (no lugar do da origem)."""
+def extrator(fonte: str) -> Callable[[Engine, date, datetime | None, ListaSupressao], dict[str, pd.DataFrame]]:
+    """O `extrair` de uma FonteInterna, a ler da raw do DW cujo engine recebe (no lugar do da origem).
+
+    Tem o mesmo contrato que o extrator da origem que substitui (main_etl.FonteInterna.extrair), incluindo a lista de
+    supressão, que se aplica aos talões (os únicos com cliente_id)."""
     funcoes = EXTRATORES_POR_FONTE[fonte]
 
-    def extrair(raw: Engine, ref: date, watermark: datetime | None) -> dict[str, pd.DataFrame]:
-        return {nome: f(raw, ref, watermark) for nome, f in funcoes.items()}
+    def extrair(raw: Engine, ref: date, watermark: datetime | None, lista: ListaSupressao) -> dict[str, pd.DataFrame]:
+        return {nome: f(raw, ref, watermark, lista.clientes) if f is extrair_compras else f(raw, ref, watermark)
+                for nome, f in funcoes.items()}
     return extrair
 
 
