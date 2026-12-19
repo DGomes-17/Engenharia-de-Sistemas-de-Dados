@@ -248,7 +248,7 @@ A leitura da tabela é a do ADR-0019: na forma dos dados, o JSONB empata, e nos 
 ] <tab-5-mongodb>
 O #emph[data warehouse] continua relacional. O ETL extrai do MongoDB só a projeção de que precisa e carrega um facto atributo × semana (#ref(<sec-6-reviews>)). O Metabase não lê o MongoDB. Como não há transações entre o MongoDB e o PostgreSQL, a consistência entre os dois apoia-se na idempotência das duas cargas: repeti-las dá o mesmo resultado.
 
-== Separação entre os sistemas operacionais e o #emph[data warehouse]
+== Separação entre os sistemas operacionais e o #emph[#text(hyphenate: false)[data warehouse]]
 <sec-5-3>
 O #emph[data warehouse] `visuelle_dw` corre num #strong[servidor PostgreSQL próprio], independente da origem e do MongoDB (portas por omissão 15433 para o DW, 15434 para a origem e 17017 para o MongoDB, em contentores Docker distintos). Não existe ligação direta entre as bases (`dblink`, `postgres_fdw`). O DW só recebe dados através do processo de integração em Python, que lê a origem em transações só de leitura e o MongoDB com um utilizador só de leitura (I15, RO3).
 
@@ -266,7 +266,7 @@ O Google Trends não passa pela origem: é lido diretamente pelo processo de int
 <sec-5-4>
 O DW está organizado em cinco esquemas, cada um com uma responsabilidade (#ref(<fig-5-2>), #ref(<tab-5-3>)).
 
-#figure(image("../figuras/fig5_2_camadas.svg", width: 100%), caption: legenda(sep: [. ])[Sistemas de dados e camadas do #emph[data warehouse]][A verde, a fonte semiestruturada e a base documental acrescentadas na Fase 9. As setas entre `ml` e `dw` representam a leitura dos factos pela análise e a publicação dos indicadores e das previsões. O `ctl` regista as execuções de todas as camadas. A `metabase_app`, outra base do mesmo servidor, guarda os metadados do Metabase. Tamanhos medidos a 2026-12-11.]) <fig-5-2>
+#figure(image("../figuras/fig5_2_camadas.svg", width: 92%), caption: legenda(sep: [. ])[Sistemas de dados e camadas do #emph[data warehouse]][A verde, a fonte semiestruturada e a base documental acrescentadas na Fase 9. As setas entre `ml` e `dw` representam a leitura dos factos pela análise e a publicação dos indicadores e das previsões. O `ctl` regista as execuções de todas as camadas. A `metabase_app`, outra base do mesmo servidor, guarda os metadados do Metabase. Tamanhos medidos a 2026-12-11.]) <fig-5-2>
 
 #figure(kind: table, caption: [Camadas de `visuelle_dw` (2026-12-11)])[
 
@@ -285,7 +285,7 @@ O DW está organizado em cinco esquemas, cada um com uma responsabilidade (#ref(
 ] <tab-5-3>
 A cópia do Google Trends é ainda guardada na zona de aterragem em ficheiro, `data/landing/gtrends/`, com a data e o #emph[hash] no nome (I41). Para as reviews, o MongoDB faz de zona de aterragem: guarda os documentos completos, e a `raw` só guarda a projeção extraída.
 
-#strong[Porquê guardar cada incremento na `raw`.] Permite reconciliar o DW com o que foi extraído (RC4) e reprocessar sem voltar à origem: `verificar_reprocessamento` reconstrói os factos numa base temporária só a partir da `raw`, com o código de carga do ETL, e compara-os com os do DW por chaves naturais (E50; emenda de 2026-12-15 ao ADR-0002). Está testado em bases temporárias; com os dados reais, correu só a primeira extração das reviews, que dá as mesmas 6 433 linhas do facto, e a comparação dos cinco factos com o DW principal não foi corrida. A recarga das reviews voltou ao MongoDB, mas não precisava. O custo é o crescimento: a `raw` passou de cerca de 680 MB, antes das reviews, para 1,4 GB, metade do DW. A recarga das reviews de 2026-12-10 acrescentou uma segunda extração (cerca de 300 MB; a tabela passou de 269 MB para 569 MB), mantida para não apagar histórico. O prazo de conservação de 13 semanas continua proposto (P-03); o procedimento de eliminação de um titular está feito e testado em bases temporárias, e falta a base jurídica (RC8, parcial).
+#strong[Porquê guardar cada incremento na `raw`.] Permite reconciliar o DW com o que foi extraído (RC4) e reprocessar sem voltar à origem: `verificar_reprocessamento` reconstrói os factos numa base temporária só a partir da `raw`, com o código de carga do ETL, e compara-os com os do DW por chaves naturais (E50; emenda de 2026-12-15 ao ADR-0002). Está testado em bases temporárias; com os dados reais, correu só a primeira extração das reviews, que dá as mesmas 6 433 linhas do facto, e a comparação dos cinco factos com o DW principal não chegou a fazer-se: a 19/12/2026 parou num defeito de integração com a lista de supressão, entretanto corrigido, e ficou por repetir, por falta de espaço em disco (#ref(<sec-8-4>)). A recarga das reviews voltou ao MongoDB, mas não precisava. O custo é o crescimento: a `raw` passou de cerca de 680 MB, antes das reviews, para 1,4 GB, metade do DW. A recarga das reviews de 2026-12-10 acrescentou uma segunda extração (cerca de 300 MB; a tabela passou de 269 MB para 569 MB), mantida para não apagar histórico. O prazo de conservação de 13 semanas continua proposto (P-03); o procedimento de eliminação de um titular está feito e testado em bases temporárias, e falta a base jurídica (RC8, parcial).
 
 #strong[Critério de separação entre `dw` e `ml`:]
 

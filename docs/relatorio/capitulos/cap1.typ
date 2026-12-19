@@ -3,6 +3,8 @@
 // Revisto a 2026-12-11 com o sistema entregue e a execução final de 2026-12-10 (auditoria final, Bloco 4).
 // Revisto a 2026-12-15 com as experiências pré-registadas P-09, P-11 e P-12 (docs/auditoria/2026-12-14-excelencia/resultados_*.md) e o RO7, RM7, RM8 (ADR-0024, ADR-0025).
 #import "../zaza.typ": *
+// Código em linha: o hífen que abre uma opção («-m», «--registar») não fica sozinho no fim da linha.
+#show raw.where(block: false): it => { show regex("(^|\s)--?\w"): m => m.text.replace("-", "-\u{2060}"); it }
 
 = Introdução
 <cap-1>

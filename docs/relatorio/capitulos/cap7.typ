@@ -1113,7 +1113,7 @@ As Figuras #ref(<fig-7-3>, supplement: none) a #ref(<fig-7-9>, supplement: none)
   image("../figuras/" + nome + ".jpg", width: calc.min(15cm, altura * f.largura / f.altura))
 }
 
-#figure(captura("fig7_3_dashboard1_tendencias", 22.3cm), caption: legenda(sep: [. ])[Dashboard 1: tendências por categoria, cor e tecido][Filtro #emph[Tipo] = categoria. Intensidade semanal dos 6 atributos com mais unidades, crescimento homólogo e momentum, situação de cada atributo na última semana, ordenada pelo alerta, e semanas com alerta.]) <fig-7-3>
+#figure(captura("fig7_3_dashboard1_tendencias", 21cm), caption: legenda(sep: [. ])[Dashboard 1: tendências por categoria, cor e tecido][Filtro #emph[Tipo] = categoria. Intensidade semanal dos 6 atributos com mais unidades, crescimento homólogo e momentum, situação de cada atributo na última semana, ordenada pelo alerta, e semanas com alerta.]) <fig-7-3>
 
 #figure(captura("fig7_4_dashboard2_deteccao", 22.3cm), caption: legenda(sep: [. ])[Dashboard 2: deteção precoce e alertas][Modelo M2. Mostra lado a lado a percentagem de produtos sinalizados (20,6%), a precisão dos alertas (33,1%) e a cobertura (67,4%), a tabela por corte com a precisão de ordenação (#ref(<tab-7-15>)) e a lista de alertas, que diz se cada produto ficou no top-10% real.]) <fig-7-4>
 
@@ -1130,6 +1130,7 @@ As Figuras #ref(<fig-7-3>, supplement: none) a #ref(<fig-7-9>, supplement: none)
 === Verificação
 - Na execução final de 2026-12-10, os 47 cartões executaram no Metabase do grupo e todos devolveram dados, e o `verificar_fase7` passou 13/13 verificações, incluindo a de que cada uma das 7 contas de perfil só vê os seus dashboards.
 - A 15/12/2026, com o script 18 aplicado ao DW e à base de demonstração e os dashboards provisionados de novo, os 49 cartões devolveram dados e o `verificar_fase7` passou 13/13 verificações.
+- Na bateria final de 19/12/2026, o `verificar_fase7` voltou a passar 13/13 verificações, com os 7 dashboards e os 49 cartões a devolver dados, e os testes da Fase 7 foram aprovados (#ref(<sec-8-4>)).
 - A 31/10/2026, antes da D-12, passavam 12/12 verificações e os 43 cartões de então; os 32 testes da Fase 7 foram aprovados nessa data.
 - Os testes de consistência confirmam que os valores dos dashboards são iguais aos do DW: alertas por atributo (77 subidas, 115 quedas), produtos e métricas por modelo, precisão dos alertas igual à de `ml.antecedencia_deteccao`, tabela de avaliação, totais de talões e de relatório, quarentena, cargas, watermarks e a vista loja × semana, que reconcilia com os factos.
 - Na auditoria da Fase 8, o DW do grupo, consultado através do Metabase, ficou igual ao de desenvolvimento. As únicas diferenças são as do ETS, na 3.ª casa decimal, por diferenças de otimização entre Windows e Linux.

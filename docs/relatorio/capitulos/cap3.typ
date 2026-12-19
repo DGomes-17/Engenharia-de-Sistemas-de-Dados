@@ -1,6 +1,8 @@
 // Gerado uma vez por src/utils/relatorio_conversao.py a partir de docs/relatorio/cap3_planeamento.md (ADR-0022).
 // A partir da conversão, a fonte é este ficheiro: edita-se aqui, não no Markdown.
 #import "../zaza.typ": *
+// Código em linha: o hífen que abre uma opção («-m», «--registar») não fica sozinho no fim da linha.
+#show raw.where(block: false): it => { show regex("(^|\s)--?\w"): m => m.text.replace("-", "-\u{2060}"); it }
 
 = Planeamento e Caracterização Global do Sistema
 <cap-3>
@@ -186,7 +188,7 @@ O papel do grupo foi definir e acompanhar o âmbito, analisar as propostas, deci
 == Cronograma
 <sec-3-3>
 === Planeamento
-O plano de 30/10/2026 fixou um prazo para cada uma das Fases 0 a 8 até à entrega, a 20/12/2026, cerca de 7 semanas (folha «Plano de fases» de `acompanhamento_projeto.xlsx`). Os prazos foram propostos com assistência de IA e aprovados pelo grupo. A análise do enunciado, a escolha do conjunto de dados e a análise exploratória (3.2) aconteceram antes dessa data, mas as datas exatas não ficaram registadas nos documentos do projeto. Por isso não aparecem no cronograma com datas. A proposta técnica está datada de 30/10/2026, o mesmo dia do plano. O plano de fases não foi refeito depois: as auditorias e as Fases 9 e 10 entraram como trabalho acrescentado, sem prazo no plano, e aparecem à parte na #ref(<fig-3-1>).
+O plano de 30/10/2026 fixou um prazo para cada uma das Fases 0 a 8 até à entrega, a 20/12/2026, cerca de 7 semanas (folha «Plano de fases» de `acompanhamento_projeto.xlsx`). Os prazos foram propostos com assistência de IA e aprovados pelo grupo. A análise do enunciado, a escolha do conjunto de dados e a análise exploratória (3.2) aconteceram antes dessa data, mas as datas exatas não ficaram registadas nos documentos do projeto. Por isso não aparecem no cronograma com datas. A proposta técnica está datada de 30/10/2026, o mesmo dia do plano. O plano de fases não foi refeito depois: as auditorias, as Fases 9 e 10 e o programa de excelência entraram como trabalho acrescentado, sem prazo no plano, e aparecem à parte na #ref(<fig-3-1>).
 
 === Execução
 A execução das Fases 0 a 7 foi muito mais rápida do que o previsto. Ficaram concluídas e validadas no computador do grupo entre 30 e 31/10/2026, bastante antes dos prazos previstos (#ref(<fig-3-1>), #ref(<tab-3-3>)). Contribuíram para isso quatro fatores:
@@ -196,14 +198,15 @@ A execução das Fases 0 a 7 foi muito mais rápida do que o previsto. Ficaram c
 - o conjunto de dados é estático e de dimensão moderada;
 - o âmbito foi simplificado no plano (por exemplo, menos factos, sem imagens e sem tecnologias desnecessárias).
 
-O tempo ganho foi usado para auditar o sistema e fechar as lacunas encontradas. Depois de 31/10, o trabalho seguiu quatro momentos:
+O tempo ganho foi usado para auditar o sistema e fechar as lacunas encontradas. Depois de 31/10, o trabalho seguiu cinco momentos:
 
 + #strong[Auditoria inicial (07--08/11/2026):] encontrou lacunas sobretudo de enquadramento e de explicação, e o grupo aprovou as decisões D-01 a D-14 a 08/11.
 + #strong[Decisões da auditoria (09--11/11/2026):] Fases 9 e 10, vista por loja e perfis no Metabase (D-12), ambiente fixado, testes unitários com CI e os primeiros ADR. Entre 12/11 e 09/12 não houve alterações ao repositório.
 + #strong[Auditoria final e reexecução (10/12/2026):] as correções de código e as correções metodológicas pré-registadas (P-04 a P-07) foram aplicadas no mesmo dia. Depois, o DW e a base de demonstração foram reexecutados com o código final. Essa execução deu os números finais do sistema e dos modelos.
 + #strong[Relatório e defesa (desde 10/12/2026):] passagem do relatório para Typst, com o modelo do docente (ADR-0022), e preparação da apresentação.
++ #strong[Programa de excelência (14 a 19/12/2026):] aprovado pelo grupo a 14/12: código de produção (RM7 a RM9, RO7, RC8 e reprocessamento a partir da `raw`), experiências pré-registadas (P-08 a P-22, sem a P-13, retirada antes do registo), explicação das decisões no relatório e revisões céticas e de publicação. Terminou com a bateria final de 19/12/2026, cuja 1.ª passagem encontrou um defeito de integração, corrigido antes da entrega (#ref(<tab-e-3>)). O código ficou congelado nesse dia.
 
-#figure(image("../figuras/fig3_1_cronograma.png", width: 100%), caption: [Cronograma: prazos do plano, conclusão real das fases e trabalho acrescentado até à entrega (estado a 11/12/2026)]) <fig-3-1>
+#figure(image("../figuras/fig3_1_cronograma.png", width: 100%), caption: [Cronograma: prazos do plano, conclusão real das fases e trabalho acrescentado até à entrega (estado a 19/12/2026)]) <fig-3-1>
 
 #figure(kind: table, caption: [Prazos previstos e datas reais de conclusão])[
 
@@ -226,25 +229,25 @@ O tempo ganho foi usado para auditar o sistema e fechar as lacunas encontradas. 
     [10], [---], [10/11/2026],
     [Auditoria final e reexecução], [---], [10/12/2026],
     [Verificação final], [---], [11/12/2026],
+    [Programa de excelência], [---], [19/12/2026 (código congelado)],
+    [Bateria final], [---], [19/12/2026],
   )]
 
 ] <tab-3-3>
 A validação de cada fase no computador do grupo, com os resultados datados, está na #ref(<tab-e-3>). As execuções da bateria de testes no fim das Fases 0 a 7, na execução final e na verificação final estão na #ref(<tab-8-6>)\; a reprodução da auditoria inicial, na #ref(<sec-8-6>).
 
 === Calendário de fecho
-O calendário de fecho foi aprovado a 10/12/2026, com o plano da auditoria final. As correções de código, a reexecução e a atualização da documentação estavam previstas para 10 a 13/12 e ficaram feitas a 10/12. O conteúdo do relatório em Typst, as lâminas e o plano B em vídeo ficaram feitos a 11/12, e a verificação final só de leitura, prevista para 18 e 19/12, foi antecipada para 11/12. Falta:
+O calendário de fecho foi aprovado a 10/12/2026, com o plano da auditoria final. As correções de código, a reexecução e a atualização da documentação estavam previstas para 10 a 13/12 e ficaram feitas a 10/12. O conteúdo do relatório em Typst, as lâminas e o plano B em vídeo ficaram feitos a 11/12, e a verificação final só de leitura, prevista para 18 e 19/12, foi antecipada para 11/12. A 14/12, o grupo aprovou o programa de excelência (14 a 19/12), e a revisão do texto, prevista para 14 a 18/12, passou a fazer-se dentro dele, com revisões céticas de cada parte e uma revisão de publicação a 19/12. Os ensaios cronometrados (D-14) estavam previstos para 14 a 18/12. O código ficou congelado a 19/12, com a bateria final desse dia: 969 dos 970 testes aprovados e 1 ignorado, depois de corrigido o defeito de integração que a 1.ª passagem encontrou (#ref(<tab-e-3>)). A 19/12/2026, faltam:
 
-- 13/12: etiqueta `v0.9` do repositório;
-- 14 a 18/12: ensaios cronometrados (D-14) e revisão do texto;
-- 19/12: PDF final, etiqueta `v1.0` e #emph[release]\;
-- 20/12: envio do relatório por e-mail ao docente.
+- o PDF final, as etiquetas `v0.9` e `v1.0` do repositório (previstas para 13 e 19/12) e a #emph[release]\;
+- 20/12: entrega do relatório por e-mail ao docente (prevista).
 
 A recriação do sistema completo, incluindo o Metabase, num ambiente isolado já foi feita na auditoria inicial (07--08/11/2026), depois da reprodução da cadeia de dados e análise a partir de bases vazias, a 31/10/2026 (#ref(<sec-8-6>)).
 
 === Riscos do projeto
-O plano de 30/10/2026 não tinha registo de riscos, e a proposta técnica também não. O primeiro registo é o da auditoria inicial, de 08/11/2026 (secção 12 de `docs/auditoria/2026-11-08-auditoria-inicial.md`): treze riscos, R1 a R13, com probabilidade, impacto, sinais de alerta e mitigação. A #ref(<tab-3-riscos>) resume esse registo e acrescenta o que aconteceu e onde está a evidência. Estas duas colunas foram reconstruídas a 15/12/2026, a partir dos documentos do projeto. As linhas N1 e N2 são riscos que o registo não incluiu e que se manifestaram na auditoria final, a 10/12/2026.
+O plano de 30/10/2026 não tinha registo de riscos, e a proposta técnica também não. O primeiro registo é o da auditoria inicial, de 08/11/2026 (secção 12 de `docs/auditoria/2026-11-08-auditoria-inicial.md`): treze riscos, R1 a R13, com probabilidade, impacto, sinais de alerta e mitigação. A #ref(<tab-3-riscos>) resume esse registo e acrescenta o que aconteceu e onde está a evidência. Estas duas colunas foram reconstruídas a 15/12/2026, a partir dos documentos do projeto; o R7 e o R8 foram atualizados a 19/12/2026. As linhas N1 e N2 são riscos que o registo não incluiu e que se manifestaram na auditoria final, a 10/12/2026.
 
-#figure(kind: table, caption: [Riscos do projeto: registo da auditoria inicial (08/11/2026) e o que aconteceu (estado a 15/12/2026)])[
+#figure(kind: table, caption: [Riscos do projeto: registo da auditoria inicial (08/11/2026) e o que aconteceu (estado a 15/12/2026; R7 e R8 a 19/12/2026)])[
 
 #align(center)[#table(
     columns: (auto, 1.1fr, 1fr, 1.6fr, 0.9fr),
@@ -257,7 +260,7 @@ O plano de 30/10/2026 não tinha registo de riscos, e a proposta técnica també
     [R4], [entregável 4 sem plano de levantamento de requisitos (alta)], [escrever o plano por processo: técnicas, participantes e calendário], [plano do sistema e de cada processo escrito a 09/11], [#ref(<sec-4-1>)],
     [R5], [o modelo do relatório do docente chega tarde (média)], [estrutura neutra já pronta; consolidação em DOCX a 16/12], [materializou-se: o modelo chegou a 10/12 (`docs/diario.md`); o relatório passou para Typst a 10--11/12, com o modelo intacto, e a consolidação em DOCX deixou de ser precisa], [ADR-0022; #ref(<sec-3-3>)],
     [R6], [proveniência dos dados não comprovada (baixa a média)], [confirmar o canal de obtenção (D-10)], [confirmada a 09/11: formulário oficial do Humatics Lab; as condições do próprio formulário não foram verificadas], [D-10 (#ref(<tab-3-decisoes>)); `data/sources/README.md`; #ref(<sec-2-4>)],
-    [R7], [as adições técnicas atrasam o projeto e partem o que funciona (média)], [PR pequenos, testes antes da integração e CI], [sem atraso: as Fases 9 e 10 ficaram feitas a 10/11; os micro-lotes correm numa base própria, com o DW principal intacto; a bateria completa passou a 08/11 (208 de 208), a 10/12 (401) e a 11/12 (444 de 445, 1 ignorado)], [ADR-0016; #ref(<tab-3-3>)\; #ref(<tab-8-6>)\; #ref(<sec-8-6>)],
+    [R7], [as adições técnicas atrasam o projeto e partem o que funciona (média)], [PR pequenos, testes antes da integração e CI], [sem atraso: as Fases 9 e 10 ficaram feitas a 10/11; os micro-lotes correm numa base própria, com o DW principal intacto; a bateria completa passou a 08/11 (208 de 208), a 10/12 (401) e a 11/12 (444 de 445, 1 ignorado); a 19/12, a 1.ª passagem da bateria final encontrou um defeito de integração entre o reprocessamento a partir da `raw` e a lista de supressão, juntos a 15/12, corrigido antes da entrega: 969 de 970, 1 ignorado], [ADR-0016; #ref(<tab-3-3>)\; #ref(<tab-8-6>)\; #ref(<sec-8-6>)\; #ref(<tab-e-3>)],
     [R8], [máquina da demonstração lenta ou com portas ocupadas pelos laboratórios (média)], [portas fora das dos laboratórios (D-07); plano B com capturas], [portas por omissão 15433, 15434, 17017 e 13000, configuráveis no `.env` (D-07); plano B em vídeo, gravado a 11/12 e de novo a 19/12, com os dashboards de 15/12, e resposta a cada falha prevista (porta ocupada incluída) no roteiro da demonstração], [ADR-0015; #ref(<tab-3-4>)\; `docs/apresentacao/roteiro-demo.md`],
     [R9], [alterações ao repositório sem fluxo de revisão (média)], [ramos por tarefa e proteção do `main`], [desde 09/11, ramo e PR por tarefa, com lista de verificação, CI e #emph[hook]\; sem revisão obrigatória por um segundo revisor, papel que a lista e a CI fazem só em parte; o `main` ficou sem proteção (verificado a 09/11)], [«Fluxo de trabalho» (#ref(<sec-3-2>)); D-11 em `docs/ideias.md`],
     [R10], [o relatório descreve algo que o código não faz (baixa)], [`docs/rastreabilidade.md` com a evidência de cada requisito; revisão do relatório contra o código], [a rastreabilidade foi mantida; a auditoria final (10/12) e a verificação final (11/12) confrontaram o texto com o código e os dados, e deram origem a correções; ambas foram feitas com IA, não por uma entidade externa], [#ref(<sec-4-9>)\; #ref(<anexo-f>)\; `docs/auditoria/`],
@@ -359,7 +362,7 @@ Os critérios técnicos de sucesso vêm dos testes de aceitação definidos no p
 
 A coluna «ID» liga cada linha aos objetivos da #ref(<tab-1-1>)\; uma linha pode servir mais do que um objetivo. A coluna «Origem do critério» diz onde o critério foi fixado: a fase ou a secção do plano, o ADR ou o pré-registo. A entrega do relatório é um marco do projeto, não um objetivo, e acompanha-se no calendário de fecho (#ref(<sec-3-3>)).
 
-#figure(kind: table, caption: [Objetivos mensuráveis e estado final (execução de 10/12/2026; testes de 11/12/2026)])[
+#figure(kind: table, caption: [Objetivos mensuráveis e estado final (execução de 10/12/2026; testes de 19/12/2026)])[
 
 #align(center)[#table(
     columns: (0.5fr, 1.05fr, 1.05fr, 0.95fr, 1.9fr, 1fr),
@@ -376,7 +379,7 @@ A coluna «ID» liga cada linha aos objetivos da #ref(<tab-1-1>)\; uma linha pod
     [O6], [Revalidação da deteção precoce], [resultados exploratórios reproduzidos ou diferenças explicadas], [plano, Fase 5; leituras P-05 e P-06], [em 2019, WAPE do M2 de 0,426 contra 0,490 do M0, melhor nos 4 cortes; diferença −0,064, IC de 95 % \[−0,097; −0,041\] (P-05). Em 2018, H1 confirmada e H2 refutada: a regra sem modelo tem mais precisão no top-10 % do que o M2 (0,506 contra 0,456; P-06)], [cumprido em 2019, com avaliação não independente; H2 refutada em 2018],
     [O6], [Reprodução da referência de previsão], [sazonal ingénuo com o MAE exploratório], [plano, Fase 6], [igual (categoria e cor); diferença \< 0,001 (tecido)], [cumprido],
     [O7], [Visualização], [um dashboard por requisito; todas as consultas com dados], [plano, Fase 7; ADR-0020 (perfis)], [7 dashboards (o 7.º da D-12); 47 cartões com dados a 10/12/2026 e 49 desde 15/12/2026 (ADR-0025); acesso por perfil verificado com cada conta], [cumprido],
-    [O8], [Validação no computador do grupo], [testes de todas as fases aprovados], [plano, testes de aceitação de cada fase], [444 dos 445 testes aprovados e 1 ignorado (falta o pandoc), incluindo os 6 `lento` e os 5 `completo` (Windows, Docker Desktop; 11/12/2026)], [cumprido],
+    [O8], [Validação no computador do grupo], [testes de todas as fases aprovados], [plano, testes de aceitação de cada fase], [969 dos 970 testes aprovados e 1 ignorado (falta o pandoc), incluindo os 7 `lento` e os 6 `completo` (Windows 11, Docker Desktop; bateria final de 19/12/2026, depois de corrigido o defeito de integração que a 1.ª passagem encontrou)], [cumprido],
     [O8], [Reprodutibilidade de ponta a ponta], [recriar tudo a partir de bases vazias], [plano, Fase 8], [cadeia de dados e análise igual nos dados de negócio (31/10/2026); sistema completo de então, com o Metabase, recriado num clone limpo (07--08/11/2026); sistema final, sem o Metabase, reproduzido de raiz num clone limpo (P-22, 15/12/2026): 41 de 42 tabelas e 2 de 2 coleções MongoDB iguais pelo critério registado; difere o SHA-256 de 6 scripts em `ctl.script_sql`, só por fins de linha (#ref(<tab-8-9>))], [cumprido para o sistema de 08/11; no sistema final, #strong[não equivalente] pela regra registada, só pelo registo dos scripts SQL aplicados (#ref(<sec-8-6>), #ref(<cap-10>))],
     [O10], [Velocidade], [processar uma semana de negócio em minutos], [D-02; ADR-0005], [lote de uma semana: cerca de 52 s com as tendências e 232 s com a deteção], [cumprido (velocidade emulada)],
   )]

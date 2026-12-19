@@ -57,7 +57,7 @@ Tempos medidos no projeto, cada um numa só máquina:
 - carga das reviews do MongoDB para o DW: 317 s (10/12/2026). Em blocos de 13 semanas, o pico de memória do processo fica em 0,6 GB, contra 2,7 GB numa extração única (09/11/2026);
 - análise completa (tendências, deteção, sensibilidade e previsão): 470 s (10/12/2026);
 - um micro-lote de uma semana de negócio: cerca de 52 s com as tendências e 232 s com a deteção (#ref(<sec-1-5v>));
-- testes: a duração de cada bateria, na execução final de 10/12/2026 e na verificação final de 11/12/2026, está na #ref(<tab-8-6>).
+- testes: a duração de cada bateria, na execução final de 10/12/2026, na verificação final de 11/12/2026 e na bateria final de 19/12/2026, está na #ref(<tab-8-6>).
 
 Estes números indicam que o volume do Visuelle 2.0 não exige infraestrutura distribuída. Numa máquina de 8 GB, como as de parte do grupo, a carga das reviews cabe com pouca folga, se as etapas correrem uma de cada vez. Os números não medem o desempenho com o volume total de vendas de uma retalhista, porque os talões cobrem só os clientes fidelizados. A #ref(<tab-1-4>) dá estimativas lineares a 10× e a 100×, rotuladas como tal, e o primeiro limite de cada componente.
 
@@ -113,7 +113,7 @@ Por isso, esta secção identifica as #strong[categorias] de custo e de benefíc
     [Infraestrutura], [um computador do grupo], [4 serviços; em disco, 863 MB na origem, 2,6 GB no DW e 890 MB no MongoDB; pico de memória de 1,4 GB na carga inicial dos factos internos e de 0,6 GB na das reviews em blocos (#ref(<sec-2-1>), #ref(<tab-1-4>))], [servidor ou serviço na nuvem, cópias de segurança agendadas e guardadas fora desse servidor (no protótipo, manuais e no mesmo disco: ADR-0024) e um ambiente de testes separado],
     [Integração com sistemas reais], [não aplicável], [---], [extração das bases da empresa e de fontes externas atualizadas],
     [Pessoas], [esforço do grupo, com apoio de IA (#ref(<cap-3>))], [não medido: as horas de trabalho não foram registadas], [engenharia de dados, ciência de dados e BI (#ref(<sec-2-3>))],
-    [Manutenção], [operação semanal emulada em micro-lotes (#ref(<sec-1-5v>))], [por semana de negócio, cerca de 52 s com as tendências e 232 s com a deteção; análise completa em 470 s; bateria de testes por omissão em 30 min 19 s], [operação semanal das cargas, monitorização e retreino dos modelos, evolução dos dashboards],
+    [Manutenção], [operação semanal emulada em micro-lotes (#ref(<sec-1-5v>))], [por semana de negócio, cerca de 52 s com as tendências e 232 s com a deteção; análise completa em 470 s; bateria de testes por omissão em 46 min 27 s (957 testes, 19/12/2026)], [operação semanal das cargas, monitorização e retreino dos modelos, evolução dos dashboards],
     [Conformidade legal], [não aplicável], [---], [trabalho jurídico e de proteção de dados (#ref(<sec-2-4>))],
   )]
 
@@ -289,7 +289,7 @@ Em tempo de máquina, B e C custam minutos por semana (#ref(<tab-2-3>)). A difer
     align: (left,left,left,),
     table.header([Dimensão], [Protótipo académico], [Condição para produção],),
     table.hline(),
-    [Técnica], [viável e demonstrada: cadeia completa com quatro serviços, micro-lotes semanais medidos, 444 testes aprovados; tarefa semanal com aviso passivo de falhas, monitorização retrospetiva, cópias lógicas com teste de restauro e modelos do corte operacional versionados], [ligação a fontes reais; notificação ativa de falhas (RO7), monitorização prospetiva (RM7), cópias agendadas fora do computador e servidor próprio para os metadados do Metabase (RM8)],
+    [Técnica], [viável e demonstrada: cadeia completa com quatro serviços, micro-lotes semanais medidos, 969 de 970 testes aprovados (19/12/2026); tarefa semanal com aviso passivo de falhas, monitorização retrospetiva, cópias lógicas com teste de restauro e modelos do corte operacional versionados], [ligação a fontes reais; notificação ativa de falhas (RO7), monitorização prospetiva (RM7), cópias agendadas fora do computador e servidor próprio para os metadados do Metabase (RM8)],
     [Económica], [custo de licenças nulo], [dados de custos e margens; teste com decisões reais],
     [Organizacional], [perfis e processos propostos, coerentes com o sistema; contas de demonstração por perfil], [validação com a empresa; formação; piloto com semanas alternadas],
     [Legal e ética], [medidas técnicas de limitação de acesso implementadas; identificadores pseudonimizados de clientes e de autores de reviews fora do Metabase; eliminação de titulares testada em bases temporárias; avaliação jurídica incompleta; RC8 parcial], [base jurídica; retenção (P-03) e resposta aos titulares; termos de utilização dos dados],

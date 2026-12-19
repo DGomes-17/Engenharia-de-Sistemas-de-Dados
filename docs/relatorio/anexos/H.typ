@@ -4,6 +4,8 @@
 #inicio-anexo("H")
 #attachment(caption: [Guia de instalação e execução], numbering: "A")[
 #show raw.where(block: true): set text(size: 7pt)
+// Código em linha: o hífen que abre uma opção («-m», «--registar») não fica sozinho no fim da linha.
+#show raw.where(block: false): it => { show regex("(^|\s)--?\w"): m => m.text.replace("-", "-\u{2060}"); it }
 
 Este guia reproduz a secção «Utilização» do `README.md` tal como está no repositório depois da auditoria final (10/12/2026) e do código do programa de excelência (14--15/12/2026). Os passos e os comandos são os mesmos; aqui acrescenta-se o porquê de cada passo. O README foi corrigido a 01/11/2026 (H.4) e atualizado depois com a fonte semiestruturada (Fase 9), os micro-lotes (Fase 10), os testes unitários e o _hook_ (D-08), as portas novas (D-07) e, a 14--15/12/2026, com os comandos de operação, que aqui se juntam no passo 12. A H.6 junta os tempos registados; a H.7 tem o pormenor da medição de desempenho das consultas e de tamanho por camada (P-20, 15/12/2026), e a H.8 o da medição de escala (P-19, 18/12/2026).
 
@@ -245,7 +247,7 @@ python -m src.utils.verificar_reprocessamento `
   --fontes fact_opiniao_atributo --reviews-primeira-extracao
 ```
 
-Com diferenças, o comando termina com o código 1, e as diferenças reportam-se sem ajustar nada (ADR-0009). A comparação dos cinco factos cria uma base temporária grande e carrega todos os talões em memória; a 15/12/2026, com os dados reais, só tinha corrido a das reviews.
+Com diferenças, o comando termina com o código 1, e as diferenças reportam-se sem ajustar nada (ADR-0009). A comparação dos cinco factos cria uma base temporária grande e carrega todos os talões em memória; a 15/12/2026, com os dados reais, só tinha corrido a das reviews. A 19/12/2026, a comparação dos cinco factos parou com um erro de argumentos no extrator da `raw` (um defeito de integração com a lista de supressão, corrigido no commit `fe2534d`; #ref(<sec-8-4>)); depois da correção, ficou por repetir, por falta de espaço em disco para a base temporária.
 
 #strong[Eliminação de um titular] (RC8, parcial). Por omissão, o comando só simula: conta, por tabela, o que apagaria, sem alterar nada. Com `--executar`, apaga o titular das bases indicadas e regista-o na lista de supressão (H.5).
 
@@ -303,7 +305,7 @@ Registo das correções de 01/11/2026 à secção «Utilização» (alteração 
     table.header([Comando], [Efeito], [Quando usar],),
     table.hline(),
     [`python -m pytest -m completo`], [carrega todo o histórico em bases temporárias (17 a 22 min)], [validação completa, com tempo disponível],
-    [`python -m pytest -m lento` e `python -m pytest -m ""` (todos)], [os 2 testes `lento` da Fase 1 #strong[apagam e recriam a base de origem]\; os 4 da Fase 10 criam e apagam uma base temporária (cerca de 9 min)], [num ambiente descartável ou com a origem reproduzível a partir dos CSV],
+    [`python -m pytest -m lento` e `python -m pytest -m ""` (todos)], [os 2 testes `lento` da Fase 1 #strong[apagam e recriam a base de origem]\; os 4 da Fase 10 criam e apagam uma base temporária, e o da P-10 (Fase 5) só lê o DW principal (os 7, cerca de 9 min)], [num ambiente descartável ou com a origem reproduzível a partir dos CSV],
     [`python -m src.bootstrap.importar_origem --recriar`], [apaga e reimporta a origem], [só quando se quer refazer a origem de propósito],
     [`python -m src.main_microlotes --preparar --inicio AAAA-MM-DD --recriar`], [apaga só a base de demonstração `visuelle_dw_demo` e prepara-a de novo], [para mudar o início da demonstração],
     [reposição a partir do instantâneo (`DROP DATABASE visuelle_dw_demo WITH (FORCE)` e `CREATE DATABASE … TEMPLATE visuelle_dw_demo_inst`, passo 11)], [apaga a base de demonstração, fecha as ligações abertas a ela e recria-a a partir do instantâneo], [antes de repetir a demonstração],
@@ -337,9 +339,9 @@ Registo das correções de 01/11/2026 à secção «Utilização» (alteração 
     [`provisionar` (7 dashboards, 47 cartões)], [459 s], [computador do grupo, 10/12/2026],
     [Preparação da base de demonstração], [cerca de 9 min], [computador do grupo, 10/12/2026],
     [Um micro-lote com deteção precoce], [232 s por semana], [computador do grupo, 10/12/2026],
-    [Bateria de aceitação (`python -m pytest`)], [20 min 38 s (201 testes); 48 min 08 s (390 testes); 30 min 19 s (434 testes)], [computador do grupo, 31/10/2026, 10/12/2026 e 11/12/2026],
-    [Testes `completo`], [entre 6 min 30 s e 9 min 27 s; 21 min 49 s; 16 min 45 s], [desenvolvimento; computador do grupo, 10/12/2026 e 11/12/2026],
-    [Testes `lento` (6)], [7 min 59 s; 6 min 04 s], [computador do grupo, 10/12/2026 e 11/12/2026],
+    [Bateria de aceitação (`python -m pytest`)], [20 min 38 s (201 testes); 48 min 08 s (390 testes); 30 min 19 s (434 testes); 46 min 27 s (957 testes)], [computador do grupo, 31/10/2026, 10/12/2026, 11/12/2026 e 19/12/2026],
+    [Testes `completo`], [entre 6 min 30 s e 9 min 27 s; 21 min 49 s; 16 min 45 s; 18 min 05 s (6 testes)], [desenvolvimento; computador do grupo, 10/12/2026, 11/12/2026 e 19/12/2026],
+    [Testes `lento`], [7 min 59 s (6 testes); 6 min 04 s (6); 8 min 49 s (7)], [computador do grupo, 10/12/2026, 11/12/2026 e 19/12/2026],
   )]
 
 ] <tab-h-2>
@@ -562,10 +564,10 @@ Evidência: `docs/auditoria/2026-12-14-excelencia/resultados_desempenho.md` (dec
 #show table: set text(size: 7pt)
 #figure(kind: table, caption: [Micro-lotes da semana de pico: sessão (i) e repetição (i-b) (P-19, 18/12/2026)])[
 
-#nota[Durações em segundos, de `ctl.execucao`. Lote: duração impressa pelo `main_microlotes`; relógio: processo inteiro, com o arranque. Pico: `PeakWorkingSetSize` do processo, em MB (2#super[20] B). Os 4 lotes anteriores de (i-b) correram sem a deteção, como pede o registo; os de 2019-11-04 e 2019-11-11 de (i-b) correram ao mesmo tempo que a bateria de testes unitários.]
+#nota[Durações em segundos, de `ctl.execucao`. Lote: duração impressa pelo `main_microlotes`; relógio: processo inteiro, com o arranque. Pico: `PeakWorkingSetSize` do processo, em MB (2#super[20] B). Os 4 lotes anteriores de #box[(i-b)] correram sem a deteção, como pede o registo; os de 2019-11-04 e 2019-11-11 de (i-b) correram ao mesmo tempo que a bateria de testes unitários.]
 
 #align(center)[#table(
-    columns: (0.5fr, 0.9fr, 0.8fr, 0.6fr, 0.6fr, 0.6fr, 0.6fr, 0.6fr, 0.6fr, 0.6fr, 0.6fr, 0.6fr),
+    columns: (0.56fr, 0.88fr, 0.62fr, 0.6fr, 0.82fr, 0.82fr, 0.72fr, 0.82fr, 0.66fr, 0.62fr, 0.62fr, 0.52fr),
     align: (left,left,right,right,right,right,right,right,right,right,right,right,),
     table.header([Sessão], [Lote], [Talões lidos], [Talões (s)], [Dimensões (s)], [Reposições (s)], [Relatório (s)], [Tendências (s)], [Deteção (s)], [Lote (s)], [Relógio (s)], [Pico (MB)],),
     table.hline(),

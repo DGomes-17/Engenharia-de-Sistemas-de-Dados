@@ -55,12 +55,16 @@ A arquitetura usa o mínimo de tecnologias que resolve o problema com o volume d
 === Etapas e ordem de execução
 O ETL é invocado por etapa, sempre com uma data de referência:
 
+#[
+// Letra mais pequena só neste bloco: cada comando cabe numa linha, sem partir «--data-referencia».
+#show raw.where(block: true): set text(size: 6.5pt)
 ```
 python -m src.main_etl --etapa dimensoes        --data-referencia AAAA-MM-DD
 python -m src.main_etl --etapa factos_internos  --modo inicial|incremental --data-referencia AAAA-MM-DD
 python -m src.main_etl --etapa google_trends    --modo inicial|incremental --data-referencia AAAA-MM-DD
 python -m src.main_etl --etapa reviews          --modo inicial|incremental --data-referencia AAAA-MM-DD
 ```
+]
 
 - #strong[`dimensoes`] carrega as cinco dimensões numa única transação.
 - #strong[`factos_internos`] começa por uma verificação prévia do modo, só de leitura. Depois corre a etapa `dimensoes` à mesma data de referência, para que os produtos novos e as datas de lançamento conhecidas a essa data existam antes dos factos. Por fim carrega as três fontes internas por esta ordem, cada uma na sua transação: talões, reposições e relatório de vendas.
@@ -655,19 +659,19 @@ Uma carga incremental só está correta se produzir o mesmo resultado que uma ca
   )]
 
 ] <tab-6-16>
-Os testes que fazem cargas novas, provocam falhas, testam recusas ou comparam cargas incrementais com cargas únicas correm em bases temporárias, criadas e apagadas pelos próprios testes: no servidor do DW e, para as reviews, no MongoDB. Nenhum teste da integração escreve na origem. Os 2 testes `lento` da Fase 1 apagam e recriam a origem do ambiente em que correm; os outros 4 testes `lento`, dos micro-lotes, usam uma base temporária. Na integração, as exceções às bases temporárias são os três testes de idempotência (#ref(<sec-6-7>)): repetem a carga das fontes internas, do Google Trends e das reviews no DW principal, à mesma data de referência. Confirmam que os dados de negócio não mudam e deixam apenas metadados técnicos: novas linhas em `ctl.execucao`, a data de `dim_produto.atualizado_em` e as deteções da Q07.
+Os testes que fazem cargas novas, provocam falhas, testam recusas ou comparam cargas incrementais com cargas únicas correm em bases temporárias, criadas e apagadas pelos próprios testes: no servidor do DW e, para as reviews, no MongoDB. Nenhum teste da integração escreve na origem. Os 2 testes `lento` da Fase 1 apagam e recriam a origem do ambiente em que correm; dos outros 5 testes `lento`, os 4 dos micro-lotes usam uma base temporária, e o da P-10 só lê o DW principal. Na integração, as exceções às bases temporárias são os três testes de idempotência (#ref(<sec-6-7>)): repetem a carga das fontes internas, do Google Trends e das reviews no DW principal, à mesma data de referência. Confirmam que os dados de negócio não mudam e deixam apenas metadados técnicos: novas linhas em `ctl.execucao`, a data de `dim_produto.atualizado_em` e as deteções da Q07.
 
 Resultados dos testes:
 
 - #strong[Antes do Metabase.] No computador do grupo, com o Metabase ainda parado, a bateria rápida das Fases 0 a 7 terminou com 195 aprovados e 2 ignorados (os do Metabase).
 - #strong[Depois da correção I75.] A bateria rápida foi repetida no ambiente de desenvolvimento: 198 testes aprovados (os 195 anteriores e os 3 novos) e 2 ignorados; a única falha foi o teste dos contentores Docker, que não existem nesse ambiente. Os testes `completo` voltaram a passar (5/5). No computador do grupo, com o Docker e o Metabase ligados, a bateria rápida completa terminou com 201 testes aprovados, nenhum ignorado e nenhuma falha, incluindo os três testes de retoma.
-- #strong[Execução final (2026-12-10).] Os 401 testes passaram: 390 na bateria por omissão, 5 `completo` (cerca de 22 min) e 6 `lento` (8 min). Na bateria por omissão, a primeira execução teve uma falha num teste com um valor antigo fixo; o teste foi corrigido e repetido. Os verificadores só de leitura das fases 4 e 9, as que tocam a integração das fontes externas, passaram 30/30 e 14/14. Na verificação final de 2026-12-11, 444 dos 445 testes passaram (1 ignorado, por faltar o pandoc) e os mesmos verificadores voltaram a dar 30/30 e 14/14. Os números completos estão no #ref(<cap-8>).
+- #strong[Execução final (2026-12-10).] Os 401 testes passaram: 390 na bateria por omissão, 5 `completo` (cerca de 22 min) e 6 `lento` (8 min). Na bateria por omissão, a primeira execução teve uma falha num teste com um valor antigo fixo; o teste foi corrigido e repetido. Os verificadores só de leitura das fases 4 e 9, as que tocam a integração das fontes externas, passaram 30/30 e 14/14. Na verificação final de 2026-12-11, 444 dos 445 testes passaram (1 ignorado, por faltar o pandoc) e os mesmos verificadores voltaram a dar 30/30 e 14/14. Na bateria final de 2026-12-19, 969 dos 970 testes passaram (1 ignorado, pelo mesmo motivo), depois de corrigido um defeito de integração entre o reprocessamento a partir da `raw` e a lista de supressão, que a 1.ª passagem encontrou; os mesmos verificadores, corridos nessa passagem, deram 30/30 e 14/14. Os números completos estão no #ref(<cap-8>).
 
 === Limitações da integração
 - A carga incremental é simulada: não trata alterações, eliminações nem registos atrasados na origem (#ref(<sec-6-2>)).
 - A atomicidade é por fonte e não por etapa (#ref(<sec-6-7>)). Depois de uma falha a meio da etapa, as fontes ficam temporariamente em estados diferentes, até a etapa ser repetida no mesmo modo e à mesma data.
 - A heterogeneidade está nas quatro dimensões descritas no #ref(<cap-5>), e também na forma: há uma fonte semiestruturada, as reviews. O texto livre só é usado através da pesquisa de termos no texto dos produtos; o texto das reviews não é analisado.
 - As reviews ligam-se ao catálogo só por atributo, um pressuposto documentado (ADR-0019). Não há transações entre o MongoDB e o PostgreSQL: a consistência entre os dois assenta na idempotência das duas cargas e na verificação `verificar_fase9`.
-- A camada `raw` guarda uma cópia de cada incremento (1,4 GB, metade do DW). É um custo de armazenamento aceite em troca da linhagem e do reprocessamento sem a origem nem o MongoDB, testado em bases temporárias (I31; E50, emenda de 2026-12-15 ao ADR-0002). A recarga das reviews de 2026-12-10 voltou ao MongoDB, mas a primeira extração, lida da `raw`, dá as mesmas 6~433 linhas; a comparação dos cinco factos com o DW principal não foi corrida. Um prazo de conservação fica como proposta (P-03).
+- A camada `raw` guarda uma cópia de cada incremento (1,4 GB, metade do DW). É um custo de armazenamento aceite em troca da linhagem e do reprocessamento sem a origem nem o MongoDB, testado em bases temporárias (I31; E50, emenda de 2026-12-15 ao ADR-0002). A recarga das reviews de 2026-12-10 voltou ao MongoDB, mas a primeira extração, lida da `raw`, dá as mesmas 6~433 linhas; a comparação dos cinco factos com o DW principal ficou por fazer (a 19/12/2026 parou num defeito de integração, entretanto corrigido, e não foi repetida, por falta de espaço em disco; #ref(<sec-8-4>)). Um prazo de conservação fica como proposta (P-03).
 - Na origem relacional, o ETL lê em transações só de leitura, mas com o utilizador que criou a base. O papel só de leitura `etl_leitura` já existe no código e nos testes (E51), mas ainda não foi ativado na origem principal (#ref(<sec-6-1>)).
 - O ficheiro do Google Trends tem uma única versão, por isso a integração de versões sucessivas do ficheiro (novo conteúdo com novo SHA-256) não foi exercitada com dados reais. Os testes cobrem apenas a recusa de um ficheiro alterado.

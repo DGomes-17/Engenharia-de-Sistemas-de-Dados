@@ -37,13 +37,15 @@ com o filtro, a agregação e as casas decimais da linha, e procura-o, escrito e
 Só lê ficheiros que estão no Git (este CSV, as fontes e os `.typ`) e não abre nenhuma base de dados, por isso corre
 também na CI, pelo teste unitário `test_numeros_chave_do_relatorio_conferem_com_os_csv_versionados`
 (`tests/unitarios/test_relatorio.py`). A verificação é a 10.ª do `verificar`, e não um teste de aceitação novo; os
-testes unitários da função entram na bateria unitária, cujas contagens publicadas se recontam no fecho (E37).
+testes unitários da função entram na bateria unitária, cujas contagens publicadas foram recontadas no fecho (E37), com a
+bateria final de 19/12/2026.
 
 **Âmbito.** Os números de análise do Resumo e do Abstract, das conclusões dos Capítulos 7, 9 e 10 e das experiências
-pré-registadas (P-04 a P-17 e P-21): 64 números, de 16 CSV (12 do Anexo G, 3 de `docs/auditoria/2026-12-14-excelencia/`
-e o `a8_verificacao.csv` da P-21, em `docs/auditoria/evidencias/`).
+pré-registadas (P-04 a P-17 e P-19 a P-21): 77 números, de 21 CSV (12 do Anexo G, 3 de
+`docs/auditoria/2026-12-14-excelencia/`, o `a8_verificacao.csv` da P-21, em `docs/auditoria/evidencias/`, 2 da P-20, em
+`docs/auditoria/desempenho-2026-12-15/`, e 3 da P-19, em `docs/auditoria/escala-2026-12-18/`).
 Além dessas secções, cada número lista os outros `.typ` onde foi encontrado com o mesmo significado e a mesma escrita
-(Capítulos 1 a 3 e 8, página de conformidade e Anexo F).
+(Capítulos 1 a 4 e 8, página de conformidade e Anexos F e H).
 
 ### Colunas
 
@@ -109,7 +111,7 @@ mensagem diz o valor que a fonte dá.
 | Número | Onde | Porque fica fora |
 |---|---|---|
 | 1,28 milhões de reviews (1 276 674) e as 6 433 linhas do facto | Resumo, Abstract, caps. 9 e 10 | contagens do MongoDB e do DW, que nenhum CSV versionado guarda |
-| 444 testes aprovados (445 recolhidos, 249 unitários), 22 ADR, 47 cartões, 7 dashboards, 4 serviços | Resumo, Abstract, cap. 10 | contagens do repositório e de uma execução; recontam-se no fecho (E37), com uma bateria datada |
+| 969 testes aprovados (970 recolhidos, 712 unitários), 25 ADR, 49 cartões, 7 dashboards, 4 serviços | Resumo, Abstract, caps. 2, 4, 7, 8 e 10 | contagens do repositório e de uma execução; recontadas no fecho (E37), com a bateria final de 19/12/2026 (§8.4); os números de 11/12/2026 (444 de 445) ficam como registo datado |
 | 35 requisitos: 31 implementados e 4 parciais | cap. 10 | estado dos requisitos (cap. 4 e `docs/rastreabilidade.md`), não um resultado de um CSV |
 | 388 alertas em 1 887 produtos (20,6%) | caps. 2, 7 e 9 | incluem os 2 produtos sem alvo do corte de 2019-10-01, que os CSV do Anexo G não guardam (têm 387 alertas avaliáveis em 1 885 produtos, 20,5%, como a tabela da P-11); a fonte é `dw.fact_previsao` |
 | 8 de 8 cores e *z* médio de −9,9 em março de 2020 | caps. 9 e 10 | calculados numa base temporária, sem CSV versionado |

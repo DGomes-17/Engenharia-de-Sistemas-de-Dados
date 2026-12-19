@@ -5,6 +5,8 @@
 #heading(level: 1, numbering: none)[Referências]
 #[
 #set par(hanging-indent: 1.27cm, justify: false)
+// Nos endereços, um hífen no fim da linha não se repete no início da seguinte (regra do português): o endereço fica igual.
+#show link: set text(lang: "en")
 Armbrust, M., Ghodsi, A., Xin, R., & Zaharia, M. (2021). Lakehouse: A new generation of open platforms that unify data warehousing and advanced analytics. Em #emph[11th Annual Conference on Innovative Data Systems Research (CIDR '21)]. #link("https://www.cidrdb.org/cidr2021/papers/cidr2021_paper17.pdf")
 
 Batini, C., Cappiello, C., Francalanci, C., & Maurino, A. (2009). Methodologies for data quality assessment and improvement. #emph[ACM Computing Surveys], #emph[41]\(3), Artigo 16. #link("https://doi.org/10.1145/1541880.1541883")

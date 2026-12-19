@@ -260,7 +260,7 @@ Evidência: as entradas de 2026-12-10 em `docs/diario.md`, as tabelas `ml.robust
 #figure(kind: table, caption: [Verificação P-21: regra de leitura registada e aplicação mecânica])[
 
 #align(center)[#table(
-    columns: (auto, 1.5fr, 1.7fr, 0.8fr),
+    columns: (1.4fr, 1.5fr, 1.7fr, 0.9fr),
     align: (left,left,left,left,),
     table.header([Parte], [Condição registada], [Números], [Leitura],),
     table.hline(),

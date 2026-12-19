@@ -14,7 +14,7 @@ Contagens de linhas lidas no DW do grupo a 11/12/2026, depois da execução fina
 #figure(kind: table, caption: [Percurso de cada fonte])[
 
 #align(center)[#table(
-    columns: (1.25fr, 1.4fr, 1.4fr, 0.95fr, 1.3fr, 0.95fr, 0.7fr, 0.95fr),
+    columns: (1.4fr, 1.3fr, 1.3fr, 0.95fr, 1.3fr, 0.95fr, 0.7fr, 1fr),
     align: (left,left,left,left,left,left,left,left,),
     table.header([Fonte (ficheiro)], [Origem (`visuelle_origem` ou MongoDB)], [`raw`], [`stg`], [Destino (`dw`)], [Grão do destino], [Regras], [Coluna a coluna],),
     table.hline(),
@@ -72,7 +72,7 @@ As reviews da categoria Amazon_Fashion (Hou et al., 2024) são documentos JSON c
   )]
 
 ] <tab-b-2>
-#strong[Regras de correspondência, iguais para os três tipos de atributo:]
+#block(sticky: true)[#strong[Regras de correspondência, iguais para os três tipos de atributo:]]
 
 - #strong[Texto do produto:] título, características e detalhes (chave e valor), em minúsculas; as categorias também são lidas, mas vêm sempre vazias. As chaves estruturadas de `details` são raras: Material aparece em 0,7% dos produtos de vestuário com reviews na janela (estudo de viabilidade de 08/11/2026) e em 2,7% de todos os produtos do ficheiro (#ref(<sec-5-mongodb>)). Por isso, a correspondência usa o texto e não um campo próprio.
 - #strong[Filtro de vestuário,] pelo título: uma lista de peças (#emph[dress], #emph[blouse], #emph[jeans]…) e uma lista de exclusões (calçado, joalharia, malas, roupa interior, fatos de banho…). O campo `main_category` não serve, porque tem um só valor.
