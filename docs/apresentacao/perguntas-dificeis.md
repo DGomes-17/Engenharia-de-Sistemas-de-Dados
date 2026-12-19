@@ -1,6 +1,6 @@
 # Perguntas difíceis
 
-> Perguntas que um professor exigente faria, com resposta curta e evidência (`CLAUDE.md` §4.4). Base: as 25 perguntas da secção 11.2 do relatório da auditoria inicial, atualizadas a 09/11/2026 com as decisões aprovadas (D-01a a D-14, D-10 confirmada, ADR-0019, P-02), mais as perguntas do ADR-0019, da classificação das fontes e do plano de requisitos. Revistas a 10/12/2026 com a auditoria final (DOC-01, DOC-02, LING-10, RAST-14), que acrescentou as perguntas 41 a 45, e com os números da execução final de 2026-12-10, que acrescentou as perguntas 46 e 47. O programa de excelência acrescentou, a 15/12/2026, as perguntas 48 a 59 (Etapa 1) e 60 a 75 (código de produção e experiências pré-registadas). A 18/12/2026 (E19), cada pergunta passou a abrir com uma linha «Em 20 s», as respostas com mais de 130 palavras foram encurtadas (os pormenores que saíram continuam no relatório e nas evidências indicadas), as perguntas 1, 6, 8, 9, 22 e 25 foram alargadas, e entraram a lista das 15 mais prováveis e as perguntas 76 a 96 (integração, escala e desempenho; P-19 a P-23; requisitos parciais; RGPD, COVID-19, custo dos alertas, ablação, BPMN e STM; uso de IA e autoria). Atualizar cada resposta quando a «Falta» for resolvida.
+> Perguntas que um professor exigente faria, com resposta curta e evidência (`CLAUDE.md` §4.4). Base: as 25 perguntas da secção 11.2 do relatório da auditoria inicial, atualizadas a 09/11/2026 com as decisões aprovadas (D-01a a D-14, D-10 confirmada, ADR-0019, P-02), mais as perguntas do ADR-0019, da classificação das fontes e do plano de requisitos. Revistas a 10/12/2026 com a auditoria final (DOC-01, DOC-02, LING-10, RAST-14), que acrescentou as perguntas 41 a 45, e com os números da execução final de 2026-12-10, que acrescentou as perguntas 46 e 47. O programa de excelência acrescentou, a 15/12/2026, as perguntas 48 a 59 (Etapa 1) e 60 a 75 (código de produção e experiências pré-registadas). A 18/12/2026 (E19), cada pergunta passou a abrir com uma linha «Em 20 s», as respostas com mais de 130 palavras foram encurtadas (os pormenores que saíram continuam no relatório e nas evidências indicadas), as perguntas 1, 6, 8, 9, 22 e 25 foram alargadas, e entraram a lista das 15 mais prováveis e as perguntas 76 a 96 (integração, escala e desempenho; P-19 a P-23; requisitos parciais; RGPD, COVID-19, custo dos alertas, ablação, BPMN e STM; uso de IA e autoria). A 19/12/2026 entrou a pergunta 97 (o defeito encontrado na bateria final). Atualizar cada resposta quando a «Falta» for resolvida.
 >
 > **Números:** os da deteção por produto e os das reviews são os da execução final de 2026-12-10, com as correções P-04 a P-07 (14 dias, 0,506, 33,1%, 387 alertas avaliáveis, os 14 alertas da Fase 10). Os de antes ficam nas perguntas 41, 42 e 47, para comparação. Os da previsão por atributo e os da persistência dos alertas por atributo não mudaram.
 
@@ -492,7 +492,7 @@ Treinar primeiro estas, por esta ordem: 1 (big data), 9 (CDC e velocidade), 76 (
 
 **68. A `raw` ocupa 1,4 GB. Conseguem mesmo reprocessar sem a origem? (E50; bloco 21)**
 - **Em 20 s:** Sim: um comando reconstrói os factos numa base temporária só a partir da `raw` e compara-os com o DW nos dois sentidos, sem abrir a origem. Nas reviews, dá as mesmas 6 433 linhas. Os cinco factos do DW principal não foram comparados.
-- **Resposta:** sim, com `python -m src.utils.verificar_reprocessamento`, que não abre a origem nem o MongoDB (nos testes, a origem é inalcançável). Reconstrói os factos numa base temporária com o mesmo código de carga e compara-os com o DW nos dois sentidos. A primeira extração das reviews, com a regra da P-07, dá as mesmas 6 433 linhas do facto. A Q08 tem 0 casos, por isso não há ganho a mostrar aí. A comparação dos cinco factos com o DW principal não foi corrida.
+- **Resposta:** sim, com `python -m src.utils.verificar_reprocessamento`, que não abre a origem nem o MongoDB (nos testes, a origem é inalcançável). Reconstrói os factos numa base temporária com o mesmo código de carga e compara-os com o DW nos dois sentidos. A primeira extração das reviews, com a regra da P-07, dá as mesmas 6 433 linhas do facto. A Q08 tem 0 casos, por isso não há ganho a mostrar aí. A comparação dos cinco factos com o DW principal não foi corrida até ao fim: a 19/12/2026 parou num defeito, já corrigido (pergunta 97), e depois faltou espaço em disco.
 - **Evidência:** `tests/test_reprocessamento.py`; emenda de 2026-12-15 ao ADR-0002.
 
 **69. O ETL consegue escrever na origem? (E51; bloco 20)**
@@ -731,3 +731,17 @@ Treinar primeiro estas, por esta ordem: 1 (big data), 9 (CDC e velocidade), 76 (
   - **Quem responde:** o grupo, por todo o sistema.
 - **Evidência:** os seis ficheiros; perguntas 9, 10, 16, 41 e 42; `notas.md`, blocos 3, 5, 10, 11, 12 e 27.
 - **Falta:** gravar o treino das 6 funções, cada explicação em 2 min ou menos, e registar no diário a decisão do grupo sobre quem vai à defesa.
+
+## Bateria final (2026-12-19)
+
+**97. A bateria final encontrou algum defeito? (E50 e RC8; blocos 15 e 21)**
+- **Em 20 s:** Sim: na 1.ª passagem, 7 testes de integração do reprocessamento a partir da `raw` falharam ou deram erro. Ao juntar o E50 e o RC8, o extrator ficou sem a lista de supressão. Corrigimos e testámos; a 2.ª passagem deu 969 de 970.
+- **Resposta:**
+  - **O que falhou:** na 1.ª passagem (`eec5b3f`), 4 falhas e 3 erros, todos em `tests/test_reprocessamento.py`; o resto passou.
+  - **Causa:** ao juntar o E50 e o RC8 (*cherry-pick* de 15/12), o RC8 passou a lista de supressão como 4.º argumento de `FonteInterna.extrair`, e o extrator da `raw` ficou com 3.
+  - **Porque escapou:** o teste unitário fixava a assinatura antiga; só os de integração o mostravam.
+  - **Correção (`fe2534d`):** o extrator da `raw` aplica a lista, e um titular eliminado não volta num reprocessamento.
+  - **O que agora o apanha:** o teste unitário exige a assinatura de `FonteInterna.extrair` e corre na CI; um teste de integração novo compara a origem e a `raw` com um cliente na lista.
+  - **Resultado:** 2.ª passagem com 956 aprovados e 1 ignorado. Falta comparar os cinco factos do DW principal (sem espaço em disco).
+- **Evidência:** `docs/auditoria/2026-12-19-bateria-final.md`; commit `fe2534d`; `tests/test_reprocessamento.py` (`test_extrator_da_raw_cobre_cada_fonte_interna` e `test_extracao_da_raw_aplica_a_lista_de_supressao`); `notas.md`, blocos 15 e 21.
+- **Falta:** correr `python -m src.utils.verificar_reprocessamento` na escala completa, quando houver espaço em disco.

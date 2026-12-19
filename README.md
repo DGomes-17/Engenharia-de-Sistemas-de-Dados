@@ -10,7 +10,7 @@ Data Warehouse em camadas. Calcula indicadores de tendência, deteta precocement
 procura por produto e por categoria, cor e tecido. O [glossário](docs/glossario.md) separa a empresa (ZAZA), a
 marca dos dados (Nuna Lie) e o dataset (Visuelle 2.0).
 
-**Estado (11/12/2026):** o sistema está implementado.
+**Estado (19/12/2026):** o sistema está implementado.
 - **Fases 0 a 7:** origem, Data Warehouse, factos internos com carga incremental simulada, Google Trends, indicadores e deteção precoce, previsão por atributo e Metabase (7 dashboards, com acesso por perfil).
 - **Fase 9:** reviews da Amazon em MongoDB, a fonte semiestruturada ([documentação](docs/fase9_reviews.md)).
 - **Fase 10:** velocidade emulada em micro-lotes semanais, numa base de demonstração ([documentação](docs/fase10_microlotes.md)).
@@ -19,6 +19,7 @@ marca dos dados (Nuna Lie) e o dataset (Visuelle 2.0).
   - as decisões das auditorias estão aplicadas e registadas nos [ADR](docs/decisoes/README.md); as correções da auditoria final estão aplicadas (Blocos 0 a 6);
   - o relatório está em Typst, com o modelo do docente, em [`docs/relatorio/`](docs/relatorio/) ([ADR-0022](docs/decisoes/ADR-0022-relatorio-em-typst.md));
   - faltam o envio e a apresentação.
+- **Bateria final (19/12/2026):** 970 testes, 969 aprovados e 1 ignorado (precisa do pandoc); os verificadores das Fases 4 a 7 e 9 sem falhas. A 1.ª passagem encontrou um defeito de integração no reprocessamento a partir da `raw`, corrigido antes da 2.ª ([registo](docs/auditoria/2026-12-19-bateria-final.md)).
 
 Ver o [diário](docs/diario.md) e o [registo de progresso](docs/registo_progresso.md).
 
@@ -191,8 +192,8 @@ docker exec visuelle-postgres_dw-1 psql -U dw -d postgres -c "CREATE DATABASE vi
 docker exec visuelle-postgres_dw-1 psql -U dw -d postgres -c "DROP DATABASE visuelle_dw_demo WITH (FORCE);" -c "CREATE DATABASE visuelle_dw_demo TEMPLATE visuelle_dw_demo_inst STRATEGY FILE_COPY;"
 
 # 12. Testes (por omissão, o pytest.ini deixa de fora os `lento` e os `completo`; um -m na linha de comandos substitui o filtro)
-python -m pytest -m unitario                       # bateria unitária: funções puras, dados sintéticos, sem bases (≈ 3 min; a da CI)
-python -m pytest                                   # bateria de aceitação (precisa das bases; não escreve na origem; 30 a 48 min a 11/12)
+python -m pytest -m unitario                       # bateria unitária: funções puras, dados sintéticos, sem bases (712 testes, ≈ 3 min; a da CI)
+python -m pytest                                   # bateria de aceitação (precisa das bases; não escreve na origem; 957 testes, ≈ 46 min a 19/12/2026)
 git config core.hooksPath .githooks                # uma vez por clone: ativa o hook de pré-commit (D-08)
 
 # 13. Relatório (Typst 0.15.1, ADR-0022)
@@ -214,13 +215,17 @@ python -m src.utils.verificar_reprocessamento --fontes fact_opiniao_atributo --r
 ```
 
 Com diferenças, o comando termina com o código 1 e as diferenças reportam-se, sem ajustar nada (ADR-0009).
+O extrator da `raw` aplica a lista de supressão do RC8, como o da origem: um titular eliminado não volta num
+reprocessamento (correção de 19/12/2026, depois do defeito encontrado na bateria final). A comparação dos cinco factos
+do DW principal ainda não correu até ao fim: a 19/12/2026 parou com esse defeito e, depois da correção, ficou por
+correr por falta de espaço em disco (cria uma base temporária com todos os factos).
 
 **Testes, CI e *hook*** (D-08, [ADR-0016](docs/decisoes/ADR-0016-estrategia-de-testes.md)):
 - **Pirâmide de testes:**
-  - na base, os testes unitários (`tests/unitarios/` e os marcados `unitario` nas fases), com dados sintéticos;
-  - acima, os testes de integração e de aceitação por fase, sobre as bases e os dados reais.
+  - na base, os testes unitários (`tests/unitarios/` e os marcados `unitario` nas fases; 712 a 19/12/2026), com dados sintéticos;
+  - acima, os testes de integração e de aceitação por fase (249 marcados `integracao` a 19/12/2026), sobre as bases e os dados reais.
 - **Marcadores** (`pytest.ini`, com `--strict-markers`): `unitario`, `integracao`, `dados` (precisam do `.env` local e dos CSV do Visuelle 2.0, fora do Git), `mongo`, `metabase`, `docker`, `lento` (destrutivos ou demorados) e `completo` (histórico completo em bases temporárias).
-- **CI** (`.github/workflows/ci.yml`): em cada PR e em cada *push* para o `main`, corre o `ruff` (`ruff.toml`), valida o `docker-compose.yml` e corre a bateria unitária, sem bases nem `.env`.
+- **CI** (`.github/workflows/ci.yml`): em cada PR e em cada *push* para o `main`, corre o `ruff` (`ruff.toml`), valida o `docker-compose.yml` e corre a bateria unitária, sem bases nem `.env` (a 19/12/2026: 708 aprovados e 4 ignorados, por faltarem na CI o pandoc, o Typst e a fonte Carlito).
 - ***Hook* de pré-commit** (`.githooks/pre-commit`):
   - recusa ficheiros com mais de 5 MB, caminhos de dados e ficheiros `.env` (exceto o `.env.example`);
   - corre a bateria unitária quando o commit tem código, SQL, dependências ou configuração dos testes;
@@ -249,8 +254,8 @@ Parar sem remover contentores nem volumes: `docker compose --env-file .env -f do
 
 | Comando | Efeito |
 |---|---|
-| `python -m pytest -m completo` | carrega todo o histórico em bases temporárias (vários minutos) |
-| `python -m pytest -m lento` / `python -m pytest -m ""` (todos) | os 2 testes `lento` da Fase 1 apagam e recriam a base de origem; os da Fase 10 criam e apagam uma base temporária (≈ 9 min) |
+| `python -m pytest -m completo` | os 6 testes `completo` (≈ 18 min a 19/12/2026) carregam todo o histórico, ou a 1.ª extração das reviews da `raw` (E50), em bases temporárias |
+| `python -m pytest -m lento` / `python -m pytest -m ""` (todos) | os 7 testes `lento` (≈ 9 min a 19/12/2026): os 2 da Fase 1 apagam e recriam a base de origem; os 4 da Fase 10 criam e apagam uma base temporária; o da P-10 só lê o DW principal. Com `-m ""`, os 970 testes |
 | `python -m src.bootstrap.importar_origem --recriar` | apaga e reimporta a origem |
 | `python -m src.bootstrap.criar_dw --recriar` | apaga os esquemas `raw`, `stg`, `dw`, `ml` e `ctl` do DW principal e recria a estrutura vazia (obriga a repetir o ETL, a análise e o provisionamento do Metabase) |
 | `python -m src.main_microlotes --preparar --inicio AAAA-MM-DD --recriar` | apaga só a base de demonstração `visuelle_dw_demo` e prepara-a de novo |

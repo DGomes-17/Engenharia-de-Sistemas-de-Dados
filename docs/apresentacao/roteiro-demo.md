@@ -1,6 +1,6 @@
 # Roteiro da demonstração (10 minutos)
 
-> Base: secção 11.3 do relatório da auditoria inicial, atualizada a 09/11/2026 e revista a 10/12/2026 (auditoria final: MB-06, DOC-03 e DOC-04). A P-01 (reviews) e a D-02 (micro-lotes) estão feitas. Os números das frases-chave são os da execução final de 2026-12-10, já com a H-02 (codificação e limiar fora da dobra): 33,1% dos alertas acertam, precisão da ordenação 0,506, 14 alertas em 71 produtos a 2019-10-28. Os tempos abaixo foram medidos nessa execução. Treinar com cronómetro (ensaios em `notas.md`). **Revisto a 15/12/2026** com o programa de excelência: 49 cartões (aviso de execuções no dashboard 6 e monitorização no 4), o comando do agendamento, a imagem `postgres:16.15` e a frase da previsão com o alcance que a P-09 lhe dá. **Revisto a 18/12/2026** (E22): a grelha passou a seguir as lâminas (a arquitetura e as limitações ficam nas lâminas, e o acesso por perfil entra nos 10 minutos), a verificação dos 5 minutos antes inclui a cache do WSL, o `--estado` e o projetor, a sessão do `mongosh` abre-se antes, e o plano B passa para lâminas ocultas do PowerPoint.
+> Base: secção 11.3 do relatório da auditoria inicial, atualizada a 09/11/2026 e revista a 10/12/2026 (auditoria final: MB-06, DOC-03 e DOC-04). A P-01 (reviews) e a D-02 (micro-lotes) estão feitas. Os números das frases-chave são os da execução final de 2026-12-10, já com a H-02 (codificação e limiar fora da dobra): 33,1% dos alertas acertam, precisão da ordenação 0,506, 14 alertas em 71 produtos a 2019-10-28. Os tempos abaixo foram medidos nessa execução. Treinar com cronómetro (ensaios em `notas.md`). **Revisto a 15/12/2026** com o programa de excelência: 49 cartões (aviso de execuções no dashboard 6 e monitorização no 4), o comando do agendamento, a imagem `postgres:16.15` e a frase da previsão com o alcance que a P-09 lhe dá. **Revisto a 18/12/2026** (E22): a grelha passou a seguir as lâminas (a arquitetura e as limitações ficam nas lâminas, e o acesso por perfil entra nos 10 minutos), a verificação dos 5 minutos antes inclui a cache do WSL, o `--estado` e o projetor, a sessão do `mongosh` abre-se antes, e o plano B passa para lâminas ocultas do PowerPoint. **Revisto a 19/12/2026** (E37): os verificadores e o registo da bateria são os da bateria final de 19/12 (969 de 970 testes aprovados; pergunta 97).
 
 ## Na véspera
 
@@ -17,7 +17,7 @@
    python -m src.metabase.provisionar
    ```
    O `provisionar --demo` só corre no passo 4, depois de criada a base de demonstração; antes disso termina com «ERRO: a base … não existe».
-3. **Verificadores só de leitura** (esperado: 18/18, 13/13, 13/13 e 14/14, os resultados da execução final de 2026-12-10; desde 15/12/2026, o `verificar_fase7` confere os 49 cartões e as vistas do script 18):
+3. **Verificadores só de leitura** (esperado: 18/18, 13/13, 13/13 e 14/14, os resultados da execução final de 2026-12-10, repetidos na bateria final de 19/12/2026; desde 15/12/2026, o `verificar_fase7` confere os 49 cartões e as vistas do script 18):
    ```
    python -m src.utils.verificar_fase5
    python -m src.utils.verificar_fase6
@@ -105,7 +105,7 @@ db.produtos.findOne({}, {title: 1, features: 1, details: 1})                    
 | Metabase não arranca ou falha a meio | lâminas ocultas 17 a 23, com o topo de cada dashboard (os dashboards completos estão nas Figuras 7.7 a 7.13 do relatório), ou o troço do vídeo; consultar no pgAdmin `dw.vw_qualidade_quarentena`, `dw.vw_avaliacao_modelo` e `dw.vw_comparacao_modelos` |
 | Porta ocupada | parar o contentor que a ocupa (sem apagar volumes) ou mudar a porta no `.env` e voltar a arrancar só o serviço afetado |
 | Micro-lote lento ou com erro | mostrar o resumo de um lote anterior (`--estado` e a tabela de tempos em `docs/fase10_microlotes.md` §4) e a dashboard «Micro-lotes»; explicar o teste de equivalência (`tests/test_fase3_factos.py`) e o da Fase 10 |
-| Base de dados indisponível | mostrar o registo da bateria final (relatório, Tabela 8.7) e da reprodução de ponta a ponta (secção 3 de `docs/auditoria/2026-11-08-auditoria-inicial.md`) |
+| Base de dados indisponível | mostrar o registo da bateria final de 19/12/2026 (969 de 970 testes aprovados; relatório, Tabela 8.7, e `docs/auditoria/2026-12-19-bateria-final.md`) e da reprodução de ponta a ponta (secção 3 de `docs/auditoria/2026-11-08-auditoria-inicial.md`) |
 | MongoDB indisponível | o troço «Reviews» do vídeo (documento e agregado); o facto no DW continua consultável |
 
 Durante as perguntas, não parar contentores: o júri pode pedir para ver outra coisa.
