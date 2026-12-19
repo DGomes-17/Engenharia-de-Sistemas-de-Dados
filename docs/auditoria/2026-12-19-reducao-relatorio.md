@@ -331,3 +331,7 @@ Remissões numéricas atualizadas nos documentos vivos (16, em 7 ficheiros):
   no texto a seguir a essa tabela, numa subsecção sem label.
 - No Anexo H, «1,6 GB para a base» de demonstração é o espaço pedido, e a P-20 mede 1,5 GB: não é uma contradição.
 - No índice dos anexos, a linha do Anexo F não menciona a F.5 (P-21) nem a F.6 (P-22); já era assim antes.
+
+## Correção depois do commit da redução (19/12/2026)
+
+Na conferência final, viu-se que a redução tinha tirado do índice dos anexos («Privacidade e condições de utilização») a frase sobre a visibilidade do repositório: privado até ao fim do prazo e público depois dele, por decisão do grupo, sem os dados. Era a única indicação do relatório sobre o acesso ao código, por isso foi reposta, condensada, na alínea «Repositório». `relatorio verificar`: 10/10.
