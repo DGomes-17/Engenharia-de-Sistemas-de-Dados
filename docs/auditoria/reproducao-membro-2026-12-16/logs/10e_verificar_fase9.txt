@@ -1,0 +1,30 @@
+﻿python : AVISO (MongoDB): MONGO_ROOT_PASSWORD, MONGO_ESCRITA_PASSWORD, MONGO_LEITURA_PASSWORD com o valor de exemplo do .env.example. 
+Serve para o ambiente local; noutro ambiente, mude-os no .env.
+At line:2 char:1
++ python -m src.utils.verificar_fase9 *>&1 | Tee-Object -FilePath docs\ ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (AVISO (MongoDB)...ude-os no .env.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+DW visuelle_dw em localhost:15433; MongoDB localhost:17017/reviews_amazon
+
+A reler os ficheiros originais para as semanas 2017-01-23, 2017-09-25, 2019-03-25 ...
+Séries atributo x semana com >= 30 reviews em mais de metade das semanas: {'categoria': 7, 'cor': 7, 'tecido': 2} (estudo de viabilidade: {'categoria': 7, 'cor': 7, 'tecido': 2})
+  OK     1. ficheiros iguais ao manifesto (SHA-256)                           []
+  OK     1. reviews no MongoDB = únicas da última carga                       1276674
+  OK     1. únicas = na janela - linhas repetidas                             1276674
+  OK     1. produtos no MongoDB = produtos com reviews e metadados            448080
+  OK     1. timestamps dentro da janela [2016-10-31, 2020-02-24)              True
+  OK     1. índices timestamp e parent_asin                                   True
+  OK     2. 12_reviews.sql aplicado                                           1
+  OK     2. semanas no facto e semanas que não começam à segunda-feira        (173, 0)
+  OK     2. nenhuma semana posterior à data de referência                     0
+  OK     2. raw = reviews do MongoDB (review_id distintos)                    1276674
+  OK     2. produtos no raw = produtos com reviews (com e sem metadados)      448080
+  OK     3. Q11 = reviews repetidas no MongoDB                                11013
+  OK     3. produtos sem metadados, Q12 e Q13 (0 casos medidos a 2026-11-09)  (0, 0, 0)
+  OK     4. facto = recontagem a partir dos ficheiros (109 termo x semana)    []
+
+14/14 verificações OK
+
+

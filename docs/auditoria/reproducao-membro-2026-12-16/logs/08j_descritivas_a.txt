@@ -1,0 +1,64 @@
+﻿# P-14 (E52-a) — python -m src.analise.experiencia_descritivas --parte a
+início: 2026-12-19T12:43:38+00:00; commit e23624a6c63d415db4bfd0fa6be62cc32aa0e646; árvore com alterações por gravar; duração 2.8 s
+
+Resumo MD5 (antes | depois):
+  dw.fact_previsao               56881 e72d325fce577b5a746bbddd1d2abebc |   56881 e72d325fce577b5a746bbddd1d2abebc
+  dw.fact_tendencia_atributo     13685 4c58a7268218f0b4481e191f5c682b91 |   13685 4c58a7268218f0b4481e191f5c682b91
+  ml.avaliacao_deteccao             76 c831e9f38a4af614135b05df73b85890 |      76 c831e9f38a4af614135b05df73b85890
+  ml.antecedencia_deteccao           5 0f721067cd47f22973bd08bcffaf5102 |       5 0f721067cd47f22973bd08bcffaf5102
+  ml.persistencia_alertas            8 1eabaa104e271b7f093a496f950e2341 |       8 1eabaa104e271b7f093a496f950e2341
+  ml.comparacao_atributo           126 4c681db167295b64e9083bfbeb9031bc |     126 4c681db167295b64e9083bfbeb9031bc
+  ml.robustez_deteccao              28 d065a46d4ef259edca178f584eeb09bb |      28 d065a46d4ef259edca178f584eeb09bb
+  ml.robustez_leitura                7 ca3c9ca8297a8a7b426039a813074a60 |       7 ca3c9ca8297a8a7b426039a813074a60
+  global                               86c68bcc16b1df7e78e5c31c2d6c0dd6 |         86c68bcc16b1df7e78e5c31c2d6c0dd6  (coincidem)
+
+Verificações:
+  - 47446 linhas do nível atributo lidas; 40048 linhas emparelhadas com o A_B0_PURO (0 em falta)
+  - agregado por período = ml.comparacao_atributo em 108 células: máx |dif. do ganho| = 4.441e-16; n e n_origens iguais
+  - origens do A_MOMENTUM por horizonte: h = 1: 58 (2019-01-07 a 2020-02-10); h = 4: 55 (2019-01-07 a 2020-01-20); h = 8: 51 (2019-01-07 a 2019-12-23)
+
+CSV gravados:
+  - docs/auditoria/2026-12-14-excelencia/E52a_ganho_por_origem.csv (2886 linhas)
+
+Leitura (regra registada):
+  categoria, h = 1, período 2019: em 42 de 50 origens, o A_MOMENTUM erra menos do que o sazonal ingénuo.
+  categoria, h = 1, período 2019-12-23_a_2020-02: em 5 de 8 origens, o A_MOMENTUM erra menos do que o sazonal ingénuo.
+  categoria, h = 4, período 2019: em 39 de 50 origens, o A_MOMENTUM erra menos do que o sazonal ingénuo.
+  categoria, h = 4, período 2019-12-23_a_2020-02: em 1 de 5 origens, o A_MOMENTUM erra menos do que o sazonal ingénuo.
+  categoria, h = 8, período 2019: em 35 de 50 origens, o A_MOMENTUM erra menos do que o sazonal ingénuo.
+  categoria, h = 8, período 2019-12-23_a_2020-02: em 1 de 1 origens, o A_MOMENTUM erra menos do que o sazonal ingénuo.
+  cor, h = 1, período 2019: em 39 de 50 origens, o A_MOMENTUM erra menos do que o sazonal ingénuo.
+  cor, h = 1, período 2019-12-23_a_2020-02: em 4 de 8 origens, o A_MOMENTUM erra menos do que o sazonal ingénuo.
+  cor, h = 4, período 2019: em 34 de 50 origens, o A_MOMENTUM erra menos do que o sazonal ingénuo.
+  cor, h = 4, período 2019-12-23_a_2020-02: em 1 de 5 origens, o A_MOMENTUM erra menos do que o sazonal ingénuo.
+  cor, h = 8, período 2019: em 24 de 50 origens, o A_MOMENTUM erra menos do que o sazonal ingénuo.
+  cor, h = 8, período 2019-12-23_a_2020-02: em 1 de 1 origens, o A_MOMENTUM erra menos do que o sazonal ingénuo.
+  tecido, h = 1, período 2019: em 35 de 50 origens, o A_MOMENTUM erra menos do que o sazonal ingénuo.
+  tecido, h = 1, período 2019-12-23_a_2020-02: em 2 de 8 origens, o A_MOMENTUM erra menos do que o sazonal ingénuo.
+  tecido, h = 4, período 2019: em 27 de 50 origens, o A_MOMENTUM erra menos do que o sazonal ingénuo.
+  tecido, h = 4, período 2019-12-23_a_2020-02: em 1 de 5 origens, o A_MOMENTUM erra menos do que o sazonal ingénuo.
+  tecido, h = 8, período 2019: em 18 de 50 origens, o A_MOMENTUM erra menos do que o sazonal ingénuo.
+  tecido, h = 8, período 2019-12-23_a_2020-02: em 0 de 1 origens, o A_MOMENTUM erra menos do que o sazonal ingénuo.
+
+Tabela:
+     tipo  horizonte              periodo  a_favor  origens
+categoria          1                 2019       42       50
+categoria          1 2019-12-23_a_2020-02        5        8
+categoria          4                 2019       39       50
+categoria          4 2019-12-23_a_2020-02        1        5
+categoria          8                 2019       35       50
+categoria          8 2019-12-23_a_2020-02        1        1
+      cor          1                 2019       39       50
+      cor          1 2019-12-23_a_2020-02        4        8
+      cor          4                 2019       34       50
+      cor          4 2019-12-23_a_2020-02        1        5
+      cor          8                 2019       24       50
+      cor          8 2019-12-23_a_2020-02        1        1
+   tecido          1                 2019       35       50
+   tecido          1 2019-12-23_a_2020-02        2        8
+   tecido          4                 2019       27       50
+   tecido          4 2019-12-23_a_2020-02        1        5
+   tecido          8                 2019       18       50
+   tecido          8 2019-12-23_a_2020-02        0        1
+
+

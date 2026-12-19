@@ -1,6 +1,6 @@
 # Bateria final — 19/12/2026
 
-> Registo da última ronda de testes e verificações antes da entrega, depois de congelado o código do programa de excelência. Diz o que correu, sobre que commit, com que resultado e em quanto tempo; o defeito que a bateria encontrou e a sua correção; o que ficou por correr e porquê; e a comparação com a bateria de 11/12/2026 (`docs/auditoria/2026-12-11-verificacao-final.md`, secção 4). As contagens publicadas no relatório e nos documentos foram recontadas a partir destes números (E37). Sem nomes de pessoas.
+> Registo da última ronda de testes e verificações antes da entrega, depois de congelado o código do programa de excelência. Diz o que correu, sobre que commit, com que resultado e em quanto tempo; o defeito que a bateria encontrou e a sua correção; o que correu depois da bateria e o que ficou de fora; e a comparação com a bateria de 11/12/2026 (`docs/auditoria/2026-12-11-verificacao-final.md`, secção 4). As contagens publicadas no relatório e nos documentos foram recontadas a partir destes números (E37). Sem nomes de pessoas.
 
 ## 1. Máquina e procedimento
 
@@ -82,9 +82,20 @@ No `eec5b3f` havia 969 testes (956 na bateria por omissão): a correção acresc
 - **`ruff`:** sem erros. **Base de demonstração:** em 2019-10-28, como a apresentação precisa.
 - **Contagens atuais** (recontadas no E37): 970 testes (712 unitários e 249 de integração); 18 scripts SQL do DW (`database/dw/01` a `18`); 25 ADR; 7 dashboards e 49 cartões; 35 requisitos, 31 implementados e 4 parciais (RO7, RC8, RM7 e RM8).
 
-## 7. O que ficou por correr, e porquê
+## 7. O que correu depois da bateria, e o que ficou de fora
 
-- **`verificar_reprocessamento` na escala completa** (os cinco factos do DW principal, comparados com EXCEPT nos dois sentidos): **por correr depois da correção.** Na 1.ª passagem parou com o defeito. Depois da correção não se repetiu por falta de espaço em disco: o comando cria uma base temporária com todos os factos, e o disco C: tinha cerca de 3,3 GB livres. A correção está coberta pelos 21 testes de `tests/test_reprocessamento.py` da bateria por omissão: 7 unitários e 14 de integração, numa base temporária pequena. Não se afirma que a comparação na escala completa passou.
+- **`verificar_reprocessamento` na escala completa** (os cinco factos do DW principal, comparados com EXCEPT nos dois sentidos): na 1.ª passagem parou com o defeito. Depois da correção ficou por correr de manhã, por falta de espaço em disco (o comando cria uma base temporária com todos os factos, e o disco C: tinha cerca de 3,3 GB livres). **Correu a 19/12/2026, às 17:41 UTC, depois de compactado o disco virtual do Docker (de 58,8 para 50,6 GB), com o código do `fe2534d`, e passou:**
+
+  | Facto | DW | Reprocessado | Iguais | Diferentes |
+  |---|---:|---:|---:|---:|
+  | `fact_compra` | 3 150 684 | 3 150 684 | 3 150 684 | 0 |
+  | `fact_reposicao` | 939 678 | 939 678 | 939 678 | 0 |
+  | `fact_relatorio_vendas` | 1 280 416 | 1 280 416 | 1 280 416 | 0 |
+  | `fact_interesse_pesquisa` | 21 120 | 21 120 | 21 120 | 0 |
+  | `fact_opiniao_atributo` | 6 433 | 6 433 | 6 433 | 0 |
+
+  Ao todo, 5 398 331 linhas, sem nenhuma só no DW nem só no reprocessado, em 6 min 17 s (código de saída 0). A base temporária apagou-se no fim. Saída completa: `docs/auditoria/evidencias/2026-12-19-verificar-reprocessamento.txt`.
+- **DW principal depois da bateria.** Os testes `completo` repetem a cadeia sobre o DW principal (com 0 linhas novas nos factos) e recalculam as tabelas de análise com um `execucao_id` novo, por isso a soma de `hashtext` da linha inteira muda em 7 tabelas. Sem as colunas técnicas, o `contar.py` da P-23 dá, a 19/12/2026, as 37 tabelas iguais à referência de 15/12 (`docs/auditoria/reproducao-membro-2026-12-16/contar_20261219_dw_principal.json`).
 - **Fora desta bateria:** a compilação e o `relatorio verificar` do PDF final, que se fazem depois da recontagem (E37) e da passagem final de paginação (E53).
 
 ## 8. Comparação com a bateria de 11/12/2026

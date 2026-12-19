@@ -1,0 +1,4 @@
+﻿origem  origem@localhost:15434/visuelle_origem   -> visuelle_origem | PostgreSQL 16.15 (Debian 16.15-1.pgdg13+2) on x86_64-pc-linux-gnu | TZ=UTC
+dw      dw@localhost:15433/visuelle_dw           -> visuelle_dw | PostgreSQL 16.15 (Debian 16.15-1.pgdg13+2) on x86_64-pc-linux-gnu | TZ=UTC
+
+

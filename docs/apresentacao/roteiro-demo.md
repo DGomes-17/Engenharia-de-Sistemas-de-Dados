@@ -125,7 +125,7 @@ Durante as perguntas, não parar contentores: o júri pode pedir para ver outra 
 ## Mensagens-chave e armadilhas
 
 **Mensagens-chave:**
-1. o sistema é reproduzível de ponta a ponta a partir dos scripts: a reprodução de raiz do sistema final (P-22, 15/12/2026), num clone limpo, no computador do grupo, deu os mesmos dados (41 de 42 tabelas e as 2 coleções MongoDB) e, pela regra registada, «não equivalente», só por fins de linha no registo dos scripts SQL; a reprodução noutra máquina, por outra pessoa, continua por validar (P-23);
+1. o sistema é reproduzível de ponta a ponta a partir dos scripts: a reprodução de raiz do sistema final (P-22, 15/12/2026), num clone limpo, no computador do grupo, deu os mesmos dados (41 de 42 tabelas e as 2 coleções MongoDB) e, pela regra registada, «não equivalente», só por fins de linha no registo dos scripts SQL; a 19/12/2026, um membro do grupo reproduziu-o na sua máquina, seguindo o README (P-23): critério cumprido, «reproduzida com desvios» ao README e ao pré-registo;
 2. não há fuga de informação, e isso é testado;
 3. a procura é normalizada pelo sortido;
 4. os resultados negativos (Google Trends, horizontes longos, a H3 refutada no 2.º semestre de 2018) são resultados;
@@ -142,7 +142,7 @@ Durante as perguntas, não parar contentores: o júri pode pedir para ver outra 
 7. chamar semiestruturado a um CSV com erros (é um problema de veracidade);
 8. dizer que «o momentum melhora a previsão» sem o alcance: o ganho é das origens de 2019 e não se repete no 2.º semestre de 2018 (P-09) nem em dez/2019–fev/2020;
 9. chamar notificação ao aviso de falhas, que é passivo (RO7 parcial);
-10. chamar validação, ou validação independente, aos resultados das experiências pré-registadas (P-08 a P-23);
+10. chamar validação, ou validação independente, aos resultados das experiências pré-registadas (P-08 a P-22); a P-23 só valida a linha «reprodução noutra máquina» (com desvios), e nunca é independente;
 11. dizer que o MQTT foi avaliado: não foi usado e só entrou na tabela de alternativas na revisão de 12/2026;
-12. chamar «independente» ou «externa» a uma reprodução ou a uma auditoria: foram feitas pelo grupo, com apoio de IA;
+12. chamar «independente» ou «externa» a uma reprodução ou a uma auditoria: foram feitas pelo grupo, com apoio de IA, e a P-23 por um membro do grupo;
 13. atribuir partes do trabalho a pessoas: o trabalho é do grupo.

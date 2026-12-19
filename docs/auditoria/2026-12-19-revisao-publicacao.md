@@ -210,6 +210,8 @@ expõe.
 secção C, de resultados, por preencher, e o cap. 9 diz que esta reprodução não tinha terminado a 15/12/2026. (a) o
 registo fica público assim; (b) um commit normal preenche o registo ou fecha a P-23 com uma nota sobre o estado;
 (c) a mesma escolha, no repositório novo; (d) não se aplica.
+*Nota de 19/12/2026, posterior a esta revisão:* a P-23 correu nesse dia; o registo preenchido (sem o nome da pessoa
+nem o da máquina), os logs e os resultados estão na mesma pasta (`resultados.md`), pelo caminho (b).
 
 ## 4. Fora do âmbito e por verificar
 

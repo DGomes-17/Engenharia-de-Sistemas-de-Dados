@@ -23,6 +23,8 @@ Os comandos usam só scripts, opções e serviços que existem no repositório. 
   - memória: pico de 1,6 GiB num processo Python (carga dos factos internos); os contentores chegaram a 0,7 GiB (origem), 1,3 GiB (DW) e 1,5 GiB (MongoDB), segundo o `docker stats`, que inclui a cache;
   - disco, num DW criado de raiz: origem 0,9 GB, DW 2,9 GB, MongoDB 0,9 GB e `.venv` 0,5 GB; as imagens Docker ocupam cerca de 0,6 GB (PostgreSQL), 1,3 GB (MongoDB) e 1,5 GB (Metabase);
   - sem dados, corre só a bateria unitária (`python -m pytest -m unitario`, ≈ 3 min), que a CI corre sem bases nem `.env`.
+- Na reprodução noutra máquina, por um membro do grupo (P-23, 19/12/2026; Intel Core i9-14900HX, 29,7 GB de RAM, 32 CPU e 14,5 GiB no Docker/WSL2), com os contentores e as imagens criados de raiz, os comandos medidos na P-22 levaram cerca de 13 min, e todo o âmbito obrigatório cerca de 45 min de execução; o primeiro arranque do MongoDB levou 13,5 min, quase todo a transferir a imagem, e o espaço livre desceu 15,8 GB.
+- No Windows, para guardar a saída de um comando num ficheiro (`Tee-Object`, `>` ou `|`), define-se antes `PYTHONUTF8=1` na mesma sessão: com a saída redirecionada, o Python escreve em cp1252, e um comando que imprima um carácter fora dela, como «−», termina com erro (H.4).
 
 === H.2 Configuração
 <sec-h-2>
@@ -282,7 +284,7 @@ docker compose --env-file .env -f docker/docker-compose.yml stop
 
 === H.4 Correções em relação à versão anterior do README
 <sec-h-4>
-Registo das correções de 01/11/2026 à secção «Utilização» (alteração só documental: nenhum script, opção ou serviço mudou), com o estado atual de cada ponto.
+Registo das correções à secção «Utilização», de 01/11/2026 e das reproduções de 15 e 19/12/2026 (alteração só documental: nenhum script, opção ou serviço mudou), com o estado atual de cada ponto.
 
 #align(center)[#table(
     columns: 4,
@@ -295,6 +297,7 @@ Registo das correções de 01/11/2026 à secção «Utilização» (alteração 
     [Testes], [`python -m pytest` listado ao lado dos outros], [`python -m pytest` é a bateria de aceitação; os outros comandos em H.5], [em 31/10/2026, `python -m pytest` incluía os testes `lento`, que recriam a origem. Desde 10/12/2026, o `pytest.ini` deixa-os de fora por omissão (TST-12)],
     [Parar], [`down` (e `down -v`)], [`stop`], [`stop` não remove contentores nem volumes],
     [Verificação da Fase 4], [não listada], [listada no passo 7 desde 15/12/2026], [o módulo `src.utils.verificar_fase4` existe e foi usado na validação (Anexos #ref(<anexo-e>, supplement: none) e #ref(<anexo-f>, supplement: none)); a reprodução de raiz de 15/12/2026 (F.7) mostrou a falta, e o README passou a listá-lo],
+    [Saída redirecionada para um ficheiro, no Windows], [nada dito], [`PYTHONUTF8=1` antes de redirecionar, desde 19/12/2026], [na reprodução noutra máquina (P-23), um comando do passo 8 terminou com `UnicodeEncodeError` ao imprimir «−» com a saída em cp1252, depois de gravar os resultados; o README não dizia como o evitar (`docs/auditoria/reproducao-membro-2026-12-16/`)],
   )]
 
 === H.5 Comandos longos ou destrutivos (não usar nas bases principais)
@@ -333,6 +336,7 @@ Registo das correções de 01/11/2026 à secção «Utilização» (alteração 
     [Carga inicial dos factos internos], [cerca de 1 min 40 s (Fase 3); 1 min 52 s (validação de ponta a ponta)], [desenvolvimento],
     [Sequência do README de então (Fases 0 a 7)], [cerca de 24,5 min], [auditoria de 07--08/11/2026, num clone limpo],
     [Sequência do README do sistema final (passos 1, 3 a 8 e 10, sem o Metabase nem os micro-lotes)], [cerca de 38 min (soma das durações dos comandos; 39 min de relógio nos passos 3 a 10)], [reprodução de raiz no computador do grupo, num clone limpo, 15/12/2026 (P-22)],
+    [A mesma sequência, noutra máquina, com os contentores e as imagens criados de raiz], [cerca de 13 min nos comandos da linha anterior; cerca de 45 min em todo o âmbito obrigatório (2 h 25 min de relógio); o primeiro `up -d mongo_reviews` 811 s], [reprodução por um membro do grupo, na sua máquina, 19/12/2026 (P-23)],
     [Carga inicial das reviews (etapa `reviews`)], [317 s], [computador do grupo, 10/12/2026],
     [Análise completa (`--etapa todas`)], [4 min 28 s; 470 s (tendências 34 s, deteção 168 s, sensibilidade 133 s, previsão 131 s)], [desenvolvimento (validação de ponta a ponta); computador do grupo, 10/12/2026],
     [Experiência de robustez (2~000 réplicas)], [173 s], [computador do grupo, 10/12/2026],

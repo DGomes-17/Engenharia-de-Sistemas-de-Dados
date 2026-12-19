@@ -1,6 +1,6 @@
 # Perguntas difíceis
 
-> Perguntas que um professor exigente faria, com resposta curta e evidência (`CLAUDE.md` §4.4). Base: as 25 perguntas da secção 11.2 do relatório da auditoria inicial, atualizadas a 09/11/2026 com as decisões aprovadas (D-01a a D-14, D-10 confirmada, ADR-0019, P-02), mais as perguntas do ADR-0019, da classificação das fontes e do plano de requisitos. Revistas a 10/12/2026 com a auditoria final (DOC-01, DOC-02, LING-10, RAST-14), que acrescentou as perguntas 41 a 45, e com os números da execução final de 2026-12-10, que acrescentou as perguntas 46 e 47. O programa de excelência acrescentou, a 15/12/2026, as perguntas 48 a 59 (Etapa 1) e 60 a 75 (código de produção e experiências pré-registadas). A 18/12/2026 (E19), cada pergunta passou a abrir com uma linha «Em 20 s», as respostas com mais de 130 palavras foram encurtadas (os pormenores que saíram continuam no relatório e nas evidências indicadas), as perguntas 1, 6, 8, 9, 22 e 25 foram alargadas, e entraram a lista das 15 mais prováveis e as perguntas 76 a 96 (integração, escala e desempenho; P-19 a P-23; requisitos parciais; RGPD, COVID-19, custo dos alertas, ablação, BPMN e STM; uso de IA e autoria). A 19/12/2026 entrou a pergunta 97 (o defeito encontrado na bateria final). Atualizar cada resposta quando a «Falta» for resolvida.
+> Perguntas que um professor exigente faria, com resposta curta e evidência (`CLAUDE.md` §4.4). Base: as 25 perguntas da secção 11.2 do relatório da auditoria inicial, atualizadas a 09/11/2026 com as decisões aprovadas (D-01a a D-14, D-10 confirmada, ADR-0019, P-02), mais as perguntas do ADR-0019, da classificação das fontes e do plano de requisitos. Revistas a 10/12/2026 com a auditoria final (DOC-01, DOC-02, LING-10, RAST-14), que acrescentou as perguntas 41 a 45, e com os números da execução final de 2026-12-10, que acrescentou as perguntas 46 e 47. O programa de excelência acrescentou, a 15/12/2026, as perguntas 48 a 59 (Etapa 1) e 60 a 75 (código de produção e experiências pré-registadas). A 18/12/2026 (E19), cada pergunta passou a abrir com uma linha «Em 20 s», as respostas com mais de 130 palavras foram encurtadas (os pormenores que saíram continuam no relatório e nas evidências indicadas), as perguntas 1, 6, 8, 9, 22 e 25 foram alargadas, e entraram a lista das 15 mais prováveis e as perguntas 76 a 96 (integração, escala e desempenho; P-19 a P-23; requisitos parciais; RGPD, COVID-19, custo dos alertas, ablação, BPMN e STM; uso de IA e autoria). A 19/12/2026 entraram a pergunta 97 (o defeito encontrado na bateria final) e a 98 (a reprodução noutra máquina, P-23), e a 83 passou a ter o resultado da P-23. Atualizar cada resposta quando a «Falta» for resolvida.
 >
 > **Números:** os da deteção por produto e os das reviews são os da execução final de 2026-12-10, com as correções P-04 a P-07 (14 dias, 0,506, 33,1%, 387 alertas avaliáveis, os 14 alertas da Fase 10). Os de antes ficam nas perguntas 41, 42 e 47, para comparação. Os da previsão por atributo e os da persistência dos alertas por atributo não mudaram.
 
@@ -597,14 +597,15 @@ Treinar primeiro estas, por esta ordem: 1 (big data), 9 (CDC e velocidade), 76 (
 - **Evidência:** P-22 em `docs/ideias.md`; `docs/auditoria/e2e-2026-12-15/resultados.md`; `docs/validacao_e2e.md`, secção 7; cap. 8 (§8.6).
 
 **83. E a reprodução noutra máquina, por outra pessoa? (P-23; bloco 15)**
-- **Em 20 s:** Ficou registada antes (P-23): um membro do grupo, na sua máquina, só com o README, e um critério em quatro partes. Mesmo feita, nunca a chamaríamos independente nem externa. Enquanto não fechar, essa linha do relatório continua «por validar».
+- **Em 20 s:** Correu a 19/12/2026: um membro do grupo, na sua máquina, seguindo o README. O critério registado cumpriu-se nas quatro partes; a leitura é «reproduzida com desvios», porque a saída redirecionada falhou num carácter e o README não dizia como o evitar.
 - **Resposta:**
-  - **Desenho (14/12/2026):** quem reproduz recebe só o README do commit indicado, os dados, um guia, um formulário e um script de contagem; não há ajuda em direto, e uma pergunta conta como desvio. O nome da pessoa não aparece no relatório.
-  - **Critério:** os quatro verificadores com os valores esperados; as 32 contagens do Anexo A; `pytest -m unitario` sem falhas; e as grandezas de referência (as 7 leituras da robustez, a WAPE de 2019 do M2, 0,426, e do M0, 0,490, e o IC de M2 − M0).
-  - **Leituras possíveis:** «reproduzida seguindo só o README», «reproduzida com desvios», «não reproduzida» ou «não feita».
-  - **Estado:** não tinha terminado a 15/12/2026.
-- **Evidência:** P-23 em `docs/ideias.md`; `docs/auditoria/reproducao-membro-2026-12-16/` (guia, formulário e `contar.py`); cap. 9 (§9.3, «Limitações da validação»); cap. 8, tabela «Estado da construção e da validação».
-- **Falta:** atualizar o estado e a leitura quando a P-23 fechar.
+  - **Desenho (14/12/2026):** quem reproduz recebe o README do commit indicado, os dados, um guia, um formulário e um script de contagem; uma pergunta conta como desvio. O nome da pessoa não aparece. Fora do registo, recebeu também uma mensagem do grupo com a ordem dos comandos e os resultados esperados.
+  - **Critério:** verificadores 30/30, 18/18, 13/13 e 14/14; 32 de 32 contagens; `pytest -m unitario` sem falhas (587 aprovados e 2 ignorados); as 7 leituras, as WAPE de 2019 (0,426 e 0,490) e o IC de M2 − M0 iguais.
+  - **Desvio ao README:** com `Tee-Object`, o Python escreve em cp1252, e o `experiencia_robustez` falhou ao imprimir «−», depois de gravar os resultados; resolvido com `PYTHONUTF8=1`, e o README passou a dizê-lo. Não o contamos como tipo 3 (o trabalho do passo ficou gravado); a leitura mais estrita, «não reproduzida», está declarada.
+  - **Desvios ao pré-registo:** terminou a 19/12, depois do prazo de 18/12 (pela letra, «não feita»; o novo prazo foi fixado na noite de 18/12, antes de haver resultado); commit de 15/12, e não a ponta; mensagem do grupo além do material registado; declaração final do formulário registada pelo grupo depois da entrega.
+  - **Impressão digital:** 6 de 37 tabelas diferem (as previsões por atributo e as suas comparações, mais três tabelas da deteção e da sensibilidade, sem diferença à precisão impressa); nos ganhos e IC, só o ETS na categoria muda na 3.ª casa.
+- **Evidência:** P-23 em `docs/ideias.md` (registo e resultado); `docs/auditoria/reproducao-membro-2026-12-16/resultados.md`, `registo.md`, `logs/`; cap. 8 (§8.6 e tabela «Estado da construção e da validação»); cap. 9, «Limitações da validação».
+- **Falta:** a secção D do formulário; a declaração E foi registada pelo grupo depois da entrega.
 
 **84. O que é, para vocês, um pré-registo, e porque havemos de acreditar nele? (P-04 a P-23)**
 - **Em 20 s:** É escrever a hipótese, a regra de leitura e o texto a publicar antes de correr, num commit com data. A prova está no Git e nos resultados que publicámos contra nós. É interno: o repositório é privado, e os cortes já tinham sido vistos.
@@ -698,7 +699,7 @@ Treinar primeiro estas, por esta ordem: 1 (big data), 9 (CDC e velocidade), 76 (
   - **O que são:** três auditorias técnicas internas (a da Fase 8, a inicial, de 07–08/11, e a final, de 10/12), feitas com IA, a pedido do grupo. Nenhuma foi feita por uma entidade externa ao projeto.
   - **O que valem:** a inicial e a final encontraram 73 e 184 achados, nenhum crítico, e deram origem às decisões D-01 a D-14 e às correções P-04 a P-07, que mudaram números publicados (perguntas 41 e 47).
   - **O que não valem:** a fuga pela escala do Google Trends escapou aos testes anti-fuga e às auditorias anteriores. Uma verificação feita pelo mesmo processo pode falhar da mesma maneira.
-  - **A resposta a esse limite:** a reprodutibilidade e o pré-registo com data (pergunta 92), e uma reprodução por outra pessoa (pergunta 83).
+  - **A resposta a esse limite:** a reprodutibilidade e o pré-registo com data (pergunta 92), e uma reprodução noutra máquina por um membro do grupo, que não é externa (perguntas 83 e 98).
 - **Evidência:** cap. 3, «Auditorias»; cap. 8 (as três auditorias internas); `docs/auditoria/`; ADR-0021.
 
 **94. Deem um exemplo de uma decisão do grupo contra a análise.**
@@ -745,3 +746,14 @@ Treinar primeiro estas, por esta ordem: 1 (big data), 9 (CDC e velocidade), 76 (
   - **Resultado:** 2.ª passagem com 956 aprovados e 1 ignorado. Falta comparar os cinco factos do DW principal (sem espaço em disco).
 - **Evidência:** `docs/auditoria/2026-12-19-bateria-final.md`; commit `fe2534d`; `tests/test_reprocessamento.py` (`test_extrator_da_raw_cobre_cada_fonte_interna` e `test_extracao_da_raw_aplica_a_lista_de_supressao`); `notas.md`, blocos 15 e 21.
 - **Falta:** correr `python -m src.utils.verificar_reprocessamento` na escala completa, quando houver espaço em disco.
+
+## Reprodução noutra máquina (2026-12-19)
+
+**98. Então a reprodução noutra máquina foi independente? (P-23; bloco 15)**
+- **Em 20 s:** Não. Foi um membro do grupo, que conhece o sistema e já o tinha instalado. Mostra que, com o README do commit `e23624a`, a mensagem do grupo e um contorno de codificação que o README não tinha, o sistema foi recriado de raiz noutra máquina; não é uma verificação por alguém de fora do grupo.
+- **Resposta:**
+  - **O que acrescenta:** outra máquina física, outro processador, os contentores, os volumes e o MongoDB criados de raiz (a P-22 não o testava), e uma pessoa que não escreveu o README nem fez as execuções de referência.
+  - **O que não é:** independente nem externa; o pré-registo proíbe as duas palavras.
+  - **Limites:** só o âmbito obrigatório (sem o Metabase, os micro-lotes nem a bateria com bases); um commit de 15/12; terminou depois do prazo registado; mensagem do grupo além do material registado; a declaração final do formulário foi registada pelo grupo depois da entrega.
+  - **O que fica para produção:** uma reprodução por alguém de fora do grupo, incluindo o Metabase e os micro-lotes (cap. 10).
+- **Evidência:** `docs/auditoria/reproducao-membro-2026-12-16/resultados.md` (§2 e §7); cap. 9, «Limitações da validação».

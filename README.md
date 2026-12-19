@@ -20,6 +20,7 @@ marca dos dados (Nuna Lie) e o dataset (Visuelle 2.0).
   - o relatório está em Typst, com o modelo do docente, em [`docs/relatorio/`](docs/relatorio/) ([ADR-0022](docs/decisoes/ADR-0022-relatorio-em-typst.md));
   - faltam o envio e a apresentação.
 - **Bateria final (19/12/2026):** 970 testes, 969 aprovados e 1 ignorado (precisa do pandoc); os verificadores das Fases 4 a 7 e 9 sem falhas. A 1.ª passagem encontrou um defeito de integração no reprocessamento a partir da `raw`, corrigido antes da 2.ª ([registo](docs/auditoria/2026-12-19-bateria-final.md)).
+- **Reprodução noutra máquina (P-23, 19/12/2026):** por um membro do grupo, na sua máquina, seguindo o README do commit `e23624a` (15/12/2026): critério cumprido, com desvios ao README e ao pré-registo ([resultados](docs/auditoria/reproducao-membro-2026-12-16/resultados.md)).
 
 Ver o [diário](docs/diario.md) e o [registo de progresso](docs/registo_progresso.md).
 
@@ -90,17 +91,34 @@ se o zip oficial criar uma subpasta, aponte para ela) ou indicada em `DADOS_ORIG
 863 MB, DW 2,6 GB e MongoDB ≈ 1,1 GB (pasta de dados); para a demonstração dos micro-lotes, mais 1,6 GB da base e 1,6 GB
 do instantâneo.
 
-**Requisitos medidos** (reprodução de raiz, 15/12/2026, no computador do grupo: Windows 11, Docker/WSL2 com 8 CPU e
-15,4 GiB, Python 3.14.7; contentores já criados, sem o Metabase nem os micro-lotes; ver
-[`docs/auditoria/e2e-2026-12-15/`](docs/auditoria/e2e-2026-12-15/resultados.md)):
-- **Tempo:** cerca de 38 min de execução dos comandos dos passos 1, 3 a 8 e 10 (39 min de relógio nos passos 3 a 10).
-  Os mais longos são a análise do passo 8 (≈ 17 min) e as reviews do passo 10 (≈ 9 min). Não inclui a criação dos
-  contentores (passo 2) nem as experiências acrescentadas ao passo 8 depois de 15/12.
+**Guardar a saída num ficheiro, no Windows.** Com a saída redirecionada (`Tee-Object`, `>` ou `|`), o Python escreve
+na página de código do Windows (cp1252), e um comando que imprima um carácter fora dela, como «−», termina com
+`UnicodeEncodeError` (código 1). Na reprodução P-23 (19/12/2026), aconteceu no `experiencia_robustez` do passo 8,
+depois de os resultados já estarem gravados no DW. Antes de redirecionar, defina na mesma sessão do PowerShell
+`$env:PYTHONUTF8 = "1"` e `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8` (no Git Bash,
+`export PYTHONUTF8=1`). Na consola, sem redirecionar, não é preciso.
+
+**Requisitos medidos** em duas reproduções de raiz, sem o Metabase nem os micro-lotes, em Windows 11 com Python 3.14.7:
+- **P-22** (15/12/2026), no computador do grupo, com 8 CPU e 15,4 GiB no Docker/WSL2 e os contentores já criados
+  ([`docs/auditoria/e2e-2026-12-15/`](docs/auditoria/e2e-2026-12-15/resultados.md));
+- **P-23** (19/12/2026), por um membro do grupo, na sua máquina, no commit `e23624a`: Intel Core i9-14900HX (24 núcleos,
+  32 lógicos), 29,7 GB de RAM, 32 CPU e 14,5 GiB no Docker/WSL2, com os contentores e as imagens criados de raiz
+  ([`docs/auditoria/reproducao-membro-2026-12-16/`](docs/auditoria/reproducao-membro-2026-12-16/resultados.md)).
+
+Valores:
+- **Tempo:** na P-22, cerca de 38 min de execução dos comandos dos passos 1, 3 a 8 e 10 (39 min de relógio nos passos
+  3 a 10); os mais longos são a análise do passo 8 (≈ 17 min) e as reviews do passo 10 (≈ 9 min). Na P-23, os mesmos
+  comandos levaram cerca de 13 min, e todo o âmbito (passos 1 a 8 e 10, com todas as experiências do passo 8, os
+  quatro verificadores, a bateria unitária e a contagem) cerca de 45 min de execução e 2 h 25 min de relógio, com o
+  registo feito à mão. O primeiro `up -d mongo_reviews` levou 13,5 min, quase todo a transferir a imagem.
 - **Memória:** pico de 1,6 GiB num processo Python (carga dos factos internos). Os contentores chegaram a 0,7 GiB
-  (origem), 1,3 GiB (DW) e 1,5 GiB (MongoDB), segundo o `docker stats`, que inclui a cache.
+  (origem), 1,3 GiB (DW) e 1,5 GiB (MongoDB), segundo o `docker stats`, que inclui a cache (P-22; na P-23 não se mediu).
 - **Disco:** num DW criado de raiz, origem 0,9 GB, DW 2,9 GB, MongoDB 0,9 GB e `.venv` 0,5 GB; as imagens Docker
-  ocupam cerca de 0,6 GB (PostgreSQL), 1,3 GB (MongoDB) e 1,5 GB (Metabase).
-- **Sem dados:** só a bateria unitária (`python -m pytest -m unitario`, ≈ 3 min), que a CI corre sem bases nem `.env`.
+  ocupam cerca de 0,6 GB (PostgreSQL), 1,3 GB (MongoDB) e 1,5 GB (Metabase). Na P-23, o espaço livre do Windows desceu
+  15,8 GB do início ao fim, incluindo o crescimento do disco virtual do Docker/WSL2, que não encolhe sozinho: reserve
+  pelo menos 16 GB, além dos dados.
+- **Sem dados:** só a bateria unitária (`python -m pytest -m unitario`, ≈ 3 min; 4 min 27 s na P-23), que a CI corre
+  sem bases nem `.env`.
 
 ```powershell
 # 1. Configuração
@@ -169,13 +187,13 @@ python -m src.metabase.provisionar           # cria/atualiza a ligação, os 7 d
 python -m src.utils.verificar_fase7          # verificação só de leitura
 
 # 10. Reviews da Amazon em MongoDB (Fase 9, ADR-0019) — fonte semiestruturada; ficheiros em DADOS_REVIEWS_DIR
-docker compose --env-file .env -f docker/docker-compose.yml up -d mongo_reviews
+docker compose --env-file .env -f docker/docker-compose.yml up -d mongo_reviews   # na 1.ª vez, transfere a imagem (≈ 1,3 GB)
 python -m src.bootstrap.configurar_mongo     # utilizadores (carga e só leitura), coleções e índices (idempotente)
 python -m src.bootstrap.importar_reviews     # verifica o manifesto e carrega a janela do Visuelle (idempotente)
 python -m src.bootstrap.criar_dw --atualizar # só num DW anterior à Fase 9 (aplica 12_reviews.sql e seguintes)
 python -m src.main_etl --etapa reviews --modo inicial --data-referencia 2020-02-24
 python -m src.utils.verificar_fase9          # verificação só de leitura (relê os ficheiros originais, ≈ 2 min)
-python -m src.utils.verificar_fase9 --amostra 100   # + amostra local (fora do Git) para validação (manual ou assistida); depois: --precisao
+python -m src.utils.verificar_fase9 --amostra 100   # opcional, fora da instalação: amostra local (fora do Git) para validação (manual ou assistida); depois: --precisao
 python -m src.analise.experiencia_reviews --data-referencia 2020-02-24   # valor preditivo (experiência isolada)
 
 # 11. Velocidade em micro-lotes (Fase 10, D-02) — numa base de demonstração; o DW principal não é tocado
@@ -193,6 +211,7 @@ docker exec visuelle-postgres_dw-1 psql -U dw -d postgres -c "DROP DATABASE visu
 
 # 12. Testes (por omissão, o pytest.ini deixa de fora os `lento` e os `completo`; um -m na linha de comandos substitui o filtro)
 python -m pytest -m unitario                       # bateria unitária: funções puras, dados sintéticos, sem bases (712 testes, ≈ 3 min; a da CI)
+                                                   # sem o Typst e o pandoc (opcionais), alguns ficam ignorados: 4 na CI a 19/12/2026, 2 na P-23
 python -m pytest                                   # bateria de aceitação (precisa das bases; não escreve na origem; 957 testes, ≈ 46 min a 19/12/2026)
 git config core.hooksPath .githooks                # uma vez por clone: ativa o hook de pré-commit (D-08)
 
@@ -216,9 +235,9 @@ python -m src.utils.verificar_reprocessamento --fontes fact_opiniao_atributo --r
 
 Com diferenças, o comando termina com o código 1 e as diferenças reportam-se, sem ajustar nada (ADR-0009).
 O extrator da `raw` aplica a lista de supressão do RC8, como o da origem: um titular eliminado não volta num
-reprocessamento (correção de 19/12/2026, depois do defeito encontrado na bateria final). A comparação dos cinco factos
-do DW principal ainda não correu até ao fim: a 19/12/2026 parou com esse defeito e, depois da correção, ficou por
-correr por falta de espaço em disco (cria uma base temporária com todos os factos).
+reprocessamento (correção de 19/12/2026, depois do defeito encontrado na bateria final). Com os cinco factos
+do DW principal, a 19/12/2026, depois da correção: 5 398 331 linhas iguais ao DW, 0 diferenças, em 6 min 17 s (cria uma
+base temporária com todos os factos; [saída](docs/auditoria/evidencias/2026-12-19-verificar-reprocessamento.txt)).
 
 **Testes, CI e *hook*** (D-08, [ADR-0016](docs/decisoes/ADR-0016-estrategia-de-testes.md)):
 - **Pirâmide de testes:**
