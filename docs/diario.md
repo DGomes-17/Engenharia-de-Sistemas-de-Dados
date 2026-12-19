@@ -795,3 +795,51 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
   - capturas novas dos dashboards (E30) e lâminas;
   - P-19, P-20, P-22 e P-23;
   - número do grupo, ensaios, *merges* e etiquetas e envio do e-mail até 20/12/2026.
+
+## 2026-12-18 e 19 — Fecho: P-19, Etapa 5, revisão de publicação e bateria final
+
+- **Contexto:** últimos dois dias antes da entrega, no ramo `excelencia`; as decisões de conteúdo foram do grupo.
+- **P-19 publicada (E26):** o estado antes de correr e as decisões de interpretação ficaram registados antes de qualquer medição (`cddfa96`); script de medição e testes das funções puras (`d74952c`); medição a 18/12, um passo de cada vez, só nas bases temporárias `visuelle_dw_teste_pico` e `visuelle_dw_teste_carga`, apagadas no fim, com o DW principal e a demonstração iguais (`5499a5d`):
+  - semana de pico (49 475 talões): r_tempo 1,64 para r_linhas 2,19, aproximadamente proporcional (H1 confirmada);
+  - carga inicial: pico do processo de 451 a 1 596 MB, linear nas linhas (R² 0,9999; 477 MB por milhão de talões); 8 GB a ≈ 17 M e 16 GB a ≈ 34 M de talões, por extrapolação linear, não medida (H2 confirmada);
+  - incrementos: 0,065 s por mil talões, contra 0,030 na carga em massa (H3 confirmada);
+  - as revisões céticas (`6e01546`, `ef9b521`, `2804097`) recalcularam as leituras a partir dos CSV, corrigiram o número de verificações (21) e publicaram dois desvios sem efeito na leitura: uma compilação do relatório e a bateria unitária de um *hook* correram durante lotes da medição;
+  - no relatório (`9eb8c4a`): tabela «Caminho de escala» (§1.4), Anexo H.8 com o texto registado e os desvios, cap. 9, `docs/fase10_microlotes.md` §4.2 e `docs/enquadramento_5v.md`; 9 números-chave novos (77, todos conferidos).
+- **E47 e E49** (`396205d`, 18/12):
+  - E47 (menos duplicação): o cap. 8 passou de 16 para 14 páginas e o Anexo E de 5 para 4, trocando repetição por remissões no ponto de uso, sem perder nada datado; as contagens de testes da §8.3 passaram a vir de `E_dados.typ`; saíram duas tabelas redundantes do cap. 8;
+  - E49 (BPMN): Fig. 6.5 (integração das reviews, passo a passo como no código) e Fig. 4.2 (ciclo semanal de decisão proposto, uma raia por perfil); `bpmnlint` sem erros;
+  - no mesmo commit, as 96 perguntas difíceis com a versão de 20 s (E19) e o roteiro da demonstração (E22). `relatorio verificar`: 10/10.
+- **Etapa 5** (`9eb8c4a`, 19/12):
+  - capturas de 19/12/2026 dos 7 dashboards, com os 49 cartões e as mudanças de 15/12 (E30);
+  - Anexo J (novo): o topo de cada dashboard em página horizontal, a partir das mesmas imagens;
+  - lâminas geradas de novo, com as capturas novas;
+  - plano B gravado de novo a 19/12/2026 (3 min 38 s, sem som), incorporado numa lâmina oculta; o vídeo de 11/12 ficou guardado fora da pasta;
+  - `relatorio verificar`: 10/10.
+- **ADR** (`dacf4b5`): o relatório passa a contar 25 ADR (cap. 3, 4, 8 e 10 e siglas), e o cap. 3 distingue os retroativos (0001 a 0018 e 0023), os das auditorias (0019 a 0022) e os do programa de excelência (0024 e 0025). Emenda de 2026-12-19 ao ADR-0005, com os tempos publicados dos micro-lotes (52 s com as tendências e 232 s com a deteção, a 2026-12-10); no ADR-0018, a validação junta as duas medições. Nenhum ADR novo.
+- **E21, revisão de publicação** (`docs/auditoria/2026-12-19-revisao-publicacao.md`, `eec5b3f`): revisão interna, só de leitura e com apoio de IA, da privacidade e das condições de utilização, antes de o trabalho passar a público depois do prazo, por decisão do grupo. Cobriu 307 commits, 1 524 blobs, as refs remotas, os PR, a *release* e as execuções do GitHub Actions. Correções em commits próprios:
+  - `bc7b7fe`: o utilizador do Windows passa a `<utilizador>` nas evidências de 15 a 18/12;
+  - `61dad47`: auditorias com a voz do grupo (contas por contagem; «decisão do grupo»);
+  - `aa034cc`: condições do Visuelle 2.0 verificadas a 19/12/2026 (o grupo adota a leitura mais prudente: uso não comercial, citação e nenhuma redistribuição dos dados), emenda ao ADR-0014 e licença das fontes Carlito;
+  - `6d3604f`: o verificador do relatório lê os autores da capa, sem nomes no código, e o *hook* recusa ficheiros com o caminho da pasta pessoal;
+  - `eec5b3f`: anexo «Índice» e cap. 9 com «privado até ao fim do prazo». A licença, os materiais da UC e a autoria dos commits ficam para decisão do grupo, com as opções de cada ponto.
+- **Disco e stack:** o disco do computador tinha ficado sem espaço. O disco virtual do Docker foi compactado, de 57,6 para 48,0 GB, com a stack parada e reposta. A impressão digital do DW principal (contagem e soma de `hashtext` de 25 tabelas) ficou igual à de 15/12/2026: nada se perdeu.
+- **Bateria final** (19/12/2026, computador do grupo; registo em `docs/auditoria/2026-12-19-bateria-final.md`):
+  - 1.ª passagem no `eec5b3f`: na bateria por omissão, 948 aprovados, 4 falhados, 3 erros e 1 ignorado (46 min 29 s); tudo o resto passou;
+  - as falhas e os erros estavam todos em `tests/test_reprocessamento.py`: um defeito de integração entre o E50 e o RC8, juntos por *cherry-pick* a 15/12. O RC8 passou a lista de supressão como 4.º argumento de `FonteInterna.extrair`, e o extrator da `raw` ficou com 3 argumentos e sem a lista. Só os testes de integração o mostravam; o teste unitário fixava a assinatura antiga. O `verificar_reprocessamento` parou com o mesmo erro;
+  - correção (`fe2534d`): o extrator da `raw` tem o contrato do da origem e aplica a lista aos talões (um titular eliminado não volta num reprocessamento); o teste unitário passa a exigir a assinatura de `FonteInterna.extrair` (vermelho antes, verde depois) e há um teste de integração novo (com um cliente na lista, a origem e a `raw` dão as mesmas linhas, sem ele);
+  - 2.ª passagem da bateria por omissão no `fe2534d`: 956 aprovados e 1 ignorado (46 min 27 s).
+- **E37 e E53:** as contagens publicadas foram recontadas numa só passagem com os números da bateria final, sem mudar resultados técnicos, no relatório, nos anexos gerados e nos documentos da defesa: 970 testes (969 aprovados e 1 ignorado; 712 unitários), 25 ADR, 18 scripts SQL do DW, 7 dashboards com 49 cartões e 35 requisitos (31 implementados e 4 parciais). Os números de 11/12/2026 ficam como registo datado onde aparecem como tal. A passagem final de paginação e acabamento tipográfico do relatório (E53) faz-se sobre o texto já recontado, antes de compilar o PDF final.
+- **Decisões:**
+  - os números publicados são os da bateria de 19/12/2026 (a 2.ª passagem por omissão no `fe2534d`, com os `completo` e os `lento` da 1.ª), e não os de 11/12;
+  - o `verificar_reprocessamento` na escala completa não se dá como corrido: depois da correção, faltou espaço em disco para a base temporária com todos os factos. A correção fica coberta pelos testes de integração numa base temporária pequena;
+  - nova pergunta difícil 97 («A bateria final encontrou algum defeito?»).
+- **Testes corridos e resultado:**
+  - 1.ª passagem (`eec5b3f`): `pytest` como acima; `-m completo` 6 aprovados (18 min 05 s); `-m lento` 7 aprovados (8 min 49 s; recria a `visuelle_origem`); `-m unitario` 711 aprovados e 1 ignorado (2 min 27 s); verificadores 30/30, 18/18, 13/13, 13/13 (7 dashboards e 49 cartões com dados) e 14/14; `ruff` sem erros; base de demonstração em 2019-10-28;
+  - correção: `pytest tests/test_reprocessamento.py` 21 aprovados (5 min 04 s); o *hook* correu os unitários: 711 aprovados e 1 ignorado;
+  - 2.ª passagem (`fe2534d`): 956 aprovados e 1 ignorado; CI no GitHub: `ruff` e 708 aprovados com 4 ignorados (os 3 a mais precisam do Typst e da fonte Carlito);
+  - total: 970 testes, 969 aprovados e 1 ignorado (o do pandoc, como a 11/12).
+- **Seguinte:**
+  - correr o `verificar_reprocessamento` na escala completa, quando houver espaço em disco;
+  - P-23 (reprodução noutra máquina, por outra pessoa da equipa): em curso; registar a leitura quando fechar;
+  - decisões do grupo sobre a publicação (licença, materiais da UC, autoria dos commits);
+  - e-mail de entrega a 20/12/2026.
