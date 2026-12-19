@@ -110,7 +110,7 @@ AVISO (Metabase): METABASE_LEITURA_PASSWORD, METABASE_APP_PASSWORD, METABASE_ADM
 [13:45:46] fase 4: tamanhos
 AVISO (MongoDB): MONGO_ROOT_PASSWORD, MONGO_ESCRITA_PASSWORD, MONGO_LEITURA_PASSWORD com o valor de exemplo do .env.example. Serve para o ambiente local; noutro ambiente, mude-os no .env.
 [13:45:56] MD5 depois: ea18a5ffb29bedbf3c01f97f5bc54731; iguais: True
-[13:45:56] fim (13.3 min); evidências em C:\Users\al80884\wt\exp-desempenho\docs\auditoria\desempenho-2026-12-15
+[13:45:56] fim (13.3 min); evidências em C:\Users\<utilizador>\wt\exp-desempenho\docs\auditoria\desempenho-2026-12-15
 
 Desempenho medido a 2026-12-15, num portátil (Intel Core i7-1065G7, 4 núcleos e 8 processadores lógicos, 31,6 GB de RAM, Windows 11, Docker Desktop 4.73.1 com 15,4 GiB para a VM): dos 47 cartões registados dos dashboards, a quente e pela API do Metabase (mediana de 5 execuções, relógio do cliente), 42 respondem em 1 s ou menos, 5 em mais de 1 s e até 10 s, e 0 em mais de 10 s (limites de tempo de resposta de Nielsen, 1993). São tempos de ordem de grandeza, de uma máquina e de uma data, e não se comparam entre máquinas.
 

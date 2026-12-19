@@ -8,7 +8,7 @@
 ## Comando e ambiente
 
 ```sh
-cd C:/Users/al80884/wt/exp-a8
+cd C:/Users/<utilizador>/wt/exp-a8
 .venv/Scripts/python.exe docs/auditoria/a8_numeros_finais.py              # verificação (só leitura)
 .venv/Scripts/python.exe docs/auditoria/a8_numeros_finais.py --autoteste  # funções puras, dados sintéticos
 ```
@@ -154,11 +154,11 @@ Em cada uma das 28 linhas, o script verificou 5 números: `media_a`, `media_b`, 
 
 As quatro previsões registadas confirmaram-se: A sem diferenças, B igual bit a bit, C com o limite superior abaixo de 0 nas 20 sementes e D coerente. Não houve discrepâncias para investigar, e nenhum número publicado muda. Como diz o registo, a parte C é descritiva e não muda a leitura da P-05.
 
-**Texto a publicar** (uma linha no §8.5 e outra no F.6, como prevê o registo; o coordenador adapta-o ao sítio):
+**Texto a publicar** (uma linha no §8.5 e outra no F.6, como prevê o registo; a integração adapta-o ao sítio):
 
 > Verificação P-21 (`a8`, 14/12/2026). Recalculámos dois números por um caminho de código separado: SQL e NumPy, sem importar `src.analise` e sem voltar a treinar. Os valores publicados já eram conhecidos, por isso a verificação só os podia reproduzir ou não. A bateria já confirmava que `valor_real` = `alvo_d14_d84` e que `diferenca` = `media_a` − `media_b`. O alvo de cada produto, recalculado em SQL a partir de `dw.fact_compra`, é **igual** ao do DW nas 9 435 linhas de nível produto de `dw.fact_previsao`, nos 5 577 produtos de `ml.variaveis_produto_d14` e nas datas de lançamento (0 diferenças, nulos incluídos). Refeito a partir das previsões guardadas no DW, o IC de 95 % de M2 − M0 na WAPE de 2019 tem **reprodução exata**: −0,064 [−0,097; −0,041], com |Δ| = 0 em `diferenca`, `ic95_inf` e `ic95_sup` e os inteiros iguais. O IC é **estável à semente** (leitura descritiva): com as sementes 1 a 20, o limite superior fica sempre abaixo de 0, entre −0,0430 e −0,0407. As 28 linhas de `ml.robustez_deteccao` são **coerentes** com as métricas por corte de `ml.avaliacao_deteccao`. O IC de 2018 não foi refeito, porque as previsões de 2018 não estão no DW. Esta verificação não é independente: usa as mesmas definições e foi escrita pelo grupo, que conhece o código que verifica.
 
-**O que mais se publica** (pelo registo, «O que se publica»; o coordenador propaga): no ponto «Pré-registo interno» do §9.2.5, uma frase sobre o carimbo do PR #11. O conteúdo está no registo: criado a 2026-12-10 às 18:33:58 UTC, num repositório privado, antes do commit `3aa22b5` e da execução 92. Essa frase não é resultado desta verificação: o carimbo já era conhecido.
+**O que mais se publica** (pelo registo, «O que se publica»; a integração propaga): no ponto «Pré-registo interno» do §9.2.5, uma frase sobre o carimbo do PR #11. O conteúdo está no registo: criado a 2026-12-10 às 18:33:58 UTC, num repositório privado, antes do commit `3aa22b5` e da execução 92. Essa frase não é resultado desta verificação: o carimbo já era conhecido.
 
 ## 4. Testes do script
 

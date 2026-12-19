@@ -75,7 +75,7 @@ Feitas a 15/12/2026, no *worktree* `exp-atributo2018` (commit `4fad334`, sem alt
 ## Execução
 
 ```sh
-cd C:/Users/al80884/wt/exp-atributo2018
+cd C:/Users/<utilizador>/wt/exp-atributo2018
 export OMP_NUM_THREADS=2
 time .venv/Scripts/python.exe -m src.analise.experiencia_atributo_2018 --data-referencia 2020-02-24
 ```
@@ -206,7 +206,7 @@ ganho > 0 e `ic95_inf` ≤ 0; «contra» se ganho ≤ 0), em precisão dupla e s
 A leitura do script (`refutada`, na saída de consola) e a recontagem a partir do CSV, feita à parte com o pandas,
 coincidem.
 
-### Texto a publicar (leitura «refutada»; o coordenador adapta-o ao cap. 7 (7.3), ao S3 do cap. 1, ao cap. 9 e às lâminas)
+### Texto a publicar (leitura «refutada»; a integração adapta-o ao cap. 7 (7.3), ao S3 do cap. 1, ao cap. 9 e às lâminas)
 
 > **Previsão por atributo no 2.º semestre de 2018 (P-09; avaliação retroativa, 15/12/2026).** Repetimos o protocolo da
 > Fase 6 com o início do teste em 2018-07-02, sem ETS, e avaliámos as 27 origens de 2018-07-02 a 2018-12-31: um período
@@ -276,7 +276,7 @@ desvios:
    em `:232-236` (já estava aí no commit do registo; as linhas 228-231 são o cabeçalho da função). O código da consulta
    é o mesmo.
 4. **Publicação.** O registo manda publicar o resultado no cap. 7 (7.3), no S3 do cap. 1, no cap. 9, nas lâminas e numa
-   emenda ao ADR-0011. Não o fizemos aqui: o coordenador propaga a partir do texto acima.
+   emenda ao ADR-0011. Não o fizemos aqui: a integração propaga a partir do texto acima.
 
 ## Revisão cética (15/12/2026)
 
@@ -296,7 +296,7 @@ qualificador.
   e 1 com ganho > 0, por isso a H3 fica refutada; o qualificador não se aplica (categoria: +0,0956 face ao
   `A_B0_CONST`).
 - **Determinismo e desenho literal.** A decisão 6 dizia que, depois de gravado o CSV, não se voltava a correr. A revisão,
-  por indicação do coordenador, voltou a correr duas vezes para confirmar o determinismo, com a saída numa pasta
+  por indicação da integração, voltou a correr duas vezes para confirmar o determinismo, com a saída numa pasta
   temporária fora do repositório:
   1. o mesmo comando, com `--saida` nessa pasta (10:26:37 a 10:26:50 UTC, 13,3 s): CSV igual byte a byte ao publicado
      e a mesma saída de consola;

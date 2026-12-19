@@ -1,4 +1,4 @@
-gravado: C:\Users\al80884\wt\exp-atributo2018\docs\relatorio\anexos\repositorio\G_previsao_atributo_2018s2.csv
+gravado: C:\Users\<utilizador>\wt\exp-atributo2018\docs\relatorio\anexos\repositorio\G_previsao_atributo_2018s2.csv
 
 H3 (A_MOMENTUM face ao A_B0_PURO, 1 semana, período 2018-07-02_a_2018-12-31): refutada
      tipo                    classe  ganho_vs_b0_puro  ic95_inf  ic95_sup  ganho_vs_b0_const  qualificador_nivel  vies_b0_puro   n  n_origens  n_blocos
