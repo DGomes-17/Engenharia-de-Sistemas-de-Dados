@@ -9,12 +9,13 @@ Comandos:
   - citações sem referência;
   - números-chave (E36): cada número de `numeros_chave.csv` é recalculado a partir do CSV versionado indicado e tem
     de aparecer, com esse valor, nos .typ indicados (só lê CSV e .typ, sem bases de dados);
-  - regras de escrita («garantir», «assegurar») e voz do grupo (nada atribui trabalho a uma pessoa);
+  - regras de escrita («garantir», «assegurar») e voz do grupo (nada atribui trabalho a uma pessoa; os nomes e os
+    números dos autores, lidos da capa, só aparecem na capa e na linha da equipa);
   - carateres sem glifo na Carlito;
   - número de páginas e tamanho do PDF (≤ 15 MB, com as etiquetas de acessibilidade, que ocupam cerca de 4 MB);
   - binários do modelo (fontes e logótipo verdadeiros).
 * `numeros`: só a verificação dos números-chave, sem compilar (não precisa do Typst).
-* `empacotar`: zip para carregar num projeto web **novo** em typst.app (nunca no projeto do colega).
+* `empacotar`: zip para carregar num projeto web **novo** do grupo em typst.app (nunca no projeto web original).
 * `comparar-web`: CRC32 dos ficheiros do modelo face aos registados no ADR-0022.
 
 O executável do Typst vem da variável de ambiente `TYPST` ou, sem ela, do PATH.
@@ -35,6 +36,7 @@ import subprocess
 import sys
 import zipfile
 import zlib
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path, PurePosixPath
@@ -61,7 +63,7 @@ LOGOTIPO = "images/uminho.png"
 LOGOTIPO_CRC32 = "49a3054e"             # do ESD.zip do projeto web, chegado a 11/12/2026
 MARCA_SUBSTITUTO = b"zaza-substituto-do-logotipo"
 # 15 MB e não 10: o PDF etiquetado (acessível) do Typst tem cerca de 4 MB de estrutura (StructElem); sem etiquetas
-# (--no-pdf-tags) teria cerca de 6,7 MB. Decisão do utilizador a 11/12/2026: manter as etiquetas.
+# (--no-pdf-tags) teria cerca de 6,7 MB. Decisão do grupo a 11/12/2026: manter as etiquetas.
 LIMITE_PDF = 15 * 1024 * 1024
 PASTAS_FONTE = ("capitulos", "anexos")
 # O que o Typst pode ler ao compilar (figuras desenhadas em .typ, dados em .csv, imagens e fontes); a cópia com o
@@ -73,10 +75,11 @@ PASTAS_IGNORADAS = ("build", "montagem")
 RE_AVISO_DO_MODELO = re.compile(r"template\.typ:\d+:\d+: warning: unknown font family: calibri$")
 PALAVRAS_PROIBIDAS = re.compile(r"\b(garant|assegur)\w*", re.IGNORECASE)
 # Voz do grupo (regra do grupo de 14/12/2026): o trabalho é da equipa. Nenhum texto atribui contribuições a uma
-# pessoa nem diz que alguém não contribuiu. Os nomes só aparecem na lista de autores (capa e linha da equipa).
-RE_ATRIBUICAO = re.compile(r"\b(?:um só (?:membro|responsável)|uma só pessoa|não contribu\w*|faz(?:ia)? todo o trabalho"
-                           r"|defende sozinh\w*|Diogo Borges|Diogo Gomes|Tiago Mendes|Hugo Martins|Sérgio Carvalho)",
-                           re.IGNORECASE)
+# pessoa nem diz que alguém não contribuiu. Os nomes e os números dos autores só aparecem na lista de autores
+# (capa e linha da equipa). Não estão escritos aqui: leem-se da capa (`autores_da_capa`).
+FRASES_DE_ATRIBUICAO = (r"um só (?:membro|responsável)|uma só pessoa|não contribu\w*|faz(?:ia)? todo o trabalho"
+                        r"|defende sozinh\w*")
+RE_AUTOR_DA_CAPA = re.compile(r'\b(?:name|number):\s*"([^"]+)"')
 FICHEIROS_COM_AUTORES = ("main.typ", "cover.typ")
 LINHA_DA_EQUIPA = "[Equipa do projeto]"
 CODIGO = "\x00"                         # marca do código em linha, no texto sem código
@@ -236,12 +239,28 @@ def palavras_proibidas(typ: str) -> list[str]:
     return [m.group(0) for m in PALAVRAS_PROIBIDAS.finditer(texto_sem_codigo(typ))]
 
 
-def atribuicoes_individuais(typ: str, ficheiro: str) -> list[str]:
-    """Frases que atribuem trabalho a uma pessoa (voz do grupo). A lista de autores é permitida."""
+def autores_da_capa(fontes: dict[str, str]) -> list[str]:
+    """Nomes e números dos autores (`name:` e `number:` de main.typ e cover.typ), pela ordem da capa."""
+    return list(dict.fromkeys(m.group(1).strip() for ficheiro in FICHEIROS_COM_AUTORES
+                              for m in RE_AUTOR_DA_CAPA.finditer(fontes.get(ficheiro, "")) if m.group(1).strip()))
+
+
+def re_atribuicao(autores: Iterable[str] = ()) -> re.Pattern:
+    """Frases que atribuem trabalho a uma pessoa e, como palavras inteiras, os nomes e números dos autores."""
+    nomes = "".join(f"|{re.escape(a)}(?!\\w)" for a in sorted(set(autores), key=len, reverse=True))
+    return re.compile(rf"\b(?:{FRASES_DE_ATRIBUICAO}{nomes})", re.IGNORECASE)
+
+
+def atribuicoes_individuais(typ: str, ficheiro: str, autores: Iterable[str] = ()) -> list[str]:
+    """Voz do grupo: frases que atribuem trabalho a uma pessoa e autores (de `autores_da_capa`) fora do sítio.
+
+    A lista de autores é permitida: a capa (main.typ, cover.typ) e a linha da equipa na Tabela 3.1.
+    """
     if ficheiro in FICHEIROS_COM_AUTORES:
         return []
+    padrao = re_atribuicao(autores)
     return [m.group(0) for linha in typ.splitlines() if LINHA_DA_EQUIPA not in linha
-            for m in RE_ATRIBUICAO.finditer(linha)]
+            for m in padrao.finditer(linha)]
 
 
 def primeiro_autor(autor: str) -> str:
@@ -601,7 +620,11 @@ def verificar(relatorio: Path = RELATORIO) -> int:
     por_ligar = [f"{k}: {r}" for k, v in texto_relatorio.items() for r in remissoes_por_ligar(v)]
     resultados.append(("remissões ligadas", not por_ligar, "\n".join(por_ligar[:30])))
     proibidas = [f"{k}: {p}" for k, v in fontes.items() for p in palavras_proibidas(v)]
-    proibidas += [f"{k}: {p} (voz do grupo)" for k, v in fontes.items() for p in atribuicoes_individuais(v, k)]
+    autores = autores_da_capa(fontes)
+    if not autores:
+        proibidas.append(f"{PRINCIPAL}: sem a lista de autores (name:, number:), que a voz do grupo usa")
+    proibidas += [f"{k}: {p} (voz do grupo)" for k, v in fontes.items()
+                  for p in atribuicoes_individuais(v, k, autores)]
     resultados.append(("sem «garantir» nem «assegurar»; voz do grupo", not proibidas, "\n".join(proibidas)))
     refs = entradas_referencias(texto_simples(fontes.get("capitulos/referencias.typ", "")))
     problemas = []
@@ -654,7 +677,7 @@ def empacotar(relatorio: Path = RELATORIO, *, incompleto: bool = False) -> int:
             if MARCA_SUBSTITUTO not in (relatorio / rel).read_bytes():
                 z.write(relatorio / rel, rel.as_posix())
     print(f"{destino} ({destino.stat().st_size / 1024 / 1024:.1f} MB)")
-    print("Carregue-o num projeto NOVO em typst.app (New project → Upload). Não o carregue no projeto do colega.")
+    print("Carregue-o num projeto NOVO em typst.app (New project → Upload). Não o carregue no projeto web original.")
     return 0
 
 

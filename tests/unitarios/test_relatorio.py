@@ -14,6 +14,7 @@ import pytest
 
 from src.utils.relatorio import (
     atribuicoes_individuais,
+    autores_da_capa,
     FONTES,
     LOGOTIPO,
     MARCA_SUBSTITUTO,
@@ -32,6 +33,7 @@ from src.utils.relatorio import (
     crc32,
     empacotar,
     entradas_referencias,
+    fontes_typ,
     formatar_numero,
     numeros,
     numeros_chave_por_confirmar,
@@ -155,17 +157,59 @@ def test_palavras_proibidas():
     assert palavras_proibidas(typ) == ["garante", "Assegura"]
 
 
+# Autores fictícios: os verdadeiros só estão na capa (main.typ) e na linha da equipa (cap. 3), e o verificador lê-os
+# da capa, sem os ter escritos no código.
+CAPA_FICTICIA = ('#cover(title: [Título], authors: (\n'
+                 '  (name: "Ana Exemplo", number: "PG00001"),\n'
+                 '  (name: "Rui Fictício", number: "PG00002")),\n'
+                 '  "Dezembro, 2026")\n')
+
+
+def test_autores_da_capa_leem_se_so_de_main_typ_e_cover_typ():
+    fontes = {"main.typ": CAPA_FICTICIA, "cover.typ": "#text(size: 10pt, it.name) \\\n#text(size: 10pt, it.number)\n",
+              "capitulos/cap1.typ": '(name: "Nome Fora Da Capa", number: "PG99999")\n'}
+    assert autores_da_capa(fontes) == ["Ana Exemplo", "PG00001", "Rui Fictício", "PG00002"]
+    assert autores_da_capa({"capitulos/cap1.typ": CAPA_FICTICIA}) == []
+
+
 def test_atribuicoes_individuais_voz_do_grupo():
     # Regra do grupo (14/12/2026): o trabalho é da equipa; nada atribui contribuições a uma pessoa.
-    typ = ("A partir de 09/11, o trabalho ficou a cargo de um só membro, Diogo Borges.\n"
-           "Com um só responsável, o PR não tem revisão. Uma só pessoa fez tudo; os outros não contribuíram.\n"
+    autores = autores_da_capa({"main.typ": CAPA_FICTICIA})
+    typ = ("A tarefa X ficou com um só membro, Ana Exemplo (PG00001).\n"
+           "Com um só responsável não há revisão. Uma só pessoa fez a carga; o resto da equipa não contribuiu.\n"
            "O responsável de reposição vê o dashboard 7; um só PostgreSQL chegava.\n")
-    assert atribuicoes_individuais(typ, "capitulos/cap3.typ") == [
-        "um só membro", "Diogo Borges", "um só responsável", "Uma só pessoa", "não contribuíram"]
+    assert atribuicoes_individuais(typ, "capitulos/cap3.typ", autores) == [
+        "um só membro", "Ana Exemplo", "PG00001", "um só responsável", "Uma só pessoa", "não contribuiu"]
+    # Os autores contam em qualquer caixa, mas só como palavra inteira.
+    assert atribuicoes_individuais("Ver RUI FICTÍCIO e pg00002.\n", "anexos/A.typ", autores) == [
+        "RUI FICTÍCIO", "pg00002"]
+    assert atribuicoes_individuais("Ana Exemplos e PG000011.\n", "anexos/A.typ", autores) == []
     # A lista de autores (capa e linha da equipa na Tabela 3.1) é permitida.
-    assert atribuicoes_individuais('(name: "Diogo Borges", number: "PG64174"),\n', "main.typ") == []
-    equipa = "    [Equipa do projeto], [grupo de cinco estudantes: Diogo Borges (PG64174), Tiago Mendes (PG64031)],\n"
-    assert atribuicoes_individuais(equipa, "capitulos/cap3.typ") == []
+    assert atribuicoes_individuais(CAPA_FICTICIA, "main.typ", autores) == []
+    equipa = "    [Equipa do projeto], [grupo de cinco estudantes: Ana Exemplo (PG00001), Rui Fictício (PG00002)],\n"
+    assert atribuicoes_individuais(equipa, "capitulos/cap3.typ", autores) == []
+    # Sem a lista de autores, ficam só as frases.
+    assert atribuicoes_individuais(typ, "capitulos/cap3.typ") == [
+        "um só membro", "um só responsável", "Uma só pessoa", "não contribuiu"]
+
+
+def test_a_voz_do_grupo_apanha_os_autores_verdadeiros_sem_os_ter_no_codigo():
+    """Os nomes e números verdadeiros leem-se da capa do relatório no repositório; o teste só os conta."""
+    fontes = fontes_typ(RELATORIO)
+    autores = autores_da_capa(fontes)
+    n_autores = len(autores)
+    assert n_autores == 10                                      # 5 nomes e 5 números na capa
+    nao_apanhados = sum(atribuicoes_individuais(f"Parte de {a}.\n", "capitulos/cap9.typ", autores) != [a]
+                        for a in autores)
+    assert nao_apanhados == 0
+    # O relatório cumpre a regra: os autores só estão na capa e na linha da equipa.
+    fora_do_sitio = sum(len(atribuicoes_individuais(v, k, autores)) for k, v in fontes.items())
+    assert fora_do_sitio == 0
+    # Nenhum código nem teste os tem escritos.
+    codigo = [p for pasta in ("src", "tests") for p in (RAIZ / pasta).rglob("*.py")]
+    com_autores = sum(any(a.lower() in p.read_text(encoding="utf-8", errors="replace").lower() for a in autores)
+                      for p in codigo)
+    assert com_autores == 0
 
 
 def test_citacoes_entre_parenteses_e_narrativas():

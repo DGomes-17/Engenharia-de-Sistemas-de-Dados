@@ -97,7 +97,7 @@ FUNCAO = {
     "src/utils/controlo.py": "controlo das execuções e _watermarks_",
     "src/utils/quarentena.py": "registo na quarentena",
     "src/utils/integridade.py": "integridade dos CSV (manifesto SHA-256)",
-    "src/utils/antes_do_commit.py": "verificação do _hook_ de pré-commit: tamanho, caminhos de dados, `.env` e testes unitários (D-08)",
+    "src/utils/antes_do_commit.py": "verificação do _hook_ de pré-commit: tamanho, caminhos de dados, `.env`, caminho da pasta pessoal e testes unitários (D-08)",
     "src/utils/verificar_fase4.py": "verificação só de leitura da Fase 4",
     "src/utils/verificar_fase5.py": "verificação só de leitura da Fase 5",
     "src/utils/verificar_fase6.py": "verificação só de leitura da Fase 6",
