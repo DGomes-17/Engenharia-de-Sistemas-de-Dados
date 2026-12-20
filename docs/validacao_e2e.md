@@ -116,3 +116,56 @@ As bases temporárias foram mantidas para eventual inspeção. Podem ser apagada
 - `comparar.py` — comparação só de leitura;
 - `log_e2e.txt`, `log_verif.txt` — saída completa da execução e das verificações;
 - `comparacao_dw.json`, `comparacao_origem.json`, `resumo_somas.txt` — resultados da comparação.
+
+## 7. Reprodução de raiz do sistema final num clone limpo (E23, 15/12/2026)
+
+Pré-registo: P-22 em `docs/ideias.md` (commit `8abf2e7`, de 14/12/2026, antes do clone). Evidência:
+`docs/auditoria/e2e-2026-12-15/` (`resultados.md`).
+
+**O que já se sabia.** Foi a terceira reprodução a partir de bases vazias, e todas foram feitas pelo grupo, com apoio
+de IA. As duas anteriores eram do sistema de então: a de 31/10, em Linux, só da cadeia de dados e análise (25 de 39
+tabelas iguais e 14 diferentes, todas técnicas ou de histórico, §4); e a de 07–08/11, em Windows, num clone limpo e
+numa stack Compose isolada, com o Metabase. Nenhuma incluiu o MongoDB, as experiências das reviews e de robustez,
+nem as correções P-04 a P-07. A lista fechada das tabelas que podem diferir foi feita conhecendo essas 14
+diferenças e as contagens do DW principal, por isso não é uma previsão cega. A mistura de fins de linha em
+`ctl.script_sql` do DW principal (ver abaixo) já estava documentada no repositório antes do registo (commit
+`ab9c858`), mas o registo não a previu.
+
+**O que se fez.** No computador do grupo, clonámos o repositório no commit `bc02e2c` (ponta do ramo `excelencia`)
+para uma pasta fora do OneDrive. Instalámos um `.venv` novo com o `requirements.lock`, e o `pip freeze` ficou
+igual ao do ambiente principal. Criámos bases temporárias vazias nos mesmos servidores e corremos os passos 1, 3 a
+8 e 10 do README, um de cada vez. Antes de cada passo, uma guarda confirmava a raiz do projeto, as bases e as
+portas. Ficaram de fora, como registado, os comandos `docker compose`, o Metabase, os micro-lotes, a bateria com
+bases e o relatório.
+
+**Pré-condição falhada.** Em 6 dos 18 scripts do DW, o SHA-256 do ficheiro no clone não era o registado no DW
+principal (a diferença está só nos fins de linha; ver abaixo). O registo mandava não começar. Começámos na mesma e
+declarámos o desvio. A mesma diferença conta como diferença na comparação.
+
+**Resultado.**
+- Terminaram todos com código 0: a instalação do `.venv`, os 22 comandos dos passos 3 a 10, a bateria unitária e
+  uma 2.ª ronda dos quatro verificadores. A soma das durações dos comandos foi de 38 min: 34 min 47 s nos passos 3
+  a 10 e 3 min 26 s na instalação do `.venv`.
+- Os verificadores deram 30/30, 18/18, 13/13 e 14/14 nas bases temporárias.
+- 41 das 42 tabelas que têm de ser iguais (32 de 33 no DW e as 9 da origem) têm a mesma contagem e a mesma soma de
+  `hashtext`, com os valores de vírgula flutuante escritos com todos os dígitos. No MongoDB, `reviews` (1 276 674
+  documentos) e `produtos` (448 080) têm o mesmo SHA-256.
+- Difere `ctl.script_sql`: 6 das 18 linhas (`12_reviews.sql` a `17_comentario_google_trends.sql`) têm outro
+  SHA-256. No DW principal, estes 6 foram aplicados com `--atualizar` e ficaram com o SHA-256 da variante LF; os
+  outros 12 ficaram com o da variante CRLF. Na base temporária, os 18 têm o da variante CRLF, como o Git escreve os
+  ficheiros num clone em Windows. Com os fins de linha normalizados, os 18 coincidem, e o `criar_dw` já trata as
+  duas variantes como o mesmo script (`src/bootstrap/criar_dw.py:68-72`). Causa: história do DW principal
+  (categoria a). Com o critério registado, nenhum clone feito da forma normal podia reproduzir essa mistura.
+- As impressões digitais das bases principais (`visuelle_origem`, `visuelle_dw`, `visuelle_dw_demo_inst` e
+  `reviews_amazon`) ficaram iguais antes e depois.
+
+**Leitura, pela regra registada: «não equivalente»,** porque uma tabela da lista das que têm de ser iguais
+difere. Pelo desenho registado, a reprodução nem devia ter começado, por causa da pré-condição falhada. Nenhum dos
+dois caminhos dá «equivalente». A diferença está no registo dos scripts SQL aplicados, e não nos dados: as tabelas
+de negócio (`dw`, `ml`, `raw` de incrementos e `origem`) e as coleções MongoDB são iguais. Nenhum número publicado
+vem dos SHA-256 de `ctl.script_sql`, por isso nenhum muda. Não mudámos código, nem o critério, nem o DW principal.
+
+**Limites.** Foi o próprio grupo, com apoio de IA, noutra pasta da mesma máquina e nos mesmos servidores
+(contentores). Não é uma reprodução noutra máquina, nem por outra pessoa, nem por alguém de fora do grupo (P-23).
+Não testa a criação dos contentores e dos volumes, nem o arranque do MongoDB. A comparação registada soma, por
+tabela, códigos `hashtext` de 32 bits: é uma impressão digital da tabela, e não uma comparação linha a linha.

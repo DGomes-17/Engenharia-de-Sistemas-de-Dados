@@ -1,0 +1,9 @@
+﻿       base data_referencia         codigo  execucao_id                                   commit           criado_em
+visuelle_dw      2020-02-24  P_INGENUO_CAT            8 e23624a6c63d415db4bfd0fa6be62cc32aa0e646 2026-12-19T12:08:25
+visuelle_dw      2020-02-24           P_M0            8 e23624a6c63d415db4bfd0fa6be62cc32aa0e646 2026-12-19T12:08:24
+visuelle_dw      2020-02-24        P_M1_GT            8 e23624a6c63d415db4bfd0fa6be62cc32aa0e646 2026-12-19T12:08:24
+visuelle_dw      2020-02-24    P_M2_TALOES            8 e23624a6c63d415db4bfd0fa6be62cc32aa0e646 2026-12-19T12:08:25
+visuelle_dw      2020-02-24 P_M3_TALOES_GT            8 e23624a6c63d415db4bfd0fa6be62cc32aa0e646 2026-12-19T12:08:25
+5 artefactos com o SHA-256 conferido; 5 gravaþ§es no registo.
+
+

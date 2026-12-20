@@ -1,0 +1,1327 @@
+{
+ "registo": "P-23 (C14), docs/ideias.md",
+ "inicio_utc": "2026-12-15T12:52:50+00:00",
+ "ambiente": {
+  "commit": "bd04c02129e978665dae02fcaaf11eedada32760",
+  "ramo": "excelencia",
+  "ficheiros_versionados_alterados_fora_desta_pasta": [],
+  "python": "3.14.7",
+  "sistema": "Windows-11-10.0.26300-SP0"
+ },
+ "bases": {
+  "origem": {
+   "base": "visuelle_origem",
+   "postgresql": "16.15 (Debian 16.15-1.pgdg13+2)"
+  },
+  "dw": {
+   "base": "visuelle_dw",
+   "postgresql": "16.15 (Debian 16.15-1.pgdg13+2)"
+  }
+ },
+ "contagens": {
+  "origem.cliente": {
+   "esperado": 665285,
+   "obtido": 665285,
+   "resultado": "cumpre"
+  },
+  "origem.compra_cliente": {
+   "esperado": 3184162,
+   "obtido": 3184162,
+   "resultado": "cumpre"
+  },
+  "origem.desconto_semanal": {
+   "esperado": 1282200,
+   "obtido": 1282200,
+   "resultado": "cumpre"
+  },
+  "origem.importacao": {
+   "esperado": 4,
+   "obtido": 4,
+   "resultado": "cumpre"
+  },
+  "origem.lancamento_produto_loja": {
+   "esperado": 106850,
+   "obtido": 106850,
+   "resultado": "cumpre"
+  },
+  "origem.loja": {
+   "esperado": 129,
+   "obtido": 129,
+   "resultado": "cumpre"
+  },
+  "origem.produto": {
+   "esperado": 5577,
+   "obtido": 5577,
+   "resultado": "cumpre"
+  },
+  "origem.reposicao": {
+   "esperado": 949766,
+   "obtido": 949766,
+   "resultado": "cumpre"
+  },
+  "origem.venda_semanal_relatorio": {
+   "esperado": 1282200,
+   "obtido": 1282200,
+   "resultado": "cumpre"
+  },
+  "dw.dim_atributo": {
+   "esperado": 98,
+   "obtido": 98,
+   "resultado": "cumpre"
+  },
+  "dw.dim_data": {
+   "esperado": 2922,
+   "obtido": 2922,
+   "resultado": "cumpre"
+  },
+  "dw.dim_loja": {
+   "esperado": 129,
+   "obtido": 129,
+   "resultado": "cumpre"
+  },
+  "dw.dim_modelo": {
+   "esperado": 26,
+   "obtido": 26,
+   "resultado": "cumpre"
+  },
+  "dw.dim_produto": {
+   "esperado": 5579,
+   "obtido": 5579,
+   "resultado": "cumpre"
+  },
+  "dw.fact_compra": {
+   "esperado": 3150684,
+   "obtido": 3150684,
+   "resultado": "cumpre"
+  },
+  "dw.fact_interesse_pesquisa": {
+   "esperado": 21120,
+   "obtido": 21120,
+   "resultado": "cumpre"
+  },
+  "dw.fact_opiniao_atributo": {
+   "esperado": 6433,
+   "obtido": 6433,
+   "resultado": "cumpre"
+  },
+  "dw.fact_previsao": {
+   "esperado": 56881,
+   "obtido": 56881,
+   "resultado": "cumpre"
+  },
+  "dw.fact_relatorio_vendas": {
+   "esperado": 1280416,
+   "obtido": 1280416,
+   "resultado": "cumpre"
+  },
+  "dw.fact_reposicao": {
+   "esperado": 939678,
+   "obtido": 939678,
+   "resultado": "cumpre"
+  },
+  "dw.fact_tendencia_atributo": {
+   "esperado": 13685,
+   "obtido": 13685,
+   "resultado": "cumpre"
+  },
+  "ml.antecedencia_deteccao": {
+   "esperado": 5,
+   "obtido": 5,
+   "resultado": "cumpre"
+  },
+  "ml.avaliacao_deteccao": {
+   "esperado": 76,
+   "obtido": 76,
+   "resultado": "cumpre"
+  },
+  "ml.comparacao_atributo": {
+   "esperado": 126,
+   "obtido": 126,
+   "resultado": "cumpre"
+  },
+  "ml.comparacao_reviews": {
+   "esperado": 108,
+   "obtido": 108,
+   "resultado": "cumpre"
+  },
+  "ml.curva_espera_deteccao": {
+   "esperado": 70,
+   "obtido": 70,
+   "resultado": "cumpre"
+  },
+  "ml.painel_par_semana": {
+   "esperado": 4521954,
+   "obtido": 4521954,
+   "resultado": "cumpre"
+  },
+  "ml.persistencia_alertas": {
+   "esperado": 8,
+   "obtido": 8,
+   "resultado": "cumpre"
+  },
+  "ml.robustez_deteccao": {
+   "esperado": 28,
+   "obtido": 28,
+   "resultado": "cumpre"
+  },
+  "ml.robustez_leitura": {
+   "esperado": 7,
+   "obtido": 7,
+   "resultado": "cumpre"
+  },
+  "ml.sensibilidade_par_ativo": {
+   "esperado": 9,
+   "obtido": 9,
+   "resultado": "cumpre"
+  },
+  "ml.variaveis_produto_d14": {
+   "esperado": 5577,
+   "obtido": 5577,
+   "resultado": "cumpre"
+  }
+ },
+ "leituras_robustez": [
+  {
+   "hipotese": "H1",
+   "periodo": "2018",
+   "regra": "WAPE do M2 < M0 em >= 3 de 4 cortes de 2018 (com o IC de M2 − M0)",
+   "resultado": "confirmada",
+   "detalhe": "wape: P_M2_TALOES − P_M0 = -0.0749 [IC 95% -0.1015; -0.0458]; melhor em 3 de 4 cortes"
+  },
+  {
+   "hipotese": "H2",
+   "periodo": "2018",
+   "regra": "top-10% do M2 > regra sem modelo (k = 0), média dos cortes, IC exclui 0",
+   "resultado": "refutada",
+   "detalhe": "prec_top10: P_M2_TALOES − R_REGRA_D14 = -0.0507 [IC 95% -0.1170; +0.0222]; melhor em 0 de 4 cortes"
+  },
+  {
+   "hipotese": "P-04",
+   "periodo": "2019",
+   "regra": "GT ajuda se o IC de P_M1_GT − P_M0 excluir 0 a favor em >= 2 de 3 métricas",
+   "resultado": "sem ganho consistente",
+   "detalhe": "1 de 3 métricas; wape: P_M1_GT − P_M0 = -0.0178 [IC 95% -0.0361; -0.0021]; melhor em 3 de 4 cortes | spearman: P_M1_GT − P_M0 = -0.0024 [IC 95% -0.0253; +0.0169]; melhor em 1 de 4 cortes | prec_top10: P_M1_GT − P_M0 = -0.0231 [IC 95% -0.1013; +0.0323]; melhor em 2 de 4 cortes"
+  },
+  {
+   "hipotese": "P-04",
+   "periodo": "2019",
+   "regra": "GT ajuda se o IC de P_M3_TALOES_GT − P_M2_TALOES excluir 0 a favor em >= 2 de 3 métricas",
+   "resultado": "sem ganho consistente",
+   "detalhe": "0 de 3 métricas; wape: P_M3_TALOES_GT − P_M2_TALOES = +0.0052 [IC 95% -0.0094; +0.0187]; melhor em 1 de 4 cortes | spearman: P_M3_TALOES_GT − P_M2_TALOES = -0.0020 [IC 95% -0.0183; +0.0159]; melhor em 2 de 4 cortes | prec_top10: P_M3_TALOES_GT − P_M2_TALOES = -0.0247 [IC 95% -0.0802; +0.0357]; melhor em 0 de 4 cortes"
+  },
+  {
+   "hipotese": "P-05",
+   "periodo": "2019",
+   "regra": "WAPE do M2 < M0 em >= 3 de 4 cortes E IC de M2 − M0 exclui 0",
+   "resultado": "mantém-se",
+   "detalhe": "wape: P_M2_TALOES − P_M0 = -0.0641 [IC 95% -0.0969; -0.0412]; melhor em 4 de 4 cortes"
+  },
+  {
+   "hipotese": "P-06 log-linear",
+   "periodo": "2018",
+   "regra": "M2 bate a referência log-linear se WAPE menor em >= 3 de 4 cortes",
+   "resultado": "bate",
+   "detalhe": "wape: P_M2_TALOES − R_LOGLINEAR_D14 = -0.0372 [IC 95% -0.0694; -0.0016]; melhor em 3 de 4 cortes"
+  },
+  {
+   "hipotese": "P-06 log-linear",
+   "periodo": "2019",
+   "regra": "M2 bate a referência log-linear se WAPE menor em >= 3 de 4 cortes",
+   "resultado": "bate",
+   "detalhe": "wape: P_M2_TALOES − R_LOGLINEAR_D14 = -0.0229 [IC 95% -0.0553; +0.0206]; melhor em 3 de 4 cortes"
+  }
+ ],
+ "wape_2019": {
+  "fonte": "ml.robustez_deteccao (periodo 2019, modelo_a P_M2_TALOES, modelo_b P_M0, metrica wape)",
+  "valores": {
+   "media_a": 0.4259134323275895,
+   "media_b": 0.4900501911462865,
+   "diferenca": -0.06413675881869702,
+   "ic95_inf": -0.09686427413151852,
+   "ic95_sup": -0.04117240715774185,
+   "n_cortes": 4,
+   "n_teste": 1885,
+   "cortes_a_melhor": 4,
+   "replicas": 2000,
+   "semente": 0
+  },
+  "verificacao_cruzada_avaliacao_deteccao": {
+   "P_M0": {
+    "cortes": 4,
+    "wape_media": 0.4900501911462865,
+    "n_teste": 1885,
+    "coincide_com_robustez_deteccao": true
+   },
+   "P_M2_TALOES": {
+    "cortes": 4,
+    "wape_media": 0.4259134323275895,
+    "n_teste": 1885,
+    "coincide_com_robustez_deteccao": true
+   }
+  }
+ },
+ "impressao_digital": {
+  "origem.cliente": {
+   "linhas": 665285,
+   "soma_hashtext": -1620743663377,
+   "colunas": [
+    "cliente_id"
+   ],
+   "colunas_excluidas": []
+  },
+  "origem.compra_cliente": {
+   "linhas": 3184162,
+   "soma_hashtext": -1558726258258,
+   "colunas": [
+    "linha_id",
+    "cliente_id",
+    "loja_id",
+    "produto_id",
+    "data_hora",
+    "quantidade"
+   ],
+   "colunas_excluidas": []
+  },
+  "origem.desconto_semanal": {
+   "linhas": 1282200,
+   "soma_hashtext": 225834057661,
+   "colunas": [
+    "produto_id",
+    "loja_id",
+    "semana_ciclo",
+    "semana_inicio",
+    "desconto"
+   ],
+   "colunas_excluidas": []
+  },
+  "origem.importacao": {
+   "linhas": 4,
+   "soma_hashtext": -2666740447,
+   "colunas": [
+    "ficheiro",
+    "sha256",
+    "bytes",
+    "linhas_csv",
+    "tabelas_destino"
+   ],
+   "colunas_excluidas": [
+    "importado_em"
+   ]
+  },
+  "origem.lancamento_produto_loja": {
+   "linhas": 106850,
+   "soma_hashtext": -288714370523,
+   "colunas": [
+    "produto_id",
+    "loja_id",
+    "data_lancamento",
+    "preco_normalizado",
+    "total_reposto_reportado",
+    "indice_origem"
+   ],
+   "colunas_excluidas": []
+  },
+  "origem.loja": {
+   "linhas": 129,
+   "soma_hashtext": -12448365066,
+   "colunas": [
+    "loja_id"
+   ],
+   "colunas_excluidas": []
+  },
+  "origem.produto": {
+   "linhas": 5577,
+   "soma_hashtext": 356918984,
+   "colunas": [
+    "produto_id",
+    "estacao",
+    "categoria",
+    "cor",
+    "tecido",
+    "caminho_imagem",
+    "atributos_conhecidos"
+   ],
+   "colunas_excluidas": []
+  },
+  "origem.reposicao": {
+   "linhas": 949766,
+   "soma_hashtext": 2441439816331,
+   "colunas": [
+    "reposicao_id",
+    "produto_id",
+    "loja_id",
+    "ano_iso",
+    "semana_iso",
+    "semana_inicio",
+    "quantidade"
+   ],
+   "colunas_excluidas": []
+  },
+  "origem.venda_semanal_relatorio": {
+   "linhas": 1282200,
+   "soma_hashtext": -2379447034688,
+   "colunas": [
+    "produto_id",
+    "loja_id",
+    "semana_ciclo",
+    "semana_inicio",
+    "unidades"
+   ],
+   "colunas_excluidas": []
+  },
+  "dw.dim_atributo": {
+   "linhas": 98,
+   "soma_hashtext": -1757248110,
+   "colunas": [
+    "atributo_key",
+    "tipo",
+    "valor",
+    "termo_pesquisa",
+    "termo_ambiguo",
+    "tem_serie_gt",
+    "qualidade_gt"
+   ],
+   "colunas_excluidas": []
+  },
+  "dw.dim_data": {
+   "linhas": 2922,
+   "soma_hashtext": 131539082646,
+   "colunas": [
+    "data_key",
+    "data",
+    "dia_semana_iso",
+    "nome_dia",
+    "fim_de_semana",
+    "semana_iso",
+    "ano_iso",
+    "inicio_semana",
+    "inicio_semana_key",
+    "dia_mes",
+    "mes",
+    "nome_mes",
+    "trimestre",
+    "ano",
+    "dia_ano",
+    "feriado_nacional",
+    "nome_feriado",
+    "periodo_saldos",
+    "periodo_extraordinario"
+   ],
+   "colunas_excluidas": []
+  },
+  "dw.dim_loja": {
+   "linhas": 129,
+   "soma_hashtext": -16780354641,
+   "colunas": [
+    "loja_key",
+    "loja_id"
+   ],
+   "colunas_excluidas": [
+    "atualizado_em"
+   ]
+  },
+  "dw.dim_modelo": {
+   "linhas": 26,
+   "soma_hashtext": 6154497782,
+   "colunas": [
+    "modelo_key",
+    "codigo",
+    "nivel",
+    "versao",
+    "nome",
+    "familia",
+    "alvo",
+    "variaveis",
+    "usa_gt",
+    "usa_taloes",
+    "descricao"
+   ],
+   "colunas_excluidas": []
+  },
+  "dw.dim_produto": {
+   "linhas": 5579,
+   "soma_hashtext": -41784029712,
+   "colunas": [
+    "produto_key",
+    "produto_id",
+    "estacao",
+    "tipo_estacao",
+    "ano_estacao",
+    "categoria_key",
+    "cor_key",
+    "tecido_key",
+    "atributos_conhecidos",
+    "data_lancamento_ref",
+    "origem_data_lancamento"
+   ],
+   "colunas_excluidas": [
+    "atualizado_em"
+   ]
+  },
+  "dw.fact_compra": {
+   "linhas": 3150684,
+   "soma_hashtext": 986667290460,
+   "colunas": [
+    "linha_id",
+    "data_key",
+    "produto_key",
+    "loja_key",
+    "cliente_id",
+    "data_hora",
+    "unidades_fidelizadas",
+    "cliente_anomalo",
+    "cliente_desconhecido",
+    "fora_periodo"
+   ],
+   "colunas_excluidas": [
+    "execucao_id"
+   ]
+  },
+  "dw.fact_interesse_pesquisa": {
+   "linhas": 21120,
+   "soma_hashtext": 1653746139,
+   "colunas": [
+    "atributo_key",
+    "data_key",
+    "indice_interesse",
+    "valor_em_falta"
+   ],
+   "colunas_excluidas": [
+    "execucao_id"
+   ]
+  },
+  "dw.fact_opiniao_atributo": {
+   "linhas": 6433,
+   "soma_hashtext": 33344512792,
+   "colunas": [
+    "atributo_key",
+    "data_key",
+    "n_reviews",
+    "n_produtos",
+    "soma_notas",
+    "n_positivas",
+    "n_verificadas",
+    "n_reviews_vestuario_semana"
+   ],
+   "colunas_excluidas": [
+    "execucao_id"
+   ]
+  },
+  "dw.fact_previsao": {
+   "linhas": 56881,
+   "soma_hashtext": 148863440465,
+   "colunas": [
+    "modelo_key",
+    "produto_key",
+    "atributo_key",
+    "data_origem_key",
+    "data_corte_treino_key",
+    "data_alvo_inicio_key",
+    "data_alvo_fim_key",
+    "horizonte_semanas",
+    "medida",
+    "valor_previsto",
+    "valor_real",
+    "percentil_previsto",
+    "classe_alerta"
+   ],
+   "colunas_excluidas": [
+    "execucao_id"
+   ],
+   "por_modelo": {
+    "A_B0_CONST (categoria)": {
+     "linhas": 2900,
+     "soma_hashtext": 85432383720
+    },
+    "A_B0_CONST (cor)": {
+     "linhas": 1529,
+     "soma_hashtext": -48849301023
+    },
+    "A_B0_CONST (tecido)": {
+     "linhas": 2969,
+     "soma_hashtext": -131018689718
+    },
+    "A_B0_PURO (categoria)": {
+     "linhas": 2900,
+     "soma_hashtext": 90378899639
+    },
+    "A_B0_PURO (cor)": {
+     "linhas": 1529,
+     "soma_hashtext": -57158010474
+    },
+    "A_B0_PURO (tecido)": {
+     "linhas": 2969,
+     "soma_hashtext": 57507027184
+    },
+    "A_ETS (categoria)": {
+     "linhas": 1530,
+     "soma_hashtext": 3913557546
+    },
+    "A_ETS (cor)": {
+     "linhas": 1476,
+     "soma_hashtext": -25951488994
+    },
+    "A_ETS (tecido)": {
+     "linhas": 932,
+     "soma_hashtext": -14740986858
+    },
+    "A_GT (categoria)": {
+     "linhas": 2710,
+     "soma_hashtext": 39024962044
+    },
+    "A_GT (cor)": {
+     "linhas": 1430,
+     "soma_hashtext": 53622790555
+    },
+    "A_GT (tecido)": {
+     "linhas": 2818,
+     "soma_hashtext": 64858568139
+    },
+    "A_MOMENTUM (categoria)": {
+     "linhas": 2900,
+     "soma_hashtext": -9646286185
+    },
+    "A_MOMENTUM (cor)": {
+     "linhas": 1529,
+     "soma_hashtext": -3663644854
+    },
+    "A_MOMENTUM (tecido)": {
+     "linhas": 2969,
+     "soma_hashtext": 33775289539
+    },
+    "A_MOMENTUM_ACEL (categoria)": {
+     "linhas": 2900,
+     "soma_hashtext": 49627734037
+    },
+    "A_MOMENTUM_ACEL (cor)": {
+     "linhas": 1529,
+     "soma_hashtext": 42081893957
+    },
+    "A_MOMENTUM_ACEL (tecido)": {
+     "linhas": 2969,
+     "soma_hashtext": -32574041761
+    },
+    "A_MOMENTUM_GT (categoria)": {
+     "linhas": 2710,
+     "soma_hashtext": 9880433382
+    },
+    "A_MOMENTUM_GT (cor)": {
+     "linhas": 1430,
+     "soma_hashtext": 17379071229
+    },
+    "A_MOMENTUM_GT (tecido)": {
+     "linhas": 2818,
+     "soma_hashtext": -100491411041
+    },
+    "P_INGENUO_CAT (produto)": {
+     "linhas": 1887,
+     "soma_hashtext": -8354750760
+    },
+    "P_M0 (produto)": {
+     "linhas": 1887,
+     "soma_hashtext": 62311806283
+    },
+    "P_M1_GT (produto)": {
+     "linhas": 1887,
+     "soma_hashtext": -40881280023
+    },
+    "P_M2_TALOES (produto)": {
+     "linhas": 1887,
+     "soma_hashtext": -10384917790
+    },
+    "P_M3_TALOES_GT (produto)": {
+     "linhas": 1887,
+     "soma_hashtext": 22783832692
+    }
+   }
+  },
+  "dw.fact_relatorio_vendas": {
+   "linhas": 1280416,
+   "soma_hashtext": -791328454692,
+   "colunas": [
+    "produto_key",
+    "loja_key",
+    "semana_ciclo",
+    "data_key",
+    "unidades_reportadas",
+    "unidades_reportadas_validas",
+    "unidades_negativas",
+    "desconto",
+    "desconto_em_falta",
+    "preco_normalizado"
+   ],
+   "colunas_excluidas": [
+    "execucao_id"
+   ]
+  },
+  "dw.fact_reposicao": {
+   "linhas": 939678,
+   "soma_hashtext": -454580021653,
+   "colunas": [
+    "produto_key",
+    "loja_key",
+    "data_key",
+    "unidades_repostas",
+    "n_linhas_origem",
+    "chave_duplicada",
+    "fora_periodo"
+   ],
+   "colunas_excluidas": [
+    "execucao_id"
+   ]
+  },
+  "dw.fact_tendencia_atributo": {
+   "linhas": 13685,
+   "soma_hashtext": -84302164180,
+   "colunas": [
+    "atributo_key",
+    "data_key",
+    "pares_ativos",
+    "unidades_fidelizadas_ativas",
+    "cobertura_suficiente",
+    "intensidade",
+    "crescimento_homologo",
+    "momentum_14d",
+    "aceleracao_7d",
+    "residuo_sazonal",
+    "zscore_anomalia",
+    "alerta",
+    "interesse_homologo_gt"
+   ],
+   "colunas_excluidas": [
+    "execucao_id"
+   ]
+  },
+  "ml.antecedencia_deteccao": {
+   "linhas": 5,
+   "soma_hashtext": 1972285644,
+   "colunas": [
+    "modelo_codigo",
+    "n_cortes",
+    "n_top10",
+    "n_alertas",
+    "n_verdadeiros",
+    "precisao_alertas",
+    "cobertura_alertas",
+    "prec_top10_modelo",
+    "prec_top10_vendas_d14",
+    "antecedencia_equivalente_dias"
+   ],
+   "colunas_excluidas": [
+    "execucao_id"
+   ]
+  },
+  "ml.avaliacao_deteccao": {
+   "linhas": 76,
+   "soma_hashtext": 10954605260,
+   "colunas": [
+    "variante",
+    "modelo_codigo",
+    "data_corte",
+    "n_treino",
+    "n_teste",
+    "wape",
+    "spearman",
+    "prec_top10",
+    "smape",
+    "rmse"
+   ],
+   "colunas_excluidas": [
+    "execucao_id"
+   ]
+  },
+  "ml.comparacao_atributo": {
+   "linhas": 126,
+   "soma_hashtext": -2125874732,
+   "colunas": [
+    "tipo",
+    "horizonte",
+    "modelo_codigo",
+    "periodo",
+    "n",
+    "n_origens",
+    "mae",
+    "mae_b0_puro",
+    "ganho_vs_b0_puro",
+    "ganho_vs_b0_const",
+    "ic95_inf",
+    "ic95_sup",
+    "mase",
+    "wape",
+    "vies",
+    "smape",
+    "rmse"
+   ],
+   "colunas_excluidas": [
+    "execucao_id"
+   ],
+   "por_modelo": {
+    "A_B0_CONST": {
+     "linhas": 18,
+     "soma_hashtext": 8611564518
+    },
+    "A_B0_PURO": {
+     "linhas": 18,
+     "soma_hashtext": -2184134901
+    },
+    "A_ETS": {
+     "linhas": 18,
+     "soma_hashtext": -5261396988
+    },
+    "A_GT": {
+     "linhas": 18,
+     "soma_hashtext": 2679261147
+    },
+    "A_MOMENTUM": {
+     "linhas": 18,
+     "soma_hashtext": 3333350821
+    },
+    "A_MOMENTUM_ACEL": {
+     "linhas": 18,
+     "soma_hashtext": -7800152988
+    },
+    "A_MOMENTUM_GT": {
+     "linhas": 18,
+     "soma_hashtext": -1504366341
+    }
+   }
+  },
+  "ml.comparacao_reviews": {
+   "linhas": 108,
+   "soma_hashtext": 11021616628,
+   "colunas": [
+    "tipo",
+    "horizonte",
+    "modelo_codigo",
+    "periodo",
+    "n",
+    "n_origens",
+    "mae",
+    "mae_b0_puro",
+    "ganho_vs_b0_puro",
+    "ganho_vs_b0_const",
+    "ic95_inf",
+    "ic95_sup",
+    "mase",
+    "wape",
+    "vies",
+    "smape",
+    "rmse"
+   ],
+   "colunas_excluidas": [
+    "execucao_id"
+   ],
+   "por_modelo": {
+    "A_B0_CONST": {
+     "linhas": 18,
+     "soma_hashtext": 7481317420
+    },
+    "A_B0_PURO": {
+     "linhas": 18,
+     "soma_hashtext": -2184134901
+    },
+    "A_MOMENTUM": {
+     "linhas": 18,
+     "soma_hashtext": 9558865674
+    },
+    "A_MOMENTUM_AMOSTRA_REV": {
+     "linhas": 18,
+     "soma_hashtext": -3899360035
+    },
+    "A_MOMENTUM_REV": {
+     "linhas": 18,
+     "soma_hashtext": 422363675
+    },
+    "A_REV": {
+     "linhas": 18,
+     "soma_hashtext": -357435205
+    }
+   }
+  },
+  "ml.curva_espera_deteccao": {
+   "linhas": 70,
+   "soma_hashtext": -15308449774,
+   "colunas": [
+    "dias_espera",
+    "n_cortes",
+    "precisao_media"
+   ],
+   "colunas_excluidas": [
+    "execucao_id"
+   ]
+  },
+  "ml.painel_par_semana": {
+   "linhas": 4521954,
+   "soma_hashtext": 1298141654099,
+   "colunas": [
+    "produto_key",
+    "loja_key",
+    "data_key",
+    "semana_ciclo",
+    "unidades_fidelizadas"
+   ],
+   "colunas_excluidas": []
+  },
+  "ml.persistencia_alertas": {
+   "linhas": 8,
+   "soma_hashtext": 2011971018,
+   "colunas": [
+    "tipo",
+    "direcao",
+    "n_alertas",
+    "n_avaliaveis",
+    "n_persistentes",
+    "taxa_persistencia",
+    "taxa_base",
+    "lift"
+   ],
+   "colunas_excluidas": [
+    "execucao_id"
+   ]
+  },
+  "ml.robustez_deteccao": {
+   "linhas": 28,
+   "soma_hashtext": -1564500108,
+   "colunas": [
+    "periodo",
+    "modelo_a",
+    "modelo_b",
+    "metrica",
+    "n_cortes",
+    "n_teste",
+    "media_a",
+    "media_b",
+    "diferenca",
+    "ic95_inf",
+    "ic95_sup",
+    "cortes_a_melhor",
+    "replicas",
+    "semente"
+   ],
+   "colunas_excluidas": [
+    "execucao_id"
+   ]
+  },
+  "ml.robustez_leitura": {
+   "linhas": 7,
+   "soma_hashtext": 4158802600,
+   "colunas": [
+    "hipotese",
+    "periodo",
+    "regra",
+    "resultado",
+    "detalhe"
+   ],
+   "colunas_excluidas": [
+    "execucao_id"
+   ]
+  },
+  "ml.sensibilidade_par_ativo": {
+   "linhas": 9,
+   "soma_hashtext": 3881609659,
+   "colunas": [
+    "desfasamento_dias",
+    "semanas_ativas",
+    "cobertura_unidades",
+    "celulas_cobertas",
+    "correlacao_com_base",
+    "mae_sazonal_2019"
+   ],
+   "colunas_excluidas": [
+    "execucao_id"
+   ]
+  },
+  "ml.variaveis_produto_d14": {
+   "linhas": 5577,
+   "soma_hashtext": -135978599135,
+   "colunas": [
+    "produto_key",
+    "data_lancamento",
+    "origem_lancamento",
+    "data_origem",
+    "categoria_key",
+    "cor_key",
+    "tecido_key",
+    "mes",
+    "lojas_abastecidas",
+    "stock_inicial",
+    "tal_d1_7",
+    "tal_d8_14",
+    "lojas_com_venda",
+    "aceleracao",
+    "tal_por_loja",
+    "venda_sobre_stock",
+    "gt_categoria_nivel",
+    "gt_categoria_homologo",
+    "gt_cor_nivel",
+    "gt_cor_homologo",
+    "gt_tecido_nivel",
+    "gt_tecido_homologo",
+    "data_max_informacao",
+    "data_fim_alvo",
+    "alvo_d14_d84"
+   ],
+   "colunas_excluidas": []
+  },
+  "raw.compra_cliente": {
+   "linhas": 3150685,
+   "soma_hashtext": -1499616150649,
+   "colunas": [
+    "linha_id",
+    "cliente_id",
+    "loja_id",
+    "produto_id",
+    "data_hora",
+    "quantidade"
+   ],
+   "colunas_excluidas": [
+    "execucao_id"
+   ]
+  },
+  "raw.desconto_semanal": {
+   "linhas": 1280416,
+   "soma_hashtext": 186342230493,
+   "colunas": [
+    "produto_id",
+    "loja_id",
+    "semana_ciclo",
+    "semana_inicio",
+    "desconto"
+   ],
+   "colunas_excluidas": [
+    "execucao_id"
+   ]
+  },
+  "raw.gtrends_interesse": {
+   "linhas": 21120,
+   "soma_hashtext": -25347408176,
+   "colunas": [
+    "ficheiro_sha256",
+    "semana",
+    "termo",
+    "valor"
+   ],
+   "colunas_excluidas": [
+    "execucao_id"
+   ]
+  },
+  "raw.reposicao": {
+   "linhas": 939679,
+   "soma_hashtext": 2501576498668,
+   "colunas": [
+    "reposicao_id",
+    "produto_id",
+    "loja_id",
+    "ano_iso",
+    "semana_iso",
+    "semana_inicio",
+    "quantidade"
+   ],
+   "colunas_excluidas": [
+    "execucao_id"
+   ]
+  },
+  "raw.venda_semanal_relatorio": {
+   "linhas": 1280416,
+   "soma_hashtext": -2338617397540,
+   "colunas": [
+    "produto_id",
+    "loja_id",
+    "semana_ciclo",
+    "semana_inicio",
+    "unidades"
+   ],
+   "colunas_excluidas": [
+    "execucao_id"
+   ]
+  }
+ },
+ "impressao_digital_comparacao": {
+  "referencia": null,
+  "nota": "sem referência: a comparação fica por fazer"
+ },
+ "criterios": {
+  "1_verificadores": {
+   "resultado": "à parte",
+   "nota": "verificar_fase4 30/30, verificar_fase5 18/18, verificar_fase6 13/13 e verificar_fase9 14/14 (registo.md, secção C)"
+  },
+  "2_contagens": {
+   "resultado": "cumpre",
+   "cumpridos": 32,
+   "total": 32,
+   "itens": [
+    {
+     "item": "origem.cliente",
+     "esperado": 665285,
+     "obtido": 665285,
+     "resultado": "cumpre"
+    },
+    {
+     "item": "origem.compra_cliente",
+     "esperado": 3184162,
+     "obtido": 3184162,
+     "resultado": "cumpre"
+    },
+    {
+     "item": "origem.desconto_semanal",
+     "esperado": 1282200,
+     "obtido": 1282200,
+     "resultado": "cumpre"
+    },
+    {
+     "item": "origem.importacao",
+     "esperado": 4,
+     "obtido": 4,
+     "resultado": "cumpre"
+    },
+    {
+     "item": "origem.lancamento_produto_loja",
+     "esperado": 106850,
+     "obtido": 106850,
+     "resultado": "cumpre"
+    },
+    {
+     "item": "origem.loja",
+     "esperado": 129,
+     "obtido": 129,
+     "resultado": "cumpre"
+    },
+    {
+     "item": "origem.produto",
+     "esperado": 5577,
+     "obtido": 5577,
+     "resultado": "cumpre"
+    },
+    {
+     "item": "origem.reposicao",
+     "esperado": 949766,
+     "obtido": 949766,
+     "resultado": "cumpre"
+    },
+    {
+     "item": "origem.venda_semanal_relatorio",
+     "esperado": 1282200,
+     "obtido": 1282200,
+     "resultado": "cumpre"
+    },
+    {
+     "item": "dw.dim_atributo",
+     "esperado": 98,
+     "obtido": 98,
+     "resultado": "cumpre"
+    },
+    {
+     "item": "dw.dim_data",
+     "esperado": 2922,
+     "obtido": 2922,
+     "resultado": "cumpre"
+    },
+    {
+     "item": "dw.dim_loja",
+     "esperado": 129,
+     "obtido": 129,
+     "resultado": "cumpre"
+    },
+    {
+     "item": "dw.dim_modelo",
+     "esperado": 26,
+     "obtido": 26,
+     "resultado": "cumpre"
+    },
+    {
+     "item": "dw.dim_produto",
+     "esperado": 5579,
+     "obtido": 5579,
+     "resultado": "cumpre"
+    },
+    {
+     "item": "dw.fact_compra",
+     "esperado": 3150684,
+     "obtido": 3150684,
+     "resultado": "cumpre"
+    },
+    {
+     "item": "dw.fact_interesse_pesquisa",
+     "esperado": 21120,
+     "obtido": 21120,
+     "resultado": "cumpre"
+    },
+    {
+     "item": "dw.fact_opiniao_atributo",
+     "esperado": 6433,
+     "obtido": 6433,
+     "resultado": "cumpre"
+    },
+    {
+     "item": "dw.fact_previsao",
+     "esperado": 56881,
+     "obtido": 56881,
+     "resultado": "cumpre"
+    },
+    {
+     "item": "dw.fact_relatorio_vendas",
+     "esperado": 1280416,
+     "obtido": 1280416,
+     "resultado": "cumpre"
+    },
+    {
+     "item": "dw.fact_reposicao",
+     "esperado": 939678,
+     "obtido": 939678,
+     "resultado": "cumpre"
+    },
+    {
+     "item": "dw.fact_tendencia_atributo",
+     "esperado": 13685,
+     "obtido": 13685,
+     "resultado": "cumpre"
+    },
+    {
+     "item": "ml.antecedencia_deteccao",
+     "esperado": 5,
+     "obtido": 5,
+     "resultado": "cumpre"
+    },
+    {
+     "item": "ml.avaliacao_deteccao",
+     "esperado": 76,
+     "obtido": 76,
+     "resultado": "cumpre"
+    },
+    {
+     "item": "ml.comparacao_atributo",
+     "esperado": 126,
+     "obtido": 126,
+     "resultado": "cumpre"
+    },
+    {
+     "item": "ml.comparacao_reviews",
+     "esperado": 108,
+     "obtido": 108,
+     "resultado": "cumpre"
+    },
+    {
+     "item": "ml.curva_espera_deteccao",
+     "esperado": 70,
+     "obtido": 70,
+     "resultado": "cumpre"
+    },
+    {
+     "item": "ml.painel_par_semana",
+     "esperado": 4521954,
+     "obtido": 4521954,
+     "resultado": "cumpre"
+    },
+    {
+     "item": "ml.persistencia_alertas",
+     "esperado": 8,
+     "obtido": 8,
+     "resultado": "cumpre"
+    },
+    {
+     "item": "ml.robustez_deteccao",
+     "esperado": 28,
+     "obtido": 28,
+     "resultado": "cumpre"
+    },
+    {
+     "item": "ml.robustez_leitura",
+     "esperado": 7,
+     "obtido": 7,
+     "resultado": "cumpre"
+    },
+    {
+     "item": "ml.sensibilidade_par_ativo",
+     "esperado": 9,
+     "obtido": 9,
+     "resultado": "cumpre"
+    },
+    {
+     "item": "ml.variaveis_produto_d14",
+     "esperado": 5577,
+     "obtido": 5577,
+     "resultado": "cumpre"
+    }
+   ]
+  },
+  "3_testes_unitarios": {
+   "resultado": "à parte",
+   "nota": "pytest -m unitario sem falhas (registo.md, secção C)"
+  },
+  "4_grandezas_de_referencia": {
+   "resultado": "cumpre",
+   "cumpridos": 10,
+   "total": 10,
+   "itens": [
+    {
+     "item": "H1 2018",
+     "esperado": "confirmada",
+     "obtido": "confirmada",
+     "resultado": "cumpre"
+    },
+    {
+     "item": "H2 2018",
+     "esperado": "refutada",
+     "obtido": "refutada",
+     "resultado": "cumpre"
+    },
+    {
+     "item": "P-04 2019 (linha 1 de 2)",
+     "esperado": "sem ganho consistente",
+     "obtido": "sem ganho consistente",
+     "resultado": "cumpre"
+    },
+    {
+     "item": "P-04 2019 (linha 2 de 2)",
+     "esperado": "sem ganho consistente",
+     "obtido": "sem ganho consistente",
+     "resultado": "cumpre"
+    },
+    {
+     "item": "P-05 2019",
+     "esperado": "mantém-se",
+     "obtido": "mantém-se",
+     "resultado": "cumpre"
+    },
+    {
+     "item": "P-06 log-linear 2018",
+     "esperado": "bate",
+     "obtido": "bate",
+     "resultado": "cumpre"
+    },
+    {
+     "item": "P-06 log-linear 2019",
+     "esperado": "bate",
+     "obtido": "bate",
+     "resultado": "cumpre"
+    },
+    {
+     "item": "WAPE média do M2 (P_M2_TALOES) em 2019",
+     "esperado": "0.426",
+     "obtido": "0.426",
+     "resultado": "cumpre"
+    },
+    {
+     "item": "WAPE média do M0 (P_M0) em 2019",
+     "esperado": "0.490",
+     "obtido": "0.490",
+     "resultado": "cumpre"
+    },
+    {
+     "item": "IC 95% de M2 - M0 (WAPE, 2019)",
+     "esperado": [
+      "-0.097",
+      "-0.041"
+     ],
+     "obtido": [
+      "-0.097",
+      "-0.041"
+     ],
+     "resultado": "cumpre"
+    }
+   ]
+  }
+ },
+ "fim_utc": "2026-12-15T12:53:09+00:00",
+ "duracao_s": 18.3
+}

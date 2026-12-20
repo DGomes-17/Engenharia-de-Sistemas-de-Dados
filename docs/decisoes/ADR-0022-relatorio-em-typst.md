@@ -1,6 +1,6 @@
 # ADR-0022 — Relatório em Typst com o modelo do docente
 
-**Estado:** Aceite a 2026-12-10 por Diogo Borges (plano da auditoria final, Bloco 4); registado a 2026-12-11 · **Decisores:** Diogo Borges · **Substitui:** a montagem provisória do relatório em `docs/relatorio/montagem/` (Markdown → HTML → PDF e DOCX)
+**Estado:** Aceite a 2026-12-10 pelo grupo (plano da auditoria final, Bloco 4); registado a 2026-12-11 · **Decisores:** o grupo · **Substitui:** a montagem provisória do relatório em `docs/relatorio/montagem/` (Markdown → HTML → PDF e DOCX)
 
 ## Contexto
 

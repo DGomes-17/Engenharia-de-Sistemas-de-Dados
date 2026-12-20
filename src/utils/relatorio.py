@@ -7,30 +7,39 @@ Comandos:
   - avisos e erros do Typst;
   - remissões por ligar («Tabela 4.3» em texto);
   - citações sem referência;
-  - regras de escrita («garantir», «assegurar»);
+  - números-chave (E36): cada número de `numeros_chave.csv` é recalculado a partir do CSV versionado indicado e tem
+    de aparecer, com esse valor, nos .typ indicados (só lê CSV e .typ, sem bases de dados);
+  - regras de escrita («garantir», «assegurar») e voz do grupo (nada atribui trabalho a uma pessoa; os nomes e os
+    números dos autores, lidos da capa, só aparecem na capa e na linha da equipa);
   - carateres sem glifo na Carlito;
   - número de páginas e tamanho do PDF (≤ 15 MB, com as etiquetas de acessibilidade, que ocupam cerca de 4 MB);
   - binários do modelo (fontes e logótipo verdadeiros).
-* `empacotar`: zip para carregar num projeto web **novo** em typst.app (nunca no projeto do colega).
+* `numeros`: só a verificação dos números-chave, sem compilar (não precisa do Typst).
+* `empacotar`: zip para carregar num projeto web **novo** do grupo em typst.app (nunca no projeto web original).
 * `comparar-web`: CRC32 dos ficheiros do modelo face aos registados no ADR-0022.
 
 O executável do Typst vem da variável de ambiente `TYPST` ou, sem ela, do PATH.
 
-Uso: `python -m src.utils.relatorio {compilar,verificar,empacotar,comparar-web}`.
+Uso: `python -m src.utils.relatorio {compilar,verificar,numeros,empacotar,comparar-web}`.
 """
 from __future__ import annotations
 
 import argparse
+import csv
+import math
 import os
 import re
 import shutil
+import statistics
 import struct
 import subprocess
 import sys
 import zipfile
 import zlib
+from collections.abc import Iterable
 from dataclasses import dataclass, field
-from pathlib import Path
+from decimal import ROUND_HALF_UP, Decimal
+from pathlib import Path, PurePosixPath
 
 RAIZ = Path(__file__).resolve().parents[2]
 RELATORIO = RAIZ / "docs" / "relatorio"
@@ -54,17 +63,25 @@ LOGOTIPO = "images/uminho.png"
 LOGOTIPO_CRC32 = "49a3054e"             # do ESD.zip do projeto web, chegado a 11/12/2026
 MARCA_SUBSTITUTO = b"zaza-substituto-do-logotipo"
 # 15 MB e não 10: o PDF etiquetado (acessível) do Typst tem cerca de 4 MB de estrutura (StructElem); sem etiquetas
-# (--no-pdf-tags) teria cerca de 6,7 MB. Decisão do utilizador a 11/12/2026: manter as etiquetas.
+# (--no-pdf-tags) teria cerca de 6,7 MB. Decisão do grupo a 11/12/2026: manter as etiquetas.
 LIMITE_PDF = 15 * 1024 * 1024
 PASTAS_FONTE = ("capitulos", "anexos")
 # O que o Typst pode ler ao compilar (figuras desenhadas em .typ, dados em .csv, imagens e fontes); a cópia com o
 # logótipo substituto leva tudo isto, de todas as pastas menos as de saída e de trabalho.
 EXTENSOES_LIDAS = (".typ", ".png", ".jpg", ".jpeg", ".svg", ".csv", ".json", ".ttf", ".otf")
 PASTAS_IGNORADAS = ("build", "montagem")
-# Com só as fontes do modelo (como na web), o template.typ do grupo pede a Calibri antes da Carlito e o Typst avisa que
+# Com só as fontes do modelo (como na web), o template.typ do modelo do docente pede a Calibri antes da Carlito e o Typst avisa que
 # a Calibri não existe. O aviso é do modelo, que não se altera, e a Carlito tem as mesmas métricas.
 RE_AVISO_DO_MODELO = re.compile(r"template\.typ:\d+:\d+: warning: unknown font family: calibri$")
 PALAVRAS_PROIBIDAS = re.compile(r"\b(garant|assegur)\w*", re.IGNORECASE)
+# Voz do grupo (regra do grupo de 14/12/2026): o trabalho é da equipa. Nenhum texto atribui contribuições a uma
+# pessoa nem diz que alguém não contribuiu. Os nomes e os números dos autores só aparecem na lista de autores
+# (capa e linha da equipa). Não estão escritos aqui: leem-se da capa (`autores_da_capa`).
+FRASES_DE_ATRIBUICAO = (r"um só (?:membro|responsável)|uma só pessoa|não contribu\w*|faz(?:ia)? todo o trabalho"
+                        r"|defende sozinh\w*")
+RE_AUTOR_DA_CAPA = re.compile(r'\b(?:name|number):\s*"([^"]+)"')
+FICHEIROS_COM_AUTORES = ("main.typ", "cover.typ")
+LINHA_DA_EQUIPA = "[Equipa do projeto]"
 CODIGO = "\x00"                         # marca do código em linha, no texto sem código
 # Remissão em texto simples. Não conta a que aponta para outro documento («secção 3 de `docs/…`»).
 RE_REMISSAO_TEXTO = re.compile(r"\b(Tabelas?|Figuras?|[Ss]ecç(?:ão|ões)|Capítulos?|Cap\.|Anexos?)\s+((?:\d+|[A-I])"
@@ -222,6 +239,30 @@ def palavras_proibidas(typ: str) -> list[str]:
     return [m.group(0) for m in PALAVRAS_PROIBIDAS.finditer(texto_sem_codigo(typ))]
 
 
+def autores_da_capa(fontes: dict[str, str]) -> list[str]:
+    """Nomes e números dos autores (`name:` e `number:` de main.typ e cover.typ), pela ordem da capa."""
+    return list(dict.fromkeys(m.group(1).strip() for ficheiro in FICHEIROS_COM_AUTORES
+                              for m in RE_AUTOR_DA_CAPA.finditer(fontes.get(ficheiro, "")) if m.group(1).strip()))
+
+
+def re_atribuicao(autores: Iterable[str] = ()) -> re.Pattern:
+    """Frases que atribuem trabalho a uma pessoa e, como palavras inteiras, os nomes e números dos autores."""
+    nomes = "".join(f"|{re.escape(a)}(?!\\w)" for a in sorted(set(autores), key=len, reverse=True))
+    return re.compile(rf"\b(?:{FRASES_DE_ATRIBUICAO}{nomes})", re.IGNORECASE)
+
+
+def atribuicoes_individuais(typ: str, ficheiro: str, autores: Iterable[str] = ()) -> list[str]:
+    """Voz do grupo: frases que atribuem trabalho a uma pessoa e autores (de `autores_da_capa`) fora do sítio.
+
+    A lista de autores é permitida: a capa (main.typ, cover.typ) e a linha da equipa na Tabela 3.1.
+    """
+    if ficheiro in FICHEIROS_COM_AUTORES:
+        return []
+    padrao = re_atribuicao(autores)
+    return [m.group(0) for linha in typ.splitlines() if LINHA_DA_EQUIPA not in linha
+            for m in padrao.finditer(linha)]
+
+
 def primeiro_autor(autor: str) -> str:
     """Primeiro autor, sem o ponto final («Docker Inc.» e «Docker Inc» são o mesmo autor)."""
     return re.split(r"\s+(?:&|e|et al\.)(?:\s|$)|,", autor.strip(), maxsplit=1)[0].strip().rstrip(".")
@@ -339,6 +380,222 @@ def caracteres_usados(typ: str) -> set[str]:
     return usados
 
 
+# ------------------------------------------------------------------------------------------------- números-chave
+
+# Proveniência executável dos números do texto (E36): cada linha de numeros_chave.csv diz de que CSV versionado vem um
+# número, com que filtro, agregação e casas decimais, e em que .typ aparece. Formato em docs/relatorio/README.md.
+NUMEROS_CHAVE = "numeros_chave.csv"
+COLUNAS_NUMEROS = ("id", "descricao", "valor_pt", "valor_en", "ficheiros", "contexto", "fonte", "filtro", "agregacao",
+                   "casas", "formato")
+FICHEIROS_EN = ("capitulos/abstract.typ",)      # o Abstract escreve os números em inglês (ponto decimal)
+MENOS = "−"                               # o texto usa o sinal de menos tipográfico, não o hífen
+SEPARADOR_CONTEXTOS = " || "              # frases alternativas no `contexto`: cada ficheiro tem de ter uma delas
+RE_CONDICAO = re.compile(r"^(\w+)\s*(<=|>=|!=|\^=|=|<|>)\s*(.*)$")
+RE_AGREGACAO = re.compile(r"^(valor|media|mediana|soma|min|max|contagem|razao)\(([^()]*)\)$")
+AGREGACOES = {"media": statistics.fmean, "mediana": statistics.median, "soma": math.fsum, "min": min, "max": max}
+
+
+def formatar_numero(valor: float, casas: int, formato: str = "", lingua: str = "pt") -> str:
+    """O número como o texto o escreve: «−0,064», «+12%», «1~226» (pt) ou «0.426», «1,226» (en).
+
+    `formato`: «%» multiplica por 100 e acrescenta «%»; «+» escreve o sinal dos positivos. Arredonda metade para cima
+    sobre o valor decimal (o repr do float), e um zero arredondado nunca leva sinal.
+    """
+    d = Decimal(repr(float(valor))) * (100 if "%" in formato else 1)
+    d = d.quantize(Decimal(1).scaleb(-casas), rounding=ROUND_HALF_UP)
+    inteiro, _, decimais = f"{abs(d):f}".partition(".")
+    grupos = []
+    while len(inteiro) > 3:
+        grupos.insert(0, inteiro[-3:])
+        inteiro = inteiro[:-3]
+    pt = lingua == "pt"
+    texto = ("~" if pt else ",").join([inteiro, *grupos]) + ((("," if pt else ".") + decimais) if decimais else "")
+    sinal = MENOS if d < 0 else ("+" if "+" in formato and d > 0 else "")
+    return sinal + texto + ("%" if "%" in formato else "")
+
+
+def _numero(texto: str) -> float:
+    try:
+        return float(texto)
+    except ValueError:
+        return math.nan
+
+
+def ler_fonte(raiz: Path, fonte: str) -> tuple[list[str], list[dict]]:
+    """Cabeçalho e linhas de um CSV versionado, dado relativo à raiz do repositório."""
+    p = PurePosixPath(fonte.replace("\\", "/"))
+    if (not fonte or p.is_absolute() or ".." in p.parts or p.suffix.lower() != ".csv" or p.parts[0] == "data"
+            or p.parts[:3] == ("docs", "relatorio", "build")):
+        raise ValueError(f"fonte inválida (tem de ser um CSV versionado, relativo à raiz do repositório): {fonte!r}")
+    caminho = raiz / p
+    if not caminho.is_file():
+        raise ValueError(f"fonte em falta: {fonte}")
+    with caminho.open(encoding="utf-8-sig", newline="") as f:
+        leitor = csv.DictReader(f)
+        return list(leitor.fieldnames or []), list(leitor)
+
+
+def filtrar(cabecalho: list[str], linhas: list[dict], filtro: str) -> list[dict]:
+    """Linhas que cumprem todas as condições separadas por «;» («periodo=2019;wape<0.5»).
+
+    `=` e `!=` comparam como números quando os dois lados o são (e como texto nos outros casos); `^=` é «começa por»;
+    `<`, `<=`, `>` e `>=` comparam números, e uma célula vazia nunca os cumpre.
+    """
+    for condicao in filter(None, (c.strip() for c in filtro.split(";"))):
+        m = RE_CONDICAO.match(condicao)
+        if not m:
+            raise ValueError(f"condição inválida no filtro: {condicao!r}")
+        coluna, op, alvo = m.group(1), m.group(2), m.group(3).strip()
+        if coluna not in cabecalho:
+            raise ValueError(f"coluna inexistente no filtro: {coluna}")
+
+        def cumpre(celula: str) -> bool:
+            a, b = _numero(celula), _numero(alvo)
+            if op in ("=", "!="):
+                igual = a == b if not (math.isnan(a) or math.isnan(b)) else celula.strip() == alvo
+                return igual if op == "=" else not igual
+            if op == "^=":
+                return celula.startswith(alvo)
+            return {"<": a < b, "<=": a <= b, ">": a > b, ">=": a >= b}[op]
+
+        linhas = [x for x in linhas if cumpre(x[coluna])]
+    return linhas
+
+
+def calcular_numero(linha: dict, raiz: Path, cache: dict | None = None) -> float:
+    """Valor de uma linha de numeros_chave.csv: lê a `fonte`, aplica o `filtro` e a `agregacao`.
+
+    Agregações: valor(col) (o filtro tem de deixar 1 linha), media, mediana, min e max (col), soma(a+b…), contagem()
+    e razao(a/b), que é Σa ÷ Σb, com somas de colunas em cada lado («falhas_acima/falhas_acima+falhas_abaixo»).
+    """
+    cache = {} if cache is None else cache
+    fonte = linha["fonte"].strip()
+    if fonte not in cache:
+        cache[fonte] = ler_fonte(raiz, fonte)
+    cabecalho, todas = cache[fonte]
+    linhas = filtrar(cabecalho, todas, linha.get("filtro") or "")
+    m = RE_AGREGACAO.match(re.sub(r"\s+", "", linha["agregacao"]))
+    if not m:
+        raise ValueError(f"agregação inválida: {linha['agregacao']!r}")
+    funcao, expressao = m.groups()
+    colunas = [c for c in re.split(r"[/+]", expressao) if c]
+    em_falta = [c for c in colunas if c not in cabecalho]
+    if em_falta:
+        raise ValueError(f"coluna inexistente na agregação: {', '.join(em_falta)}")
+    if funcao == "contagem":
+        if colunas:
+            raise ValueError("contagem() não leva coluna")
+        return float(len(linhas))
+    if not linhas:
+        raise ValueError(f"o filtro {linha.get('filtro')!r} não deixa nenhuma linha em {fonte}")
+
+    def celula(x: dict, c: str) -> float:
+        v = _numero(x[c])
+        if math.isnan(v):
+            raise ValueError(f"a coluna {c} de {fonte} tem «{x[c]}», que não é um número")
+        return v
+
+    def soma(parte: str) -> float:
+        return math.fsum(celula(x, c) for x in linhas for c in parte.split("+"))
+
+    if funcao == "razao":
+        numerador, barra, denominador = expressao.partition("/")
+        if not (barra and numerador and denominador):
+            raise ValueError(f"razao() precisa de «a/b»: {expressao!r}")
+        if (total := soma(denominador)) == 0:
+            raise ValueError(f"razao({expressao}): o denominador soma 0 em {fonte}")
+        return soma(numerador) / total
+    if funcao == "soma" and "/" not in expressao:
+        return soma(expressao)
+    if len(colunas) != 1 or "/" in expressao or "+" in expressao:
+        raise ValueError(f"{funcao}() leva uma só coluna: {expressao!r}")
+    valores = [celula(x, colunas[0]) for x in linhas]
+    if funcao == "valor":
+        if len(valores) != 1:
+            raise ValueError(f"valor() precisa de 1 linha, e o filtro deixa {len(valores)} em {fonte}")
+        return valores[0]
+    return float(AGREGACOES[funcao](valores))
+
+
+def contem_numero(texto: str, literal: str) -> bool:
+    """O texto tem o literal como número inteiro: «0,426» não conta em «0,4261», «10,426» nem «−0,426»."""
+    return re.search(r"(?<![\d.,+\-" + MENOS + r"])" + re.escape(literal) + r"(?!\d)(?![.,]\d)", texto) is not None
+
+
+def numeros_chave_por_confirmar(relatorio: Path = RELATORIO) -> tuple[int, list[str]]:
+    """(números, problemas): recalcula cada número de numeros_chave.csv e confirma que os .typ indicados o contêm.
+
+    Só lê ficheiros versionados (o CSV dos números, as fontes CSV e os .typ, sem os comentários, o código e as funções
+    de ênfase), por isso corre sem bases de dados, também na CI. A fonte é relativa à raiz do repositório, dois níveis
+    acima de `relatorio`. O `contexto`, se existir, prende o número à frase nos ficheiros em português («{}» marca o
+    número); com várias frases separadas por « || », cada ficheiro tem de ter pelo menos uma delas.
+    """
+    raiz = relatorio.parents[1]
+    caminho = relatorio / NUMEROS_CHAVE
+    if not caminho.exists():
+        return 0, [f"{NUMEROS_CHAVE}: em falta"]
+    with caminho.open(encoding="utf-8-sig", newline="") as f:
+        leitor = csv.DictReader(f)
+        em_falta = [c for c in COLUNAS_NUMEROS if c not in (leitor.fieldnames or [])]
+        linhas = list(leitor)
+    if em_falta:
+        return 0, [f"{NUMEROS_CHAVE}: faltam as colunas {', '.join(em_falta)}"]
+    problemas, vistos, fontes, textos = [], set(), {}, {}
+    for i, ln in enumerate(linhas, start=2):
+        ln = {k: (v or "").strip() for k, v in ln.items() if k}
+        ident = ln["id"] or f"linha {i}"
+        if ident in vistos:
+            problemas.append(f"{ident}: identificador repetido")
+            continue
+        vistos.add(ident)
+        ficheiros = [x.strip() for x in ln["ficheiros"].split(";") if x.strip()]
+        com_en = any(x in FICHEIROS_EN for x in ficheiros)
+        try:
+            casas = int(ln["casas"])
+            valor = calcular_numero(ln, raiz, fontes)
+        except (ValueError, OSError) as e:
+            problemas.append(f"{ident}: {e}")
+            continue
+        pt, en = (formatar_numero(valor, casas, ln["formato"], lingua) for lingua in ("pt", "en"))
+        if ln["valor_pt"] != pt:
+            problemas.append(f"{ident}: o CSV diz «{ln['valor_pt']}», mas {ln['fonte']} dá «{pt}»")
+            continue
+        if not ficheiros:
+            problemas.append(f"{ident}: sem ficheiros .typ")
+            continue
+        if com_en != bool(ln["valor_en"]):
+            problemas.append(f"{ident}: valor_en preenche-se só, e sempre, quando a lista tem o Abstract")
+            continue
+        if com_en and ln["valor_en"] != en:
+            problemas.append(f"{ident}: o CSV diz «{ln['valor_en']}» (en), mas {ln['fonte']} dá «{en}»")
+            continue
+        contextos = [c.strip() for c in ln["contexto"].split(SEPARADOR_CONTEXTOS)] if ln["contexto"] else []
+        if any("{}" not in c for c in contextos):
+            problemas.append(f"{ident}: o contexto tem de marcar o número com {{}}: «{ln['contexto']}»")
+            continue
+        for ficheiro in ficheiros:
+            if ficheiro not in textos:
+                p = relatorio / ficheiro
+                textos[ficheiro] = texto_simples(p.read_text(encoding="utf-8")) if p.is_file() else None
+            if textos[ficheiro] is None:
+                problemas.append(f"{ident}: ficheiro em falta: {ficheiro}")
+                continue
+            literais = [en] if ficheiro in FICHEIROS_EN else ([c.replace("{}", pt) for c in contextos] or [pt])
+            if not any(contem_numero(textos[ficheiro], x) for x in literais):
+                procurados = " nem ".join(f"«{x}»" for x in literais)
+                problemas.append(f"{ident}: {ficheiro} não tem {procurados} ({ln['fonte']} dá {valor!r})")
+    return len(linhas), problemas
+
+
+def numeros(relatorio: Path = RELATORIO) -> int:
+    """Comando `numeros`: só a verificação dos números-chave, sem compilar (corre sem o Typst)."""
+    n, problemas = numeros_chave_por_confirmar(relatorio)
+    print(f"{'FALHA' if problemas else 'OK   '} números-chave iguais aos CSV versionados ({n} números)")
+    for p in problemas:
+        print(f"        {p}")
+    return 1 if problemas else 0
+
+
 # ------------------------------------------------------------------------------------------------- comandos
 
 def fontes_typ(relatorio: Path) -> dict[str, str]:
@@ -363,7 +620,12 @@ def verificar(relatorio: Path = RELATORIO) -> int:
     por_ligar = [f"{k}: {r}" for k, v in texto_relatorio.items() for r in remissoes_por_ligar(v)]
     resultados.append(("remissões ligadas", not por_ligar, "\n".join(por_ligar[:30])))
     proibidas = [f"{k}: {p}" for k, v in fontes.items() for p in palavras_proibidas(v)]
-    resultados.append(("sem «garantir» nem «assegurar»", not proibidas, "\n".join(proibidas)))
+    autores = autores_da_capa(fontes)
+    if not autores:
+        proibidas.append(f"{PRINCIPAL}: sem a lista de autores (name:, number:), que a voz do grupo usa")
+    proibidas += [f"{k}: {p} (voz do grupo)" for k, v in fontes.items()
+                  for p in atribuicoes_individuais(v, k, autores)]
+    resultados.append(("sem «garantir» nem «assegurar»; voz do grupo", not proibidas, "\n".join(proibidas)))
     refs = entradas_referencias(texto_simples(fontes.get("capitulos/referencias.typ", "")))
     problemas = []
     for k, v in texto_relatorio.items():
@@ -375,6 +637,9 @@ def verificar(relatorio: Path = RELATORIO) -> int:
                 problemas.append(f"{k}: {autor} ({ano}): {estado}")
     resultados.append((f"citações com referência ({len(refs)} referências)", not problemas,
                        "\n".join(sorted(set(problemas)))))
+    n_numeros, por_confirmar = numeros_chave_por_confirmar(relatorio)
+    resultados.append((f"números-chave iguais aos CSV versionados ({n_numeros} números)", not por_confirmar,
+                       "\n".join(por_confirmar)))
     regular = relatorio / "fonts" / "Carlito-Regular.ttf"
     if regular.exists():
         com_glifo = caracteres_da_fonte(regular.read_bytes())
@@ -412,7 +677,7 @@ def empacotar(relatorio: Path = RELATORIO, *, incompleto: bool = False) -> int:
             if MARCA_SUBSTITUTO not in (relatorio / rel).read_bytes():
                 z.write(relatorio / rel, rel.as_posix())
     print(f"{destino} ({destino.stat().st_size / 1024 / 1024:.1f} MB)")
-    print("Carregue-o num projeto NOVO em typst.app (New project → Upload). Não o carregue no projeto do colega.")
+    print("Carregue-o num projeto NOVO em typst.app (New project → Upload). Não o carregue no projeto web original.")
     return 0
 
 
@@ -450,6 +715,7 @@ def main(argv: list[str] | None = None) -> int:
     c = sub.add_parser("compilar", help="gera build/relatorio.pdf")
     c.add_argument("--build", type=Path, help="pasta de compilação própria (por omissão docs/relatorio/build)")
     sub.add_parser("verificar", help="compila e verifica o relatório")
+    sub.add_parser("numeros", help="só os números-chave face aos CSV versionados, sem compilar")
     e = sub.add_parser("empacotar", help="zip para um projeto web novo")
     e.add_argument("--incompleto", action="store_true", help="empacotar mesmo sem as fontes ou o logótipo")
     sub.add_parser("comparar-web", help="CRC32 do modelo face ao projeto web")
@@ -465,6 +731,8 @@ def main(argv: list[str] | None = None) -> int:
         return c.codigo
     if a.comando == "verificar":
         return verificar()
+    if a.comando == "numeros":
+        return numeros()
     if a.comando == "empacotar":
         return empacotar(incompleto=a.incompleto)
     return comparar_web()

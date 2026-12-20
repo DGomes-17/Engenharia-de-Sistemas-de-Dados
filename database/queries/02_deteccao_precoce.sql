@@ -25,7 +25,7 @@ JOIN dw.dim_atributo c ON c.atributo_key = p.categoria_key JOIN dw.dim_data o ON
 WHERE m.nivel = 'produto' AND m.codigo = {{modelo_produto}}
   [[AND c.valor = {{categoria}}]] [[AND o.data >= {{desde}}]] [[AND o.data <= {{ate}}]];
 
--- [p_sinalizados] Produtos sinalizados (% dos avaliados)
+-- [p_sinalizados] Produtos sinalizados
 -- descrição: Percentagem dos produtos avaliados com alerta. O limiar vem do treino (percentil 90 das previsões fora da dobra do treino), por isso não marca exatamente 10%: as coortes de 2019 venderam mais do que o histórico.
 SELECT round(100.0 * count(*) FILTER (WHERE f.classe_alerta = 'aceleracao_forte') / count(*), 1) AS "% sinalizados"
 FROM dw.fact_previsao f JOIN dw.dim_modelo m USING (modelo_key) JOIN dw.dim_produto p USING (produto_key)
@@ -33,7 +33,7 @@ JOIN dw.dim_atributo c ON c.atributo_key = p.categoria_key JOIN dw.dim_data o ON
 WHERE m.nivel = 'produto' AND m.codigo = {{modelo_produto}}
   [[AND c.valor = {{categoria}}]] [[AND o.data >= {{desde}}]] [[AND o.data <= {{ate}}]];
 
--- [p_acerto_alertas] Precisão dos alertas operacionais (%)
+-- [p_acerto_alertas] Precisão dos alertas
 -- descrição: Dos produtos com alerta (limiar conhecido aos 14 dias), percentagem que ficou no top-10% das vendas reais (talões D+14 a D+83) da sua coorte. Ao acaso seria 10%. NÃO é a "precisão top-10% de ordenação" (0,506 no M2), que compara os 10% com maior previsão de cada coorte e só se calcula a posteriori.
 WITH base AS (
     SELECT f.*, ct.data AS corte, c.valor AS categoria, o.data AS origem
@@ -49,7 +49,7 @@ FROM base b JOIN limiar l USING (corte)
 WHERE b.classe_alerta = 'aceleracao_forte'
   [[AND b.categoria = {{categoria}}]] [[AND b.origem >= {{desde}}]] [[AND b.origem <= {{ate}}]];
 
--- [p_cobertura] Cobertura dos produtos mais vendidos (%)
+-- [p_cobertura] Cobertura do top-10%
 -- descrição: Dos produtos que ficaram no top-10% das vendas reais da sua coorte, percentagem que tinha recebido alerta aos 14 dias (recall).
 WITH base AS (
     SELECT f.*, ct.data AS corte, c.valor AS categoria, o.data AS origem
@@ -100,14 +100,23 @@ WHERE m.nivel = 'produto' AND m.codigo = {{modelo_produto}}
 GROUP BY 1 ORDER BY 2 DESC, 1;
 
 -- [p_lista] Produtos em alerta
--- descrição: Previsão e valor observado das unidades dos talões de clientes fidelizados entre D+14 e D+83. "Percentil (%)" = posição da previsão face às previsões fora da dobra do treino (≥ 90 = alerta).
+-- descrição: Previsão e valor observado das unidades dos talões de clientes fidelizados entre D+14 e D+83. "Percentil (%)" = posição da previsão face às previsões fora da dobra do treino (≥ 90 = alerta). "Ficou no top-10% real?" usa a regra da precisão dos alertas (percentil 90 das vendas reais do corte); "por observar" = alvo ainda não terminado.
+WITH limiar AS (
+    SELECT f.data_corte_treino_key, percentile_cont(0.9) WITHIN GROUP (ORDER BY valor_real) AS q90
+    FROM dw.fact_previsao f JOIN dw.dim_modelo m USING (modelo_key)
+    WHERE m.nivel = 'produto' AND m.codigo = {{modelo_produto}} AND f.valor_real IS NOT NULL
+    GROUP BY f.data_corte_treino_key
+)
 SELECT pr.produto_id AS "Produto", c.valor AS "Categoria", co.valor AS "Cor", te.valor AS "Tecido", pr.estacao AS "Estação",
        pr.data_lancamento_ref AS "Lançamento (aprox.)", o.data AS "Data do alerta (D+14)",
        round(f.valor_previsto::numeric) AS "Previsto (unid.)", round((100 * f.percentil_previsto)::numeric, 1) AS "Percentil (%)",
-       f.valor_real AS "Observado (unid.)"
+       f.valor_real AS "Observado (unid.)",
+       CASE WHEN f.valor_real IS NULL THEN 'por observar' WHEN f.valor_real >= l.q90 THEN 'Sim' ELSE 'Não' END
+         AS "Ficou no top-10% real?"
 FROM dw.fact_previsao f JOIN dw.dim_modelo m USING (modelo_key) JOIN dw.dim_produto pr USING (produto_key)
 JOIN dw.dim_atributo c ON c.atributo_key = pr.categoria_key JOIN dw.dim_atributo co ON co.atributo_key = pr.cor_key
 JOIN dw.dim_atributo te ON te.atributo_key = pr.tecido_key JOIN dw.dim_data o ON o.data_key = f.data_origem_key
+LEFT JOIN limiar l ON l.data_corte_treino_key = f.data_corte_treino_key
 WHERE m.nivel = 'produto' AND m.codigo = {{modelo_produto}} AND f.classe_alerta = 'aceleracao_forte'
   [[AND c.valor = {{categoria}}]] [[AND o.data >= {{desde}}]] [[AND o.data <= {{ate}}]]
 ORDER BY f.valor_previsto DESC;

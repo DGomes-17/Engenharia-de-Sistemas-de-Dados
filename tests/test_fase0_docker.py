@@ -2,6 +2,7 @@
 
 Adaptação na Fase 7 (docs/fase7_metabase.md, "Testes das fases anteriores"): o compose passa a ter também o
 serviço `metabase` (imagem fixa); as duas bases continuam a ser PostgreSQL 16 com healthcheck.
+Desde 14/12/2026 (auditorias C2c-07 e ETL-08), as duas bases fixam a versão menor validada, `postgres:16.15`.
 """
 import json
 import shutil
@@ -34,7 +35,7 @@ def test_compose_e_valido_e_define_os_dois_servicos():
     assert set(cfg["services"]) == {"postgres_origem", "postgres_dw", "metabase", "mongo_reviews"}
     imagens = {"metabase": "metabase/metabase:v0.58.38", "mongo_reviews": "mongo:8.0.34"}
     for nome, servico in cfg["services"].items():
-        assert servico["image"] == imagens.get(nome, "postgres:16")
+        assert servico["image"] == imagens.get(nome, "postgres:16.15")
         assert "healthcheck" in servico
 
 

@@ -1,8 +1,10 @@
 # ADR-0017 — Empresa idealizada: a ZAZA, com os dados da Nuna Lie (Visuelle 2.0); identificadores técnicos `visuelle_*` mantidos
 
-**Estado:** Aceite a 2026-11-11 por Diogo Borges (rascunho retroativo da auditoria de 2026-11-08, completado com a decisão D-04: opção A, aplicada à interface) · **Decisores:** o grupo, que decidiu chamar ZAZA à empresa idealizada; a D-04 foi aprovada pelo grupo a 2026-11-08
+**Estado:** Aceite a 2026-11-11 pelo grupo (rascunho retroativo da auditoria de 2026-11-08, completado com a decisão D-04: opção A, aplicada à interface) · **Decisores:** o grupo, que decidiu chamar ZAZA à empresa idealizada; a D-04 foi aprovada pelo grupo a 2026-11-08
 
 > **Nota de 2026-11-11:** A D-04 escolheu a opção A. Está aplicada ao README, ao Metabase e à configuração; o relatório muda quando chegar o modelo do docente. **Atualização de 2026-12-11:** aplicada também ao relatório, já no modelo do docente (cap. 1, §1.2; ADR-0022).
+
+> **Emenda de 2026-12-15 (programa de excelência):** desde o ADR-0025, os dashboards têm 49 cartões, e não 47 como em «Validação» (estado de 11/12). Os nomes da ZAZA não mudam.
 
 ## Contexto
 
@@ -41,7 +43,7 @@ Fica para o relatório, com o modelo do docente: os capítulos ainda tratam a Nu
   - os documentos históricos (`docs/decisoes.md`, `docs/registo_progresso.md`, `docs/plano_implementacao.md`, `docs/proposta_tecnica.md` e a documentação das fases) continuam a falar da Nuna Lie como empresa, porque registam o que foi decidido na altura. O glossário explica a mudança.
 - **Dívida aceite:**
   - os identificadores técnicos têm o nome do dataset, e a ligação do Metabase chama-se «Visuelle DW (só leitura)»;
-  - um Metabase criado antes da D-04 mantém o administrador antigo até se mudar o e-mail na conta e no `.env`. No computador de Diogo Borges, a mudança foi feita a 2026-11-11.
+  - um Metabase criado antes da D-04 mantém o administrador antigo até se mudar o e-mail na conta e no `.env`. No computador do grupo, a mudança foi feita a 2026-11-11.
 
 ## Validação
 

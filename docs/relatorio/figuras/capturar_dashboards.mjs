@@ -1,13 +1,20 @@
-// Capturas dos dashboards do Metabase para o relatório (Figuras 7.3 a 7.9).
+// Capturas dos dashboards do Metabase para o relatório (ficheiros fig7_3 a fig7_9; secção «Os dashboards no Metabase»
+// do cap. 7 e Anexo J).
 //
 // Abre o Microsoft Edge sem janela e controla-o pelo protocolo DevTools com o WebSocket do Node (>= 22), sem
 // dependências. Inicia sessão pela API do Metabase com a conta de administração do .env, abre cada dashboard com os
-// filtros por omissão, numa janela com 1 560 px de largura e a altura do dashboard, espera que as consultas terminem
-// e grava a página inteira em JPEG.
+// filtros por omissão, numa janela com 1 560 px de largura e a altura do dashboard, espera que as consultas terminem,
+// esconde os avisos flutuantes do Metabase (por exemplo, o dos filtros de aplicação automática) e grava a página
+// inteira em JPEG, à escala 1:1.
+//
+// Grava também capturas_dashboards.json: por figura, a largura e a altura em px e as linhas de corte, isto é, as
+// alturas entre filas de cartões onde nenhum cartão fica cortado. O relatório usa-as para recortar a mesma imagem
+// (o Anexo J mostra o topo de cada dashboard ampliado), sem gravar outra imagem no PDF.
 //
 // Uso (na raiz do repositório, com a stack a correr):
 //   node docs/relatorio/figuras/capturar_dashboards.mjs .env docs/relatorio/figuras [--micro-lotes]
-// Variáveis opcionais: EDGE (caminho do msedge.exe) e QUALIDADE_JPEG (por omissão 85).
+// Variáveis opcionais: EDGE (caminho do msedge.exe), QUALIDADE_JPEG (por omissão 75, para o PDF ficar abaixo do
+// limite de tamanho), LARGURA (por omissão 1560) e PORTA_DEVTOOLS (por omissão 9333).
 import { spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -22,9 +29,9 @@ const env = Object.fromEntries(readFileSync(ficheiroEnv, 'utf8').split(/\r?\n/).
   .map((l) => { const i = l.indexOf('='); return [l.slice(0, i), l.slice(i + 1).trim().replace(/^["']|["']$/g, '')]; }));
 const BASE = `http://127.0.0.1:${env.METABASE_PORT || 13000}`;
 const EDGE = process.env.EDGE || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
-const QUALIDADE = Number(process.env.QUALIDADE_JPEG || 85);
+const QUALIDADE = Number(process.env.QUALIDADE_JPEG || 75);
 const LARGURA = Number(process.env.LARGURA || 1560);
-const PORTA_DEVTOOLS = 9333;
+const PORTA_DEVTOOLS = Number(process.env.PORTA_DEVTOOLS || 9333);
 
 // Nome do dashboard no Metabase (prefixo) → ficheiro da figura.
 const ALVOS = [
@@ -116,12 +123,12 @@ try {
   await cdp.enviar('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] });
   await cdp.enviar('Network.setCookie', { name: 'metabase.SESSION', value: sessao, url: BASE, httpOnly: true, sameSite: 'Lax' });
 
+  const figuras = {};
   for (const [prefixo, ficheiro] of ALVOS) {
     const d = painéis.find((x) => x.name.startsWith(prefixo));
     if (!d) { console.error(`sem dashboard «${prefixo}…»`); process.exitCode = 1; continue; }
     await cdp.enviar('Emulation.setDeviceMetricsOverride', { width: LARGURA, height: 1100, deviceScaleFactor: 1, mobile: false });
     await cdp.enviar('Page.navigate', { url: `${BASE}/dashboard/${d.id}` });
-    await esperarRede(estado);
     // A grelha está dentro de um contentor com deslocamento próprio: mede-se a sua altura e alarga-se a janela até
     // caber tudo, para que os cartões de baixo também sejam desenhados.
     const medir = async () => (await cdp.enviar('Runtime.evaluate', { returnByValue: true, expression: `(() => {
@@ -130,19 +137,51 @@ try {
       const r = g.getBoundingClientRect();
       return { topo: r.top, altura: r.height };
     })()` })).result.value;
-    const m = await medir();
+    // Com um perfil novo, o código do Metabase demora a carregar e a rede pode ficar calma antes de o dashboard
+    // pedir as consultas: espera-se primeiro pela grelha (até 90 s) e só depois pela rede.
+    let m = null;
+    for (let t = 0; t < 360 && !m; t++) { await espera(250); m = await medir(); }
     if (!m) throw new Error(`a grelha do dashboard ${d.id} não apareceu`);
+    await esperarRede(estado);
+    m = await medir();
     const altura = Math.ceil(m.topo + m.altura + 24);
     await cdp.enviar('Emulation.setDeviceMetricsOverride', { width: LARGURA, height: altura, deviceScaleFactor: 1, mobile: false });
     await espera(1500);
     await esperarRede(estado, 3000);
     await espera(1500); // fim das animações dos gráficos
+    // Os avisos flutuantes (posição fixa, na parte de baixo da janela) tapariam os cartões de baixo; os cartões e a
+    // barra do topo não têm posição fixa nessa zona. Mede-se também cada cartão, para as linhas de corte.
+    const pagina = (await cdp.enviar('Runtime.evaluate', { returnByValue: true, expression: `(() => {
+      let escondidos = 0;
+      for (const e of document.querySelectorAll('body *')) {
+        if (getComputedStyle(e).position === 'fixed' && e.getBoundingClientRect().top > innerHeight * 0.6) {
+          e.style.setProperty('display', 'none', 'important');
+          escondidos++;
+        }
+      }
+      const cartoes = [...document.querySelectorAll('[data-testid="dashcard"]')].map((c) => {
+        const r = c.getBoundingClientRect();
+        return { y: Math.round(r.top), h: Math.round(r.height) };
+      });
+      return { escondidos, cartoes };
+    })()` })).result.value;
+    await espera(300);
     const { data } = await cdp.enviar('Page.captureScreenshot', { format: 'jpeg', quality: QUALIDADE });
     const destino = join(pastaSaida, `${ficheiro}.jpg`);
     writeFileSync(destino, Buffer.from(data, 'base64'));
-    console.log(`${ficheiro}.jpg  ${LARGURA}×${altura}  ${Math.round(Buffer.byteLength(data, 'base64') / 1024)} KB  (dashboard ${d.id}: ${d.name})`);
+    // Linha de corte: 3 px abaixo do fundo de um cartão (a meio do intervalo de 6 px entre filas), se nenhum cartão a
+    // atravessar. A última é o fim da imagem.
+    const fundos = [...new Set(pagina.cartoes.map((c) => c.y + c.h))].sort((a, b) => a - b);
+    const cortes = fundos.map((f) => f + 3).filter((y) => y < altura && pagina.cartoes.every((c) => !(c.y < y && c.y + c.h > y)));
+    figuras[ficheiro] = { dashboard: d.name, largura: LARGURA, altura, cortes: [...cortes, altura] };
+    console.log(`${ficheiro}.jpg  ${LARGURA}×${altura}  ${Math.round(Buffer.byteLength(data, 'base64') / 1024)} KB  `
+      + `(dashboard ${d.id}: ${d.name}; ${pagina.cartoes.length} cartões${pagina.escondidos ? `; ${pagina.escondidos} elemento(s) flutuante(s) escondido(s)` : ''})`);
   }
   cdp.fechar();
+  const hoje = new Date();
+  const dataCaptura = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
+  writeFileSync(join(pastaSaida, 'capturas_dashboards.json'),
+    `${JSON.stringify({ data: dataCaptura, qualidade_jpeg: QUALIDADE, figuras }, null, 1)}\n`);
 } finally {
   edge.kill();
   await espera(1000);

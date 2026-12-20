@@ -49,7 +49,7 @@ As credenciais por omissão destinam-se apenas ao ambiente local de desenvolvime
 | `test_fase0_config.py` (15) | Variáveis em falta, vazias, portas inválidas, mesma porta na origem e no DW → erro claro; URLs com caracteres especiais; pasta relativa; `.env` presente; 5 CSV presentes; estrutura de pastas | ✅ 15/15 |
 | `test_fase0_integridade.py` (2) | Manifesto cobre os 5 CSV; SHA-256 atuais = manifesto | ✅ 2/2 |
 | `test_fase0_bases.py` (5) | Ligação a cada base; base correta; PostgreSQL 16; fuso UTC; **0 tabelas**; origem e DW são servidores distintos | ✅ 5/5 |
-| `test_fase0_docker.py` (2) | `docker compose config` válido com os 2 serviços, imagem `postgres:16` e *healthcheck*; serviços `healthy` | ✅ 1/2 no ambiente de desenvolvimento; ✅ 2/2 no computador do grupo |
+| `test_fase0_docker.py` (2) | `docker compose config` válido com os 2 serviços, imagem `postgres:16` (desde 15/12/2026, `postgres:16.15`, E32; os contentores em execução ainda usam a etiqueta `postgres:16`, com o mesmo digest, até ao próximo `up -d`) e *healthcheck*; serviços `healthy` | ✅ 1/2 no ambiente de desenvolvimento; ✅ 2/2 no computador do grupo |
 | **Total no computador do grupo** (Docker Desktop, 30/10/2026 21:30) | Todos os anteriores contra os contentores reais | ✅ **24/24** |
 
 Verificações manuais adicionais:

@@ -42,20 +42,20 @@
 
 Inventário dos ficheiros de código do repositório: caminho, número de linhas e função. #strong[O código não é reproduzido]: são #milhar(linhas-sql) linhas de SQL, em #(sql.len() + consultas.len()) ficheiros, e #milhar(soma(python, "linhas")) linhas de Python, em #python.len() módulos, que ficam no repositório.
 
-As tabelas não são escritas à mão. São geradas pelo script `docs/relatorio/anexos/gerar_anexo_i.py` a partir dos ficheiros que o Git conhece (`git ls-files database src`), à data de #data-pt(inventario.data) (commit #raw(inventario.commit)). A versão anterior deste anexo, escrita à mão a 31/10/2026, ficou desatualizada com as Fases 9 e 10 e com a auditoria final: faltavam ficheiros, e as contagens de linhas já não correspondiam ao código. Gerar o inventário evita que isso se repita: depois de mudar o código, volta-se a correr o script e o anexo acompanha.
+As tabelas não são escritas à mão: são geradas pelo script `docs/relatorio/anexos/gerar_anexo_i.py` a partir dos ficheiros que o Git conhece (`git ls-files database src`), à data de #data-pt(inventario.data) (commit #raw(inventario.commit)). Depois de mudar o código, volta-se a correr o script, e o anexo não fica desatualizado, como ficou a versão escrita à mão (#ref(<tab-9-retrospetiva>)).
 
-- #strong[Linhas]: linhas físicas do ficheiro, incluindo as vazias e os comentários. É a contagem do `wc -l`, mais 1 quando a última linha não termina em mudança de linha. O `Measure-Object -Line` do PowerShell dá menos, porque não conta as linhas vazias.
+- #strong[Linhas]: linhas físicas do ficheiro, incluindo as vazias e os comentários. É a contagem do `wc -l`, mais 1 quando a última linha não termina em mudança de linha.
 - #strong[Função]: escrita a partir do cabeçalho de cada ficheiro (comentário inicial do SQL ou _docstring_ do módulo Python). O script avisa quando aparece um ficheiro sem descrição.
 - Ficam de fora os #inventario.init-vazios ficheiros `__init__.py` vazios, que só marcam os pacotes. Os dois `__init__.py` com código (`src/metabase` e `src/reviews`) entram na I.3.
 
 === I.1 SQL --- base de origem e #emph[data warehouse]
 <sec-i-1>
-#figure(kind: table, caption: legenda[Ficheiros SQL][\(aplicados por ordem numérica: `importar_origem.py` aplica os da origem; `criar_dw.py` aplica os do DW, de 01 a 17)])[
+#figure(kind: table, caption: legenda[Ficheiros SQL][\(aplicados por ordem numérica: `importar_origem.py` aplica os da origem; `criar_dw.py` aplica os do DW, de 01 a 18)])[
 
 #tabela-ficheiros(sql)
 
 ] <tab-i-1>
-Os ficheiros do DW nunca são editados depois de aplicados. Cada mudança à estrutura vai para um ficheiro novo, com o número seguinte: de 12 a 16, a Fase 9, as decisões D-03, D-09 e D-12 e a auditoria final. O `criar_dw.py` guarda o SHA-256 de cada ficheiro aplicado e recusa um ficheiro já aplicado que tenha mudado (ETL-09). Assim, um DW criado numa versão anterior chega ao estado atual com `criar_dw --atualizar`, e o histórico da estrutura fica reprodutível (#ref(<anexo-h>)).
+Os ficheiros do DW nunca se editam depois de aplicados: cada mudança à estrutura vai para um ficheiro novo, com o número seguinte, e o `criar_dw.py` recusa um ficheiro aplicado que tenha mudado (ETL-09); um DW antigo chega ao estado atual com `criar_dw --atualizar` (passo 5 do #ref(<anexo-h>)).
 
 === I.2 SQL --- consultas dos dashboards
 <sec-i-2>
@@ -75,27 +75,22 @@ Cada cartão começa por uma linha `-- [chave] Título` no ficheiro SQL. O provi
 ] <tab-i-3>
 === I.4 Outros ficheiros do repositório
 <sec-i-4>
-Estes ficheiros não entram na contagem de linhas: são configuração, dados de controlo, testes ou documentação.
+Estes ficheiros não entram na contagem de linhas: são configuração, dados de controlo ou testes.
 
 #align(center)[#table(
     columns: 2,
     align: (left,left,),
     table.header([Caminho], [Conteúdo],),
     table.hline(),
-    [`docker/docker-compose.yml`], [4 serviços: PostgreSQL 16 (origem e DW), Metabase v0.58.38 e MongoDB 8.0.34 (reviews, Fase 9)],
     [`.env.example`], [modelo do `.env`, com marcadores no lugar dos segredos (#ref(<anexo-h>))],
     [`requirements.lock`, `requirements.txt`], [versões exatas do ambiente validado; intervalos de versões, só para atualizar (ADR-0015)],
     [`pytest.ini`], [marcadores dos testes e seleção por omissão (sem `lento` nem `completo`)],
     [`ruff.toml`], [regras da verificação estática (`ruff`) que a CI corre],
-    [`.github/workflows/ci.yml`], [CI: `ruff`, validação do `docker-compose.yml` e bateria unitária, em cada PR e _push_ para o `main` (ADR-0016)],
-    [`.githooks/pre-commit`], [_hook_ de pré-commit, que chama `src/utils/antes_do_commit.py` (D-08)],
     [`.gitattributes`], [fins de linha: LF no repositório e sempre LF nos scripts de shell, no _hook_ e na fonte Typst],
-    [`tests/`], [#inventario.ficheiros-teste ficheiros de testes: #(inventario.ficheiros-teste - inventario.ficheiros-teste-unitarios) de aceitação e integração, organizados por fase, e #inventario.ficheiros-teste-unitarios unitários em `tests/unitarios/` (#ref(<anexo-e>))],
+    [`tests/`], [#inventario.ficheiros-teste ficheiros de testes: #(inventario.ficheiros-teste - inventario.ficheiros-teste-unitarios) de aceitação e integração, organizados por fase ou por tema, e #inventario.ficheiros-teste-unitarios unitários em `tests/unitarios/` (#ref(<anexo-e>))],
     [`data/sources/manifesto_sha256.csv`, `data/sources/manifesto_reviews_sha256.csv`], [manifestos SHA-256 dos 5 CSV originais do Visuelle 2.0 e dos 2 ficheiros do Amazon Reviews 2023],
-    [`notebooks/analise_exploratoria/`], [scripts e resultados da análise exploratória],
-    [`docs/relatorio/`], [fonte Typst deste relatório, figuras, ficheiros BPMN e scripts de geração (ADR-0022)],
-    [`docs/relatorio/anexos/repositorio/`], [CSV completos do #ref(<anexo-e>) e do #ref(<anexo-g>) e dicionário de dados completo],
-    [`docs/auditoria/`], [relatórios e scripts das auditorias e da validação de ponta a ponta (#ref(<anexo-f>))],
   )]
+
+As pastas `docker/`, `.github/`, `.githooks/`, `notebooks/` e `docs/` estão na #ref(<tab-8-1>) e na #ref(<tab-8-10>).
 
 ] <anexo-i>

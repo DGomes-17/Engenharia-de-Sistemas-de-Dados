@@ -1,0 +1,10 @@
+{
+  "db": "reviews_amazon",
+  "collections": 3,
+  "objects": 1724756,
+  "dataSize": 1326462831.0,
+  "storageSize": 669655040.0,
+  "indexSize": 263626752.0,
+  "totalSize": 933281792.0,
+  "scaleFactor": 1
+}

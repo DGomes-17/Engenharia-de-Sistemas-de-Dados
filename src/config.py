@@ -7,11 +7,13 @@ Uso:
     from src.config import carregar_config
     cfg = carregar_config()
     cfg.origem.url()   # URL SQLAlchemy da base de origem
+    base_leitura_origem(cfg)   # utilizador com que o ETL lê a origem (papel só de leitura, E51)
 
 Verificação rápida:  python -m src.config
 """
 from __future__ import annotations
 
+import dataclasses
 import os
 import sys
 from dataclasses import dataclass
@@ -39,6 +41,10 @@ VARIAVEIS_OBRIGATORIAS = (
     "DW_DB", "DW_USER", "DW_PASSWORD", "DW_HOST", "DW_PORT",
     "DADOS_ORIGEM_DIR",
 )
+# Opcionais: sem elas, aplicam-se os valores por omissão abaixo.
+VARIAVEIS_OPCIONAIS = ("SUPRESSAO_FICHEIRO", "ORIGEM_LEITURA_USER", "ORIGEM_LEITURA_PASSWORD")
+# Lista de supressão dos titulares eliminados (RC8): dentro de data/, que o .gitignore deixa fora do Git.
+LISTA_SUPRESSAO_PADRAO = "data/privado/supressao_titulares.csv"
 
 
 class ConfigError(RuntimeError):
@@ -73,6 +79,9 @@ class Config:
     origem: BaseDados
     dw: BaseDados
     dados_origem_dir: Path
+    lista_supressao: Path = RAIZ_PROJETO / LISTA_SUPRESSAO_PADRAO
+    # (utilizador, palavra-passe) do papel só de leitura do ETL na origem (E51); None = lê com o utilizador da origem
+    origem_leitura: tuple[str, str] | None = None
 
     def caminho_fonte(self, nome_ficheiro: str) -> Path:
         return self.dados_origem_dir / nome_ficheiro
@@ -83,8 +92,35 @@ def _ler_variaveis(env: Mapping[str, str] | None, ficheiro_env: Path) -> dict[st
         return dict(env)
     valores = {k: v for k, v in dotenv_values(ficheiro_env).items() if v is not None} \
         if ficheiro_env.exists() else {}
-    valores.update({k: os.environ[k] for k in VARIAVEIS_OBRIGATORIAS if k in os.environ})
+    valores.update({k: os.environ[k] for k in VARIAVEIS_OBRIGATORIAS + VARIAVEIS_OPCIONAIS if k in os.environ})
     return valores
+
+
+def _caminho_projeto(valor: str) -> Path:
+    """Caminho absoluto; os relativos contam a partir da raiz do projeto."""
+    caminho = Path(valor).expanduser()
+    return caminho if caminho.is_absolute() else (RAIZ_PROJETO / caminho).resolve()
+
+
+def _credenciais_leitura(v: Mapping[str, str], dono: str) -> tuple[str, str] | None:
+    utilizador = str(v.get("ORIGEM_LEITURA_USER") or "").strip()
+    if not utilizador:
+        return None
+    palavra_passe = str(v.get("ORIGEM_LEITURA_PASSWORD") or "")
+    if not palavra_passe:
+        raise ConfigError("ORIGEM_LEITURA_USER está definido sem ORIGEM_LEITURA_PASSWORD (ver .env.example).")
+    if utilizador == dono:
+        raise ConfigError("ORIGEM_LEITURA_USER tem de ser diferente de ORIGEM_USER: é o papel só de leitura do ETL, "
+                          "não o dono da origem.")
+    return utilizador, palavra_passe
+
+
+def lista_supressao_configurada(ficheiro_env: Path = FICHEIRO_ENV) -> Path:
+    """Caminho da lista de supressão para quem não recebe a Config (ex.: importar_reviews)."""
+    valor = os.environ.get("SUPRESSAO_FICHEIRO")
+    if not valor and ficheiro_env.exists():
+        valor = dotenv_values(ficheiro_env).get("SUPRESSAO_FICHEIRO")
+    return _caminho_projeto((valor or "").strip() or LISTA_SUPRESSAO_PADRAO)
 
 
 def _porta(nome: str, valor: str) -> int:
@@ -117,10 +153,23 @@ def carregar_config(env: Mapping[str, str] | None = None,
     if (origem_db.host, origem_db.porta) == (dw_db.host, dw_db.porta):
         raise ConfigError("A origem e o Data Warehouse não podem usar o mesmo host e porta.")
 
-    pasta = Path(v["DADOS_ORIGEM_DIR"]).expanduser()
-    if not pasta.is_absolute():
-        pasta = (RAIZ_PROJETO / pasta).resolve()
-    return Config(origem=origem_db, dw=dw_db, dados_origem_dir=pasta)
+    lista = _caminho_projeto(str(v.get("SUPRESSAO_FICHEIRO") or "").strip() or LISTA_SUPRESSAO_PADRAO)
+    return Config(origem=origem_db, dw=dw_db, dados_origem_dir=_caminho_projeto(v["DADOS_ORIGEM_DIR"]),
+                  lista_supressao=lista, origem_leitura=_credenciais_leitura(v, origem_db.utilizador))
+
+
+def base_leitura_origem(cfg: Config) -> BaseDados:
+    """Utilizador com que o ETL lê a origem: o papel só de leitura (E51), se configurado; senão, o utilizador da
+    origem, com um aviso por processo. Segue sempre a base e o servidor de `cfg.origem` (bases temporárias)."""
+    credenciais = getattr(cfg, "origem_leitura", None)      # SimpleNamespace nos testes unitários do ETL
+    if credenciais is None:
+        if "ORIGEM_LEITURA_USER" not in _AVISADAS:
+            _AVISADAS.add("ORIGEM_LEITURA_USER")
+            print("AVISO (origem): ORIGEM_LEITURA_USER não está definido no .env; o ETL lê a origem com ORIGEM_USER, "
+                  "que a pode alterar. Para ler só com SELECT, defina ORIGEM_LEITURA_USER e ORIGEM_LEITURA_PASSWORD "
+                  "(ver .env.example) e corra python -m src.bootstrap.configurar_leitura_origem.", file=sys.stderr)
+        return cfg.origem
+    return dataclasses.replace(cfg.origem, utilizador=credenciais[0], palavra_passe=credenciais[1])
 
 
 def palavras_passe_de_exemplo(valores: Mapping[str, str], por_omissao: Mapping[str, str]) -> list[str]:
@@ -153,7 +202,9 @@ def verificar_ficheiros_fonte(cfg: Config) -> list[Path]:
 if __name__ == "__main__":
     cfg = carregar_config()
     print("Origem:          ", cfg.origem.descricao())
+    print("Origem (ETL lê): ", base_leitura_origem(cfg).descricao())
     print("Data Warehouse:  ", cfg.dw.descricao())
     print("Pasta dos dados: ", cfg.dados_origem_dir)
+    print("Lista de supressão:", cfg.lista_supressao, "(existe)" if cfg.lista_supressao.exists() else "(ainda não existe)")
     for caminho in verificar_ficheiros_fonte(cfg):
         print(f"  ok  {caminho.name:28s} {caminho.stat().st_size:>12,d} bytes")

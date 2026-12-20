@@ -1,0 +1,31 @@
+﻿python : AVISO (MongoDB): MONGO_ROOT_PASSWORD, MONGO_ESCRITA_PASSWORD, MONGO_LEITURA_PASSWORD com o valor de exemplo do .env.example. 
+Serve para o ambiente local; noutro ambiente, mude-os no .env.
+At line:2 char:1
++ python -m src.bootstrap.importar_reviews *>&1 | Tee-Object -FilePath  ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (AVISO (MongoDB)...ude-os no .env.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Ficheiros em C:\Users\<utilizador>\Desktop\reproducao-zaza\amazon_reviews_2023; MongoDB localhost:17017, base reviews_amazon
+  carga_inicial                             1
+  fora_da_janela                    1,211,440
+  lidas                             2,500,939
+  linhas_repetidas                     12,825
+  na_janela                         1,289,499
+  ocorrencias_inseridos                     0
+  ocorrencias_ja_existentes            11,013
+  ocorrencias_modificados              11,013
+  produtos_inseridos                  448,080
+  produtos_ja_existentes                    0
+  produtos_lidos                      826,108
+  produtos_modificados                      0
+  produtos_na_janela                  448,080
+  produtos_sem_metadados                    0
+  reviews_inseridos                 1,276,674
+  reviews_ja_existentes                     0
+  reviews_modificados                       0
+  reviews_repetidas                    11,013
+  unicas                            1,276,674
+  segundos                               59.4
+
+

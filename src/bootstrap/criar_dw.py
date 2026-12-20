@@ -6,16 +6,19 @@ data), para que uma fase nova se possa acrescentar a um DW existente sem o recri
 
 Uso (a partir da raiz do projeto):
     python -m src.bootstrap.criar_dw              # primeira criação (recusa se já existir; código 2)
-    python -m src.bootstrap.criar_dw --atualizar  # aplica só os ficheiros ainda não aplicados (06 na Fase 3, 07 na Fase 4, 08–09 na Fase 5, 10 na Fase 6, 11 na Fase 7, 12–16 depois)
+    python -m src.bootstrap.criar_dw --atualizar  # aplica só os ficheiros ainda não aplicados (06 na Fase 3, 07 na Fase 4, 08–09 na Fase 5, 10 na Fase 6, 11 na Fase 7, 12–18 depois)
     python -m src.bootstrap.criar_dw --recriar    # apaga e recria os esquemas do DW (perde os dados do DW)
 
 Um ficheiro já aplicado não volta a ser executado: se mudar, --atualizar recusa (ETL-09) e a mudança vai para um
-script novo.
+script novo. O manifesto database/dw/manifesto_sha256.csv guarda o SHA-256 de cada script, e um teste unitário
+(tests/unitarios/test_scripts_sql_aplicados.py) compara-o com os ficheiros na CI e no hook, sem DW.
 """
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
+import re
 import sys
 
 from src.config import RAIZ_PROJETO, Config, carregar_config
@@ -25,11 +28,12 @@ PASTA_SQL = RAIZ_PROJETO / "database" / "dw"
 # Numeração (decisão I28): 06 factos internos · 07 Google Trends · 08 factos analíticos · 09 ml · 10 vistas · 11 vistas BI
 # · 12 reviews da Amazon (ADR-0019) · 13 avaliação dos alertas (D-03) · 14 sMAPE e RMSE (D-09)
 # · 15 vista loja × semana (D-12) · 16 robustez da deteção e comentários corrigidos (auditoria final)
+# · 17 comentário do Google Trends (verificação final) · 18 operação e monitorização (ADR-0025)
 FICHEIROS_SQL = ("01_esquemas.sql", "02_ctl.sql", "03_raw.sql", "04_stg.sql", "05_dimensoes.sql",
                  "06_factos_internos.sql", "07_google_trends.sql", "08_factos_analiticos.sql", "09_ml.sql",
                  "10_vistas.sql", "11_vistas_bi.sql", "12_reviews.sql", "13_avaliacao_alertas.sql",
                  "14_metricas_smape_rmse.sql", "15_vista_loja_semana.sql", "16_robustez_e_correcoes.sql",
-                 "17_comentario_google_trends.sql")
+                 "17_comentario_google_trends.sql", "18_operacao_monitorizacao_e_lojas.sql")
 FICHEIROS_FASE2 = FICHEIROS_SQL[:5]
 ESQUEMAS_DW = ("raw", "stg", "dw", "ml", "ctl")
 
@@ -72,6 +76,48 @@ def scripts_alterados(registados: dict[str, str], pasta=PASTA_SQL, ficheiros: tu
     """Ficheiros já aplicados (`registados`: nome -> SHA-256 em ctl.script_sql) cujo conteúdo mudou (achado ETL-09)."""
     return [nome for nome in ficheiros
             if nome in registados and registados[nome].strip() not in _variantes_sha256((pasta / nome).read_bytes())]
+
+
+MANIFESTO_SQL = PASTA_SQL / "manifesto_sha256.csv"
+
+
+def ler_manifesto_sql(caminho=MANIFESTO_SQL) -> dict[str, str]:
+    """Nome -> SHA-256 de cada script do DW. As linhas de 01–17 são as de `ctl.script_sql` do DW principal a
+    14/12/2026, com os fins de linha de quem aplicou cada script (CRLF em 01–11, LF em 12–17).
+    Recusa (ValueError) um cabeçalho diferente, um nome repetido e um SHA-256 que não tenha 64 dígitos hexadecimais.
+    Aceita o BOM que o Excel e alguns editores de Windows gravam antes do cabeçalho."""
+    manifesto: dict[str, str] = {}
+    with open(caminho, encoding="utf-8-sig", newline="") as f:
+        leitor = csv.DictReader(f)
+        if leitor.fieldnames != ["nome", "sha256"]:
+            raise ValueError(f"{caminho.name}: cabeçalho {leitor.fieldnames}; esperava ['nome', 'sha256']")
+        for numero, linha in enumerate(leitor, start=2):
+            nome, sha = linha["nome"].strip(), (linha["sha256"] or "").strip()
+            if nome in manifesto:
+                raise ValueError(f"{caminho.name}, linha {numero}: {nome} repetido (uma só linha por script)")
+            if re.fullmatch(r"[0-9a-f]{64}", sha) is None:
+                raise ValueError(f"{caminho.name}, linha {numero}: SHA-256 inválido para {nome} ({sha!r}); "
+                                 "esperava 64 dígitos hexadecimais em minúsculas")
+            manifesto[nome] = sha
+    return manifesto
+
+
+def problemas_manifesto(manifesto: dict[str, str], pasta=PASTA_SQL,
+                        ficheiros: tuple[str, ...] = FICHEIROS_SQL) -> list[str]:
+    """ETL-09 sem base de dados (CI e hook): diferenças entre os scripts e o manifesto (lista vazia = coincidem)."""
+    destino = MANIFESTO_SQL.relative_to(RAIZ_PROJETO).as_posix()
+    erros = [f"{nome}: está no manifesto e não em FICHEIROS_SQL; um script aplicado não se retira (ETL-09)"
+             for nome in manifesto if nome not in ficheiros]
+    for nome in ficheiros:
+        if nome not in manifesto:
+            sha = hashlib.sha256((pasta / nome).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+            erros.append(f"{nome}: não está no manifesto; um script novo acrescenta a linha «{nome},{sha}» a {destino}")
+    erros += [f"{nome}: mudou depois de aplicado (SHA-256 diferente do manifesto). Um script aplicado não se edita "
+              f"(ETL-09): ponha a mudança num script novo. Se mudaram só comentários ou formatação, atualize a linha "
+              f"de {destino} no mesmo commit, diga porquê na mensagem e corra `criar_dw --atualizar "
+              f"--aceitar-alterados` em cada DW já criado (sem isso, o --atualizar recusa o script)."
+              for nome in scripts_alterados(manifesto, pasta, ficheiros)]
+    return erros
 
 
 def esquemas_existentes(cursor) -> list[str]:

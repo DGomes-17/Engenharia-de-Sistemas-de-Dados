@@ -1,0 +1,134 @@
+﻿Base: visuelle_dw em localhost:15433
+
+Ganho de MAE face ao sazonal ingÚnuo puro, nas mesmas linhas (IC 95% bootstrap por blocos de origens).
+ATENÃ├O: as origens de 2019 foram usadas na anßlise explorat¾ria (nÒo Ú validaþÒo independente).
+
+  PerÝodo de origens 2019:
+    categoria A_B0_CONST       h=1  n= 889  ganho -0.014  [-0.030; -0.002]
+    categoria A_B0_CONST       h=4  n= 886  ganho -0.017  [-0.027; -0.008]
+    categoria A_B0_CONST       h=8  n= 883  ganho +0.001  [-0.006; +0.009]
+    categoria A_ETS            h=1  n= 476  ganho +0.075  [-0.051; +0.183]
+    categoria A_ETS            h=4  n= 473  ganho -0.098  [-0.211; +0.025]
+    categoria A_ETS            h=8  n= 469  ganho -0.131  [-0.272; +0.020]
+    categoria A_GT             h=1  n= 889  ganho -0.016  [-0.028; -0.005]
+    categoria A_GT             h=4  n= 886  ganho -0.018  [-0.028; -0.007]
+    categoria A_GT             h=8  n= 883  ganho +0.002  [-0.005; +0.010]
+    categoria A_MOMENTUM       h=1  n= 889  ganho +0.121  [+0.065; +0.171]
+    categoria A_MOMENTUM       h=4  n= 886  ganho +0.055  [+0.023; +0.089]
+    categoria A_MOMENTUM       h=8  n= 883  ganho +0.031  [+0.005; +0.054]
+    categoria A_MOMENTUM_ACEL  h=1  n= 889  ganho +0.125  [+0.075; +0.174]
+    categoria A_MOMENTUM_ACEL  h=4  n= 886  ganho +0.055  [+0.027; +0.084]
+    categoria A_MOMENTUM_ACEL  h=8  n= 883  ganho +0.032  [+0.006; +0.055]
+    categoria A_MOMENTUM_GT    h=1  n= 889  ganho +0.119  [+0.070; +0.167]
+    categoria A_MOMENTUM_GT    h=4  n= 886  ganho +0.054  [+0.021; +0.091]
+    categoria A_MOMENTUM_GT    h=8  n= 883  ganho +0.029  [+0.000; +0.054]
+    cor       A_B0_CONST       h=1  n= 468  ganho -0.018  [-0.041; +0.002]
+    cor       A_B0_CONST       h=4  n= 468  ganho -0.029  [-0.046; -0.014]
+    cor       A_B0_CONST       h=8  n= 467  ganho -0.004  [-0.011; +0.004]
+    cor       A_ETS            h=1  n= 450  ganho +0.108  [-0.024; +0.204]
+    cor       A_ETS            h=4  n= 450  ganho -0.039  [-0.186; +0.089]
+    cor       A_ETS            h=8  n= 450  ganho -0.151  [-0.295; +0.004]
+    cor       A_GT             h=1  n= 468  ganho -0.033  [-0.067; -0.009]
+    cor       A_GT             h=4  n= 468  ganho -0.050  [-0.078; -0.023]
+    cor       A_GT             h=8  n= 467  ganho -0.016  [-0.034; +0.003]
+    cor       A_MOMENTUM       h=1  n= 468  ganho +0.060  [+0.026; +0.089]
+    cor       A_MOMENTUM       h=4  n= 468  ganho +0.007  [-0.014; +0.026]
+    cor       A_MOMENTUM       h=8  n= 467  ganho -0.002  [-0.011; +0.009]
+    cor       A_MOMENTUM_ACEL  h=1  n= 468  ganho +0.066  [+0.037; +0.102]
+    cor       A_MOMENTUM_ACEL  h=4  n= 468  ganho +0.005  [-0.015; +0.024]
+    cor       A_MOMENTUM_ACEL  h=8  n= 467  ganho -0.003  [-0.012; +0.007]
+    cor       A_MOMENTUM_GT    h=1  n= 468  ganho +0.045  [+0.012; +0.075]
+    cor       A_MOMENTUM_GT    h=4  n= 468  ganho -0.021  [-0.066; +0.010]
+    cor       A_MOMENTUM_GT    h=8  n= 467  ganho -0.024  [-0.053; -0.004]
+    tecido    A_B0_CONST       h=1  n= 933  ganho -0.038  [-0.065; -0.015]
+    tecido    A_B0_CONST       h=4  n= 928  ganho -0.044  [-0.081; -0.016]
+    tecido    A_B0_CONST       h=8  n= 914  ganho -0.030  [-0.058; -0.009]
+    tecido    A_ETS            h=1  n= 277  ganho +0.111  [-0.042; +0.210]
+    tecido    A_ETS            h=4  n= 273  ganho -0.129  [-0.348; +0.051]
+    tecido    A_ETS            h=8  n= 272  ganho -0.218  [-0.521; +0.019]
+    tecido    A_GT             h=1  n= 933  ganho -0.041  [-0.074; -0.018]
+    tecido    A_GT             h=4  n= 928  ganho -0.047  [-0.074; -0.022]
+    tecido    A_GT             h=8  n= 914  ganho -0.034  [-0.057; -0.012]
+    tecido    A_MOMENTUM       h=1  n= 933  ganho +0.052  [-0.002; +0.099]
+    tecido    A_MOMENTUM       h=4  n= 928  ganho -0.006  [-0.036; +0.022]
+    tecido    A_MOMENTUM       h=8  n= 914  ganho -0.019  [-0.034; -0.003]
+    tecido    A_MOMENTUM_ACEL  h=1  n= 933  ganho +0.057  [+0.005; +0.105]
+    tecido    A_MOMENTUM_ACEL  h=4  n= 928  ganho -0.006  [-0.040; +0.020]
+    tecido    A_MOMENTUM_ACEL  h=8  n= 914  ganho -0.017  [-0.030; -0.004]
+    tecido    A_MOMENTUM_GT    h=1  n= 933  ganho +0.051  [-0.002; +0.093]
+    tecido    A_MOMENTUM_GT    h=4  n= 928  ganho -0.005  [-0.028; +0.021]
+    tecido    A_MOMENTUM_GT    h=8  n= 914  ganho -0.023  [-0.041; -0.004]
+
+  PerÝodo de origens 2019-12-23_a_2020-02:
+    categoria A_B0_CONST       h=1  n= 140  ganho -0.001  [-0.006; +0.002]
+    categoria A_B0_CONST       h=4  n=  86  ganho +0.005  [+0.000; +0.022]
+    categoria A_B0_CONST       h=8  n=  16  ganho +0.051  (sem IC)
+    categoria A_ETS            h=1  n=  64  ganho -0.062  [-0.118; -0.014]
+    categoria A_ETS            h=4  n=  40  ganho -0.176  [-0.233; -0.157]
+    categoria A_ETS            h=8  n=   8  ganho +0.182  (sem IC)
+    categoria A_GT             h=1  n=  18  ganho -0.018  (sem IC)
+    categoria A_GT             h=4  n=  18  ganho +0.003  (sem IC)
+    categoria A_GT             h=8  n=  16  ganho +0.030  (sem IC)
+    categoria A_MOMENTUM       h=1  n= 140  ganho -0.077  [-0.164; +0.046]
+    categoria A_MOMENTUM       h=4  n=  86  ganho -0.080  [-0.181; -0.052]
+    categoria A_MOMENTUM       h=8  n=  16  ganho +0.119  (sem IC)
+    categoria A_MOMENTUM_ACEL  h=1  n= 140  ganho -0.083  [-0.178; +0.051]
+    categoria A_MOMENTUM_ACEL  h=4  n=  86  ganho -0.078  [-0.177; -0.051]
+    categoria A_MOMENTUM_ACEL  h=8  n=  16  ganho +0.124  (sem IC)
+    categoria A_MOMENTUM_GT    h=1  n=  18  ganho +0.073  (sem IC)
+    categoria A_MOMENTUM_GT    h=4  n=  18  ganho -0.064  (sem IC)
+    categoria A_MOMENTUM_GT    h=8  n=  16  ganho +0.086  (sem IC)
+    cor       A_B0_CONST       h=1  n=  72  ganho -0.004  [-0.008; -0.002]
+    cor       A_B0_CONST       h=4  n=  45  ganho +0.002  [-0.034; +0.018]
+    cor       A_B0_CONST       h=8  n=   9  ganho -0.008  (sem IC)
+    cor       A_ETS            h=1  n=  72  ganho -0.161  [-0.467; +0.020]
+    cor       A_ETS            h=4  n=  45  ganho -0.215  [-0.264; -0.102]
+    cor       A_ETS            h=8  n=   9  ganho +0.360  (sem IC)
+    cor       A_GT             h=1  n=   9  ganho -0.042  (sem IC)
+    cor       A_GT             h=4  n=   9  ganho -0.022  (sem IC)
+    cor       A_GT             h=8  n=   9  ganho -0.062  (sem IC)
+    cor       A_MOMENTUM       h=1  n=  72  ganho -0.093  [-0.175; +0.045]
+    cor       A_MOMENTUM       h=4  n=  45  ganho -0.073  [-0.138; -0.046]
+    cor       A_MOMENTUM       h=8  n=   9  ganho +0.022  (sem IC)
+    cor       A_MOMENTUM_ACEL  h=1  n=  72  ganho -0.131  [-0.197; -0.018]
+    cor       A_MOMENTUM_ACEL  h=4  n=  45  ganho -0.068  [-0.166; -0.027]
+    cor       A_MOMENTUM_ACEL  h=8  n=   9  ganho +0.030  (sem IC)
+    cor       A_MOMENTUM_GT    h=1  n=   9  ganho +0.175  (sem IC)
+    cor       A_MOMENTUM_GT    h=4  n=   9  ganho -0.063  (sem IC)
+    cor       A_MOMENTUM_GT    h=8  n=   9  ganho +0.001  (sem IC)
+    tecido    A_B0_CONST       h=1  n= 116  ganho -0.021  [-0.028; -0.014]
+    tecido    A_B0_CONST       h=4  n=  67  ganho -0.015  [-0.033; -0.009]
+    tecido    A_B0_CONST       h=8  n=  11  ganho -0.025  (sem IC)
+    tecido    A_ETS            h=1  n=  66  ganho +0.012  [+0.003; +0.019]
+    tecido    A_ETS            h=4  n=  38  ganho -0.205  [-0.285; -0.057]
+    tecido    A_ETS            h=8  n=   6  ganho +0.180  (sem IC)
+    tecido    A_GT             h=1  n=  17  ganho -0.060  (sem IC)
+    tecido    A_GT             h=4  n=  15  ganho -0.047  (sem IC)
+    tecido    A_GT             h=8  n=  11  ganho -0.052  (sem IC)
+    tecido    A_MOMENTUM       h=1  n= 116  ganho -0.211  [-0.448; +0.031]
+    tecido    A_MOMENTUM       h=4  n=  67  ganho -0.106  [-0.121; -0.066]
+    tecido    A_MOMENTUM       h=8  n=  11  ganho -0.008  (sem IC)
+    tecido    A_MOMENTUM_ACEL  h=1  n= 116  ganho -0.262  [-0.479; -0.038]
+    tecido    A_MOMENTUM_ACEL  h=4  n=  67  ganho -0.134  [-0.155; -0.081]
+    tecido    A_MOMENTUM_ACEL  h=8  n=  11  ganho -0.003  (sem IC)
+    tecido    A_MOMENTUM_GT    h=1  n=  17  ganho +0.041  (sem IC)
+    tecido    A_MOMENTUM_GT    h=4  n=  15  ganho -0.000  (sem IC)
+    tecido    A_MOMENTUM_GT    h=8  n=  11  ganho -0.020  (sem IC)
+
+  OK     1. script 10 aplicado                                                       True
+  OK     1. previsÒo Ó mesma referÛncia das tendÛncias                               ('2020-02-24', True)
+  OK     2. fact_previsao nÝvel atributo: linhas                                     47446
+  OK     2. modelos por tipo de atributo                                             {'categoria': 7, 'cor': 7, 'tecido': 7}
+  OK     2. termos com previs§es (categoria, cor, tecido)                            (22, 10, 22)
+  OK     2. linhas incoerentes (produto, medida, tipo, datas, valor real)            0
+  OK     2. valor real = log(intensidade + 0,05) da semana-alvo                      0
+  OK     2. nÝvel produto inalterado (5 modelos x 1 887)                             9435
+  OK     3. ml.comparacao_atributo: linhas (3 tipos x 3 h x 7 modelos x 2 perÝodos)  126
+  OK     3. vista = mÚtricas em Python (n, MAE, MASE, WAPE, viÚs, sMAPE, RMSE)       126
+  OK     3. vista, nÝvel produto = ml.avaliacao_deteccao (oficial)                   5
+  OK     4. chaves estrangeiras por validar (dw, ml)                                 0
+  OK     4. ·ltima execuþÒo da etapa previsao com sucesso                            sucesso
+
+13/13 verificaþ§es OK
+
+

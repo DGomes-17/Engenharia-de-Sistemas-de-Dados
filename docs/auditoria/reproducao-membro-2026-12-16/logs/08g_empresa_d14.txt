@@ -1,0 +1,53 @@
+﻿Verificações antes da leitura:
+  1. 28 linhas de ml.robustez_deteccao recalculadas com as comparações alargadas: iguais (diferença 0)
+  2. métricas de 2019 do catálogo iguais às da variante oficial (20 linhas)
+
+Resumo MD5 (antes e depois):
+                    tabela  linhas_antes                        md5_antes  linhas_depois                       md5_depois
+          dw.fact_previsao         56881 0668fa63de2f58b6c8e2509405aa79d3          56881 0668fa63de2f58b6c8e2509405aa79d3
+dw.fact_tendencia_atributo         13685 3783d3396d876b7938a40d55c68a6d5f          13685 3783d3396d876b7938a40d55c68a6d5f
+     ml.avaliacao_deteccao            76 f702eab0d4643e95ba2a638fb026a937             76 f702eab0d4643e95ba2a638fb026a937
+  ml.antecedencia_deteccao             5 f98b8029d014c256e945874cbb39f1a7              5 f98b8029d014c256e945874cbb39f1a7
+   ml.persistencia_alertas             8 cae97073821948cfc1ec48864c722f10              8 cae97073821948cfc1ec48864c722f10
+    ml.comparacao_atributo           126 c3b0951affa6eca0f8dd0d3874c26850            126 c3b0951affa6eca0f8dd0d3874c26850
+      ml.robustez_deteccao            28 ba3df81c0a8f937baa875798dc6ac2d4             28 ba3df81c0a8f937baa875798dc6ac2d4
+       ml.robustez_leitura             7 6ed458b24e6ad18a004ce5a3308206e1              7 6ed458b24e6ad18a004ce5a3308206e1
+  global antes: bb4909baebd226d0c4318e13cd8942bb; depois: bb4909baebd226d0c4318e13cd8942bb
+
+Métricas por corte da R_EMPRESA_D14:
+periodo data_corte  n_teste            spearman          prec_top10
+   2018 2018-01-01      384 0.43350684320553179 0.29999999999999999
+   2018 2018-04-01      431 0.67835293551157416 0.42222222222222222
+   2018 2018-07-01      481 0.64182739960082358 0.36734693877551022
+   2018 2018-10-01      470 0.55505821063130156 0.29166666666666669
+   2019 2019-01-01      537 0.67673920079958361 0.29629629629629628
+   2019 2019-04-01      524 0.54118507706666596 0.51851851851851849
+   2019 2019-07-01      486 0.53543229184407348 0.42857142857142855
+   2019 2019-10-01      338 0.53502278126297320 0.41176470588235292
+
+Diferenças a − R_EMPRESA_D14 (média dos cortes) e IC 95%:
+periodo    modelo_a      modelo_b    metrica  n_cortes  n_teste             media_a             media_b            diferenca             ic95_inf             ic95_sup  cortes_a_melhor  replicas  semente
+   2018 P_M2_TALOES R_EMPRESA_D14   spearman         4     1766 0.67760772983750595 0.57718634723730777  0.10042138260019817  0.06154522995189543  0.13492289526058535                4      2000        0
+   2018 P_M2_TALOES R_EMPRESA_D14 prec_top10         4     1766 0.45579844421029830 0.34530895691609981  0.11048948729419850  0.03715626388780528  0.18394591007009720                4      2000        0
+   2018        P_M0 R_EMPRESA_D14   spearman         4     1766 0.54078955806193330 0.57718634723730777 -0.03639678917537448 -0.07366492141124480 -0.00863565704002065                0      2000        0
+   2018        P_M0 R_EMPRESA_D14 prec_top10         4     1766 0.30375969015786641 0.34530895691609981 -0.04154926675823339 -0.10027165524231189  0.02230027561843487                1      2000        0
+   2019 P_M2_TALOES R_EMPRESA_D14   spearman         4     1885 0.64907430703574920 0.57209483774332404  0.07697946929242516  0.04341675626173067  0.11614976846781302                4      2000        0
+   2019 P_M2_TALOES R_EMPRESA_D14 prec_top10         4     1885 0.50551457480266737 0.41378773731714902  0.09172683748551835  0.00391503173024497  0.18389874903973627                3      2000        0
+   2019        P_M0 R_EMPRESA_D14   spearman         4     1885 0.55202316462201717 0.57209483774332404 -0.02007167312130687 -0.04907305554512091  0.01975074100616910                1      2000        0
+   2019        P_M0 R_EMPRESA_D14 prec_top10         4     1885 0.38564513855856808 0.41378773731714902 -0.02814259875858094 -0.07690240343120568  0.04345115909282939                0      2000        0
+
+Células (M2 − R_EMPRESA_D14):
+periodo    metrica  n_cortes  n_teste             media_a             media_b           diferenca            ic95_inf            ic95_sup  cortes_a_melhor  resultado
+   2018   spearman         4     1766 0.67760772983750595 0.57718634723730777 0.10042138260019817 0.06154522995189543 0.13492289526058535                4 confirmada
+   2018 prec_top10         4     1766 0.45579844421029830 0.34530895691609981 0.11048948729419850 0.03715626388780528 0.18394591007009720                4 confirmada
+   2019   spearman         4     1885 0.64907430703574920 0.57209483774332404 0.07697946929242516 0.04341675626173067 0.11614976846781302                4 confirmada
+   2019 prec_top10         4     1885 0.50551457480266737 0.41378773731714902 0.09172683748551835 0.00391503173024497 0.18389874903973627                3 confirmada
+
+Hipótese: confirmada
+Texto: O M2 ordena melhor do que a decisão revelada da empresa, nos dois anos e nas duas métricas: 2018, Spearman: o M2 ordena melhor do que a decisão revelada (diferença +0,100 [IC 95 % +0,062; +0,135]; melhor em 4 de 4 cortes); 2018, precisão no top-10 %: o M2 ordena melhor do que a decisão revelada (diferença +0,110 [IC 95 % +0,037; +0,184]; melhor em 4 de 4 cortes); 2019, Spearman: o M2 ordena melhor do que a decisão revelada (diferença +0,077 [IC 95 % +0,043; +0,116]; melhor em 4 de 4 cortes); 2019, precisão no top-10 %: o M2 ordena melhor do que a decisão revelada (diferença +0,092 [IC 95 % +0,004; +0,184]; melhor em 3 de 4 cortes).
+Descritivo, sem regra (M0 − decisão revelada): 2018, Spearman: −0,036 [IC 95 % −0,074; −0,009], melhor em 0 de 4 cortes; 2018, precisão no top-10 %: −0,042 [IC 95 % −0,100; +0,022], melhor em 1 de 4 cortes; 2019, Spearman: −0,020 [IC 95 % −0,049; +0,020], melhor em 1 de 4 cortes; 2019, precisão no top-10 %: −0,028 [IC 95 % −0,077; +0,043], melhor em 0 de 4 cortes.
+
+CSV: C:\Users\<utilizador>\Desktop\reproducao-zaza\Engenharia-de-Sistemas-de-Dados\docs\relatorio\anexos\repositorio\G_referencia_empresa_d14.csv (24 linhas)
+Tempo: 59 s
+
+

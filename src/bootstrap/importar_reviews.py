@@ -13,7 +13,8 @@ seguintes escrevem por upsert com $setOnInsert, e repetir a carga não insere ne
 Pressupostos (0 casos medidos a 2026-11-09): JSON válido; campos obrigatórios com o tipo esperado; nenhuma
 chave repetida com conteúdo diferente; um só registo por produto nos metadados. Se um falhar, a carga para;
 o que já foi escrito é válido e uma nova carga completa-o. Linhas idênticas repetidas ficam uma vez, com
-`_ocorrencias` = nº de linhas no ficheiro (regra Q11, registada pelo ETL).
+`_ocorrencias` = nº de linhas no ficheiro (regra Q11, registada pelo ETL). As reviews dos utilizadores da lista de
+supressão (RC8; `src.utils.supressao`) não são carregadas, para não voltarem numa nova carga a partir dos ficheiros.
 
 Uso (a partir da raiz do projeto, depois de `python -m src.bootstrap.configurar_mongo`):
     python -m src.bootstrap.importar_reviews
@@ -34,7 +35,10 @@ from typing import Iterator
 from src.bootstrap.configurar_mongo import preparar
 from src.reviews import (FICHEIRO_PRODUTOS, FICHEIRO_REVIEWS, FICHEIROS_REVIEWS, JANELA_FIM, JANELA_INICIO,
                          MANIFESTO_REVIEWS, ConfigReviews, cliente, config_reviews, ms)
+from src.config import lista_supressao_configurada
 from src.utils import integridade
+from src.utils.supressao import ListaSupressao
+from src.utils.supressao import ler as ler_supressao
 
 LOTE = 5000
 TIPOS_REVIEW = {"user_id": str, "parent_asin": str, "timestamp": int, "rating": (int, float)}
@@ -78,6 +82,7 @@ class LeituraReviews:
     contagens: Counter = field(default_factory=Counter)
     repetidas: dict[str, int] = field(default_factory=dict)      # chave -> nº de linhas no ficheiro
     produtos: set[str] = field(default_factory=set)
+    excluir: frozenset[str] = frozenset()                        # user_id da lista de supressão
 
     def __iter__(self) -> Iterator[tuple[str, dict]]:
         vistos: dict[bytes, bytes] = {}                         # resumo da chave -> resumo do conteúdo
@@ -90,6 +95,9 @@ class LeituraReviews:
                                             f"tipo inesperado ({valor!r})")
             if not self.inicio_ms <= r["timestamp"] < self.fim_ms:
                 self.contagens["fora_da_janela"] += 1
+                continue
+            if r["user_id"] in self.excluir:            # contadas à parte: únicas = na janela - repetidas
+                self.contagens["suprimidas"] += 1
                 continue
             self.contagens["na_janela"] += 1
             chave = chave_review(r)
@@ -156,9 +164,10 @@ def _carregar(colecao, registos, c: Counter, prefixo: str, lote: int, inserir: b
 
 
 def importar(cfg: ConfigReviews | None = None, db=None, pasta: Path | None = None,
-             manifesto: Path = MANIFESTO_REVIEWS, lote: int = LOTE) -> dict:
+             manifesto: Path = MANIFESTO_REVIEWS, lote: int = LOTE, supressao: ListaSupressao | None = None) -> dict:
     """Verifica os ficheiros e carrega reviews e produtos. `db` e `pasta` permitem aos testes usar uma base
-    e ficheiros temporários. Devolve as contagens da carga (também guardadas na coleção `cargas`)."""
+    e ficheiros temporários; `supressao`, uma lista que não a configurada em SUPRESSAO_FICHEIRO. Devolve as
+    contagens da carga (também guardadas na coleção `cargas`)."""
     from pymongo import UpdateOne
 
     t0 = time.perf_counter()
@@ -169,6 +178,8 @@ def importar(cfg: ConfigReviews | None = None, db=None, pasta: Path | None = Non
         raise FicheiroAlterado("ficheiros diferentes do manifesto (nada foi carregado): " + "; ".join(problemas))
     esperado = integridade.ler_manifesto(manifesto)
     sha = {nome: esperado[nome][1] for nome in FICHEIROS_REVIEWS}
+    if supressao is None:
+        supressao = ler_supressao(lista_supressao_configurada())
     ligacao = None
     if db is None:
         ligacao = cliente(cfg, "escrita")
@@ -183,7 +194,7 @@ def importar(cfg: ConfigReviews | None = None, db=None, pasta: Path | None = Non
                 if nome != "_id_":
                     db.reviews.drop_index(nome)
         c["carga_inicial"] = int(inicial)
-        reviews = LeituraReviews(pasta / FICHEIRO_REVIEWS)
+        reviews = LeituraReviews(pasta / FICHEIRO_REVIEWS, excluir=supressao.utilizadores)
         _carregar(db.reviews, reviews, c, "reviews", lote, inserir=inicial)
         c.update(reviews.contagens)
         # nº total de linhas de cada review repetida: valor determinístico, repetir a carga não altera nada

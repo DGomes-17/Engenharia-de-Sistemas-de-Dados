@@ -1,0 +1,10 @@
+﻿gravado: C:\Users\<utilizador>\Desktop\reproducao-zaza\Engenharia-de-Sistemas-de-Dados\docs\relatorio\anexos\repositorio\G_previsao_atributo_2018s2.csv
+
+H3 (A_MOMENTUM face ao A_B0_PURO, 1 semana, período 2018-07-02_a_2018-12-31): refutada
+     tipo                    classe  ganho_vs_b0_puro  ic95_inf  ic95_sup  ganho_vs_b0_const  qualificador_nivel  vies_b0_puro   n  n_origens  n_blocos
+categoria a favor sem significância          0.033823 -0.038747  0.083434           0.095577               False      0.072389 503         27         7
+      cor                    contra         -0.059416 -0.185667  0.030028          -0.038088               False     -0.064323 248         27         7
+   tecido                    contra         -0.013860 -0.088892  0.048290           0.059626               False      0.025771 463         27         7
+(54 linhas de métricas)
+
+

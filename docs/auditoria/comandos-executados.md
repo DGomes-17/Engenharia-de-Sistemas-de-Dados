@@ -1,6 +1,8 @@
 # Comandos executados na auditoria (2026-11-07 e 2026-11-08)
 
-Todos os comandos foram executados num **clone limpo temporário** do repositório (fora do OneDrive) com um ambiente virtual próprio, contra uma stack Docker isolada (projeto Compose `zaza_auditoria`, portas 15434 origem / 15433 DW / 13000 Metabase, nomes de contentores `zaza_auditoria_*`, volumes próprios). O repositório principal não foi alterado. Palavras-passe estão redigidas. Durações medidas pelo registo da auditoria (`run.sh`); os tempos do próprio repositório para a mesma máquina de desenvolvimento do colega estão em `docs/validacao_e2e.md`.
+> Nota de 14/12/2026: formulação revista para a voz do grupo (sem atribuição individual de trabalho); o conteúdo técnico não mudou.
+
+Todos os comandos foram executados num **clone limpo temporário** do repositório (fora do OneDrive) com um ambiente virtual próprio, contra uma stack Docker isolada (projeto Compose `zaza_auditoria`, portas 15434 origem / 15433 DW / 13000 Metabase, nomes de contentores `zaza_auditoria_*`, volumes próprios). O repositório principal não foi alterado. Palavras-passe estão redigidas. Durações medidas pelo registo da auditoria (`run.sh`); os tempos do próprio repositório para a mesma máquina de desenvolvimento do grupo estão em `docs/validacao_e2e.md`.
 
 Desvios face ao README, todos documentados: `.env` copiado de `.env.example` e alterado nas portas, em `DADOS_ORIGEM_DIR` e com `COMPOSE_PROJECT_NAME`; `docker compose` chamado sempre com `-p zaza_auditoria` e um ficheiro *override* que só muda `container_name`; `up` com `--wait`; papel SQL só de leitura `auditoria_ro` criado nas bases isoladas; testes repetidos por ficheiro/por teste para respeitar o limite de 10 minutos por comando da ferramenta.
 

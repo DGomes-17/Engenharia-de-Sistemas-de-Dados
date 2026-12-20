@@ -23,7 +23,7 @@
   grupo(78, 0, 72, 90, [`visuelle_dw` (PostgreSQL 16) · 2,6 GB])
   caixa(81, 9, 31, 24, [*`raw`* · aterragem \ incrementos de cada execução (`execucao_id`); GT com o −1; projeção das reviews \ 11 tabelas · 1,4 GB])
   caixa(116, 9, 31, 24, [*`stg`* · preparação \ dados limpos e tipados, no grão do facto; `UNLOGGED`, transitória \ 8 tabelas])
-  caixa(116, 41, 31, 22, [*`dw`* · apresentação \ modelo dimensional \ 5 dimensões · 7 factos · 9 vistas])
+  caixa(116, 41, 31, 22, [*`dw`* · apresentação \ modelo dimensional \ 5 dimensões · 7 factos · 11 vistas])
   caixa(81, 41, 31, 22, [*`ml`* · analítica \ painel par × semana, variáveis e avaliação; regenerável \ 11 tabelas])
   caixa(81, 70, 31, 16, [*`ctl`* · controlo \ execuções · watermarks · erros · quarentena (Q01–Q13) \ 8 tabelas], fill: rgb("f3f3f3"))
   seta((112, 21), (116, 21))
@@ -41,7 +41,9 @@
   seta((75, 50), (75, 28), (81, 28))
 
   // ---------------------------------------------------------------- consumo
-  caixa(116, 95, 31, 13, [*Metabase* \ só leitura: 15 objetos de `dw`], fill: rgb("f3eefa"), stroke: 0.6pt + rgb("7b68a6"))
+  caixa(116, 95, 31, 13, [*Metabase* \ só leitura: 17 objetos de `dw`], fill: rgb("f3eefa"), stroke: 0.6pt + rgb("7b68a6"))
   seta((131.5, 63), (131.5, 71.5), ponta: false)
   seta((131.5, 79.5), (131.5, 95))
+  caixa(81, 95, 31, 13, [*`metabase_app`* \ metadados do Metabase: cartões, dashboards e contas \ _outra base no mesmo servidor_], fill: rgb("f3eefa"), stroke: 0.6pt + rgb("7b68a6"))
+  seta((116, 101.5), (112, 101.5))
 })
