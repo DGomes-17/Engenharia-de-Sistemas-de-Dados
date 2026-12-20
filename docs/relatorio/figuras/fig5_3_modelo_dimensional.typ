@@ -1,4 +1,4 @@
-// Figura 5.3: modelo dimensional de visuelle_dw (5 dimensões e 7 factos; estado de 2026-12-10).
+// Figura 5.6 (era a 5.3 antes dos esquemas DFM, Figuras 5.3 a 5.5): modelo dimensional de visuelle_dw (5 dimensões e 7 factos; estado de 2026-12-10).
 // Substitui fig5_3_modelo_dimensional.mmd/.png, que não tinham dw.fact_opiniao_atributo.
 // Colunas: só as chaves e as medidas principais (o dicionário completo está no Anexo A).
 #import "fig5_comum.typ": *

@@ -1,4 +1,4 @@
-// Primitivas de desenho das Figuras 5.2, 5.3 e 6.1, em Typst nativo (sem pacotes).
+// Primitivas de desenho das Figuras 5.2, 5.6 (fig5_3_modelo_dimensional) e 6.1, em Typst nativo (sem pacotes).
 // Coordenadas em milímetros, a partir do canto superior esquerdo do desenho.
 //
 // Cada figura compila-se sozinha para SVG, e o capítulo usa o SVG, porque a compilação com o logótipo substituto

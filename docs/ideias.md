@@ -981,6 +981,17 @@ Cinco registos separados, executados por esta ordem e só se sobrar tempo. Cada 
 
 ---
 
+## P-24 — Esquema conceptual em DFM (notação de Golfarelli, das aulas) para os 7 factos
+
+**Estado:** proposta e aprovação do grupo a 2026-12-20 («os 7 factos», seguindo o artigo que o docente disponibilizou). Implementada no mesmo dia, no ramo `dfm-golfarelli`.
+
+- **O quê e porquê:** nas aulas usou-se o *Dimensional Fact Model* (Golfarelli, Maio & Rizzi, 1998). O relatório só tinha o nível lógico (os quatro passos de Kimball, a matriz de barramento e a estrela). Acrescenta-se o nível conceptual: um esquema de factos por grão, com o método do §5 do artigo, e a ponte para a estrela.
+- **Alternativas:** (a) **não fazer**: a estrela e a tabela de aditividade do Anexo A (A.4) já dizem o essencial, mas o relatório não usaria a notação das aulas, e a aditividade e as hierarquias ficariam só em texto; (b) só os três factos internos: menos trabalho, mas deixava de fora os factos onde o DFM mais acrescenta (reviews, tendência e previsão); (c) **os 7 factos** (escolhida): 8 esquemas, porque `fact_previsao` tem dois grãos.
+- **Impacto e esforço:** um dia de trabalho (20/12/2026); três figuras e duas subsecções no cap. 5; referência, sigla, conformidade, Tabela 4.4 e nota no ADR-0002. O modelo lógico, as tabelas e os resultados não mudam. Os esquemas são uma reconstrução, desenhada depois da implementação, e o relatório di-lo.
+- **Como se testa:** cada elemento dos esquemas tem evidência no DDL e em consultas só de leitura ao DW (unicidade dos padrões dimensionais, arcos opcionais, convergência, dependências entre colunas), e a compilação do relatório com `python -m src.utils.relatorio verificar` sem falhas.
+
+---
+
 ## Decisões da auditoria aprovadas pelo grupo (2026-11-08)
 
 Detalhe das opções na secção 9 de `docs/auditoria/2026-11-08-auditoria-inicial.md`. Cada decisão estrutural aprovada dá origem a um ADR antes de ser implementada (os rascunhos estão em `docs/auditoria/adr-rascunhos/`).

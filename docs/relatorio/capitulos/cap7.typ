@@ -246,7 +246,7 @@ A auditoria final encontrou duas fontes de otimismo nos modelos por produto. As 
   )]
 
 ] <tab-7-correcoes>
-#strong[Escala do Google Trends (P-04, ADR-0021).] O índice de cada termo vem normalizado a 100 no máximo da janela descarregada, que vai até dezembro de 2019. Um valor de 2017 já trazia, assim, informação sobre o pico futuro do termo: em 24 dos 96 termos, o 100 cai depois de 2019-01-07. A correção reescala, em cada origem, cada termo ao máximo das semanas já terminadas, o que equivale a uma descarga feita nesse dia. Na execução só com esta correção, o M0, o M2 e o ingénuo deram previsões, percentis e classes de alerta iguais bit a bit, porque não usam o Google Trends; só o M1 e o M3 mudaram. A escala com o futuro favorecia o M3 (top-10% 0,504 → 0,459). A previsão por atributo também não mudou, e a #ref(<sec-7-4>) explica porquê.
+#strong[Escala do Google Trends (P-04, ADR-0021).] A escala do índice de cada termo é fixada sobre toda a janela descarregada, que vai até dezembro de 2019 (o máximo é 100 em 80 dos 93 termos com dados). Um valor de 2017 já trazia, assim, informação sobre o pico futuro do termo: em 24 dos 96 termos, o 100 cai depois de 2019-01-07. A correção reescala, em cada origem, cada termo ao máximo das semanas já terminadas, o que equivale a uma descarga feita nesse dia. Na execução só com esta correção, o M0, o M2 e o ingénuo deram previsões, percentis e classes de alerta iguais bit a bit, porque não usam o Google Trends; só o M1 e o M3 mudaram. A escala com o futuro favorecia o M3 (top-10% 0,504 → 0,459). A previsão por atributo também não mudou, e a #ref(<sec-7-4>) explica porquê.
 
 #strong[Codificação e limiar fora da dobra (P-05, achado H-02).] Duas peças do modelo usavam o próprio alvo dos produtos do treino:
 

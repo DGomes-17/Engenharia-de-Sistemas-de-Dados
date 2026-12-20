@@ -23,6 +23,7 @@
     [D1--D10], [decisões iniciais de arquitetura, do plano de 30/10/2026 (sem hífen)],
     [D-01--D-13], [decisões da auditoria inicial (com hífen; #ref(<tab-3-decisoes>))],
     [DDL], [linguagem de definição de dados (SQL)],
+    [DFM], [#emph[Dimensional Fact Model], o modelo conceptual de factos usado nas aulas (Golfarelli et al., 1998)],
     [DW], [#emph[data warehouse]],
     [ELT], [extração, carga e transformação],
     [ERP], [sistema integrado de gestão empresarial (#emph[enterprise resource planning])],

@@ -58,7 +58,7 @@ Treinar primeiro estas, por esta ordem: 1 (big data), 9 (CDC e velocidade), 76 (
   - `fact_interesse_pesquisa`: atributo × semana do Google Trends (índice relativo 0–100);
   - `fact_tendencia_atributo`: atributo × semana, com os indicadores de tendência;
   - `fact_previsao`: modelo × entidade × origem × período-alvo, nos dois níveis (produto e atributo);
-  - `fact_opiniao_atributo`: atributo × semana das reviews da Amazon (medidas aditivas; as taxas estão na vista `dw.vw_opiniao_atributo`).
+  - `fact_opiniao_atributo`: atributo × semana das reviews da Amazon (contagens e somas, que se somam entre semanas mas não entre atributos; as taxas estão na vista `dw.vw_opiniao_atributo`).
   - **E as medidas somam-se?** Só as aditivas: a intensidade e as taxas recalculam-se como soma ÷ soma (pergunta 58).
 - **Evidência:** `database/dw/06_factos_internos.sql`, `07_google_trends.sql`, `08_factos_analiticos.sql`, `12_reviews.sql`; ADR-0006.
 
@@ -286,7 +286,7 @@ Treinar primeiro estas, por esta ordem: 1 (big data), 9 (CDC e velocidade), 76 (
 ## Correções da auditoria final (2026-12-10)
 
 **41. O Google Trends dos produtos não usava informação do futuro? (ADR-0021)**
-- **Em 20 s:** Usava, na escala, e corrigimos. Cada termo vinha normalizado ao máximo da janela toda, que podia estar no futuro; agora cada semana é reescalada ao máximo até essa semana. Os testes não a apanharam; foi a auditoria final que a encontrou.
+- **Em 20 s:** Usava, na escala, e corrigimos. A escala de cada termo vinha fixada sobre a janela toda, cujo máximo podia estar no futuro; agora cada semana é reescalada ao máximo até essa semana. Os testes não a apanharam; foi a auditoria final que a encontrou.
 - **Resposta:**
   - **Usava, na escala, e foi corrigido.** Cada termo vinha normalizado a 100 no máximo da janela toda, por isso um valor de 2017 dependia de um pico que podia estar em 2019. Os testes de perturbação não o apanharam: alteram o futuro sem renormalizar o passado.
   - **Correção:** as variáveis do produto são reescaladas, em cada semana *s*, por 100 / máximo do termo até *s*, como numa descarga feita nesse dia.
@@ -757,3 +757,15 @@ Treinar primeiro estas, por esta ordem: 1 (big data), 9 (CDC e velocidade), 76 (
   - **Limites:** só o âmbito obrigatório (sem o Metabase, os micro-lotes nem a bateria com bases); um commit de 15/12; terminou depois do prazo registado; mensagem do grupo além do material registado; a declaração final do formulário foi registada pelo grupo depois da entrega.
   - **O que fica para produção:** uma reprodução por alguém de fora do grupo, incluindo o Metabase e os micro-lotes (cap. 10).
 - **Evidência:** `docs/auditoria/reproducao-membro-2026-12-16/resultados.md` (§2 e §7); cap. 9, «Limitações da validação».
+
+## Modelação conceptual (2026-12-20)
+
+**99. Nas aulas usámos a notação de Golfarelli. Onde está o DFM, e o que acrescenta à estrela? (P-24)**
+- **Em 20 s:** No cap. 5, como esquema conceptual: um esquema de factos por grão, 8 para as 7 tabelas, desenhados com o método do artigo. Foram desenhados depois da implementação, a partir do DW, e o relatório di-lo: documentam o modelo, não o mudam.
+- **Resposta:**
+  - **O que acrescenta à estrela:** as hierarquias, os arcos opcionais (por exemplo, os 222 produtos sem atributos), os atributos que só descrevem e, por medida e por dimensão, os operadores permitidos (linhas tracejadas).
+  - **Porque 8 esquemas:** no DFM, cada medida tem uma só definição (Def. 2), e `valor_previsto` mede unidades no nível do produto e um logaritmo no nível do atributo. Os dois grãos são dois factos; juntá-los numa tabela é o desvio deliberado do ADR-0006.
+  - **Exemplos de leitura:** o índice do Google Trends não se agrega entre atributos com nenhum operador (cada termo tem a sua própria escala de 0 a 100); as contagens das reviews também não, porque uma review pode corresponder a vários termos (o «no. of customers» do artigo); os pares ativos são um nível, como o inventário do artigo, e entre semanas só admitem AVG, MIN e MAX.
+  - **O que a notação de 1998 não mostra:** dependências entre dimensões (semana-alvo = semana de origem + 7 × horizonte) e a soma só dentro do mesmo tipo de atributo; ficam nas legendas.
+  - **Porque é uma reconstrução:** o DW foi desenhado com os passos de Kimball; o DFM foi acrescentado a 20/12/2026, sem mudar tabelas nem resultados.
+- **Evidência:** cap. 5, «Esquema conceptual: o Dimensional Fact Model» e «Do esquema conceptual ao esquema lógico» (Figuras 5.3 a 5.5); ADR-0002, nota de 2026-12-20; Golfarelli, Maio e Rizzi (1998), §3 a §5.
