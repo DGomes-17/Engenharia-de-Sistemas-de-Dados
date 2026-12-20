@@ -62,6 +62,7 @@ Os ADR-0001 a ADR-0018 começaram como rascunhos retroativos da auditoria inicia
 | 25 | Proveniência executável dos números-chave (E36) | — (`docs/relatorio/README.md`) | `docs/relatorio/numeros_chave.csv`; `src/utils/relatorio.py` | `python -m src.utils.relatorio numeros` |
 | 26 | Viabilidade em unidades contáveis (E38) | — (cap. 2, §2.5) | `src/analise/viabilidade.py` | `python -m src.analise.viabilidade` |
 | 27 | Uso de IA e autoria (defesa) | ADR-0019 (exemplo de decisão do grupo) | cap. 3 (3.2); perguntas 25 e 92 a 96 | as 6 funções centrais, explicadas sem notas |
+| 28 | Esquema conceptual em DFM (técnica das aulas) | ADR-0002 (nota de 2026-12-20); P-24 | `docs/relatorio/figuras/fig5_dfm_*.typ`; cap. 5 | as três figuras do cap. 5; pergunta 99 |
 
 ---
 
@@ -518,3 +519,14 @@ Os ADR-0001 a ADR-0018 começaram como rascunhos retroativos da auditoria inicia
 - **Para dominar:**
   - ler: cap. 3 (3.2, «Utilização de inteligência artificial», e «Auditorias»); ADR-0019 («Decisão e trade-off»); as perguntas 25 e 92 a 96;
   - autoavaliação: (1) O que fez a IA, e o que fez o grupo? (2) Porque é que o argumento não é a independência? (3) Quem validou os 96%?
+
+## 28. Esquema conceptual em DFM (2026-12-20; P-24)
+
+- **O que é:** um esquema de factos no *Dimensional Fact Model* (Golfarelli, Maio & Rizzi, 1998), a notação das aulas, para cada grão do DW: 8 esquemas para as 7 tabelas de factos (a previsão tem dois grãos). Estão no cap. 5, entre os quatro passos de Kimball e a estrela, com o método do §5 do artigo (factos, árvore de atributos, podas e enxertos, dimensões, medidas, hierarquias) e a tradução para a estrela.
+- **Porque foi feito assim:** a estrela mostra tabelas e chaves, mas não as hierarquias, os arcos opcionais nem os operadores permitidos por medida e dimensão; o DFM mostra-os no desenho. Descreve o DW tal como está, sem atributos inventados (a loja fica sem hierarquia).
+- **Alternativas rejeitadas:** não fazer (a notação das aulas ficaria de fora); só os três factos internos (deixava de fora as reviews, a tendência e a previsão, onde o DFM mais acrescenta).
+- **Limitações:** é uma reconstrução, desenhada depois da implementação; a notação de 1998 não representa dependências entre dimensões nem a soma só dentro do mesmo tipo de atributo (ficam nas legendas); duas convenções de desenho (chaveta e junções das linhas tracejadas) não vêm do artigo.
+- **Como demonstrar:** abrir as três figuras do cap. 5 e ler um exemplo: o desconto do relatório (AVG, MIN e MAX nas quatro dimensões), as contagens das reviews (não se agregam entre atributos) e a convergência em «tipo de atributo» na previsão por atributo.
+- **Para dominar:**
+  - ler: cap. 5, «Esquema conceptual: o Dimensional Fact Model» e «Do esquema conceptual ao esquema lógico»; o artigo, §3 (notação), §3.3 (aditividade), §4 (esquemas compatíveis) e §5 (método);
+  - autoavaliação: (1) Porque é que `fact_previsao` dá dois esquemas? (2) O que quer dizer uma linha tracejada sem rótulo? (3) Porque não há arco semana → mês? (4) Que restrições ficam fora da notação?
