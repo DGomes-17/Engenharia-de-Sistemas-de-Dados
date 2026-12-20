@@ -53,7 +53,7 @@ Estados:
 |---|---|---|
 | R1 | Relatório técnico segundo o modelo fornecido pelo docente | **feito (11/12/2026):** relatório em Typst com o modelo do docente (ADR-0022), sem alterações ao `template.typ` nem ao `cover.typ`: fonte em `docs/relatorio/` (`main.typ`, `capitulos/`, `anexos/`), compilado e verificado com `python -m src.utils.relatorio compilar` / `verificar` |
 | R2 | Envio por correio eletrónico para os dois endereços do enunciado (§4), até às 24h de 20/12/2026 | **por fazer:** o PDF fica pronto a 19/12 e o envio é a 20/12/2026 |
-| R3 | Assunto «MIA-ESD-2026-27 – Entrega do Trabalho Prático (Grupo XX)»; no corpo, o número e a constituição do grupo, a designação do trabalho e um endereço para confirmar a receção | **por fazer:** falta o número do grupo no cap. 3 (Tabela 3.1) |
+| R3 | Assunto «MIA-ESD-2026-27 – Entrega do Trabalho Prático (Grupo 07)»; no corpo, o número e a constituição do grupo, a designação do trabalho e um endereço para confirmar a receção | **pronto a enviar:** Grupo 7 na Tabela 3.1 (2026-12-20); o e-mail segue a 2026-12-20 |
 | R4 | Apresentação do trabalho | **por fazer:** data e formato por confirmar. Materiais em `docs/apresentacao/` (notas, perguntas difíceis e roteiro da demonstração) |
 
 ## 4. Requisitos de produção e endurecimento (programa de excelência, 2026-12-15)

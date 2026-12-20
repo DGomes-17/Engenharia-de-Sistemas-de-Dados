@@ -24,8 +24,7 @@ O trabalho é um #strong[projeto académico] sobre a ZAZA, uma cadeia de moda #e
     [Planeamento e reposição], [usa as previsões e os alertas para decidir reposições, também loja a loja], [papel proposto],
     [Marketing e CRM], [consulta o interesse de pesquisa e a procura dos clientes fidelizados], [papel proposto],
     [Equipa de dados (engenharia de dados, ciência de dados, análise BI)], [constrói, opera e mantém o sistema], [papel proposto; no projeto, desempenhado pelo grupo],
-    // NÚMERO DO GRUPO PENDENTE: acrescentar «Grupo n.º …» a esta linha quando o docente o indicar.
-    [Equipa do projeto], [grupo de cinco estudantes do Mestrado em Inteligência Artificial (exceção ao número de membros autorizada pelo docente), identificados na capa], [real],
+    [Equipa do projeto], [Grupo 7: grupo de cinco estudantes do Mestrado em Inteligência Artificial (exceção ao número de membros autorizada pelo docente), identificados na capa], [real],
     [Docente da unidade curricular], [define o enunciado e avalia o trabalho], [real],
     [Fornecedores de dados], [autores do Visuelle 2.0 (dados da Nuna Lie e séries do Google Trends); autores do Amazon Reviews 2023 (opiniões de clientes sobre moda; Hou et al., 2024)], [real; acesso só aos conjuntos públicos],
   )]

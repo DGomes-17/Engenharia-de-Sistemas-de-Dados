@@ -612,7 +612,7 @@ Treinar primeiro estas, por esta ordem: 1 (big data), 9 (CDC e velocidade), 76 (
 - **Resposta:**
   - **O que é:** cada registo diz o problema, o que o grupo já sabia, o desenho, as hipóteses, os limiares e o texto que sai em cada caso. As P-04 a P-07 são de 10/12/2026 e as P-08 a P-23 de 14/12/2026, antes de qualquer execução.
   - **A prova:** a data dos commits. O PR #11, com as P-04 a P-07, foi criado a 2026-12-10 às 18:33:58 UTC, antes do código da correção e cerca de 2 h 18 min antes da execução.
-  - **O que não é:** um registo público (o repositório é privado) nem cego (os cortes já tinham sido vistos, e cada registo di-lo). Segue a lógica de Nosek et al. (2018), mas é interno.
+  - **O que não é:** um registo público externo (o registo está num commit do próprio repositório, que só passou a público no fim) nem cego (os cortes já tinham sido vistos, e cada registo di-lo). Segue a lógica de Nosek et al. (2018), mas é interno.
   - **Sinal de que funcionou:** os resultados desfavoráveis saíram como a regra mandava (pergunta 85).
 - **Evidência:** `docs/ideias.md` (secções de pré-registo; commit `8abf2e7`); cap. 9 (§9.3, «Limitações da validação», ponto «Pré-registo interno»); `notas.md`, bloco 11.
 

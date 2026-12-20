@@ -227,3 +227,7 @@ nem o da máquina), os logs e os resultados estão na mesma pasta (`resultados.m
   locais e as de exemplo só se verificou no computador do grupo.
 - Repetir, imediatamente antes de mudar a visibilidade, as verificações por blob sobre as refs remotas, porque o
   repositório pode mudar até lá.
+
+## Nota de 2026-12-20: repositório público
+
+O grupo tornou público o próprio repositório (e não um repositório novo só com o estado final), antes do envio do relatório. Ficam assim públicos o histórico, os autores dos commits e as descrições dos PR, como esta revisão descrevia nas opções. O relatório passa a dar o URL e a etiqueta da versão entregue (`v1.0`), e o `main` recebe os PR #11 a #16, porque estava 191 commits atrás do ramo `excelencia`. A licença e os materiais da UC continuam por decidir pelo grupo.

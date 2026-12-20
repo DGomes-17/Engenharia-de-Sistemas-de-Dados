@@ -27,7 +27,7 @@ As séries de decisões e o mapa dos 25 ADR, com a alternativa principal rejeita
 O desenvolvimento recorreu de forma substancial a ferramentas de IA generativa. O papel dessas ferramentas e o do grupo estão descritos na @sec-3-2.
 
 === Estrutura do repositório
-O inventário dos ficheiros de código, com função e dimensão, está no #ref(<anexo-i>).
+O código, os scripts SQL, os testes e a documentação estão num repositório público no GitHub, #link("https://github.com/DGomes-17/Engenharia-de-Sistemas-de-Dados")[`github.com/DGomes-17/Engenharia-de-Sistemas-de-Dados`]. A versão descrita neste relatório é a da etiqueta `v1.0`. Os dados não fazem parte do repositório: os CSV do Visuelle 2.0 e os ficheiros das Amazon Reviews 2023 obtêm-se nas fontes oficiais (#ref(<anexo-h>)). O inventário dos ficheiros de código, com função e dimensão, está no #ref(<anexo-i>).
 
 #figure(kind: table, caption: [Estrutura do repositório])[
 

@@ -878,3 +878,9 @@ O histórico anterior a 2026-11-07 está em `docs/registo_progresso.md`.
 - **Mudanças fora do relatório:** 16 remissões numéricas em `docs/rastreabilidade.md`, `docs/apresentacao/` (notas, perguntas difíceis e roteiro), ADR-0005, ADR-0020 e `docs/fase10_microlotes.md`.
 - **Testes corridos e resultado:** `python -m src.utils.relatorio verificar`: 10/10 (279 páginas, 14,3 MB, 77 números-chave, 54 referências); `pytest -m unitario tests/unitarios/test_relatorio.py`: 36 aprovados.
 - **Seguinte:** commit da redução; acertar as remissões e as contagens de páginas nas lâminas e nos rascunhos de e-mail, fora do Git.
+
+## 2026-12-20 — Grupo 7, repositório público e versão entregue
+
+- **Feito:** o docente indicou o número do grupo: 7 (Tabela 3.1; assunto do e-mail «(Grupo 07)», no formato de dois dígitos do enunciado). O grupo tornou público o repositório; o relatório passa a dar o URL no §8.1 e no índice dos anexos, com a versão entregue identificada pela etiqueta `v1.0`. O código não é entregue por e-mail.
+- **Decisão do grupo:** integrar os PR #11 a #16 no `main` (estava 191 commits atrás do ramo `excelencia`) e criar a etiqueta `v1.0` no commit final.
+- **Testes corridos e resultado:** `relatorio verificar`: 10/10, 279 páginas (compilado numa pasta à parte, porque o PDF de `build/` estava aberto num leitor).
