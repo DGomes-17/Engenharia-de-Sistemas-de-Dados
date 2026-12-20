@@ -1,0 +1,49 @@
+Perfil de meta_Amazon_Fashion.jsonl.gz — executado a 2026-12-15 03:45
+População: o ficheiro inteiro, não a coleção do MongoDB. SHA-256 igual ao manifesto: True
+
+documentos: 826108
+main_category distintos: {'AMAZON FASHION': 826108}
+
+campos de topo distintos: 14
+campo               presente  preenchido
+average_rating        100.0%      100.0%
+main_category         100.0%      100.0%
+parent_asin           100.0%      100.0%
+rating_number         100.0%      100.0%
+images                100.0%      100.0%
+title                 100.0%      100.0%
+details               100.0%       96.8%
+store                 100.0%       96.8%
+features              100.0%       56.1%
+description           100.0%        7.2%
+videos                100.0%        6.3%
+price                 100.0%        6.1%
+bought_together       100.0%        0.0%
+categories            100.0%        0.0%
+
+comprimento de categories: 0: 100.0%; 1: 0.0%; 2-5: 0.0%; 6-10: 0.0%; >10: 0.0%
+
+comprimento de features: 0: 43.9%; 1: 27.6%; 2-5: 24.3%; 6-10: 3.9%; >10: 0.2%
+
+chaves distintas em details: 544
+  chaves em >= 50% dos documentos: 2
+  chaves em >= 10% dos documentos: 6
+  chaves em >= 1% dos documentos: 14
+  chaves em < 1% dos documentos: 530
+  as 10 chaves mais frequentes:
+    Date First Available                       96.5%
+    Package Dimensions                         64.0%
+    Item model number                          45.0%
+    Is Discontinued By Manufacturer            35.8%
+    Product Dimensions                         19.4%
+    Department                                 14.5%
+    Manufacturer                                7.3%
+    Brand                                       5.1%
+    Age Range (Description)                     2.8%
+    Material                                    2.7%
+
+Material em details, todos os produtos: 22709 de 826108 (2.75%)
+produtos de vestuário (filtro pelo título do ETL): 350830 (42.5%)
+Material em details, vestuário: 3048 de 350830 (0.87%)
+
+duração: 219 s

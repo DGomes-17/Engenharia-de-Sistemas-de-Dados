@@ -1,9 +1,12 @@
-const { chromium } = require('playwright');
+// BPMN_TOOLS: pasta com node_modules (bpmn-js, playwright) fora do repositório; por omissão, a deste script.
+// CHROME_EXE: executável do Chromium, se o do playwright instalado não estiver descarregado.
 const fs = require('fs'); const path = require('path');
+const base = process.env.BPMN_TOOLS || __dirname;
+const { chromium } = require(path.join(base, 'node_modules', 'playwright'));
 (async () => {
-  const b = await chromium.launch(); const p = await b.newPage();
-  const lib = fs.readFileSync(path.join(__dirname,'node_modules/bpmn-js/dist/bpmn-viewer.development.js'),'utf8');
-  const css = ['diagram-js.css','bpmn-js.css','bpmn-font/css/bpmn.css'].map(f=>fs.readFileSync(path.join(__dirname,'node_modules/bpmn-js/dist/assets',f),'utf8')).join('\n');
+  const b = await chromium.launch(process.env.CHROME_EXE ? {executablePath: process.env.CHROME_EXE} : {}); const p = await b.newPage();
+  const lib = fs.readFileSync(path.join(base,'node_modules/bpmn-js/dist/bpmn-viewer.development.js'),'utf8');
+  const css = ['diagram-js.css','bpmn-js.css','bpmn-font/css/bpmn.css'].map(f=>fs.readFileSync(path.join(base,'node_modules/bpmn-js/dist/assets',f),'utf8')).join('\n');
   await p.setContent(`<html><head><style>${css}</style></head><body><div id="c" style="width:2600px;height:1200px"></div></body></html>`);
   await p.addScriptTag({content: lib});
   for (const f of process.argv.slice(2)) {

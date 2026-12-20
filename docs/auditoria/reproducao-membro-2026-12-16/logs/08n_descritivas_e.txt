@@ -1,0 +1,63 @@
+﻿# P-18 (E52-e) — python -m src.analise.experiencia_descritivas --parte e
+início: 2026-12-19T13:05:35+00:00; commit e23624a6c63d415db4bfd0fa6be62cc32aa0e646; árvore com alterações por gravar; duração 21.3 s
+
+Resumo MD5 (antes | depois):
+  dw.fact_previsao               56881 e72d325fce577b5a746bbddd1d2abebc |   56881 e72d325fce577b5a746bbddd1d2abebc
+  dw.fact_tendencia_atributo     13685 4c58a7268218f0b4481e191f5c682b91 |   13685 4c58a7268218f0b4481e191f5c682b91
+  ml.avaliacao_deteccao             76 c831e9f38a4af614135b05df73b85890 |      76 c831e9f38a4af614135b05df73b85890
+  ml.antecedencia_deteccao           5 0f721067cd47f22973bd08bcffaf5102 |       5 0f721067cd47f22973bd08bcffaf5102
+  ml.persistencia_alertas            8 1eabaa104e271b7f093a496f950e2341 |       8 1eabaa104e271b7f093a496f950e2341
+  ml.comparacao_atributo           126 4c681db167295b64e9083bfbeb9031bc |     126 4c681db167295b64e9083bfbeb9031bc
+  ml.robustez_deteccao              28 d065a46d4ef259edca178f584eeb09bb |      28 d065a46d4ef259edca178f584eeb09bb
+  ml.robustez_leitura                7 ca3c9ca8297a8a7b426039a813074a60 |       7 ca3c9ca8297a8a7b426039a813074a60
+  global                               86c68bcc16b1df7e78e5c31c2d6c0dd6 |         86c68bcc16b1df7e78e5c31c2d6c0dd6  (coincidem)
+
+Verificações:
+  - previsões do M0 e do M2 de 2019 = dw.fact_previsao (3770 linhas; máx |dif.| = 0.000e+00)
+  - WAPE, Spearman e top-10% por corte = ml.avaliacao_deteccao (oficial em 2019, retroativo_2018 em 2018; 16 linhas; máx |dif.| = 0.000e+00; n_treino e n_teste iguais)
+  - viés por corte de 2019 (média dos 4 cortes, a que a vista expõe) = dw.vw_avaliacao_modelo no M0 e no M2 (máx |dif.| = 2.984e-16)
+  - 2018: 1766 produtos de teste com alvo; S1 com 15 categorias e 1601 produtos; S3 com 107 produtos em categoria rara (o registo diz S1 com 15 categorias e 1601 produtos; S3 com 107)
+  - 2019: 1885 produtos de teste com alvo; S1 com 15 categorias e 1718 produtos; S3 com 50 produtos em categoria rara (o registo diz S1 com 15 categorias e 1718 produtos; S3 com 50)
+
+CSV gravados:
+  - docs/auditoria/2026-12-14-excelencia/E52e_erros_segmento.csv (120 linhas)
+  - docs/auditoria/2026-12-14-excelencia/E52e_ganho_por_termo.csv (54 linhas)
+
+Leitura (regra registada):
+  Só números, sempre com o n (frase fixada). Diferenças entre segmentos só se comentam se aparecerem nos dois anos e no mesmo sentido, e só como descrição:
+  S2, P_M2_TALOES, wape: 2018 T1 > T3 > T2; 2019 T1 > T3 > T2 → mesmo sentido nos dois anos
+  S2, P_M2_TALOES, vies: 2018 T3 > T2 > T1; 2019 T3 > T2 > T1 → mesmo sentido nos dois anos
+  S2, P_M2_TALOES, spearman: 2018 T1 > T3 > T2; 2019 T1 > T2 > T3 → sentido diferente: não se comenta
+  S2, P_M0, wape: 2018 T1 > T3 > T2; 2019 T1 > T3 > T2 → mesmo sentido nos dois anos
+  S2, P_M0, vies: 2018 T2 > T1 > T3; 2019 T2 > T1 > T3 → mesmo sentido nos dois anos
+  S2, P_M0, spearman: 2018 T1 > T3 > T2; 2019 T1 > T3 > T2 → mesmo sentido nos dois anos
+  S2, R_REGRA_D14, spearman: 2018 T3 > T2 > T1; 2019 T1 > T3 > T2 → sentido diferente: não se comenta
+  S3, P_M2_TALOES, wape: 2018 rara > não rara; 2019 rara > não rara → mesmo sentido nos dois anos
+  S3, P_M2_TALOES, vies: 2018 não rara > rara; 2019 rara > não rara → sentido diferente: não se comenta
+  S3, P_M2_TALOES, spearman: 2018 não rara > rara; 2019 não rara > rara → mesmo sentido nos dois anos
+  S3, P_M0, wape: 2018 rara > não rara; 2019 não rara > rara → sentido diferente: não se comenta
+  S3, P_M0, vies: 2018 não rara > rara; 2019 rara > não rara → sentido diferente: não se comenta
+  S3, P_M0, spearman: 2018 não rara > rara; 2019 rara > não rara → sentido diferente: não se comenta
+  S3, R_REGRA_D14, spearman: 2018 rara > não rara; 2019 rara > não rara → mesmo sentido nos dois anos
+  (e2) categoria: 17 de 22 termos com ganho do A_MOMENTUM > 0 a 1 semana no período «2019».
+  (e2) cor: 10 de 10 termos com ganho do A_MOMENTUM > 0 a 1 semana no período «2019».
+  (e2) tecido: 16 de 22 termos com ganho do A_MOMENTUM > 0 a 1 semana no período «2019».
+
+Tabela:
+segmentacao modelo_codigo  metrica      ordem_2018      ordem_2019  mesmo_sentido
+         S2   P_M2_TALOES     wape    T1 > T3 > T2    T1 > T3 > T2           True
+         S2   P_M2_TALOES     vies    T3 > T2 > T1    T3 > T2 > T1           True
+         S2   P_M2_TALOES spearman    T1 > T3 > T2    T1 > T2 > T3          False
+         S2          P_M0     wape    T1 > T3 > T2    T1 > T3 > T2           True
+         S2          P_M0     vies    T2 > T1 > T3    T2 > T1 > T3           True
+         S2          P_M0 spearman    T1 > T3 > T2    T1 > T3 > T2           True
+         S2   R_REGRA_D14 spearman    T3 > T2 > T1    T1 > T3 > T2          False
+         S3   P_M2_TALOES     wape rara > não rara rara > não rara           True
+         S3   P_M2_TALOES     vies não rara > rara rara > não rara          False
+         S3   P_M2_TALOES spearman não rara > rara não rara > rara           True
+         S3          P_M0     wape rara > não rara não rara > rara          False
+         S3          P_M0     vies não rara > rara rara > não rara          False
+         S3          P_M0 spearman não rara > rara rara > não rara          False
+         S3   R_REGRA_D14 spearman rara > não rara rara > não rara           True
+
+

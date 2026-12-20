@@ -1,0 +1,33 @@
+﻿python : Traceback (most recent call last):
+At line:2 char:1
++ python -m src.analise.experiencia_robustez --data-referencia 2020-02- ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\<utilizador>\Desktop\reproducao-zaza\Engenharia-de-Sistemas-de-Dados\src\analise\experiencia_robustez.py", line 376, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "C:\Users\<utilizador>\Desktop\reproducao-zaza\Engenharia-de-Sistemas-de-Dados\src\analise\experiencia_robustez.py", line 367, in main
+    print("\nDiferenþas a \u2212 b (mÚdia dos cortes) e IC 95%:")
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<utilizador>\AppData\Local\Programs\Python\Python314\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u2212' in position 15: character maps to <undefined>
+MÚtricas mÚdias dos cortes por perÝodo e modelo:
+                                  wape  spearman  prec_top10
+variante        modelo_codigo                               
+referencia_2019 R_LOGLINEAR_D14  0.449     0.560       0.447
+                R_REGRA_D14        NaN     0.560       0.447
+retroativo_2018 P_INGENUO_CAT    0.574     0.164       0.139
+                P_M0             0.509     0.541       0.304
+                P_M1_GT          0.502     0.543       0.320
+                P_M2_TALOES      0.434     0.678       0.456
+                P_M3_TALOES_GT   0.421     0.684       0.455
+                R_LOGLINEAR_D14  0.471     0.610       0.506
+                R_REGRA_D14        NaN     0.610       0.506
+
+

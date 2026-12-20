@@ -1,0 +1,12 @@
+$ python -m src.config
+AVISO (origem): ORIGEM_LEITURA_USER não está definido no .env; o ETL lê a origem com ORIGEM_USER, que a pode alterar. Para ler só com SELECT, defina ORIGEM_LEITURA_USER e ORIGEM_LEITURA_PASSWORD (ver .env.example) e corra python -m src.bootstrap.configurar_leitura_origem.
+Origem:           origem@localhost:15434/visuelle_origem_e2e_20261215
+Origem (ETL lê):  origem@localhost:15434/visuelle_origem_e2e_20261215
+Data Warehouse:   dw@localhost:15433/visuelle_dw_e2e_20261215
+Pasta dos dados:  C:\Users\<utilizador>\OneDrive - UTAD\Documentos\MESTRADO\minho\1ºANO\1ºSemestre\ESD\TP\visuelle2
+Lista de supressão: C:\Users\<utilizador>\e2e\clone\data\privado\supressao_titulares.csv (ainda não existe)
+  ok  sales.csv                      13,067,793 bytes
+  ok  customer_data.csv             116,379,833 bytes
+  ok  price_discount_series.csv       8,081,940 bytes
+  ok  restocks.csv                   16,844,442 bytes
+  ok  vis2_gtrends_data.csv              78,653 bytes

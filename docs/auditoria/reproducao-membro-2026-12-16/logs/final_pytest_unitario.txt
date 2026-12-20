@@ -1,0 +1,55 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.14.7, pytest-9.2.0, pluggy-1.7.0
+rootdir: C:\Users\<utilizador>\Desktop\reproducao-zaza\Engenharia-de-Sistemas-de-Dados
+configfile: pytest.ini
+testpaths: tests
+collected 846 items / 257 deselected / 589 selected
+
+tests\test_fase0_config.py .............                                 [  2%]
+tests\test_fase0_integridade.py .                                        [  2%]
+tests\test_fase10_microlotes.py ............                             [  4%]
+tests\test_fase4_google_trends.py .......                                [  5%]
+tests\test_fase5_alertas.py .....                                        [  6%]
+tests\test_fase5_analise.py ......                                       [  7%]
+tests\test_fase7_metabase.py ...............                             [ 10%]
+tests\test_fase9_reviews.py ...............                              [ 12%]
+tests\test_reprocessamento.py .......                                    [ 13%]
+tests\unitarios\test_agendamento.py .......................              [ 17%]
+tests\unitarios\test_antes_do_commit.py ..............                   [ 20%]
+tests\unitarios\test_copias.py .....................                     [ 23%]
+tests\unitarios\test_deteccao_fora_da_dobra.py .....................     [ 27%]
+tests\unitarios\test_dimensoes_e_google_trends.py ................       [ 29%]
+tests\unitarios\test_eliminar_titular.py ........................        [ 33%]
+tests\unitarios\test_escala_gt.py .......                                [ 35%]
+tests\unitarios\test_etl_falhas_e_guardas.py .................           [ 38%]
+tests\unitarios\test_experiencia_atributo_2018.py .............          [ 40%]
+tests\unitarios\test_experiencia_descritivas.py ........................ [ 44%]
+.........                                                                [ 45%]
+tests\unitarios\test_experiencia_empresa_d14.py ......................   [ 49%]
+tests\unitarios\test_experiencia_intervalos.py ........................  [ 53%]
+tests\unitarios\test_experiencia_limiares.py ........................... [ 58%]
+......                                                                   [ 59%]
+tests\unitarios\test_experiencia_monitorizacao.py ...................... [ 62%]
+                                                                         [ 62%]
+tests\unitarios\test_experiencia_robustez.py ..........................  [ 67%]
+tests\unitarios\test_importar_origem_pressupostos.py ................... [ 70%]
+...                                                                      [ 71%]
+tests\unitarios\test_indicadores_e_variaveis.py .......                  [ 72%]
+tests\unitarios\test_lista_supressao.py ................                 [ 75%]
+tests\unitarios\test_metabase_nomes.py .......                           [ 76%]
+tests\unitarios\test_metricas.py .........                               [ 77%]
+tests\unitarios\test_palavras_passe_de_exemplo.py ..                     [ 78%]
+tests\unitarios\test_papel_leitura_origem.py ..........                  [ 79%]
+tests\unitarios\test_previsao_inicio_teste.py .................          [ 82%]
+tests\unitarios\test_relatorio.py .................................s     [ 88%]
+tests\unitarios\test_relatorio_conversao.py .....................s       [ 92%]
+tests\unitarios\test_reviews_falsos_negativos.py ....................    [ 95%]
+tests\unitarios\test_scripts_sql_aplicados.py ..........                 [ 97%]
+tests\unitarios\test_transformacoes.py ..........                        [ 98%]
+tests\unitarios\test_viabilidade.py ......                               [100%]
+
+=========================== short test summary info ===========================
+SKIPPED [1] tests\unitarios\test_relatorio.py:472: typst não encontrado (variável TYPST ou PATH)
+SKIPPED [1] tests\unitarios\test_relatorio_conversao.py:264: pandoc não encontrado (variável PANDOC ou PATH)
+========= 587 passed, 2 skipped, 257 deselected in 267.14s (0:04:27) ==========
+

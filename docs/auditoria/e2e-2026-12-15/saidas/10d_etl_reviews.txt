@@ -1,0 +1,15 @@
+$ python -m src.main_etl --etapa reviews --modo inicial --data-referencia 2020-02-24
+AVISO (MongoDB): [linha omitida neste registo: aviso do código sobre os valores das palavras-passe no .env]
+[ 307.7s] mongo.reviews_amazon: 1,276,674 reviews e 448,080 produtos extraídos do MongoDB em 14 blocos (semanas de início a 2020-02-17; referência 2020-02-24)
+[ 307.9s] dw.fact_opiniao_atributo: 6,433 linhas inseridas/alteradas, 11013 deteções na quarentena (COMMIT)
+
+Resumo:
+  reviews                                   1,276,674
+  produtos                                    448,080
+  raw                                       1,276,674
+  raw_produtos_novos                          448,080
+  stg                                           6,433
+  facto                                         6,433
+  quarentena                                   11,013
+  q_Q11                                        11,013
+  q_Q08                                             0

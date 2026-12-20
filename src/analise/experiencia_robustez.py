@@ -137,8 +137,9 @@ def _por_corte(prev: pd.DataFrame, modelos: list[str]) -> list[dict]:
     return dados
 
 
-def _tabela(dados: list[dict], modelos: list[str], indices=None) -> np.ndarray:
-    """Métricas [corte, modelo, métrica]; `indices` (uma lista de linhas por corte) aplica um sorteio."""
+def _tabela(dados: list[dict], modelos: list[str], indices=None, so_ordenacao=SO_ORDENACAO) -> np.ndarray:
+    """Métricas [corte, modelo, métrica]; `indices` (uma lista de linhas por corte) aplica um sorteio. Os modelos de
+    `so_ordenacao` ficam sem WAPE."""
     t = np.full((len(dados), len(modelos), len(METRICAS)), np.nan)
     for j, d in enumerate(dados):
         idx = slice(None) if indices is None else indices[j]
@@ -146,12 +147,13 @@ def _tabela(dados: list[dict], modelos: list[str], indices=None) -> np.ndarray:
         for i, m in enumerate(modelos):
             yh = d["yh"][m][idx]
             for k, nome in enumerate(METRICAS):
-                if not (nome == "wape" and m in SO_ORDENACAO):
+                if not (nome == "wape" and m in so_ordenacao):
                     t[j, i, k] = _metrica(nome, y, yh)
     return t
 
 
-def bootstrap(dados: list[dict], modelos: list[str], replicas: int = REPLICAS, semente: int = SEMENTE) -> np.ndarray:
+def bootstrap(dados: list[dict], modelos: list[str], replicas: int = REPLICAS, semente: int = SEMENTE,
+              so_ordenacao=SO_ORDENACAO) -> np.ndarray:
     """Métricas de cada réplica [réplica, corte, modelo, métrica]: em cada corte, as semanas de lançamento são
     sorteadas com reposição; o mesmo sorteio serve a todos os modelos."""
     rng = np.random.default_rng(semente)
@@ -159,23 +161,29 @@ def bootstrap(dados: list[dict], modelos: list[str], replicas: int = REPLICAS, s
     for r in range(replicas):
         indices = [np.concatenate([d["linhas"][g] for g in rng.integers(0, len(d["linhas"]), len(d["linhas"]))])
                    for d in dados]
-        out[r] = _tabela(dados, modelos, indices)
+        out[r] = _tabela(dados, modelos, indices, so_ordenacao)
     return out
 
 
-def intervalos(prev: pd.DataFrame, periodo: str, replicas: int = REPLICAS, semente: int = SEMENTE) -> pd.DataFrame:
-    """Diferença média a − b e IC 95% para cada comparação e métrica, num período."""
-    modelos = sorted({m for par in COMPARACOES for m in par})
+def intervalos(prev: pd.DataFrame, periodo: str, replicas: int = REPLICAS, semente: int = SEMENTE,
+               comparacoes=COMPARACOES, so_ordenacao=SO_ORDENACAO) -> pd.DataFrame:
+    """Diferença média a − b e IC 95% para cada comparação e métrica, num período.
+
+    `comparacoes` e `so_ordenacao` (modelos sem WAPE) têm por omissão os valores da P-06; a P-10 alarga-os à
+    referência `R_EMPRESA_D14` (src/analise/experiencia_empresa_d14.py). O sorteio depende só das semanas de
+    lançamento de cada corte, por isso as comparações da P-06 não mudam quando se acrescentam outras."""
+    modelos = sorted({m for par in comparacoes for m in par})
     dados = _por_corte(prev, modelos)
     if not dados:
         return pd.DataFrame(columns=COLUNAS_IC)
-    pontual, reps = _tabela(dados, modelos), bootstrap(dados, modelos, replicas, semente)
+    pontual = _tabela(dados, modelos, so_ordenacao=so_ordenacao)
+    reps = bootstrap(dados, modelos, replicas, semente, so_ordenacao)
     n_teste = int(sum(len(d["y"]) for d in dados))
     linhas = []
-    for a, b in COMPARACOES:
+    for a, b in comparacoes:
         ia, ib = modelos.index(a), modelos.index(b)
         for k, nome in enumerate(METRICAS):
-            if nome == "wape" and (a in SO_ORDENACAO or b in SO_ORDENACAO):
+            if nome == "wape" and (a in so_ordenacao or b in so_ordenacao):
                 continue
             por_corte_a, por_corte_b = pontual[:, ia, k], pontual[:, ib, k]
             dif = np.nanmean(reps[:, :, ia, k], axis=1) - np.nanmean(reps[:, :, ib, k], axis=1)

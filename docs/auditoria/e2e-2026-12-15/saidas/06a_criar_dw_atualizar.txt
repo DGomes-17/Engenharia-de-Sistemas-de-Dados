@@ -1,0 +1,2 @@
+$ python -m src.bootstrap.criar_dw --atualizar
+DW atualizado: nada a aplicar (já estava atualizado)

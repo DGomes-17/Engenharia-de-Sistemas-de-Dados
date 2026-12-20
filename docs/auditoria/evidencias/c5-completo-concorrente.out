@@ -125,7 +125,7 @@ The above exception was the direct cause of the following exception:
 
     @pytest.mark.completo
     def test_anomalia_sinaliza_marco_de_2020():
-        """Base temporária carregada até 2020-04-27 (o DW principal fica a 2020-02-24)."""
+        """Base temporÃ¡ria carregada atÃ© 2020-04-27 (o DW principal fica a 2020-02-24)."""
         from src.main_etl import etapa_factos_internos, etapa_google_trends
         nome = "visuelle_dw_teste_f5_covid"
         admin = criar_engine(CFG.dw, isolation_level="AUTOCOMMIT")
@@ -344,7 +344,7 @@ The above exception was the direct cause of the following exception:
 
     @pytest.mark.completo
     def test_anomalia_sinaliza_marco_de_2020():
-        """Base temporária carregada até 2020-04-27 (o DW principal fica a 2020-02-24)."""
+        """Base temporÃ¡ria carregada atÃ© 2020-04-27 (o DW principal fica a 2020-02-24)."""
         from src.main_etl import etapa_factos_internos, etapa_google_trends
         nome = "visuelle_dw_teste_f5_covid"
         admin = criar_engine(CFG.dw, isolation_level="AUTOCOMMIT")
@@ -395,7 +395,7 @@ E       sqlalchemy.exc.IntegrityError: (psycopg2.errors.ForeignKeyViolation) ins
 E       DETAIL:  Key (execucao_id)=(4) is not present in table "execucao".
 E       
 E       [SQL: INSERT INTO ctl.erro (execucao_id, etapa, tipo, mensagem, detalhe) VALUES (%(id)s, %(e)s, %(t)s, %(m)s, CAST(%(d)s AS jsonb))]
-E       [parameters: {'id': 4, 'e': 'fact_relatorio_vendas', 't': 'OperationalError', 'm': '(psycopg2.OperationalError) server closed the connection unexpectedly\n\tThis probably means the server terminated abnormally\n\tbefore or while processing the request.\n\n[SQL: SELECT count(*) FROM raw.venda_semanal_relatorio]\n(Background on this error at: https://sqlalche.me/e/21/e3q8)', 'd': '{"traceback": ["  File \\"C:\\\\Users\\\\al80884\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\812d9f5035d7d2d6\\\\9f964c33-4653-465d-8c37-43841b3f0ab6\\\ ... (1717 characters truncated) ... essing the request.\\n\\n[SQL: SELECT count(*) FROM raw.venda_semanal_relatorio]\\n(Background on this error at: https://sqlalche.me/e/21/e3q8)\\n"]}'}]
+E       [parameters: {'id': 4, 'e': 'fact_relatorio_vendas', 't': 'OperationalError', 'm': '(psycopg2.OperationalError) server closed the connection unexpectedly\n\tThis probably means the server terminated abnormally\n\tbefore or while processing the request.\n\n[SQL: SELECT count(*) FROM raw.venda_semanal_relatorio]\n(Background on this error at: https://sqlalche.me/e/21/e3q8)', 'd': '{"traceback": ["  File \\"C:\\\\Users\\\\<utilizador>\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\812d9f5035d7d2d6\\\\9f964c33-4653-465d-8c37-43841b3f0ab6\\\ ... (1717 characters truncated) ... essing the request.\\n\\n[SQL: SELECT count(*) FROM raw.venda_semanal_relatorio]\\n(Background on this error at: https://sqlalche.me/e/21/e3q8)\\n"]}'}]
 E       (Background on this error at: https://sqlalche.me/e/21/gkpj)
 
 .venv\Lib\site-packages\sqlalchemy\engine\default.py:1192: IntegrityError
@@ -411,19 +411,19 @@ E       (Background on this error at: https://sqlalche.me/e/21/gkpj)
   aplicado 09_ml.sql
   aplicado 10_vistas.sql
   aplicado 11_vistas_bi.sql
-[   9.0s] Extraídos 5577 produtos, 129 lojas e marcos à data 2020-04-27
-[  13.9s] Dimensões carregadas (COMMIT)
-[  34.3s] origem.compra_cliente: extraídas 3,165,446 linhas (watermark None, referência 2020-04-27)
+[   9.0s] ExtraÃ­dos 5577 produtos, 129 lojas e marcos Ã  data 2020-04-27
+[  13.9s] DimensÃµes carregadas (COMMIT)
+[  34.3s] origem.compra_cliente: extraÃ­das 3,165,446 linhas (watermark None, referÃªncia 2020-04-27)
 [  85.0s]   raw: 3,165,446 linhas
-[ 100.6s]   transformação: 3,165,445 linhas para stg
-[ 168.3s]   stg e quarentena: 7 deteções
-[ 338.9s] dw.fact_compra: 3,165,445 linhas inseridas/alteradas, 7 deteções na quarentena (COMMIT)
-[  18.7s] origem.reposicao: extraídas 939,680 linhas (watermark None, referência 2020-04-27)
+[ 100.6s]   transformaÃ§Ã£o: 3,165,445 linhas para stg
+[ 168.3s]   stg e quarentena: 7 deteÃ§Ãµes
+[ 338.9s] dw.fact_compra: 3,165,445 linhas inseridas/alteradas, 7 deteÃ§Ãµes na quarentena (COMMIT)
+[  18.7s] origem.reposicao: extraÃ­das 939,680 linhas (watermark None, referÃªncia 2020-04-27)
 [  41.5s]   raw: 939,680 linhas
-[  43.4s]   transformação: 939,679 linhas para stg
-[  56.9s]   stg e quarentena: 2 deteções
-[  74.9s] dw.fact_reposicao: 939,679 linhas inseridas/alteradas, 2 deteções na quarentena (COMMIT)
-[  19.9s] origem.venda_semanal_relatorio: extraídas 1,282,200 linhas (watermark None, referência 2020-04-27)
+[  43.4s]   transformaÃ§Ã£o: 939,679 linhas para stg
+[  56.9s]   stg e quarentena: 2 deteÃ§Ãµes
+[  74.9s] dw.fact_reposicao: 939,679 linhas inseridas/alteradas, 2 deteÃ§Ãµes na quarentena (COMMIT)
+[  19.9s] origem.venda_semanal_relatorio: extraÃ­das 1,282,200 linhas (watermark None, referÃªncia 2020-04-27)
 ============================= slowest 3 durations =============================
 461.08s call     tests/test_fase5_analise.py::test_anomalia_sinaliza_marco_de_2020
 

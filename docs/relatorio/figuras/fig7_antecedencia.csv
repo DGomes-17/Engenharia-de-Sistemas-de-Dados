@@ -1,0 +1,6 @@
+modelo_codigo,prec_top10_modelo,antecedencia_equivalente_dias
+P_INGENUO_CAT,0.181576,0
+P_M0,0.385645,0
+P_M1_GT,0.362591,0
+P_M2_TALOES,0.505515,14
+P_M3_TALOES_GT,0.480862,8

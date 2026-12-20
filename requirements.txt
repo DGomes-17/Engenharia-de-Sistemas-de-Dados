@@ -25,5 +25,10 @@ statsmodels>=0.14,<1
 # Testes
 pytest>=8,<10
 
-# Qualidade do código: verificação estática na CI e no hook de pré-commit (D-08, ADR-0016)
+# Qualidade do código: verificação estática na CI (D-08, ADR-0016)
 ruff>=0.17,<1
+
+# Opcionais, fora do requirements.lock e da CI: só para gerar de novo figuras que já estão no Git
+# (docs/relatorio/README.md, «Dependências opcionais»).
+# matplotlib>=3.8,<4      # docs/relatorio/figuras/gerar_fig3_1.py (Figura 3.1)
+# bpmn-js e playwright, pacotes npm (Node.js), para docs/relatorio/figuras/render_bpmn.js (Figuras 6.2 a 6.4)

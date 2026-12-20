@@ -1,8 +1,9 @@
 """Verificação SÓ DE LEITURA da Fase 7 (Metabase e dashboards).
 
-1. DW (transação READ ONLY com o utilizador do DW): script 11 aplicado, vistas, papel só de leitura e privilégios.
+1. DW (transação READ ONLY com o utilizador do DW): scripts 11 e 18 aplicados, vistas, papel só de leitura e privilégios.
 2. Consultas dos dashboards executadas com o utilizador do Metabase (`metabase_leitura`) e os filtros por omissão.
-3. Metabase (se estiver a correr): ligação ao DW, 6 dashboards e execução de todos os cartões no próprio Metabase.
+3. Metabase (se estiver a correr): ligação ao DW, os 7 dashboards e execução de todos os cartões no próprio Metabase;
+   cada perfil (D-12) vê só os seus dashboards.
 
 Uso (a partir da raiz do projeto, com o ambiente virtual ativo):
     python -m src.utils.verificar_fase7
@@ -38,9 +39,11 @@ def main() -> int:
             c.execute(text("SET TRANSACTION READ ONLY"))
             um = lambda sql, **p: c.execute(text(sql), p).scalar_one()
             print(f"Base: {um('SELECT current_database()')} em {cfg.dw.host}:{cfg.dw.porta}\n")
-            verificar("1. script 11 aplicado", "11_vistas_bi.sql" in {r[0] for r in c.execute(text("SELECT nome FROM ctl.script_sql"))}, True)
-            verificar("1. vistas do esquema dw (Fases 6 e 7 e D-12; a da Fase 9 não conta)", um(
-                "SELECT count(*) FROM pg_views WHERE schemaname = 'dw' AND viewname <> 'vw_opiniao_atributo'"), 8)
+            aplicados = {r[0] for r in c.execute(text("SELECT nome FROM ctl.script_sql"))}
+            verificar("1. scripts 11 e 18 aplicados (ADR-0025)",
+                      {"11_vistas_bi.sql", "18_operacao_monitorizacao_e_lojas.sql"} <= aplicados, True)
+            verificar("1. vistas do esquema dw (Fases 6 e 7, D-12 e ADR-0025; a da Fase 9 não conta)", um(
+                "SELECT count(*) FROM pg_views WHERE schemaname = 'dw' AND viewname <> 'vw_opiniao_atributo'"), 10)
             verificar("1. papel só de leitura (sem super, createdb, createrole; leitura por omissão)", um("""
                 SELECT NOT rolsuper AND NOT rolcreatedb AND NOT rolcreaterole AND rolcanlogin
                        AND 'default_transaction_read_only=on' = ANY(rolconfig) FROM pg_roles WHERE rolname = :r""",
@@ -67,7 +70,7 @@ def main() -> int:
                     q = consultas[cartao["chave"]]
                     if not executar(c, q, {**{v: None for v in q.variaveis}, **valores})[1]:
                         vazias.append(q.chave)
-        verificar(f"2. consultas dos dashboards com dados (utilizador {mb.leitura.utilizador})", (len(consultas), vazias), (47, []))
+        verificar(f"2. consultas dos dashboards com dados (utilizador {mb.leitura.utilizador})", (len(consultas), vazias), (49, []))
     finally:
         dw.dispose()
         leitura.dispose()
@@ -88,7 +91,7 @@ def main() -> int:
     cartoes = verificar_cartoes(api)
     verificar("3. dashboards no Metabase", sorted({r[0] for r in cartoes}), sorted(d["nome"] for d in DASHBOARDS))
     verificar("3. cartões executados no Metabase com dados", (len(cartoes), [r[1] for r in cartoes if r[3] != "completed" or not r[2]]),
-              (47, []))
+              (49, []))
     from src.metabase.dashboards import PERFIS
     nomes = {d["requisito"]: d["nome"] for d in DASHBOARDS}
     erradas = []

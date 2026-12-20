@@ -1,0 +1,8 @@
+fonte,ficheiro,bytes_manifesto,bytes_disco,igual
+csv,sales.csv,13067793,13067793,t
+csv,customer_data.csv,116379833,116379833,t
+csv,price_discount_series.csv,8081940,8081940,t
+csv,restocks.csv,16844442,16844442,t
+csv,vis2_gtrends_data.csv,78653,78653,t
+reviews,Amazon_Fashion.jsonl.gz,292425439,292425439,t
+reviews,meta_Amazon_Fashion.jsonl.gz,224299124,224299124,t

@@ -4,6 +4,8 @@
 # importações e variáveis por usar). Sem regras de estilo nem formatação automática, para não reescrever o código.
 target-version = "py314"
 line-length = 120
+# Os scripts da auditoria (docs/auditoria/) são evidência histórica: ficam como correram, fora da verificação.
+extend-exclude = ["docs/auditoria"]
 
 [lint]
 select = ["E4", "E7", "E9", "F"]

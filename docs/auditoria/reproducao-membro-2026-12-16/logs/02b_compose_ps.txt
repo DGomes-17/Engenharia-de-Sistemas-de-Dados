@@ -1,0 +1,5 @@
+﻿NAME                         IMAGE            COMMAND                  SERVICE           CREATED              STATUS                        PORTS
+visuelle-postgres_dw-1       postgres:16.15   "docker-entrypoint.sÔÇª"   postgres_dw       About a minute ago   Up About a minute (healthy)   127.0.0.1:15433->5432/tcp
+visuelle-postgres_origem-1   postgres:16.15   "docker-entrypoint.sÔÇª"   postgres_origem   About a minute ago   Up About a minute (healthy)   127.0.0.1:15434->5432/tcp
+
+

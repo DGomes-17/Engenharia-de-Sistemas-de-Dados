@@ -1,0 +1,72 @@
+$ python -m src.main_analise --etapa todas --data-referencia 2020-02-24
+[  33.9s] ml.painel_par_semana: 4,521,954 linhas (par x semana ativa, com zeros)
+[  42.8s] dw.fact_tendencia_atributo: 13,685 linhas calculadas, 13,685 inseridas/alteradas; alertas {'normal': 3583, 'queda_anomala': 115, 'subida_anomala': 77}
+Persistência dos alertas por atributo (4 semanas seguintes):
+     tipo        direcao  n_alertas  n_avaliaveis  n_persistentes  taxa_persistencia  taxa_base  lift
+categoria subida_anomala         31            25              14              0.560      0.135 4.136
+categoria  queda_anomala         36            29              21              0.724      0.164 4.418
+      cor subida_anomala         15            13               2              0.154      0.126 1.226
+      cor  queda_anomala         25            23              13              0.565      0.181 3.115
+   tecido subida_anomala         31            22              12              0.545      0.116 4.720
+   tecido  queda_anomala         54            41              33              0.805      0.196 4.112
+    todos subida_anomala         77            60              28              0.467      0.125 3.720
+    todos  queda_anomala        115            93              67              0.720      0.180 3.997
+[  43.2s] tendencias: concluída (COMMIT)
+[  30.0s] ml.variaveis_produto_d14: 5,577 produtos (5,575 com alvo conhecido)
+[ 632.6s] dw.fact_previsao (nível produto): 9,435 previsões, 9,435 inseridas/alteradas
+                 wape  spearman  prec_top10
+modelo_codigo                              
+P_INGENUO_CAT   0.602     0.191       0.182
+P_M0            0.490     0.552       0.386
+P_M1_GT         0.472     0.550       0.363
+P_M2_TALOES     0.426     0.649       0.506
+P_M3_TALOES_GT  0.431     0.647       0.481
+Alertas e antecedência equivalente (dias de vendas que a regra sem modelo espera para igualar o modelo):
+ modelo_codigo  n_cortes  n_top10  n_alertas  n_verdadeiros  precisao_alertas  cobertura_alertas  prec_top10_modelo  prec_top10_vendas_d14  antecedencia_equivalente_dias
+ P_INGENUO_CAT         4      190        259             54             0.208              0.284              0.182                  0.447                              0
+          P_M0         4      190        601            122             0.203              0.642              0.386                  0.447                              0
+       P_M1_GT         4      190        516            112             0.217              0.589              0.363                  0.447                              0
+   P_M2_TALOES         4      190        387            128             0.331              0.674              0.506                  0.447                             14
+P_M3_TALOES_GT         4      190        390            129             0.331              0.679              0.481                  0.447                              8
+[ 634.4s] 5 modelos do corte operacional guardados em modelos/ (registo de versões em modelos/registo.jsonl)
+[ 634.4s] deteccao: concluída (COMMIT)
+ desfasamento_dias  semanas_ativas  cobertura_unidades  celulas_cobertas  correlacao_com_base  mae_sazonal_2019
+                 0               8               0.522              9271                0.838             0.417
+                 0              12               0.692             10279                0.959             0.429
+                 0              16               0.788             11032                0.950             0.448
+                 7               8               0.554              9245                0.916             0.398
+                 7              12               0.702             10243                1.000             0.431
+                 7              16               0.787             10980                0.952             0.458
+                14               8               0.521              9217                0.921             0.409
+                14              12               0.648             10198                0.960             0.450
+                14              16               0.725             10924                0.899             0.475
+[ 161.9s] sensibilidade: concluída (COMMIT)
+[ 146.2s] previsões por atributo: 47,446 (termo x origem x horizonte x modelo)
+[ 153.3s] dw.fact_previsao (nível atributo): 47,446 inseridas/alteradas
+Ganho de MAE face ao sazonal ingénuo puro (origens de 2019):
+horizonte                      1      4      8
+tipo      modelo_codigo                       
+categoria A_B0_CONST      -0.014 -0.017  0.001
+          A_B0_PURO        0.000  0.000  0.000
+          A_ETS            0.076 -0.097 -0.130
+          A_GT            -0.016 -0.018  0.002
+          A_MOMENTUM       0.121  0.055  0.031
+          A_MOMENTUM_ACEL  0.125  0.055  0.032
+          A_MOMENTUM_GT    0.119  0.054  0.029
+cor       A_B0_CONST      -0.018 -0.029 -0.004
+          A_B0_PURO        0.000  0.000  0.000
+          A_ETS            0.108 -0.039 -0.151
+          A_GT            -0.033 -0.050 -0.016
+          A_MOMENTUM       0.060  0.007 -0.002
+          A_MOMENTUM_ACEL  0.066  0.005 -0.003
+          A_MOMENTUM_GT    0.045 -0.021 -0.024
+tecido    A_B0_CONST      -0.038 -0.044 -0.030
+          A_B0_PURO        0.000  0.000  0.000
+          A_ETS            0.111 -0.129 -0.218
+          A_GT            -0.041 -0.047 -0.034
+          A_MOMENTUM       0.052 -0.006 -0.019
+          A_MOMENTUM_ACEL  0.057 -0.006 -0.017
+          A_MOMENTUM_GT    0.051 -0.005 -0.023
+[ 153.3s] previsao: concluída (COMMIT)
+
+Resumo: {'tendencias': {'painel': 4521954, 'linhas': 13685, 'facto': 13685, 'alerta_normal': 3583, 'alerta_queda_anomala': 115, 'alerta_subida_anomala': 77}, 'deteccao': {'variaveis': 5577, 'previsoes': 9435, 'facto': 9435, 'metricas': 40, 'antecedencia': 5, 'artefactos': ['visuelle_dw_e2e_20261215_P_M0_ref20200224.joblib', 'visuelle_dw_e2e_20261215_P_M1_GT_ref20200224.joblib', 'visuelle_dw_e2e_20261215_P_M2_TALOES_ref20200224.joblib', 'visuelle_dw_e2e_20261215_P_M3_TALOES_GT_ref20200224.joblib', 'visuelle_dw_e2e_20261215_P_INGENUO_CAT_ref20200224.joblib']}, 'sensibilidade': {'configuracoes': 9}, 'previsao': {'previsoes': 47446, 'facto': 47446, 'comparacoes': 126}}

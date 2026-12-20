@@ -6,6 +6,7 @@ from __future__ import annotations
 import hashlib
 from datetime import date
 from types import SimpleNamespace
+from unittest.mock import MagicMock
 
 import pandas as pd
 import pytest
@@ -72,6 +73,50 @@ def test_etapa_interrompida_regista_falha_e_volta_a_lancar(monkeypatch):
     assert all(e.libertado for e in engines) and len(engines) == 2
 
 
+def test_interrupcao_depois_do_commit_nao_marca_falha(monkeypatch):
+    """Verificação final (D12-02): o registo do COMMIT e o resumo correm já fora do try; uma interrupção aí deixa a
+    execução por fechar (o README diz como), em vez de marcar «falha» uma carga confirmada."""
+    chamadas = []
+
+    class _Ligacao:
+        def __enter__(self):
+            return MagicMock()
+
+        def __exit__(self, *erro):
+            chamadas.append("commit")
+            return False
+
+    class _Dw(_Engine):
+        def begin(self):
+            return _Ligacao()
+
+    monkeypatch.setattr(main_etl, "criar_engine", lambda _: _Dw())
+    monkeypatch.setattr(main_etl, "verificar_referencia_dimensoes", lambda *a, **k: None)
+    monkeypatch.setattr(controlo, "iniciar_execucao", lambda *a, **k: 12)
+    monkeypatch.setattr(controlo, "registar_falha", lambda *a, **k: chamadas.append("falha"))
+    monkeypatch.setattr(controlo, "terminar_execucao", lambda *a, **k: chamadas.append("sucesso"))
+    monkeypatch.setattr(ext, "extrair_produtos", lambda _: pd.DataFrame({"atributos_conhecidos": [True]}))
+    monkeypatch.setattr(ext, "extrair_lojas", lambda _: pd.DataFrame())
+    monkeypatch.setattr(ext, "extrair_marcos_produto", lambda *_: pd.DataFrame())
+    for nome in ("transformar_produtos", "transformar_atributos", "gerar_calendario"):
+        monkeypatch.setattr(main_etl, nome, lambda *_: pd.DataFrame())
+    monkeypatch.setattr(main_etl, "catalogo", lambda: [])
+    falso_loader = MagicMock()
+    for f in ("copiar_raw_versionado", "carregar_dim_atributo", "carregar_dim_produto", "carregar_dim_loja",
+              "carregar_dim_data"):
+        getattr(falso_loader, f).return_value = 0
+    monkeypatch.setattr(main_etl, "loader", falso_loader)
+    monkeypatch.setattr(main_etl, "quarentena", MagicMock(**{"enviar.return_value": 0}))
+
+    def log(mensagem, _t0):
+        if "(COMMIT)" in mensagem:
+            raise KeyboardInterrupt
+    monkeypatch.setattr(main_etl, "_log", log)
+    with pytest.raises(KeyboardInterrupt):
+        main_etl.etapa_dimensoes(date(2020, 2, 24), SimpleNamespace(origem=None, dw=None))
+    assert chamadas == ["commit"]                                         # nem «falha» nem «sucesso»
+
+
 # ====================================================================== ETL-07
 @pytest.mark.parametrize("ultima, ref, avanco, aceite", [
     (None, date(2019, 5, 6), False, True),                      # sem factos: qualquer data
@@ -136,7 +181,9 @@ def test_scripts_alterados_ignora_os_fins_de_linha(tmp_path):
     assert criar_dw.scripts_alterados(registados, tmp_path, ("01.sql", "02.sql")) == ["02.sql"]
 
 
-def test_scripts_do_repositorio_iguais_aos_registados_por_eles_proprios():
+def test_ficheiros_sql_do_repositorio_existem_e_coincidem_consigo_proprios():
+    # só confirma que cada ficheiro de FICHEIROS_SQL existe e se lê; a comparação com ctl.script_sql está no
+    # teste de integração test_atualizar_dw_da_fase2_consolida_quarentena
     assert criar_dw.scripts_alterados({n: criar_dw.sha256_sql(n) for n in criar_dw.FICHEIROS_SQL}) == []
 
 

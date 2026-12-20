@@ -1,0 +1,8 @@
+hipotese,periodo,regra,resultado,detalhe
+H1,2018,WAPE do M2 < M0 em >= 3 de 4 cortes de 2018 (com o IC de M2 − M0),confirmada,wape: P_M2_TALOES − P_M0 = -0.0749 [IC 95% -0.1015; -0.0458]; melhor em 3 de 4 cortes
+H2,2018,"top-10% do M2 > regra sem modelo (k = 0), média dos cortes, IC exclui 0",refutada,prec_top10: P_M2_TALOES − R_REGRA_D14 = -0.0507 [IC 95% -0.1170; +0.0222]; melhor em 0 de 4 cortes
+P-06 log-linear,2018,M2 bate a referência log-linear se WAPE menor em >= 3 de 4 cortes,bate,wape: P_M2_TALOES − R_LOGLINEAR_D14 = -0.0372 [IC 95% -0.0694; -0.0016]; melhor em 3 de 4 cortes
+P-04,2019,GT ajuda se o IC de P_M1_GT − P_M0 excluir 0 a favor em >= 2 de 3 métricas,sem ganho consistente,1 de 3 métricas; wape: P_M1_GT − P_M0 = -0.0178 [IC 95% -0.0361; -0.0021]; melhor em 3 de 4 cortes | spearman: P_M1_GT − P_M0 = -0.0024 [IC 95% -0.0253; +0.0169]; melhor em 1 de 4 cortes | prec_top10: P_M1_GT − P_M0 = -0.0231 [IC 95% -0.1013; +0.0323]; melhor em 2 de 4 cortes
+P-04,2019,GT ajuda se o IC de P_M3_TALOES_GT − P_M2_TALOES excluir 0 a favor em >= 2 de 3 métricas,sem ganho consistente,0 de 3 métricas; wape: P_M3_TALOES_GT − P_M2_TALOES = +0.0052 [IC 95% -0.0094; +0.0187]; melhor em 1 de 4 cortes | spearman: P_M3_TALOES_GT − P_M2_TALOES = -0.0020 [IC 95% -0.0183; +0.0159]; melhor em 2 de 4 cortes | prec_top10: P_M3_TALOES_GT − P_M2_TALOES = -0.0247 [IC 95% -0.0802; +0.0357]; melhor em 0 de 4 cortes
+P-05,2019,WAPE do M2 < M0 em >= 3 de 4 cortes E IC de M2 − M0 exclui 0,mantém-se,wape: P_M2_TALOES − P_M0 = -0.0641 [IC 95% -0.0969; -0.0412]; melhor em 4 de 4 cortes
+P-06 log-linear,2019,M2 bate a referência log-linear se WAPE menor em >= 3 de 4 cortes,bate,wape: P_M2_TALOES − R_LOGLINEAR_D14 = -0.0229 [IC 95% -0.0553; +0.0206]; melhor em 3 de 4 cortes

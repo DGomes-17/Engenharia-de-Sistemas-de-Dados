@@ -1,0 +1,62 @@
+visuelle_dw <-> visuelle_dw_e2e_20261215
+  (pode diferir) ctl.erro                                          0          0
+  (pode diferir) ctl.execucao                                    115         13
+  IGUAL          ctl.ficheiro_externo                              1          1
+  IGUAL          ctl.quarentena                                14631      14631
+  (pode diferir) ctl.quarentena_detecao                        33858      14853
+  IGUAL          ctl.regra_qualidade                              13         13
+  DIFERE         ctl.script_sql                                   18         18
+  IGUAL          ctl.watermark                                     9          9
+  IGUAL          dw.dim_atributo                                  98         98
+  IGUAL          dw.dim_data                                    2922       2922
+  IGUAL          dw.dim_loja                                     129        129
+  IGUAL          dw.dim_modelo                                    26         26
+  IGUAL          dw.dim_produto                                 5579       5579
+  IGUAL          dw.fact_compra                              3150684    3150684
+  IGUAL          dw.fact_interesse_pesquisa                    21120      21120
+  IGUAL          dw.fact_opiniao_atributo                       6433       6433
+  IGUAL          dw.fact_previsao                              56881      56881
+  IGUAL          dw.fact_relatorio_vendas                    1280416    1280416
+  IGUAL          dw.fact_reposicao                            939678     939678
+  IGUAL          dw.fact_tendencia_atributo                    13685      13685
+  IGUAL          ml.antecedencia_deteccao                          5          5
+  IGUAL          ml.avaliacao_deteccao                            76         76
+  IGUAL          ml.comparacao_atributo                          126        126
+  IGUAL          ml.comparacao_reviews                           108        108
+  IGUAL          ml.curva_espera_deteccao                         70         70
+  IGUAL          ml.painel_par_semana                        4521954    4521954
+  IGUAL          ml.persistencia_alertas                           8          8
+  IGUAL          ml.robustez_deteccao                             28         28
+  IGUAL          ml.robustez_leitura                               7          7
+  IGUAL          ml.sensibilidade_par_ativo                        9          9
+  IGUAL          ml.variaveis_produto_d14                       5577       5577
+  IGUAL          raw.compra_cliente                          3150685    3150685
+  IGUAL          raw.desconto_semanal                        1280416    1280416
+  IGUAL          raw.gtrends_interesse                         21120      21120
+  (pode diferir) raw.lancamento_produto_loja                  106850     106850
+  (pode diferir) raw.loja                                        129        129
+  (pode diferir) raw.produto                                    5577       5577
+  (pode diferir) raw.produto_marco                              5577       5577
+  (pode diferir) raw.produtos_amazon                          448080     448080
+  IGUAL          raw.reposicao                                939679     939679
+  (pode diferir) raw.reviews_amazon                          2553348    1276674
+  IGUAL          raw.venda_semanal_relatorio                 1280416    1280416
+  (pode diferir) stg.compra_cliente                                0    3150684
+  (pode diferir) stg.interesse_pesquisa                            0      21120
+  (pode diferir) stg.loja                                        129        129
+  (pode diferir) stg.opiniao_atributo                              0       6433
+  (pode diferir) stg.produto                                    5577       5577
+  (pode diferir) stg.produtos_amazon                               0      24821
+  (pode diferir) stg.relatorio_vendas                              0    1280416
+  (pode diferir) stg.reposicao                                     0     939678
+visuelle_origem <-> visuelle_origem_e2e_20261215
+  IGUAL          origem.cliente                               665285     665285
+  IGUAL          origem.compra_cliente                       3184162    3184162
+  IGUAL          origem.desconto_semanal                     1282200    1282200
+  IGUAL          origem.importacao                                 4          4
+  IGUAL          origem.lancamento_produto_loja               106850     106850
+  IGUAL          origem.loja                                     129        129
+  IGUAL          origem.produto                                 5577       5577
+  IGUAL          origem.reposicao                             949766     949766
+  IGUAL          origem.venda_semanal_relatorio              1282200    1282200
+resumo: {'tem_de_ser_iguais': 42, 'iguais': 41, 'diferentes': ['ctl.script_sql'], 'podem_diferir': 17}

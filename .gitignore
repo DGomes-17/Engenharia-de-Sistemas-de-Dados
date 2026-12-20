@@ -27,13 +27,11 @@ amazon_reviews_2023/
 # gerada por `python -m src.utils.verificar_fase9 --amostra 100`
 docs/fase9_amostra_correspondencias.md
 
-# Relatório consolidado provisório: publicado como release, não no Git (D-06)
-docs/relatorio/montagem/*.pdf
-docs/relatorio/montagem/*.docx
-docs/relatorio/montagem/corpo*.html
-docs/relatorio/montagem/verif/
+# Relatório: os PDF e DOCX publicam-se como release, não no Git (D-06); a montagem provisória saiu com o Typst
 docs/relatorio/*.pdf
 docs/relatorio/*.docx
+# PDF, PNG de verificação e zip do relatório Typst (ADR-0022): gerados por src/utils/relatorio.py
+docs/relatorio/build/
 
 # Modelos treinados
 modelos/*
@@ -49,6 +47,8 @@ venv/
 
 # IDE / sistema (~$*: ficheiros de bloqueio do Office)
 ~$*
+# Notas de passagem de contexto entre sessões de trabalho: não são documentação do projeto (TST-13)
+docs/contexto_novo_chat.md
 node_modules/
 .vscode/
 .idea/
