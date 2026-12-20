@@ -1,0 +1,13 @@
+﻿[   4.3s] ExtraÝdos 5577 produtos, 129 lojas e marcos Ó data 2020-02-24
+[   4.7s] Dimens§es carregadas (COMMIT)
+
+Resumo:
+  dim_atributo                                     96
+  dim_produto                                   5,577
+  dim_loja                                        129
+  dim_data                                      2,922
+  dim_modelo                                       26
+  raw_versoes_novas                            11,283
+  quarentena_Q07                                  222
+
+

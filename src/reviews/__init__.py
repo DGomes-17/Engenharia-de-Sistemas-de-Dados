@@ -19,7 +19,7 @@ from typing import Mapping
 
 from dotenv import dotenv_values
 
-from src.config import FICHEIRO_ENV, RAIZ_PROJETO
+from src.config import FICHEIRO_ENV, RAIZ_PROJETO, avisar_palavras_passe_de_exemplo, palavras_passe_de_exemplo
 
 POR_OMISSAO = {
     "MONGO_HOST": "localhost",
@@ -72,6 +72,8 @@ def config_reviews(env: Mapping[str, str] | None = None) -> ConfigReviews:
         v.update({k: os.environ[k] for k in POR_OMISSAO if os.environ.get(k)})
     else:
         v.update({k: x for k, x in env.items() if k in POR_OMISSAO and x})
+    if env is None:
+        avisar_palavras_passe_de_exemplo("MongoDB", palavras_passe_de_exemplo(v, POR_OMISSAO))
     pasta = Path(v["DADOS_REVIEWS_DIR"]).expanduser()
     if not pasta.is_absolute():
         pasta = (RAIZ_PROJETO / pasta).resolve()

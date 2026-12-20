@@ -1,7 +1,9 @@
 """Extração da base de origem `visuelle_origem` (só leitura).
 
 Fase 2: dados mestre para as dimensões. Fase 3: incrementos das fontes internas por janela
-temporal (entre o watermark e a data de referência), lidos com COPY numa transação só de leitura.
+temporal (entre o watermark e a data de referência), lidos com COPY. Todas as leituras correm numa transação
+só de leitura (SET TRANSACTION READ ONLY). As compras dos clientes da lista de supressão (RC8; `src.utils.supressao`)
+não são extraídas, nem contam para os marcos dos produtos.
 
 Regra de disponibilidade temporal (decisão D6/C1), usada aqui para os marcos dos produtos:
   * talões:     data_hora < data_referencia
@@ -17,26 +19,32 @@ from sqlalchemy import text
 from sqlalchemy.engine import Engine
 
 
+def _ler(origem: Engine, sql: str, params: dict | None = None) -> pd.DataFrame:
+    """SELECT numa transação só de leitura (RO3; achado ETL-03): a origem nunca é alterada pelo ETL."""
+    with origem.connect() as c:
+        c.exec_driver_sql("SET TRANSACTION READ ONLY")
+        return pd.read_sql(text(sql), c, params=params)
+
+
 def extrair_produtos(origem: Engine) -> pd.DataFrame:
     """Catálogo de produtos (dados mestre: conhecidos antes do lançamento). Sem caminho_imagem (D9)."""
-    with origem.connect() as c:
-        return pd.read_sql(text(
-            "SELECT produto_id, estacao, categoria, cor, tecido, atributos_conhecidos "
-            "FROM origem.produto ORDER BY produto_id"), c)
+    return _ler(origem, "SELECT produto_id, estacao, categoria, cor, tecido, atributos_conhecidos "
+                        "FROM origem.produto ORDER BY produto_id")
 
 
 def extrair_lojas(origem: Engine) -> pd.DataFrame:
-    with origem.connect() as c:
-        return pd.read_sql(text("SELECT loja_id FROM origem.loja ORDER BY loja_id"), c)
+    return _ler(origem, "SELECT loja_id FROM origem.loja ORDER BY loja_id")
 
 
-def extrair_marcos_produto(origem: Engine, data_referencia: date) -> pd.DataFrame:
+def extrair_marcos_produto(origem: Engine, data_referencia: date,
+                           excluir_clientes: frozenset[int] = frozenset()) -> pd.DataFrame:
     """Data do PRIMEIRO evento de cada produto já conhecida na data de referência.
 
     Só usa eventos anteriores à data de referência: um produto cuja primeira reposição ou
     compra ainda não aconteceu fica com NULL (não há informação futura nas dimensões).
     """
-    sql = text("""
+    sem_suprimidos = " AND NOT (cliente_id = ANY(:excluir))" if excluir_clientes else ""
+    sql = f"""
         SELECT p.produto_id, r.primeira_reposicao, c.primeira_compra
         FROM origem.produto p
         LEFT JOIN (SELECT produto_id, min(semana_inicio) AS primeira_reposicao
@@ -45,11 +53,11 @@ def extrair_marcos_produto(origem: Engine, data_referencia: date) -> pd.DataFram
                    GROUP BY produto_id) r USING (produto_id)
         LEFT JOIN (SELECT produto_id, min(data_hora) AS primeira_compra
                    FROM origem.compra_cliente
-                   WHERE data_hora < :ref
+                   WHERE data_hora < :ref{sem_suprimidos}
                    GROUP BY produto_id) c USING (produto_id)
-        ORDER BY p.produto_id""")
-    with origem.connect() as c:
-        df = pd.read_sql(sql, c, params={"ref": data_referencia})
+        ORDER BY p.produto_id"""
+    params = {"ref": data_referencia} | ({"excluir": sorted(excluir_clientes)} if excluir_clientes else {})
+    df = _ler(origem, sql, params)
     df["primeira_reposicao"] = pd.to_datetime(df["primeira_reposicao"])
     df["primeira_compra"] = pd.to_datetime(df["primeira_compra"])
     return df
@@ -94,10 +102,13 @@ def _janela(coluna: str, semanal: bool) -> str:
     return f"{disponivel} AND (%(wm)s::timestamp IS NULL OR {coluna} > %(wm)s::timestamp)"
 
 
-def extrair_compras(origem: Engine, ref: date, watermark: datetime | None) -> pd.DataFrame:
+def extrair_compras(origem: Engine, ref: date, watermark: datetime | None,
+                    excluir: frozenset[int] = frozenset()) -> pd.DataFrame:
+    sem_suprimidos = " AND NOT (cliente_id = ANY(%(excluir)s))" if excluir else ""
     sql = ("SELECT linha_id, cliente_id, loja_id, produto_id, data_hora, quantidade FROM origem.compra_cliente "
-           f"WHERE {_janela('data_hora', semanal=False)} ORDER BY linha_id")
-    return _copiar_para_dataframe(origem, sql, {"ref": ref, "wm": watermark}, ["data_hora"])
+           f"WHERE {_janela('data_hora', semanal=False)}{sem_suprimidos} ORDER BY linha_id")
+    params = {"ref": ref, "wm": watermark} | ({"excluir": sorted(excluir)} if excluir else {})
+    return _copiar_para_dataframe(origem, sql, params, ["data_hora"])
 
 
 def extrair_reposicoes(origem: Engine, ref: date, watermark: datetime | None) -> pd.DataFrame:

@@ -108,8 +108,11 @@ def main() -> int:
                 ORDER BY etapa, execucao_id DESC""")), {"deteccao": "sucesso", "sensibilidade": "sucesso", "tendencias": "sucesso"})
 
             print("Revalidação (médias dos 4 cortes trimestrais de 2019; exploratório: M0 0,449/0,45/0,40, M2 0,396/0,64/0,47):")
+            # só as variantes da etapa deteccao: as da experiência de robustez têm a regra sem modelo, sem WAPE
             for variante, codigo, w, s, t in todos("""SELECT variante, modelo_codigo, avg(wape), avg(spearman), avg(prec_top10)
-                                                    FROM ml.avaliacao_deteccao GROUP BY 1, 2 ORDER BY 1 DESC, 2"""):
+                                                    FROM ml.avaliacao_deteccao
+                                                    WHERE variante IN ('oficial', 'lancamento_mais_0')
+                                                    GROUP BY 1, 2 ORDER BY 1 DESC, 2"""):
                 print(f"  {variante:18s} {codigo:16s} WAPE {w:.3f}  Spearman {s:.3f}  top-10% {t:.3f}")
             print()
     finally:

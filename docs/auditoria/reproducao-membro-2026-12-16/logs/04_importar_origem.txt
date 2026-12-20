@@ -1,0 +1,28 @@
+﻿[   0.1s] CSV originais verificados (SHA-256 = manifesto)
+[   2.7s] CSV lidos
+[   4.2s] Pressupostos estruturais validados
+[   6.4s] Transformaþ§es estruturais concluÝdas (largo -> longo, datas, chaves)
+[   6.5s]   loja                              129 linhas
+[   6.5s]   produto                         5,577 linhas
+[   7.1s]   cliente                       665,285 linhas
+[   7.5s]   lancamento_produto_loja       106,850 linhas
+[   9.7s]   venda_semanal_relatorio     1,282,200 linhas
+[  13.4s]   desconto_semanal            1,282,200 linhas
+[  15.6s]   reposicao                     949,766 linhas
+[  22.3s]   compra_cliente              3,184,162 linhas
+[  27.9s] Chaves estrangeiras validadas e Ýndices criados
+[  27.9s] TransaþÒo confirmada (COMMIT)
+[  28.5s] CSV originais verificados novamente: intactos
+[  30.5s] Papel s¾ de leitura 'etl_leitura' criado: SELECT em 9 tabelas do esquema origem
+
+ImportaþÒo concluÝda:
+  origem.loja                              129
+  origem.produto                         5,577
+  origem.cliente                       665,285
+  origem.lancamento_produto_loja       106,850
+  origem.venda_semanal_relatorio     1,282,200
+  origem.desconto_semanal            1,282,200
+  origem.reposicao                     949,766
+  origem.compra_cliente              3,184,162
+
+

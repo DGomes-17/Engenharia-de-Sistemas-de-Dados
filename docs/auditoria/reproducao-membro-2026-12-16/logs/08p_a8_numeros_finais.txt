@@ -1,0 +1,70 @@
+﻿sessão: base=visuelle_dw, default_transaction_read_only=on, transaction_read_only=on, isolamento=repeatable read, hora do servidor=2026-12-19 13:07:28.630250+00:00
+servidor: PostgreSQL 16.15 (Debian 16.15-1.pgdg13+2) on x86_64-pc-linux-gnu | Python 3.14.7 | NumPy 2.5.4
+
+1. Estado lido (contagem e soma de hashtext da linha inteira):
+   dw.fact_previsao                  56881           502472247673
+   dw.fact_compra                  3150684          -417044318170
+   dw.dim_produto                     5579           -15446077416
+   dw.dim_modelo                        26             6154497782
+   dw.dim_data                        2922           131539082646
+   ml.variaveis_produto_d14           5577          -135978599135
+   ml.avaliacao_deteccao                76           -17599914787
+   ml.robustez_deteccao                 28             3959335656
+
+2. A — alvo e datas: 5577 produtos com data_lancamento_ref; modelos por produto em dw.fact_previsao: {5: 1887}
+   valor_real de dw.fact_previsao (nível produto) = alvo recalculado: igual
+   valor_real igual nos modelos do produto (dw.fact_previsao): igual
+   alvo_d14_d84 de ml.variaveis_produto_d14 = alvo recalculado: igual
+   data_lancamento de ml.variaveis_produto_d14 = dw.dim_produto.data_lancamento_ref: igual
+   leitura A (global): igual
+
+3. B — IC de M2 − M0 na WAPE de 2019 (4 cortes; produtos sem par M0/M2: 0; valor_real diferente entre M0 e M2: 0)
+   corte 2019-01-01: 537 produtos, 13 semanas de lançamento
+   corte 2019-04-01: 524 produtos, 13 semanas de lançamento
+   corte 2019-07-01: 486 produtos, 14 semanas de lançamento
+   corte 2019-10-01: 338 produtos, 10 semanas de lançamento
+   WAPE por corte M0: [0.6563129911426735, 0.493434984433615, 0.44591313328333176, 0.36453965572552577]
+   WAPE por corte M2: [0.577792131412833, 0.41668090510798117, 0.3965546049200978, 0.312626087869446]
+   ml.robustez_deteccao: replicas=2000, semente=0
+   diferenca        DW=    -0.06413675881869702  recalculado=    -0.06413675881869702  |Δ|=0.0
+   ic95_inf         DW=    -0.09686427413151852  recalculado=    -0.09686427413151852  |Δ|=0.0
+   ic95_sup         DW=    -0.04117240715774185  recalculado=    -0.04117240715774185  |Δ|=0.0
+   n_cortes         DW=                       4  recalculado=                       4  |Δ|=0.0
+   n_teste          DW=                    1885  recalculado=                    1885  |Δ|=0.0
+   cortes_a_melhor  DW=                       4  recalculado=                       4  |Δ|=0.0
+   leitura B: reprodução exata
+
+4. C — sementes 1 a 20, 2000 réplicas cada:
+   semente  1: [-0.09520400912070938; -0.04211025137109985]
+   semente  2: [-0.09671594541470115; -0.042988877720889634]
+   semente  3: [-0.09537445828446929; -0.041477207538607966]
+   semente  4: [-0.09468790637977945; -0.042190847660728496]
+   semente  5: [-0.09597233398500876; -0.041353290302386124]
+   semente  6: [-0.09629465049906848; -0.040884149430349855]
+   semente  7: [-0.09712348609059722; -0.04097899511908676]
+   semente  8: [-0.09539335974402789; -0.041166901206695874]
+   semente  9: [-0.09556677949076928; -0.041634598696580545]
+   semente 10: [-0.09631343260443888; -0.04102997378609152]
+   semente 11: [-0.09811492570101457; -0.040689886030084194]
+   semente 12: [-0.09234769156731663; -0.04136387502941925]
+   semente 13: [-0.0943045130124838; -0.041002019826346534]
+   semente 14: [-0.09474049750313382; -0.041087234403673095]
+   semente 15: [-0.09563606326713311; -0.04099878642498421]
+   semente 16: [-0.09651066866843938; -0.040769611274131194]
+   semente 17: [-0.09578568359657683; -0.0408263916107063]
+   semente 18: [-0.09363472170642098; -0.04137437479478956]
+   semente 19: [-0.09481573475781477; -0.0421730444139419]
+   semente 20: [-0.0948053167850607; -0.041493706989866284]
+   ic95_inf: mínimo -0.09811492570101457, máximo -0.09234769156731663
+   ic95_sup: mínimo -0.042988877720889634, máximo -0.040689886030084194
+   leitura C: IC estável à semente
+
+5. D — 28 linhas de ml.robustez_deteccao; maior |Δ| (reais e inteiros): 0.0
+   leitura D: coerente
+
+Saídas: docs/auditoria/evidencias/a8_estado_lido.csv, docs/auditoria/evidencias/a8_verificacao.csv, docs/auditoria/evidencias/a8_sementes.csv, docs/auditoria/evidencias/a8_alvo_discrepancias.csv
+Tempo: leitura 4.3 s; B 0.2 s; C 2.9 s; total 7.4 s
+
+LEITURAS: A = igual | B = reprodução exata | C = IC estável à semente | D = coerente
+
+

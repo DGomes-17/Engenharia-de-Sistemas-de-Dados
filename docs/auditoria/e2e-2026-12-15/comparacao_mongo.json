@@ -1,0 +1,35 @@
+{
+ "inicio_utc": "2026-12-15T11:50:07+00:00",
+ "colecoes": [
+  {
+   "colecao": "cargas",
+   "grupo": "pode diferir",
+   "docs_principal": 2,
+   "docs_e2e": 1
+  },
+  {
+   "colecao": "produtos",
+   "grupo": "tem de ser igual",
+   "docs_principal": 448080,
+   "docs_e2e": 448080,
+   "sha256_principal": "c3f7129a58b354d91b627676d60b3c7b9439fbb1c8a13190b330d8f48537f62e",
+   "sha256_e2e": "c3f7129a58b354d91b627676d60b3c7b9439fbb1c8a13190b330d8f48537f62e",
+   "igual": true
+  },
+  {
+   "colecao": "reviews",
+   "grupo": "tem de ser igual",
+   "docs_principal": 1276674,
+   "docs_e2e": 1276674,
+   "sha256_principal": "1ff505494bfef33dcb9de06d840f4f970d8568b282c641cad9e82e800b23618f",
+   "sha256_e2e": "1ff505494bfef33dcb9de06d840f4f970d8568b282c641cad9e82e800b23618f",
+   "igual": true
+  }
+ ],
+ "resumo": {
+  "tem_de_ser_iguais": 2,
+  "iguais": 2,
+  "em_falta": []
+ },
+ "fim_utc": "2026-12-15T11:55:19+00:00"
+}

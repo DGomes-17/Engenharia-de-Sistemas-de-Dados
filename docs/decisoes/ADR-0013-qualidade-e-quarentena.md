@@ -1,8 +1,10 @@
 # ADR-0013 — Qualidade de dados: catálogo Q01–Q10, quarentena com identidade estável e clientes anómalos por lista fechada
 
-**Estado:** Aceite a 2026-11-10 por Diogo Borges (rascunho retroativo da auditoria de 2026-11-08) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como I13, I18, I29, I37, I43, I44)
+**Estado:** Aceite a 2026-11-10 pelo grupo (rascunho retroativo da auditoria de 2026-11-08) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como I13, I18, I29, I37, I43, I44)
 
-> **Nota de 2026-11-10 (Fase 9):** O catálogo passou a Q01–Q13 com a Fase 9 (ADR-0019), com a mesma quarentena: Q11, review repetida no ficheiro (sinalizar); Q12, review sem metadados do produto (rejeitar); Q13, nota fora de [1, 5] (rejeitar).
+> **Nota de 2026-11-10 (Fase 9):** O catálogo passou a Q01–Q13 com a Fase 9 (ADR-0019), com a mesma quarentena: Q11, review repetida no ficheiro (sinalizar); Q12, review sem metadados do produto (rejeitar); Q13, nota fora de {1, 2, 3, 4, 5} (rejeitar).
+
+> **Emenda de 2026-12-10 (auditoria final; ETL-12):** a Q13 rejeita as notas fora do conjunto {1, 2, 3, 4, 5} (`12_reviews.sql`, `transform_reviews.py`), e não fora do intervalo [1, 5]: uma nota 3,5 seria rejeitada. O texto da Q01 no catálogo citava um indicador inexistente (`valor_negativo`); `database/dw/16_robustez_e_correcoes.sql` corrige-o para `unidades_negativas`.
 
 ## Contexto
 
@@ -47,4 +49,4 @@ Cargas com dados novos; adoção de contratos declarativos.
 
 ## Referências
 
-`database/dw/02_ctl.sql`; `database/dw/06_factos_internos.sql:40-90`; `src/utils/quarentena.py`; `src/etl/transforms/validacoes.py`; `docs/decisoes.md` (I18, I29, I37); `docs/relatorio/anexos/C_regras_qualidade.md`.
+`database/dw/02_ctl.sql`; `database/dw/06_factos_internos.sql:40-90`; `src/utils/quarentena.py`; `src/etl/transforms/validacoes.py`; `docs/decisoes.md` (I18, I29, I37); `docs/relatorio/anexos/C.typ`.

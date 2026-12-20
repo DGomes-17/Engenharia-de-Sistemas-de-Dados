@@ -10,7 +10,8 @@ from dataclasses import dataclass
 
 from dotenv import dotenv_values
 
-from src.config import FICHEIRO_ENV, BaseDados, Config, carregar_config
+from src.config import (FICHEIRO_ENV, BaseDados, Config, avisar_palavras_passe_de_exemplo, carregar_config,
+                        palavras_passe_de_exemplo)
 
 POR_OMISSAO = {
     "METABASE_PORT": "13000",                 # D-07: fora da gama dinâmica do Windows (ADR-0015)
@@ -32,6 +33,7 @@ OBJETOS_LEITURA = (
     "vw_avaliacao_modelo", "vw_taloes_semanais_atributo", "vw_relatorio_semanal_atributo",
     "vw_comparacao_modelos", "vw_qualidade_quarentena", "vw_qualidade_cargas", "vw_qualidade_watermark",
     "vw_loja_semana",                         # D-12: loja x semana, agregada e sem identificadores de cliente
+    "vw_execucoes_falhadas", "vw_monitorizacao_modelo",    # ADR-0025: aviso de falhas (RO7) e monitorização (RM7)
 )
 
 
@@ -54,6 +56,7 @@ def config_metabase(cfg: Config | None = None) -> ConfigMetabase:
     if FICHEIRO_ENV.exists():
         v.update({k: x for k, x in dotenv_values(FICHEIRO_ENV).items() if k in POR_OMISSAO and x})
     v.update({k: os.environ[k] for k in POR_OMISSAO if os.environ.get(k)})
+    avisar_palavras_passe_de_exemplo("Metabase", palavras_passe_de_exemplo(v, POR_OMISSAO))
     leitura = BaseDados(cfg.dw.nome, v["METABASE_LEITURA_USER"], v["METABASE_LEITURA_PASSWORD"], cfg.dw.host, cfg.dw.porta)
     return ConfigMetabase(cfg.dw, leitura, v["METABASE_APP_DB"], v["METABASE_APP_USER"], v["METABASE_APP_PASSWORD"],
                           f"http://localhost:{v['METABASE_PORT']}", v["METABASE_ADMIN_EMAIL"], v["METABASE_ADMIN_PASSWORD"],

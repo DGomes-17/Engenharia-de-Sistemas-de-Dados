@@ -1,5 +1,7 @@
-# Credenciais e configuração local
+# Credenciais e configuração local (o .env e as variantes, ex.: .env.local; só o exemplo entra)
 .env
+.env.*
+!.env.example
 
 # Dados: nada em data/ entra no Git, exceto o README, os manifestos SHA-256 e os .gitkeep
 # (os ficheiros originais ficam fora do repositório; ver data/sources/README.md)
@@ -10,6 +12,8 @@ data/**
 !data/**/.gitkeep
 # Cópias de conjuntos de dados e arquivos, em qualquer pasta
 visuelle2/
+amazon_reviews_2023/
+*.jsonl
 *.zip
 *.gz
 *.7z
@@ -23,9 +27,11 @@ visuelle2/
 # gerada por `python -m src.utils.verificar_fase9 --amostra 100`
 docs/fase9_amostra_correspondencias.md
 
-# Relatório consolidado provisório: publicado como release, não no Git (D-06)
-docs/relatorio/montagem/*.pdf
-docs/relatorio/montagem/*.docx
+# Relatório: os PDF e DOCX publicam-se como release, não no Git (D-06); a montagem provisória saiu com o Typst
+docs/relatorio/*.pdf
+docs/relatorio/*.docx
+# PDF, PNG de verificação e zip do relatório Typst (ADR-0022): gerados por src/utils/relatorio.py
+docs/relatorio/build/
 
 # Modelos treinados
 modelos/*
@@ -39,7 +45,11 @@ venv/
 .pytest_cache/
 *.egg-info/
 
-# IDE / sistema
+# IDE / sistema (~$*: ficheiros de bloqueio do Office)
+~$*
+# Notas de passagem de contexto entre sessões de trabalho: não são documentação do projeto (TST-13)
+docs/contexto_novo_chat.md
+node_modules/
 .vscode/
 .idea/
 .DS_Store

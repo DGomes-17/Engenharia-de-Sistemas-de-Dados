@@ -1,7 +1,7 @@
 """Catálogo dos modelos previstos no plano (fonte única para dw.dim_modelo e para as Fases 5–6).
 
 Decisão C3: o nível distingue
-  * produto  — previsão das vendas fidelizadas no resto do ciclo de vida (D14–D84), avaliada com
+  * produto  — previsão das vendas fidelizadas no resto do ciclo de vida (D+14 a D+83), avaliada com
                WAPE, Spearman e precisão no top-10%;
   * categoria / cor / tecido — previsão da intensidade semanal (vendas fidelizadas / pares ativos)
                a 1, 4 e 8 semanas, avaliada com MAE, WAPE, MASE e viés.
@@ -9,7 +9,7 @@ As métricas são SEMPRE calculadas separadamente por nível.
 """
 from __future__ import annotations
 
-ALVO_PRODUTO = "Unidades fidelizadas do produto entre D+14 e D+84 após o lançamento (todas as lojas)"
+ALVO_PRODUTO = "Unidades fidelizadas do produto de D+14 a D+83 após o lançamento, inclusive (todas as lojas)"
 ALVO_ATRIBUTO = "Intensidade semanal: unidades fidelizadas / pares ativos, a 1, 4 e 8 semanas"
 
 _PRODUTO = [

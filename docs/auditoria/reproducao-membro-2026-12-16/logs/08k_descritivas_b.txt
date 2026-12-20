@@ -1,0 +1,43 @@
+﻿# P-15 (E52-b) — python -m src.analise.experiencia_descritivas --parte b
+início: 2026-12-19T12:44:11+00:00; commit e23624a6c63d415db4bfd0fa6be62cc32aa0e646; árvore com alterações por gravar; duração 33.7 s
+
+Resumo MD5 (antes | depois):
+  dw.fact_previsao               56881 e72d325fce577b5a746bbddd1d2abebc |   56881 e72d325fce577b5a746bbddd1d2abebc
+  dw.fact_tendencia_atributo     13685 4c58a7268218f0b4481e191f5c682b91 |   13685 4c58a7268218f0b4481e191f5c682b91
+  ml.avaliacao_deteccao             76 c831e9f38a4af614135b05df73b85890 |      76 c831e9f38a4af614135b05df73b85890
+  ml.antecedencia_deteccao           5 0f721067cd47f22973bd08bcffaf5102 |       5 0f721067cd47f22973bd08bcffaf5102
+  ml.persistencia_alertas            8 1eabaa104e271b7f093a496f950e2341 |       8 1eabaa104e271b7f093a496f950e2341
+  ml.comparacao_atributo           126 4c681db167295b64e9083bfbeb9031bc |     126 4c681db167295b64e9083bfbeb9031bc
+  ml.robustez_deteccao              28 d065a46d4ef259edca178f584eeb09bb |      28 d065a46d4ef259edca178f584eeb09bb
+  ml.robustez_leitura                7 ca3c9ca8297a8a7b426039a813074a60 |       7 ca3c9ca8297a8a7b426039a813074a60
+  global                               86c68bcc16b1df7e78e5c31c2d6c0dd6 |         86c68bcc16b1df7e78e5c31c2d6c0dd6  (coincidem)
+
+Verificações:
+  - previsões do M0 e do M2 de 2019 = dw.fact_previsao (3770 linhas; máx |dif.| = 0.000e+00)
+  - WAPE, Spearman e top-10% por corte = ml.avaliacao_deteccao (oficial em 2019, retroativo_2018 em 2018; 16 linhas; máx |dif.| = 0.000e+00; n_treino e n_teste iguais)
+
+CSV gravados:
+  - docs/auditoria/2026-12-14-excelencia/E52b_permutacao_agrupada.csv (70 linhas)
+
+Leitura (regra registada):
+  2018: no M2, o grupo com maior ΔWAPE média é «taloes»; no ΔSpearman, o maior é «taloes» (o mesmo).
+  2019: no M2, o grupo com maior ΔWAPE média é «taloes»; no ΔSpearman, o maior é «taloes» (o mesmo).
+
+Tabela:
+periodo modelo_codigo         grupo  dspearman_media  dwape_media
+   2018          P_M0 abastecimento         0.459533     0.180794
+   2018          P_M0     atributos         0.019260    -0.002874
+   2018          P_M0           mes         0.007510     0.002706
+   2018   P_M2_TALOES abastecimento         0.094409     0.034174
+   2018   P_M2_TALOES     atributos         0.011172     0.002124
+   2018   P_M2_TALOES           mes         0.019774     0.010539
+   2018   P_M2_TALOES        taloes         0.424632     0.195272
+   2019          P_M0 abastecimento         0.519206     0.210230
+   2019          P_M0     atributos         0.029311     0.011913
+   2019          P_M0           mes         0.000247     0.000896
+   2019   P_M2_TALOES abastecimento         0.129770     0.047566
+   2019   P_M2_TALOES     atributos         0.037501     0.018066
+   2019   P_M2_TALOES           mes         0.012500     0.015766
+   2019   P_M2_TALOES        taloes         0.435831     0.205484
+
+

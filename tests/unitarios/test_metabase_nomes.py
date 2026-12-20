@@ -6,7 +6,8 @@ import pytest
 
 from src.metabase import POR_OMISSAO
 from src.metabase.dashboards import COLECAO, COLECAO_ANTIGA, NOME_SITE
-from src.metabase.provisionar import DESCRICAO_COLECAO, ErroMetabase, administrador_zaza, renomear_colecao_antiga
+from src.metabase.provisionar import (DESCRICAO_COLECAO, ErroMetabase, administrador_zaza, arquivar_obsoletos,
+                                      renomear_colecao_antiga)
 
 pytestmark = pytest.mark.unitario
 
@@ -75,3 +76,17 @@ def test_apelido_do_administrador():
     administrador_zaza(antigo)
     administrador_zaza(novo)
     assert antigo.puts == [("/api/user/1", {"last_name": "ZAZA"})] and novo.puts == []
+
+
+def test_arquiva_so_os_cartoes_e_dashboards_que_sairam_da_especificacao():
+    """MB-15: um cartão que mudou de título deixava o antigo na coleção; agora é arquivado (reversível)."""
+    api = ApiFalsa([], itens={
+        8: [{"model": "card", "name": "1 · Intensidade", "id": 81}, {"model": "card", "name": "1 · Título antigo", "id": 82},
+            {"model": "dashboard", "name": "1 · Tendências", "id": 83}],
+        9: [{"model": "dashboard", "name": "9 · Dashboard retirado", "id": 91}]})
+    arquivados = arquivar_obsoletos(api, [8, 9], {"1 · Intensidade"}, {"1 · Tendências"})
+    assert api.puts == [("/api/card/82", {"archived": True}), ("/api/dashboard/91", {"archived": True})]
+    assert arquivados == ["card «1 · Título antigo»", "dashboard «9 · Dashboard retirado»"]
+    api.puts.clear()
+    assert arquivar_obsoletos(api, [8], {"1 · Intensidade", "1 · Título antigo"}, {"1 · Tendências"}) == []
+    assert api.puts == []

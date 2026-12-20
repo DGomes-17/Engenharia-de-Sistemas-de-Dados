@@ -1,0 +1,30 @@
+# E23 (P-22) — pré-condições (2026-12-15)
+commit do clone (git rev-parse HEAD): bc02e2c94d4317040e5e9a2d3fd0a46706d1fd41
+ramo de origem: excelencia (ponta = bc02e2c94d4317040e5e9a2d3fd0a46706d1fd41)
+clone: C:\Users\<utilizador>\e2e\clone (fora do OneDrive), git clone --no-hardlinks + checkout bc02e2c
+git status --short no clone, antes de criar o .env: (vazio)
+core.autocrlf = true; .gitattributes: * text=auto
+.venv novo: Python 3.14.7, pip install -r requirements.lock (206 s, código 0); pip freeze igual ao do .venv principal (28 pacotes; diff vazio)
+disco livre no C: antes de começar: 25 GB (exigido: >= 12 GB)
+
+SHA-256 de database/dw/*.sql no clone vs ctl.script_sql do DW principal
+nome | registado no DW principal (12 primeiros) | ficheiro no clone, tal como está (CRLF) | ficheiro no clone com fins de linha LF | igual a
+01_esquemas.sql | 651598107d23 | 651598107d23 | ca26499392ed | ficheiro tal como está
+02_ctl.sql | 409b27d1845d | 409b27d1845d | 75f0e835b8ac | ficheiro tal como está
+03_raw.sql | 65205ef42540 | 65205ef42540 | c425174fe527 | ficheiro tal como está
+04_stg.sql | 72d85efc5dc1 | 72d85efc5dc1 | 52def20b3c94 | ficheiro tal como está
+05_dimensoes.sql | eaeee2a09643 | eaeee2a09643 | ded126843243 | ficheiro tal como está
+06_factos_internos.sql | b7e1af82d7ea | b7e1af82d7ea | 4941c207d407 | ficheiro tal como está
+07_google_trends.sql | b95112bc462b | b95112bc462b | cdf09137252c | ficheiro tal como está
+08_factos_analiticos.sql | ac0aa2d5984c | ac0aa2d5984c | 1027ba509bc8 | ficheiro tal como está
+09_ml.sql | 02b116abe899 | 02b116abe899 | c99043b31993 | ficheiro tal como está
+10_vistas.sql | 04522be06d2c | 04522be06d2c | cd1f2bf2a086 | ficheiro tal como está
+11_vistas_bi.sql | 0f5419fa4676 | 0f5419fa4676 | 8b39778e63ae | ficheiro tal como está
+12_reviews.sql | 550709746e2b | 1b0623a97e2b | 550709746e2b | variante LF
+13_avaliacao_alertas.sql | c5043da4af77 | 944f1f7c4399 | c5043da4af77 | variante LF
+14_metricas_smape_rmse.sql | eef4cf4489a9 | 0bef7c493c57 | eef4cf4489a9 | variante LF
+15_vista_loja_semana.sql | 793be42dd4d2 | b57fc462ecf7 | 793be42dd4d2 | variante LF
+16_robustez_e_correcoes.sql | 5479d3110017 | e98bf4f724cc | 5479d3110017 | variante LF
+17_comentario_google_trends.sql | 2fe982b94f56 | 312492e1a6ec | 2fe982b94f56 | variante LF
+18_operacao_monitorizacao_e_lojas.sql | cde5fa8f36ec | cde5fa8f36ec | db6c1653056d | ficheiro tal como está
+ficheiros SQL no clone: 18; registados no DW principal: 18

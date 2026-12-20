@@ -1,0 +1,16 @@
+-- P-20, 2026-12-15 13:43:00 UTC, utilizador origem, base visuelle_origem, transaction_read_only=on
+-- extração de talões, janela inicial, referência 2020-02-24, watermark None; 1.ª execução (sem reinício da origem)
+-- SQL: SELECT linha_id, cliente_id, loja_id, produto_id, data_hora, quantidade FROM origem.compra_cliente WHERE data_hora < '2020-02-24'::date AND (NULL::timestamp IS NULL OR data_hora > NULL::timestamp) ORDER BY linha_id
+
+Index Scan using compra_cliente_pkey on compra_cliente  (cost=0.43..117442.26 rows=3146225 width=32) (actual time=4.872..602.519 rows=3150685 loops=1)
+  Filter: (data_hora < '2020-02-24'::date)
+  Rows Removed by Filter: 33477
+  Buffers: shared hit=109 read=35128
+Planning:
+  Buffers: shared hit=2 read=2
+Planning Time: 1.300 ms
+JIT:
+  Functions: 2
+  Options: Inlining false, Optimization false, Expressions true, Deforming true
+  Timing: Generation 0.107 ms, Inlining 0.000 ms, Optimization 0.212 ms, Emission 2.405 ms, Total 2.724 ms
+Execution Time: 715.081 ms

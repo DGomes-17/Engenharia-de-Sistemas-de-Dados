@@ -1,0 +1,29 @@
+E16 — caminho de escala; execução de 2026-12-15 04:23; referência 2020-02-24
+
+A. Medições no DW principal (só SELECT)
+  dw.fact_compra: 3,150,684 linhas (constante usada: 3,150,684; igual)
+  deteção, extracao.compras_diarias (produto x loja x dia, sem anómalos): 2,743,737 linhas
+  o mesmo grão com os clientes anómalos (majorante): 2,786,283 linhas
+  razão talões / linhas lidas pela deteção: 1.15
+  ml.painel_par_semana (reconstruído em cada execução das tendências): 4,521,954 linhas
+  ml.variaveis_produto_d14 (uma linha por produto): 5,577 linhas
+  tamanhos atuais (conferência): raw.compra_cliente 325 MB; dw.fact_compra 435 MB; raw 1,479 MB; DW 2.56 GB
+
+B. Estimativas lineares a partir de valores publicados (NÃO são medições)
+  B1. Modelo de custo do ETL por fonte, t = a + b x linhas (declive da carga em massa: limite inferior)
+    fact_compra: a = 3.03 s fixos; b = 28.6 µs/linha (34,965 linhas/s); lote médio 23,316 linhas
+    fact_reposicao: a = 2.73 s fixos; b = 21.9 µs/linha (45,620 linhas/s); lote médio 12,135 linhas
+    fact_relatorio_vendas (lidas): a = 2.75 s fixos; b = 21.0 µs/linha (47,528 linhas/s); lote médio 29,478 linhas
+      1x: ETL de uma semana ≈ 13.6 s (0.2 min), dos quais 12.0 s fixos [fact_compra 3.7 s; fact_reposicao 3.0 s; fact_relatorio_vendas 3.4 s; dimensões 3.2 s; Google Trends 0.3 s]
+     10x: ETL de uma semana ≈ 27.5 s (0.5 min), dos quais 12.0 s fixos [fact_compra 9.7 s; fact_reposicao 5.4 s; fact_relatorio_vendas 8.9 s; dimensões 3.2 s; Google Trends 0.3 s]
+    100x: ETL de uma semana ≈ 167.3 s (2.8 min), dos quais 12.0 s fixos [fact_compra 69.7 s; fact_reposicao 29.3 s; fact_relatorio_vendas 64.8 s; dimensões 3.2 s; Google Trends 0.3 s]
+  B2. Memória da carga inicial dos factos (pico de 1 439 MB a 08/11/2026, soma amostrada)
+     10x: ≈ 14.1 GB
+    100x: ≈ 140.5 GB
+  B3. Linhas lidas pela deteção e linhas do painel reconstruído em cada lote
+     10x: deteção ≈ 27.4 M linhas; painel ≈ 45.2 M linhas
+    100x: deteção ≈ 274.4 M linhas; painel ≈ 452.2 M linhas
+  B4. Armazenamento
+    bytes por linha de talão (P-03): raw.compra_cliente ≈ 103 B; dw.fact_compra ≈ 138 B
+     10x: DW ≈ 26 GB; origem ≈ 8.4 GB; talões 32 M linhas, ≈ 3 a 4 GB por cópia (raw ou facto)
+    100x: DW ≈ 260 GB; origem ≈ 84.3 GB; talões 315 M linhas, ≈ 33 a 44 GB por cópia (raw ou facto)

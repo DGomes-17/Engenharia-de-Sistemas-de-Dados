@@ -1,0 +1,35 @@
+$ python -m src.utils.verificar_fase5
+Base: visuelle_dw_e2e_20261215 em localhost:15433
+
+Revalidação (médias dos 4 cortes trimestrais de 2019; exploratório: M0 0,449/0,45/0,40, M2 0,396/0,64/0,47):
+  oficial            P_INGENUO_CAT    WAPE 0.602  Spearman 0.191  top-10% 0.182
+  oficial            P_M0             WAPE 0.490  Spearman 0.552  top-10% 0.386
+  oficial            P_M1_GT          WAPE 0.472  Spearman 0.550  top-10% 0.363
+  oficial            P_M2_TALOES      WAPE 0.426  Spearman 0.649  top-10% 0.506
+  oficial            P_M3_TALOES_GT   WAPE 0.431  Spearman 0.647  top-10% 0.481
+  lancamento_mais_0  P_INGENUO_CAT    WAPE 0.558  Spearman 0.209  top-10% 0.189
+  lancamento_mais_0  P_M0             WAPE 0.454  Spearman 0.512  top-10% 0.290
+  lancamento_mais_0  P_M1_GT          WAPE 0.442  Spearman 0.498  top-10% 0.259
+  lancamento_mais_0  P_M2_TALOES      WAPE 0.403  Spearman 0.624  top-10% 0.401
+  lancamento_mais_0  P_M3_TALOES_GT   WAPE 0.408  Spearman 0.609  top-10% 0.374
+
+  OK     1. scripts 08 e 09 aplicados                                           True
+  OK     1. análises executadas (watermarks)                                    True
+  OK     2. ml.painel_par_semana: linhas (par x semana ativa, com zeros)        4521954
+  OK     2. painel: semanas futuras / semana do ciclo máxima                    (0, 11)
+  OK     2. painel: unidades = talões dos pares ativos (sem clientes anómalos)  2204681
+  OK     3. fact_tendencia_atributo: linhas, atributos                          (13685, 96)
+  OK     3. tendência: intensidade = unidades / pares (com >= 30 pares)         0
+  OK     3. tendência: nada posterior à data de referência                      0
+  OK     3. tendência: alertas (normal, queda, subida)                          (3583, 115, 77)
+  OK     4. ml.variaveis_produto_d14: produtos, com alvo conhecido              (5577, 5575)
+  OK     4. variáveis: data máxima usada < origem                               0
+  OK     4. fact_previsao: previsões por modelo (nível produto)                 {'P_M2_TALOES': 1887, 'P_M3_TALOES_GT': 1887, 'P_INGENUO_CAT': 1887, 'P_M1_GT': 1887, 'P_M0': 1887}
+  OK     4. fact_previsao: órfãos ou datas incoerentes                          0
+  OK     4. chaves estrangeiras por validar (dw, ml)                            0
+  OK     5. revalidação: M2 (talões D1–14) melhor do que M0 nas 3 métricas      True
+  OK     5. sensibilidade: 9 definições de par ativo                            9
+  OK     execuções da análise presas 'em_curso'                                 0
+  OK     última execução de cada etapa da análise com sucesso                   {'deteccao': 'sucesso', 'sensibilidade': 'sucesso', 'tendencias': 'sucesso'}
+
+18/18 verificações OK

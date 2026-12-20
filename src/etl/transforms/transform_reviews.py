@@ -5,7 +5,9 @@ Funções puras, testadas sem bases de dados. A correspondência é feita pelo T
 características e detalhes), porque as chaves estruturadas de `details` são raras no vestuário (Material em 0,7%
 dos produtos, estudo de viabilidade de 2026-11-08). Termos com limites de palavra, os mais longos primeiro; os
 termos ambíguos (dw.dim_atributo.termo_ambiguo) ficam de fora porque o ETL não os passa.
-O filtro de vestuário usa o título, porque `main_category` tem um só valor («AMAZON FASHION»).
+O filtro de vestuário usa o título, porque `main_category` tem um só valor («AMAZON FASHION»). Expressões de
+vestuário com uma palavra de acessório («dress with belt», «boot cut jeans») não excluem o produto, e no texto o
+hífen entre duas palavras conta como espaço («long-sleeve» → «long sleeve»), sem partir «t-shirt» (P-07).
 """
 from __future__ import annotations
 
@@ -25,7 +27,11 @@ EXCLUIDOS = re.compile(
     r"\b(?:sock|socks|shoe|shoes|boot|boots|sneaker|sneakers|sandal|sandals|slipper|slippers|watch|watches|earring|"
     r"earrings|necklace|bracelet|ring|rings|wallet|bag|bags|purse|handbag|backpack|glove|gloves|hat|beanie|scarf|bra|"
     r"bras|panties|underwear|lingerie|briefs|boxer|boxers|swim|swimsuit|swimwear|bikini|trunks|belt|sunglasses|"
-    r"jewelry|costume|mask|keychain)\b")
+    r"jewelry|costume|mask|keychain|shirt stays?)\b")
+# Expressões de vestuário com uma palavra de acessório (P-07, achado MB-11): saem do título antes das exclusões
+EXCECOES = re.compile(r"\b(?:with (?:a )?belt|boot[- ]?cut|paper[- ]bag|scarf[- ]neck|o[- ]ring|bra[- ]friendly)\b")
+# Hífen entre duas palavras de 2 ou mais letras («long-sleeve», «red-black») conta como espaço; «t-shirt» fica
+HIFEN_ENTRE_PALAVRAS = re.compile(r"(?<=[a-z]{2})-(?=[a-z]{2})")
 NOTAS_VALIDAS = (1, 2, 3, 4, 5)
 COLUNAS_STG = ["termo", "semana", "n_reviews", "n_produtos", "soma_notas", "n_positivas", "n_verificadas",
                "n_reviews_vestuario_semana"]
@@ -33,7 +39,7 @@ COLUNAS_STG = ["termo", "semana", "n_reviews", "n_produtos", "soma_notas", "n_po
 
 def e_vestuario(titulo) -> bool:
     t = titulo.lower() if isinstance(titulo, str) else ""
-    return bool(VESTUARIO.search(t)) and not EXCLUIDOS.search(t)
+    return bool(VESTUARIO.search(t)) and not EXCLUIDOS.search(EXCECOES.sub(" ", t))
 
 
 def padrao_termos(termos: Iterable[str]) -> re.Pattern:
@@ -50,7 +56,7 @@ def texto_produto(titulo, categorias, caracteristicas, detalhes) -> str:
             partes += [str(x) for x in lista]
     if isinstance(detalhes, dict):
         partes += [f"{k} {v}" for k, v in detalhes.items()]
-    return " ".join(partes).lower()
+    return HIFEN_ENTRE_PALAVRAS.sub(" ", " ".join(partes).lower())
 
 
 def termos_do_produto(produto, padrao: re.Pattern) -> set[str]:

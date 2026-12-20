@@ -20,6 +20,9 @@ Adaptações na Fase 6 (docs/fase6_previsao.md, "Testes das fases anteriores"): 
 vw_avaliacao_modelo e ml a tabela comparacao_atributo; acresce o watermark analise.previsao.
 
 Adaptação na Fase 7 (docs/fase7_metabase.md): dw passa a ter as 6 vistas de 11_vistas_bi.sql (sem tabelas novas).
+
+Adaptação do ADR-0025 (18_operacao_monitorizacao_e_lojas.sql): dw passa a ter as vistas vw_execucoes_falhadas (RO7)
+e vw_monitorizacao_modelo (RM7). Falha num DW onde o 18 ainda não foi aplicado (criar_dw --atualizar).
 """
 from datetime import date, timedelta
 
@@ -117,6 +120,11 @@ ML_D03 = {"antecedencia_deteccao", "curva_espera_deteccao", "persistencia_alerta
 # Acrescentada pela decisão D-12 (15_vista_loja_semana.sql): vista loja x semana para o dashboard 7 (a D-09, com o
 # 14, só acrescentou colunas)
 DW_D12 = {"vw_loja_semana"}
+# Acrescentadas pela auditoria final (16_robustez_e_correcoes.sql): experiência de robustez da deteção (P-06)
+ML_ROBUSTEZ = {"robustez_deteccao", "robustez_leitura"}
+# Acrescentadas pelo ADR-0025 (18_operacao_monitorizacao_e_lojas.sql): aviso de falhas (RO7) e monitorização (RM7);
+# o 18 redefine também vw_loja_semana, que já estava no conjunto
+DW_OPERACAO = {"vw_execucoes_falhadas", "vw_monitorizacao_modelo"}
 
 
 def test_tabelas_de_controlo(dw):
@@ -134,10 +142,10 @@ def test_tabelas_raw_e_stg_das_dimensoes(dw):
 def test_as_cinco_dimensoes_e_so_os_factos_implementados(dw):
     """Fase 2: 5 dimensões. Fase 3: + 3 factos internos. Fase 4: + fact_interesse_pesquisa. Fase 5: + 2 factos
     analíticos e as tabelas ml (o plano prevê 6 factos no total). Fase 9: + fact_opiniao_atributo (ADR-0019).
-    D-12: + a vista vw_loja_semana. Mais nenhum."""
+    D-12: + a vista vw_loja_semana. ADR-0025: + 2 vistas de operação. Mais nenhum."""
     assert _tabelas(dw, "dw") == {"dim_data", "dim_produto", "dim_loja", "dim_atributo", "dim_modelo"} \
-        | FACTOS_FASE3 | FACTOS_FASE4 | FACTOS_FASE5 | DW_FASE6 | DW_FASE7 | DW_FASE9 | DW_D12
-    assert _tabelas(dw, "ml") == ML_FASE5 | ML_FASE6 | ML_FASE9 | ML_D03
+        | FACTOS_FASE3 | FACTOS_FASE4 | FACTOS_FASE5 | DW_FASE6 | DW_FASE7 | DW_FASE9 | DW_D12 | DW_OPERACAO
+    assert _tabelas(dw, "ml") == ML_FASE5 | ML_FASE6 | ML_FASE9 | ML_D03 | ML_ROBUSTEZ
 
 
 def test_todas_as_tabelas_do_dw_tem_chave_primaria(dw):

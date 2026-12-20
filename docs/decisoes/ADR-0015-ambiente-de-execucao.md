@@ -1,8 +1,10 @@
 # ADR-0015 — Ambiente de execução: Python 3.14 com versões fixadas num lock, um só .env, portas fora das dos laboratórios e sem nomes de contentor fixos
 
-**Estado:** Aceite a 2026-11-10 por Diogo Borges (rascunho retroativo da auditoria de 2026-11-08, revisto com a decisão D-07: a opção B substitui o estado inicial A) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como I1–I4, I67); a D-07 foi aprovada pelo grupo a 2026-11-08
+**Estado:** Aceite a 2026-11-10 pelo grupo (rascunho retroativo da auditoria de 2026-11-08, revisto com a decisão D-07: a opção B substitui o estado inicial A) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como I1–I4, I67); a D-07 foi aprovada pelo grupo a 2026-11-08
 
 > **Nota de 2026-11-10 (D-07):** O rascunho descrevia o estado inicial (opção A). A D-07 escolheu a opção B, que passa a ser a decisão. A mudança está em «Validação».
+
+> **Emenda de 2026-12-15 (programa de excelência; E32):** as duas bases passam a `postgres:16.15` (Debian 13) no `docker-compose.yml`, a versão confirmada em uso com `SELECT version()` e `docker image inspect` (PG_VERSION 16.15-1.pgdg13+2); o `tests/test_fase0_docker.py` falha se a tag mudar. A -bookworm foi recusada (outra glibc, outras versões de collation). O digest validado fica só em comentário, para não prender os pacotes do Debian: a tag fixa a versão do PostgreSQL, não esses pacotes. Os contentores em execução a 2026-12-15 ainda usam a imagem `postgres:16` (o mesmo digest) e recriam-se no próximo `up -d`, com os mesmos volumes. A tag `postgres:16.15` não existe localmente: sem rede, `docker tag postgres:16 postgres:16.15` antes do `up`; com um `docker pull`, comparar o digest com o comentário do Compose.
 
 ## Contexto
 
@@ -37,7 +39,7 @@ Opção B: reprodutibilidade e convivência com os laboratórios, por cerca de 2
 - **Mais difícil:** atualizar as bibliotecas, porque é preciso regenerar o lock e voltar a testar.
 - **Dívida aceite:**
   - o lock vem de Windows (inclui `colorama` e `tzdata`, que se instalam sem problemas noutros sistemas) e não tem *hashes*;
-  - o mínimo técnico, Python 3.11, não foi testado;
+  - o `requirements.lock` exige Python ≥ 3.12 (numpy 2.5 e scipy 1.18), mas só o 3.14 foi testado;
   - os documentos históricos mantêm as portas antigas, com notas datadas.
 
 ## Validação
@@ -60,7 +62,7 @@ O sistema corre com Docker para as bases e o Metabase, e com um ambiente Python 
 - **P:** Se eu instalar hoje, obtenho o mesmo ambiente? — **R:** Sim, pelo `requirements.lock`. Validámo-lo num venv novo, que ficou igual ao lock, e os testes passaram.
 - **P:** Corre ao lado dos contentores das aulas? — **R:** Sim. As portas por omissão (15434, 15433, 13000, 17017) não colidem com 5432 e 5433, e um 2.º projeto Compose arranca com `-p`.
 - **P:** Porque não as portas 55xxx? — **R:** Estão na gama dinâmica do Windows, onde o Hyper-V reserva blocos de portas que mudam com os reinícios. Nesta máquina havia uma reserva a 56859–56958.
-- **P:** Porque Python 3.14? — **R:** É a versão testada. O mínimo técnico é o 3.11, que o pymongo exige, mas não o testámos e dizemo-lo.
+- **P:** Porque Python 3.14? — **R:** É a versão testada. As versões fixadas no lock exigem pelo menos o 3.12 (numpy 2.5 e scipy 1.18); não testámos o 3.12 nem o 3.13 e dizemo-lo.
 
 ## Gatilhos de revisão
 

@@ -1,4 +1,5 @@
-# Integração contínua (decisão D-08, ADR-0016): verificação estática e bateria unitária, sem bases de dados.
+# Integração contínua (decisão D-08, ADR-0016): verificação estática, validação do Docker Compose e bateria
+# unitária, sem bases de dados.
 # Os testes de integração e de aceitação precisam das bases e dos dados reais, que não estão no Git: correm à mão
 # (README, «Testes»). Corre em cada pull request e em cada push para o main.
 name: CI
@@ -25,9 +26,10 @@ jobs:
           cache-dependency-path: requirements.lock
       - name: Dependências (versões exatas do ambiente validado, D-07)
         run: python -m pip install -r requirements.lock
-      - name: Configuração de exemplo (os módulos de teste leem a configuração ao importar; não ligam às bases)
-        run: cp .env.example .env
+      # Sem .env: o tests/conftest.py carrega o .env.example (TST-08), como num clone novo.
       - name: Verificação estática (ruff)
-        run: python -m ruff check src tests
+        run: python -m ruff check src tests notebooks
+      - name: Docker Compose válido (sem arrancar contentores)
+        run: docker compose --env-file .env.example -f docker/docker-compose.yml config -q
       - name: Testes unitários (pytest -m unitario)
         run: python -m pytest -m unitario -q -p no:cacheprovider

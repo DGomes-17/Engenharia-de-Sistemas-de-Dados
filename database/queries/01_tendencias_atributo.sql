@@ -57,8 +57,8 @@ WHERE a.tipo = {{tipo}} AND t.crescimento_homologo IS NOT NULL
   [[AND a.tipo || ' · ' || a.valor = {{atributo}}]] [[AND d.data >= {{desde}}]] [[AND d.data <= {{ate}}]]
 GROUP BY 1 ORDER BY 1;
 
--- [t_ranking] Atributos na última semana (ordenados por momentum)
--- descrição: Situação de cada atributo do tipo escolhido na semana mais recente; o alerta resulta do z-score robusto.
+-- [t_ranking] Atributos na última semana (ordenados pelo alerta)
+-- descrição: Situação de cada atributo do tipo escolhido na semana mais recente. Primeiro os atributos em alerta (z-score robusto ≥ 3 ou ≤ −3), depois o maior |z| e depois o crescimento homólogo. Não ordena pelo momentum, que no fim da série pode ficar inflacionado (ver o texto acima).
 SELECT a.valor AS "Atributo", t.pares_ativos AS "Pares ativos", t.unidades_fidelizadas_ativas AS "Unidades (talões)",
        round(t.intensidade::numeric, 3) AS "Intensidade", round(t.crescimento_homologo::numeric, 3) AS "Crescimento homólogo",
        round(t.momentum_14d::numeric, 3) AS "Momentum 14 dias", round(t.aceleracao_7d::numeric, 3) AS "Aceleração 7 dias",
@@ -66,7 +66,8 @@ SELECT a.valor AS "Atributo", t.pares_ativos AS "Pares ativos", t.unidades_fidel
 FROM dw.fact_tendencia_atributo t JOIN dw.dim_atributo a USING (atributo_key) JOIN dw.dim_data d USING (data_key)
 WHERE a.tipo = {{tipo}} AND t.cobertura_suficiente
   AND d.data = (SELECT max(d2.data) FROM dw.fact_tendencia_atributo t2 JOIN dw.dim_data d2 USING (data_key))
-ORDER BY t.momentum_14d DESC NULLS LAST;
+ORDER BY (t.alerta IN ('subida_anomala', 'queda_anomala')) DESC NULLS LAST, abs(t.zscore_anomalia) DESC NULLS LAST,
+         t.crescimento_homologo DESC NULLS LAST;
 
 -- [t_anomalias] Semanas com tendência anómala
 -- descrição: Todas as semanas com subida ou queda anómala no período e tipo escolhidos (mais recentes primeiro).

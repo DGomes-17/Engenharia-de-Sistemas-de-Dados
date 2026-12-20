@@ -1,8 +1,12 @@
 # ADR-0006 — Grão dos factos, membros especiais e um único facto de previsões com dois níveis
 
-**Estado:** Aceite a 2026-11-10 por Diogo Borges (rascunho retroativo da auditoria de 2026-11-08) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como C3, I19, I20, I21, I35, I36, I59)
+**Estado:** Aceite a 2026-11-10 pelo grupo (rascunho retroativo da auditoria de 2026-11-08) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como C3, I19, I20, I21, I35, I36, I59)
 
 > **Nota de 2026-11-10 (Fase 9):** A Fase 9 acrescenta `dw.fact_opiniao_atributo`, com grão atributo × semana e medidas aditivas (contagens e somas). As taxas calculam-se na vista `dw.vw_opiniao_atributo` (ADR-0019).
+
+> **Emenda de 2026-12-10 (auditoria final; DOC-12):** a remissão para o rascunho ADR-R-0003 passa para o ADR-0003, aceite a 2026-11-11.
+
+> **Emenda de 2026-12-14 (programa de excelência, E06):** Tipo de cada facto pelo critério de Kimball e Ross (2013): `fact_compra` é transacional; `fact_reposicao` e `fact_opiniao_atributo` são transacionais agregados à semana (a falta de linha é um zero; no facto das reviews, quota 0, como em `src/analise/experiencia_reviews.py:47-53`); `fact_relatorio_vendas`, `fact_interesse_pesquisa` e `fact_tendencia_atributo` são instantâneos periódicos; `fact_previsao` comporta-se como instantâneo acumulado (quatro papéis de data; `valor_real` fica NULL até o alvo terminar e é preenchido por uma execução posterior). O facto de previsões é um desvio deliberado à regra de um só grão por facto (dois grãos e duas unidades em `valor_previsto`), controlado pela restrição `CHECK` em `database/dw/08_factos_analiticos.sql:75` e pelos testes `test_niveis_de_previsao_nunca_misturados`, `test_fact_previsao_nivel_produto` e `test_fact_previsao_nivel_atributo`. O outro desvio é `dim_data` diária referenciada por factos semanais (I19): os factos semanais agregam-se só por `ano_iso`, `semana_iso` ou `inicio_semana`, e nenhuma consulta publicada usa os atributos do dia (`docs/auditoria/2026-12-14-excelencia/e06_modelacao_dimensional.py`; não há teste automático). A aditividade de cada medida está no Anexo A do relatório (A.4).
 
 ## Contexto
 
@@ -25,7 +29,7 @@ Opção A: preservar o grão de cada fonte e nunca somar talões com relatório 
 
 - **Mais fácil:** reconciliação linha a linha com a origem; linhagem por `execucao_id`; avaliação separada por nível (C3).
 - **Mais difícil:** consultas ad hoc a `fact_previsao` podem somar níveis por engano.
-- **Dívida aceite:** sem `dim_cliente` (o cliente fica como dimensão degenerada); `dim_loja` só com o identificador (ver ADR-R-0003 e achado E-01).
+- **Dívida aceite:** sem `dim_cliente` (o cliente fica como dimensão degenerada); `dim_loja` só com o identificador (ver ADR-0003 e achado E-01).
 
 ## Validação
 
