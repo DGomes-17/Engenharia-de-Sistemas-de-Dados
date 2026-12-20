@@ -10,6 +10,9 @@ Função pura `variaveis_d14` (sem acesso a bases). Para cada produto:
 Só se usa informação anterior à origem (C1):
   talões com dia < origem; semanas de reposição terminadas (semana + 7 <= origem); semanas do Google
   Trends terminadas (semana + 7 <= origem). `data_max_informacao` guarda o dia mais recente usado.
+  A escala do Google Trends também: cada termo vem numa escala fixada pela janela toda (uma constante por termo,
+  com o máximo em 100 em 80 dos 93 termos com dados), por isso as variáveis são reescaladas ao máximo das semanas
+  já terminadas, como numa descarga feita na origem (ADR-0021).
 Sem preço, release_date nem pertença ao relatório de vendas (dependem da seleção de sales.csv).
 O relatório de vendas não é usado: todas as unidades vêm dos talões de clientes fidelizados.
 """
@@ -44,18 +47,31 @@ def lancamentos(produtos: pd.DataFrame, desfasamento: int = DESFASAMENTO_BASE) -
     return p[p["data_lancamento"].notna()]
 
 
+def fator_escala_gt(indice: pd.Series) -> pd.Series:
+    """100 / máximo do índice até cada semana (inclusive), ou 1 se esse máximo for 0 ou não existir (ADR-0021).
+
+    O Google Trends normaliza cada termo a 100 no máximo da janela descarregada. Multiplicar a semana s por este
+    fator dá o valor que uma descarga feita depois de s, só com as semanas até s, teria devolvido."""
+    maximo = indice.expanding(min_periods=1).max()
+    return (100.0 / maximo).where(maximo > 0, 1.0)
+
+
 def _gt_por_semana(gt: pd.DataFrame) -> pd.DataFrame:
-    """Para cada atributo e semana s: nível (4 semanas vs 52) e variação homóloga, com dados até s."""
+    """Para cada atributo e semana s: nível (4 semanas vs 52) e variação homóloga, com dados até s.
+
+    Os dois são lineares no índice, por isso multiplicá-los pelo fator de s (escala da descarga em s) dá o mesmo
+    que recalculá-los sobre a série normalizada só com as semanas até s (ADR-0021)."""
     linhas = []
     for chave, g in gt.groupby("atributo_key"):
         g = g.set_index("semana")["indice_interesse"].sort_index()
         g = g.reindex(pd.date_range(g.index.min(), g.index.max(), freq="7D"))
+        fator = fator_escala_gt(g)
         m4 = g.rolling(4, min_periods=1).mean()
         m52 = g.rolling(52, min_periods=1).mean()
         ok = (np.arange(len(g)) + 1 >= MIN_SEMANAS_GT) & g.rolling(4, min_periods=1).count().gt(0).to_numpy()
         linhas.append(pd.DataFrame({"atributo_key": chave, "semana_gt": g.index,
-                                    "nivel": (m4 - m52).where(ok).to_numpy(),
-                                    "homologo": (m4 - m4.shift(52)).where(ok).to_numpy()}))
+                                    "nivel": ((m4 - m52) * fator).where(ok).to_numpy(),
+                                    "homologo": ((m4 - m4.shift(52)) * fator).where(ok).to_numpy()}))
     return pd.concat(linhas, ignore_index=True) if linhas else \
         pd.DataFrame(columns=["atributo_key", "semana_gt", "nivel", "homologo"])
 

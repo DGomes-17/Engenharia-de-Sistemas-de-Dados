@@ -11,7 +11,7 @@ Funções puras (sem acesso a bases), chamadas pelas etapas `deteccao` e `tenden
    para k = 0..69 (média dos cortes). A antecedência equivalente de um modelo é o menor k em que a regra sem
    modelo iguala a sua precisão: são os dias de vendas que o modelo poupa. É 0 quando a regra, já na origem,
    ordena tão bem como o modelo.
-   Os alertas (`aceleracao_forte`, percentil 90 das previsões do treino) avaliam-se à parte: precisão =
+   Os alertas (`aceleracao_forte`, percentil 90 das previsões fora da dobra do treino) avaliam-se à parte: precisão =
    verdadeiros positivos / alertas e cobertura = verdadeiros positivos / produtos do top-10% real.
 
 2. Persistência dos alertas por atributo (z-score robusto, |z| >= 3, src/analise/indicadores.py)
@@ -99,6 +99,16 @@ def resumo_antecedencia(prev: pd.DataFrame, curva: pd.DataFrame, q: float = PERC
             "prec_top10_vendas_d14": float(media.get(0, np.nan)),
             "antecedencia_equivalente_dias": int(igualada.min()) if len(igualada) else None})
     return pd.DataFrame(linhas, columns=COLUNAS_ANTECEDENCIA)
+
+
+def avaliar_antecedencia(var: pd.DataFrame, prev: pd.DataFrame,
+                         compras: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Curva de espera e resumo da antecedência. Sem previsões com alvo conhecido (data de referência anterior ao
+    primeiro corte com teste), devolve as duas tabelas vazias, com as colunas."""
+    if prev.empty or "valor_real" not in prev.columns or not prev["valor_real"].notna().any():
+        return pd.DataFrame(columns=COLUNAS_CURVA), pd.DataFrame(columns=COLUNAS_ANTECEDENCIA)
+    curva = curva_espera(curva_espera_por_corte(var, prev, compras))
+    return curva, resumo_antecedencia(prev, curva)
 
 
 # ====================================================================== 2. persistência (atributo)

@@ -1,0 +1,140 @@
+﻿P-23 (C14) | contar.py | início 2026-12-19T13:54:47+00:00 | commit e23624a6c63d415db4bfd0fa6be62cc32aa0e646
+origem: visuelle_origem (PostgreSQL 16.15 (Debian 16.15-1.pgdg13+2)) | dw: visuelle_dw (PostgreSQL 16.15 (Debian 16.15-1.pgdg13+2)) | sessões só de leitura
+
+a) As 32 contagens do critério (esperado = Anexo A, 11/12/2026)
+   origem.cliente                         665285 (esperado    665285)  cumpre
+   origem.compra_cliente                 3184162 (esperado   3184162)  cumpre
+   origem.desconto_semanal               1282200 (esperado   1282200)  cumpre
+   origem.importacao                           4 (esperado         4)  cumpre
+   origem.lancamento_produto_loja         106850 (esperado    106850)  cumpre
+   origem.loja                               129 (esperado       129)  cumpre
+   origem.produto                           5577 (esperado      5577)  cumpre
+   origem.reposicao                       949766 (esperado    949766)  cumpre
+   origem.venda_semanal_relatorio        1282200 (esperado   1282200)  cumpre
+   dw.dim_atributo                            98 (esperado        98)  cumpre
+   dw.dim_data                              2922 (esperado      2922)  cumpre
+   dw.dim_loja                               129 (esperado       129)  cumpre
+   dw.dim_modelo                              26 (esperado        26)  cumpre
+   dw.dim_produto                           5579 (esperado      5579)  cumpre
+   dw.fact_compra                        3150684 (esperado   3150684)  cumpre
+   dw.fact_interesse_pesquisa              21120 (esperado     21120)  cumpre
+   dw.fact_opiniao_atributo                 6433 (esperado      6433)  cumpre
+   dw.fact_previsao                        56881 (esperado     56881)  cumpre
+   dw.fact_relatorio_vendas              1280416 (esperado   1280416)  cumpre
+   dw.fact_reposicao                      939678 (esperado    939678)  cumpre
+   dw.fact_tendencia_atributo              13685 (esperado     13685)  cumpre
+   ml.antecedencia_deteccao                    5 (esperado         5)  cumpre
+   ml.avaliacao_deteccao                      76 (esperado        76)  cumpre
+   ml.comparacao_atributo                    126 (esperado       126)  cumpre
+   ml.comparacao_reviews                     108 (esperado       108)  cumpre
+   ml.curva_espera_deteccao                   70 (esperado        70)  cumpre
+   ml.painel_par_semana                  4521954 (esperado   4521954)  cumpre
+   ml.persistencia_alertas                     8 (esperado         8)  cumpre
+   ml.robustez_deteccao                       28 (esperado        28)  cumpre
+   ml.robustez_leitura                         7 (esperado         7)  cumpre
+   ml.sensibilidade_par_ativo                  9 (esperado         9)  cumpre
+   ml.variaveis_produto_d14                 5577 (esperado      5577)  cumpre
+
+b) As 7 leituras de ml.robustez_leitura (7 linhas)
+   H1 2018                            confirmada               (esperado confirmada)  cumpre
+   H2 2018                            refutada                 (esperado refutada)  cumpre
+   P-04 2019 (linha 1 de 2)           sem ganho consistente    (esperado sem ganho consistente)  cumpre
+   P-04 2019 (linha 2 de 2)           sem ganho consistente    (esperado sem ganho consistente)  cumpre
+   P-05 2019                          mantém-se                (esperado mantém-se)  cumpre
+   P-06 log-linear 2018               bate                     (esperado bate)  cumpre
+   P-06 log-linear 2019               bate                     (esperado bate)  cumpre
+
+c) WAPE médias de 2019 e IC 95% de M2 - M0 (ml.robustez_deteccao (periodo 2019, modelo_a P_M2_TALOES, modelo_b P_M0, metrica wape))
+   WAPE média do M2 (P_M2_TALOES) em 2019   0.426                  (esperado 0.426)  cumpre
+   WAPE média do M0 (P_M0) em 2019          0.490                  (esperado 0.490)  cumpre
+   IC 95% de M2 - M0 (WAPE, 2019)           ['-0.097', '-0.041']   (esperado ['-0.097', '-0.041'])  cumpre
+   verificação cruzada: ml.avaliacao_deteccao (oficial, 2019), P_M0: média de 4 cortes = 0.490050; coincide: True
+   verificação cruzada: ml.avaliacao_deteccao (oficial, 2019), P_M2_TALOES: média de 4 cortes = 0.425913; coincide: True
+
+d) Impressão digital das tabelas de negócio: 37 tabelas (11 s); descritiva, face a contar_20261215.json
+   origem.cliente                         665285         -1620743663377  igual
+   origem.compra_cliente                 3184162         -1558726258258  igual
+   origem.desconto_semanal               1282200           225834057661  igual
+   origem.importacao                           4            -2666740447  igual
+   origem.lancamento_produto_loja         106850          -288714370523  igual
+   origem.loja                               129           -12448365066  igual
+   origem.produto                           5577              356918984  igual
+   origem.reposicao                       949766          2441439816331  igual
+   origem.venda_semanal_relatorio        1282200         -2379447034688  igual
+   dw.dim_atributo                            98            -1757248110  igual
+   dw.dim_data                              2922           131539082646  igual
+   dw.dim_loja                               129           -16780354641  igual
+   dw.dim_modelo                              26             6154497782  igual
+   dw.dim_produto                           5579           -41784029712  igual
+   dw.fact_compra                        3150684           986667290460  igual
+   dw.fact_interesse_pesquisa              21120             1653746139  igual
+   dw.fact_opiniao_atributo                 6433            33344512792  igual
+   dw.fact_previsao                        56881           172297399425  difere
+      A_B0_CONST (categoria)                2900            79760042961  difere
+      A_B0_CONST (cor)                      1529           -41841218105  difere
+      A_B0_CONST (tecido)                   2969           -99132833348  difere
+      A_B0_PURO (categoria)                 2900            90378899639  igual
+      A_B0_PURO (cor)                       1529           -57158010474  igual
+      A_B0_PURO (tecido)                    2969            57507027184  igual
+      A_ETS (categoria)                     1530           -24790483915  difere
+      A_ETS (cor)                           1476            22212472160  difere
+      A_ETS (tecido)                         932             4652017757  difere
+      A_GT (categoria)                      2710            -5676204986  difere
+      A_GT (cor)                            1430            44455767233  difere
+      A_GT (tecido)                         2818            77511780030  difere
+      A_MOMENTUM (categoria)                2900             2865380190  difere
+      A_MOMENTUM (cor)                      1529             2559766283  difere
+      A_MOMENTUM (tecido)                   2969            52810599997  difere
+      A_MOMENTUM_ACEL (categoria)           2900            32792263258  difere
+      A_MOMENTUM_ACEL (cor)                 1529            60710107641  difere
+      A_MOMENTUM_ACEL (tecido)              2969           -84346399046  difere
+      A_MOMENTUM_GT (categoria)             2710            34240770416  difere
+      A_MOMENTUM_GT (cor)                   1430            47717344383  difere
+      A_MOMENTUM_GT (tecido)                2818          -150406380235  difere
+      P_INGENUO_CAT (produto)               1887            -8354750760  igual
+      P_M0 (produto)                        1887            62311806283  igual
+      P_M1_GT (produto)                     1887           -40881280023  igual
+      P_M2_TALOES (produto)                 1887           -10384917790  igual
+      P_M3_TALOES_GT (produto)              1887            22783832692  igual
+   dw.fact_relatorio_vendas              1280416          -791328454692  igual
+   dw.fact_reposicao                      939678          -454580021653  igual
+   dw.fact_tendencia_atributo              13685           -84302164180  igual
+   ml.antecedencia_deteccao                    5             1972285644  igual
+   ml.avaliacao_deteccao                      76            12774042559  difere
+   ml.comparacao_atributo                    126            39791699515  difere
+      A_B0_CONST                              18            10672975727  difere
+      A_B0_PURO                               18            -2184134901  igual
+      A_ETS                                   18             7073107044  difere
+      A_GT                                    18            -2637984918  difere
+      A_MOMENTUM                              18             5933091535  difere
+      A_MOMENTUM_ACEL                         18            11337060686  difere
+      A_MOMENTUM_GT                           18             9597584342  difere
+   ml.comparacao_reviews                     108            -1546578015  difere
+      A_B0_CONST                              18             6022626778  difere
+      A_B0_PURO                               18            -2184134901  igual
+      A_MOMENTUM                              18            11921698196  difere
+      A_MOMENTUM_AMOSTRA_REV                  18            -6939180887  difere
+      A_MOMENTUM_REV                          18            -4522525268  difere
+      A_REV                                   18            -5845061933  difere
+   ml.curva_espera_deteccao                   70           -15308449774  igual
+   ml.painel_par_semana                  4521954          1298141654099  igual
+   ml.persistencia_alertas                     8             2011971018  igual
+   ml.robustez_deteccao                       28             3344879097  difere
+   ml.robustez_leitura                         7             4158802600  igual
+   ml.sensibilidade_par_ativo                  9             2962466262  difere
+   ml.variaveis_produto_d14                 5577          -135978599135  igual
+   raw.compra_cliente                    3150685         -1499616150649  igual
+   raw.desconto_semanal                  1280416           186342230493  igual
+   raw.gtrends_interesse                   21120           -25347408176  igual
+   raw.reposicao                          939679          2501576498668  igual
+   raw.venda_semanal_relatorio           1280416         -2338617397540  igual
+   resumo: 31 iguais; diferentes: ['dw.fact_previsao', 'ml.avaliacao_deteccao', 'ml.comparacao_atributo', 'ml.comparacao_reviews', 'ml.robustez_deteccao', 'ml.sensibilidade_par_ativo']; sem referência: nenhuma
+
+e) Critérios que dependem só da base
+   1. Verificadores: à parte (registo.md, secção C)
+   2. Contagens: cumpre (32 de 32)
+   3. Testes unitários: à parte (registo.md, secção C)
+   4. Grandezas de referência: cumpre (10 de 10: 7 leituras, 2 WAPE e o IC)
+
+Gravado: docs/auditoria/reproducao-membro-2026-12-16/contar_20261219.json (19 s no total)
+

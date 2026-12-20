@@ -1,0 +1,1 @@
+{'tabela': 'ctl.script_sql', 'chave': ['nome'], 'linhas_principal': 18, 'linhas_e2e': 18, 'linhas_so_principal': 0, 'linhas_so_e2e': 0, 'linhas_mesma_chave_conteudo_diferente': 6, 'colunas_com_diferencas': {'sha256': 6}, 'double_precision': {}}

@@ -1,0 +1,51 @@
+$ python -m src.main_etl --etapa factos_internos --modo inicial --data-referencia 2020-02-24
+AVISO (origem): ORIGEM_LEITURA_USER não está definido no .env; o ETL lê a origem com ORIGEM_USER, que a pode alterar. Para ler só com SELECT, defina ORIGEM_LEITURA_USER e ORIGEM_LEITURA_PASSWORD (ver .env.example) e corra python -m src.bootstrap.configurar_leitura_origem.
+[   4.9s] Extraídos 5577 produtos, 129 lojas e marcos à data 2020-02-24
+[   5.8s] Dimensões carregadas (COMMIT)
+[  15.3s] origem.compra_cliente: extraídas 3,150,685 linhas (watermark None, referência 2020-02-24)
+[  40.6s]   raw: 3,150,685 linhas
+[  46.4s]   transformação: 3,150,684 linhas para stg
+[  67.4s]   stg e quarentena: 4 deteções
+[ 110.5s] dw.fact_compra: 3,150,684 linhas inseridas/alteradas, 4 deteções na quarentena (COMMIT)
+[   6.3s] origem.reposicao: extraídas 939,679 linhas (watermark None, referência 2020-02-24)
+[  12.1s]   raw: 939,679 linhas
+[  12.6s]   transformação: 939,678 linhas para stg
+[  17.0s]   stg e quarentena: 1 deteções
+[  26.5s] dw.fact_reposicao: 939,678 linhas inseridas/alteradas, 1 deteções na quarentena (COMMIT)
+[  10.4s] origem.venda_semanal_relatorio: extraídas 1,280,416 linhas (watermark None, referência 2020-02-24)
+[  26.1s]   raw: 2,667,682 linhas
+[  26.5s]   transformação: 1,280,416 linhas para stg
+[  42.1s]   stg e quarentena: 3,382 deteções
+[  72.8s] dw.fact_relatorio_vendas: 1,280,416 linhas inseridas/alteradas, 3382 deteções na quarentena (COMMIT)
+
+Resumo:
+  dimensoes.dim_atributo                           96
+  dimensoes.dim_produto                         5,577
+  dimensoes.dim_loja                                0
+  dimensoes.dim_data                            2,922
+  dimensoes.dim_modelo                             26
+  dimensoes.raw_versoes_novas                       0
+  dimensoes.quarentena_Q07                        222
+  fact_compra.lidas                         3,150,685
+  fact_compra.raw                           3,150,685
+  fact_compra.stg                           3,150,684
+  fact_compra.facto                         3,150,684
+  fact_compra.quarentena                            4
+  fact_compra.q_Q03                                 1
+  fact_compra.q_Q05                                 3
+  fact_compra.q_Q08                                 0
+  fact_reposicao.lidas                        939,679
+  fact_reposicao.raw                          939,679
+  fact_reposicao.stg                          939,678
+  fact_reposicao.facto                        939,678
+  fact_reposicao.quarentena                         1
+  fact_reposicao.q_Q04                              1
+  fact_reposicao.q_Q08                              0
+  fact_relatorio_vendas.lidas               2,667,682
+  fact_relatorio_vendas.raw                 2,667,682
+  fact_relatorio_vendas.stg                 1,280,416
+  fact_relatorio_vendas.facto               1,280,416
+  fact_relatorio_vendas.quarentena              3,382
+  fact_relatorio_vendas.q_Q01                   3,381
+  fact_relatorio_vendas.q_Q02                       1
+  fact_relatorio_vendas.q_Q08                       0

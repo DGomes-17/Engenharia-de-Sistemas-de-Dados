@@ -121,11 +121,14 @@ guardado sem perda**.
 ## 9. Como executar
 
 ```powershell
-docker compose --env-file .env -f docker/docker-compose.yml up -d
+docker compose --env-file .env -f docker/docker-compose.yml up -d postgres_origem postgres_dw
 python -m src.bootstrap.importar_origem
-python -m pytest                      # todos os testes (inclui 2 lentos, ~2–3 min)
-python -m pytest -m "not lento"       # versão rápida
+python -m pytest tests/test_fase1_origem.py   # testes da Fase 1 (o pytest.ini deixa de fora os `lento` e os `completo`)
+python -m pytest -m unitario                  # bateria unitária, sem bases
 ```
+
+Os 2 testes `lento` da Fase 1 apagam e recriam `visuelle_origem` (`python -m pytest -m lento`). Antes de os correr,
+ver «Testes» e «Comandos longos ou destrutivos» no [README](../README.md).
 
 ## 10. Notas para o relatório
 

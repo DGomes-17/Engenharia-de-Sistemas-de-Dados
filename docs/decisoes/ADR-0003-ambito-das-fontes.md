@@ -1,8 +1,10 @@
 # ADR-0003 — Âmbito das fontes: dados internos e Google Trends (estruturados) e reviews da Amazon (semiestruturadas); sem imagens nem meteorologia
 
-**Estado:** Aceite a 2026-11-11 por Diogo Borges (rascunho retroativo da auditoria de 2026-11-08, revisto com as decisões D-01a e D-01b) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como D2, D8, D9, D10); a D-01 foi revista e aprovada pelo grupo a 2026-11-08
+**Estado:** Aceite a 2026-11-11 pelo grupo (rascunho retroativo da auditoria de 2026-11-08, revisto com as decisões D-01a e D-01b) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como D2, D8, D9, D10); a D-01 foi revista e aprovada pelo grupo a 2026-11-08
 
 > **Nota de 2026-11-11:** O rascunho descrevia o estado inicial (opção A: só fontes estruturadas). A D-01a acrescentou as reviews da Amazon (opção C, ADR-0019, Fase 9). A D-01b, que deixava as imagens para depois de 29/11 se houvesse capacidade, fica fechada como «não fazer». A decisão passa a ser A + C.
+
+> **Emenda de 2026-12-10 (auditoria final; LING-04):** a resposta «Como explicar ao professor» dizia «amostra validada à mão»; passa a dizer quem marcou a amostra (23 itens pelo grupo e 77 por um modelo de linguagem), como o ADR-0019 e as notas da apresentação.
 
 ## Contexto
 
@@ -57,14 +59,14 @@ O trade-off foi trocar a variedade máxima (as imagens) por uma fonte real, com 
 
 ## Como explicar ao professor
 
-Integrámos as fontes que respondem ao problema e que conseguimos ligar com um pressuposto explícito. As vendas, as reposições e os descontos da Nuna Lie e o Google Trends são estruturados; as reviews de moda da Amazon são documentos JSON semiestruturados, guardados em MongoDB. O texto livre dos produtos é a parte não estruturada: procuramos nele os termos de cada categoria, cor e tecido, com 96 % de precisão numa amostra validada à mão. A meteorologia ficou de fora porque não acrescentou nada nos testes. As imagens também ficaram de fora: transformá-las em variáveis custava tempo que preferimos dar ao relatório e à defesa, para um valor incerto, e o caminho de cada imagem fica guardado para uma extensão futura.
+Integrámos as fontes que respondem ao problema e que conseguimos ligar com um pressuposto explícito. As vendas, as reposições e os descontos da Nuna Lie e o Google Trends são estruturados; as reviews de moda da Amazon são documentos JSON semiestruturados, guardados em MongoDB. O texto livre dos produtos é a parte não estruturada: procuramos nele os termos de cada categoria, cor e tecido, com 96 % de precisão numa amostra de 100 correspondências, 23 marcadas pelo grupo e 77 por um modelo de linguagem, com justificação. A meteorologia ficou de fora porque não acrescentou nada nos testes. As imagens também ficaram de fora: transformá-las em variáveis custava tempo que preferimos dar ao relatório e à defesa, para um valor incerto, e o caminho de cada imagem fica guardado para uma extensão futura.
 
 ## Perguntas prováveis do júri
 
 - **P:** Onde estão os dados semiestruturados e os não estruturados?
   - **R:** Os semiestruturados são as reviews da Amazon, em JSON Lines, guardadas como documentos no MongoDB. Os não estruturados são o texto livre dos produtos, de onde extraímos os atributos por pesquisa de termos. As imagens do Visuelle não foram integradas.
 - **P:** Porque não usaram as imagens, que estão no próprio dataset?
-  - **R:** O enunciado já estava cumprido com três naturezas de dados, e as imagens exigiam extrair variáveis com uma rede pré-treinada, só com CPU, e depois testar o seu valor. A experiência das reviews mostrou que uma fonte nova pode não melhorar a previsão, por isso preferimos dar esse tempo ao relatório e à defesa. O caminho das imagens está no DW.
+  - **R:** O enunciado já estava cumprido com três naturezas de dados, e as imagens exigiam extrair variáveis com uma rede pré-treinada, só com CPU, e depois testar o seu valor. A experiência das reviews mostrou que uma fonte nova pode não melhorar a previsão, por isso preferimos dar esse tempo ao relatório e à defesa. O caminho das imagens fica na base de origem (`origem.produto.caminho_imagem`); o DW não o carrega (D9).
 - **P:** Porque não simularam redes sociais, como o enunciado sugere?
   - **R:** Um sinal simulado mostraria a antecedência que lá puséssemos. Preferimos uma fonte real com uma ligação fraca, mas declarada e medida.
 - **P:** O Google Trends é semiestruturado?

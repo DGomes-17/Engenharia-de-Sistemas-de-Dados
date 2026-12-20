@@ -14,6 +14,8 @@ Carga incremental SIMULADA (decisão D6 — não é CDC): cada fonte tem um wate
 extrai a janela entre o watermark e a data de referência; raw, stg, facto, quarentena e watermark
 são escritos na MESMA transação (uma por fonte). Se algo falhar, nada fica carregado e o watermark
 não avança; a execução fica registada como 'falha' em ctl.execucao e o erro em ctl.erro.
+Os titulares da lista de supressão (RC8; SUPRESSAO_FICHEIRO) não são extraídos da origem nem do MongoDB. A origem é
+lida com o papel só de leitura ORIGEM_LEITURA_USER (E51); sem ele, com ORIGEM_USER e um aviso.
 
 Uso (a partir da raiz do projeto):
     python -m src.main_etl --etapa dimensoes --data-referencia 2020-02-24
@@ -40,7 +42,7 @@ from sqlalchemy import text
 from sqlalchemy.engine import Connection, Engine
 
 from src.analise.catalogo_modelos import catalogo
-from src.config import RAIZ_PROJETO, Config, carregar_config
+from src.config import RAIZ_PROJETO, Config, base_leitura_origem, carregar_config
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -56,7 +58,7 @@ from src.etl.transforms.transform_reposicoes import transformar_reposicoes
 from src.etl.transforms.transform_reviews import transformar_reviews
 from src.etl.transforms.validacoes import ResultadoTransformacao
 from src.reviews import MANIFESTO_REVIEWS, ConfigReviews, cliente, config_reviews
-from src.utils import controlo, quarentena
+from src.utils import controlo, quarentena, supressao
 from src.utils.bd import criar_engine
 
 DATA_REFERENCIA_PADRAO = date(2020, 2, 24)
@@ -72,18 +74,63 @@ def _log(msg: str, t0: float) -> None:
 
 
 # ====================================================================== dimensões (Fase 2)
-def etapa_dimensoes(data_referencia: date, cfg: Config | None = None) -> dict[str, int]:
-    """Extrai dados mestre da origem e carrega as 5 dimensões numa única transação no DW."""
+def referencia_aceite(ultima: date | None, ref: date, permitir_avanco: bool) -> bool:
+    """Regra da ETL-07: sem factos carregados, qualquer data; com factos, a mesma data (ou posterior, se a seguir se
+    carregarem os factos)."""
+    return ultima is None or ref == ultima or (permitir_avanco and ref > ultima)
+
+
+def verificar_referencia_dimensoes(dw: Engine, ref: date, permitir_avanco: bool = False) -> None:
+    """Os marcos dos produtos (data de lançamento) dependem da data de referência, por isso as dimensões têm de ser
+    carregadas à mesma data dos factos internos (achado ETL-07). Sozinha, a etapa só aceita essa data; dentro de
+    `factos_internos` (que carrega os factos a seguir) aceita também uma posterior. Sem factos carregados, aceita
+    qualquer data."""
+    with dw.connect() as c:
+        # um DW só com a estrutura da Fase 2 ainda não tem factos (a coluna data_referencia chega com o 06)
+        if not c.execute(text("SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'ctl' "
+                              "AND table_name = 'watermark' AND column_name = 'data_referencia')")).scalar_one():
+            return
+        ultima = c.execute(text("SELECT max(data_referencia) FROM ctl.watermark WHERE fonte = ANY(:f)"),
+                           {"f": [f.nome for f in FONTES_INTERNAS]}).scalar_one()
+    if referencia_aceite(ultima, ref, permitir_avanco):
+        return
+    raise CargaRecusada(
+        f"dimensoes: os factos internos estão carregados até {ultima}; com a referência {ref} as datas de lançamento "
+        f"deixariam de corresponder aos factos. Use --data-referencia {ultima}, ou avance com a etapa "
+        "factos_internos (que carrega as dimensões à mesma data). Nada foi alterado.")
+
+
+def _extrair_mestre(origem: Engine, ref: date, excluir_clientes: frozenset[int] = frozenset()
+                    ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    return (ext.extrair_produtos(origem), ext.extrair_lojas(origem),
+            ext.extrair_marcos_produto(origem, ref, excluir_clientes))
+
+
+def etapa_dimensoes(data_referencia: date, cfg: Config | None = None, _dentro_dos_factos: bool = False,
+                    extrair_mestre: Callable[[Engine, date], tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]]
+                    = _extrair_mestre) -> dict[str, int]:
+    """Extrai dados mestre da origem e carrega as 5 dimensões numa única transação no DW.
+
+    `extrair_mestre` (produtos, lojas e marcos) recebe o engine de `cfg.origem`; o reprocessamento a partir da raw
+    passa um que lê a raw de um DW (src/utils/verificar_reprocessamento.py)."""
     t0 = time.perf_counter()
     cfg = cfg or carregar_config()
-    origem, dw = criar_engine(cfg.origem), criar_engine(cfg.dw)
+    origem, dw = criar_engine(base_leitura_origem(cfg)), criar_engine(cfg.dw)
+    try:
+        verificar_referencia_dimensoes(dw, data_referencia, permitir_avanco=_dentro_dos_factos)
+    except CargaRecusada:
+        origem.dispose()
+        dw.dispose()
+        raise
     execucao_id = controlo.iniciar_execucao(dw, "etl", "dimensoes", "completo", data_referencia,
                                             {"data_referencia": data_referencia.isoformat()})
     try:
         # ---- extração (só leitura na origem)
-        produtos = ext.extrair_produtos(origem)
-        lojas = ext.extrair_lojas(origem)
-        marcos = ext.extrair_marcos_produto(origem, data_referencia)
+        if extrair_mestre is _extrair_mestre:
+            # a lista de supressão (RC8) aplica-se à extração dos marcos da origem
+            produtos, lojas, marcos = _extrair_mestre(origem, data_referencia, supressao.da_config(cfg).clientes)
+        else:
+            produtos, lojas, marcos = extrair_mestre(origem, data_referencia)
         _log(f"Extraídos {len(produtos)} produtos, {len(lojas)} lojas e marcos à data {data_referencia}", t0)
 
         # ---- transformação (sem acesso a bases)
@@ -109,6 +156,10 @@ def etapa_dimensoes(data_referencia: date, cfg: Config | None = None) -> dict[st
             loader.carregar_dim_modelo(c, modelos)        # o resumo conta len(modelos)
             n_q = quarentena.enviar(c, execucao_id, "Q07", "origem.produto", "dw.dim_produto",
                                     sem_atributos, ["produto_id"])
+    except BaseException as erro:
+        controlo.registar_falha(dw, execucao_id, "dimensoes", erro)
+        raise
+    else:                                   # depois do COMMIT: um erro aqui não marca 'falha' uma carga confirmada
         _log("Dimensões carregadas (COMMIT)", t0)
         resumo = {"dim_atributo": n_atr, "dim_produto": n_prod, "dim_loja": n_loja,
                   "dim_data": n_data, "dim_modelo": len(modelos), "raw_versoes_novas": n_raw,
@@ -118,10 +169,6 @@ def etapa_dimensoes(data_referencia: date, cfg: Config | None = None) -> dict[st
                                    linhas_carregadas=n_atr + n_prod + n_loja + n_data + len(modelos),
                                    linhas_quarentena=n_q, mensagem=str(resumo))
         return resumo
-    except Exception as erro:
-        controlo.registar_erro(dw, execucao_id, "dimensoes", erro)
-        controlo.terminar_execucao(dw, execucao_id, "falha", mensagem=str(erro)[:500])
-        raise
     finally:
         origem.dispose()
         dw.dispose()
@@ -136,21 +183,21 @@ class FonteInterna:
     facto: str
     tabela_stg: str
     coluna_negocio: str       # coluna da data de negócio usada no watermark
-    extrair: Callable[[Engine, date, datetime | None], dict[str, pd.DataFrame]]
+    extrair: Callable[[Engine, date, datetime | None, supressao.ListaSupressao], dict[str, pd.DataFrame]]
     transformar: Callable[[dict[str, pd.DataFrame]], ResultadoTransformacao]
     raw: tuple[tuple[str, str], ...]           # (dataframe extraído, tabela raw) — incrementos
     raw_versionado: tuple[tuple[str, str, tuple[str, ...]], ...] = ()   # dados estáticos (só versões novas)
 
 
-def _extrair_compras(o, ref, wm):
-    return {"compras": ext.extrair_compras(o, ref, wm)}
+def _extrair_compras(o, ref, wm, lista):
+    return {"compras": ext.extrair_compras(o, ref, wm, lista.clientes)}
 
 
-def _extrair_reposicoes(o, ref, wm):
+def _extrair_reposicoes(o, ref, wm, _lista):
     return {"reposicoes": ext.extrair_reposicoes(o, ref, wm)}
 
 
-def _extrair_relatorio(o, ref, wm):
+def _extrair_relatorio(o, ref, wm, _lista):
     return {"vendas": ext.extrair_relatorio(o, ref, wm), "descontos": ext.extrair_descontos(o, ref, wm),
             "precos": ext.extrair_precos_pares(o, ref, wm)}
 
@@ -237,7 +284,7 @@ def carregar_fonte(fonte: FonteInterna, modo: str, ref: date, cfg: Config,
     `apos_carga` permite aos testes simular uma falha depois de o facto ter sido escrito.
     """
     t0 = time.perf_counter()
-    origem, dw = criar_engine(cfg.origem), criar_engine(cfg.dw)
+    origem, dw = criar_engine(base_leitura_origem(cfg)), criar_engine(cfg.dw)
     execucao_id = controlo.iniciar_execucao(dw, "etl", fonte.etapa, modo, ref,
                                             {"data_referencia": ref.isoformat(), "fonte": fonte.nome})
     try:
@@ -250,7 +297,7 @@ def carregar_fonte(fonte: FonteInterna, modo: str, ref: date, cfg: Config,
             wm = estado.ultima_data_negocio if estado else None
 
             # ---- extração (só leitura na origem): janela ]watermark, ref[
-            dados = fonte.extrair(origem, ref, wm)
+            dados = fonte.extrair(origem, ref, wm, supressao.da_config(cfg))
             principal = dados[fonte.raw[0][0]]
             lidas = sum(len(d) for d in dados.values())
             _log(f"{fonte.nome}: extraídas {len(principal):,d} linhas (watermark {wm}, referência {ref})", t0)
@@ -293,16 +340,16 @@ def carregar_fonte(fonte: FonteInterna, modo: str, ref: date, cfg: Config,
             novo_wm = principal[fonte.coluna_negocio].max() if not principal.empty else None
             novo_wm = None if novo_wm is None or pd.isna(novo_wm) else pd.Timestamp(novo_wm).to_pydatetime()
             controlo.atualizar_watermark(c, fonte.nome, novo_wm, execucao_id, ref)
+    except BaseException as erro:
+        controlo.registar_falha(dw, execucao_id, fonte.etapa, erro)
+        raise
+    else:                                   # depois do COMMIT: um erro aqui não marca 'falha' uma carga confirmada
         _log(f"{fonte.facto}: {n_facto:,d} linhas inseridas/alteradas, {n_q} deteções na quarentena (COMMIT)", t0)
         resumo = {"lidas": lidas, "raw": n_raw, "stg": len(resultado.stg), "facto": n_facto, "quarentena": n_q,
                   **{f"q_{k}": v for k, v in resultado.contagens().items()}, "q_Q08": len(sem_dim)}
         controlo.terminar_execucao(dw, execucao_id, "sucesso", linhas_lidas=lidas, linhas_carregadas=n_facto,
                                    linhas_quarentena=n_q, mensagem=str(resumo))
         return resumo
-    except Exception as erro:
-        controlo.registar_erro(dw, execucao_id, fonte.etapa, erro)
-        controlo.terminar_execucao(dw, execucao_id, "falha", mensagem=str(erro)[:500])
-        raise
     finally:
         origem.dispose()
         dw.dispose()
@@ -318,7 +365,7 @@ def etapa_factos_internos(data_referencia: date, modo: str = "incremental",
     finally:
         dw.dispose()
     resumo: dict[str, int] = {}
-    for nome, n in etapa_dimensoes(data_referencia, cfg).items():
+    for nome, n in etapa_dimensoes(data_referencia, cfg, _dentro_dos_factos=True).items():
         resumo[f"dimensoes.{nome}"] = n
     for fonte in FONTES_INTERNAS:
         if fonte not in a_carregar:            # retoma da carga inicial: fonte já concluída, não é reprocessada
@@ -433,6 +480,10 @@ def etapa_google_trends(data_referencia: date, modo: str = "incremental", cfg: C
             # ---- watermark na MESMA transação
             novo_wm = incremento["semana"].max().to_pydatetime() if not incremento.empty else None
             controlo.atualizar_watermark(c, fonte.nome, novo_wm, execucao_id, ref)
+    except BaseException as erro:
+        controlo.registar_falha(dw, execucao_id, fonte.etapa, erro)
+        raise
+    else:                                   # depois do COMMIT: um erro aqui não marca 'falha' uma carga confirmada
         _log(f"{fonte.facto}: {n_facto:,d} linhas inseridas/alteradas, {n_q} deteções na quarentena (COMMIT)", t0)
         resumo = {"valores_ficheiro": len(ficheiro.longo), "copia_landing_nova": int(ficheiro.copia_nova),
                   "lidas": len(incremento), "raw": n_raw, "stg": len(resultado.stg), "facto": n_facto,
@@ -441,10 +492,6 @@ def etapa_google_trends(data_referencia: date, modo: str = "incremental", cfg: C
         controlo.terminar_execucao(dw, execucao_id, "sucesso", linhas_lidas=len(incremento),
                                    linhas_carregadas=n_facto, linhas_quarentena=n_q, mensagem=str(resumo))
         return resumo
-    except Exception as erro:
-        controlo.registar_erro(dw, execucao_id, fonte.etapa, erro)
-        controlo.terminar_execucao(dw, execucao_id, "falha", mensagem=str(erro)[:500])
-        raise
     finally:
         dw.dispose()
 
@@ -518,9 +565,10 @@ def etapa_reviews(data_referencia: date, modo: str = "incremental", cfg: Config 
             asins: set[str] = set()
             regras: Counter[str] = Counter()
             partes = ext_rev.blocos(inicio, fim)
+            excluir = supressao.da_config(cfg).utilizadores
             for b_inicio, b_fim in partes:
-                reviews = ext_rev.extrair_reviews(db, b_inicio, b_fim)
-                produtos = ext_rev.extrair_produtos(db, b_inicio, b_fim)
+                reviews = ext_rev.extrair_reviews(db, b_inicio, b_fim, excluir)
+                produtos = ext_rev.extrair_produtos(db, b_inicio, b_fim, excluir)
                 n_reviews += len(reviews)
                 asins.update(produtos["parent_asin"])
                 n_raw += loader.copiar(c, "raw.reviews_amazon", ext_rev.reviews_para_raw(reviews, execucao_id))
@@ -554,6 +602,10 @@ def etapa_reviews(data_referencia: date, modo: str = "incremental", cfg: Config 
             # ---- watermark na MESMA transação: última semana terminada processada
             novo_wm = None if vazia else datetime.combine(fim - timedelta(days=7), datetime.min.time())
             controlo.atualizar_watermark(c, fonte.nome, novo_wm, execucao_id, ref)
+    except BaseException as erro:
+        controlo.registar_falha(dw, execucao_id, fonte.etapa, erro)
+        raise
+    else:                                   # depois do COMMIT: um erro aqui não marca 'falha' uma carga confirmada
         _log(f"{fonte.facto}: {n_facto:,d} linhas inseridas/alteradas, {n_q} deteções na quarentena (COMMIT)", t0)
         resumo = {"reviews": n_reviews, "produtos": len(asins), "raw": n_raw, "raw_produtos_novos": n_raw_produtos,
                   "stg": n_stg, "facto": n_facto, "quarentena": n_q,
@@ -561,10 +613,6 @@ def etapa_reviews(data_referencia: date, modo: str = "incremental", cfg: Config 
         controlo.terminar_execucao(dw, execucao_id, "sucesso", linhas_lidas=n_reviews,
                                    linhas_carregadas=n_facto, linhas_quarentena=n_q, mensagem=str(resumo))
         return resumo
-    except Exception as erro:
-        controlo.registar_erro(dw, execucao_id, fonte.etapa, erro)
-        controlo.terminar_execucao(dw, execucao_id, "falha", mensagem=str(erro)[:500])
-        raise
     finally:
         dw.dispose()
         if ligacao is not None:
@@ -595,7 +643,11 @@ def main(argv: list[str] | None = None) -> int:
     else:
         if args.modo is not None:
             parser.error("--modo só se aplica às etapas factos_internos, google_trends e reviews")
-        resumo = etapa_dimensoes(args.data_referencia)
+        try:
+            resumo = etapa_dimensoes(args.data_referencia)
+        except CargaRecusada as erro:
+            print(f"CARGA RECUSADA: {erro}")
+            return 2
     print("\nResumo:")
     for nome, n in resumo.items():
         print(f"  {nome:40s} {n:>10,d}")

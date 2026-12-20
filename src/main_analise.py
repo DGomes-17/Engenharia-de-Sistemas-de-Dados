@@ -6,6 +6,8 @@ Etapas (cada uma numa ÚNICA transação; registo em ctl.execucao com processo =
   * deteccao       ml.variaveis_produto_d14 -> modelos M0–M3 e ingénuo (origem móvel) -> dw.fact_previsao
                    (nível produto) + métricas em ml.avaliacao_deteccao (variante oficial e lançamento + 0 dias)
                    + alertas e antecedência equivalente em ml.antecedencia_deteccao e ml.curva_espera_deteccao (D-03)
+                   + os 4 HistGradientBoosting e o ingénuo do corte operacional em modelos/ (joblib, metadados e
+                   registo de versões, RM9)
   * sensibilidade  ml.sensibilidade_par_ativo (definição de par ativo: 0/7/14 dias x 8/12/16 semanas)
   * previsao       (Fase 6) previsões por categoria/cor/tecido a 1, 4 e 8 semanas -> dw.fact_previsao (nível
                    atributo) + comparação emparelhada com o sazonal ingénuo em ml.comparacao_atributo;
@@ -32,11 +34,10 @@ import pandas as pd
 from sqlalchemy import text
 from sqlalchemy.engine import Connection
 
-from src.analise import extracao, painel
+from src.analise import artefactos, extracao, painel
 from src.analise.avaliacao import escala_mase, metricas
-from src.analise.avaliacao_alertas import (curva_espera, curva_espera_por_corte, persistencia_por_semana,
-                                           resumo_antecedencia, resumo_persistencia)
-from src.analise.deteccao_precoce import avaliar
+from src.analise.avaliacao_alertas import avaliar_antecedencia, persistencia_por_semana, resumo_persistencia
+from src.analise.deteccao_precoce import CORTE_OPERACIONAL, avaliar
 from src.analise.previsao import prever
 from src.analise.indicadores import calcular_indicadores
 from src.analise.variaveis import variaveis_d14
@@ -91,14 +92,14 @@ def _executar(etapa: str, ref: date, cfg: Config, corpo) -> dict:
                 _verificar(c, etapa, ref)
                 resumo, ultima = corpo(c, execucao_id, t0)
                 controlo.atualizar_watermark(c, f"analise.{etapa}", ultima, execucao_id, ref)
+        except BaseException as erro:          # também as interrupções (ETL-05)
+            controlo.registar_falha(dw, execucao_id, etapa, erro)
+            raise
+        else:                                  # depois do COMMIT: um erro aqui não marca 'falha' o que foi confirmado
             controlo.terminar_execucao(dw, execucao_id, "sucesso", linhas_carregadas=resumo.get("facto"),
                                        mensagem=str(resumo))
             _log(f"{etapa}: concluída (COMMIT)", t0)
             return resumo
-        except Exception as erro:
-            controlo.registar_erro(dw, execucao_id, etapa, erro)
-            controlo.terminar_execucao(dw, execucao_id, "falha", mensagem=str(erro)[:500])
-            raise
     finally:
         dw.dispose()
 
@@ -157,9 +158,12 @@ def _deteccao(ref: date):
         loader.copiar(c, "ml.variaveis_produto_d14", var)
         _log(f"ml.variaveis_produto_d14: {len(var):,d} produtos ({int(var['alvo_d14_d84'].notna().sum()):,d} com alvo conhecido)", t0)
 
-        prev, met = avaliar(var)
-        _, met0 = avaliar(variaveis_d14(prods, repo, comp, gtr, ref, desfasamento=0), operacional=False)
-        c.execute(text("DELETE FROM ml.avaliacao_deteccao"))
+        ajustes: dict = {}
+        prev, met = avaliar(var, ajustes=ajustes)
+        # a variante do lançamento só serve para as métricas: sem alertas, não precisa das previsões fora da dobra
+        _, met0 = avaliar(variaveis_d14(prods, repo, comp, gtr, ref, desfasamento=0), operacional=False,
+                          com_alertas=False)
+        c.execute(text("DELETE FROM ml.avaliacao_deteccao WHERE variante IN ('oficial', 'lancamento_mais_0')"))   # as outras são da experiência de robustez
         metricas = pd.concat([met.assign(variante="oficial"), met0.assign(variante="lancamento_mais_0")],
                              ignore_index=True)
         if len(metricas):
@@ -191,8 +195,7 @@ def _deteccao(ref: date):
         _log(f"dw.fact_previsao (nível produto): {len(prev):,d} previsões, {n:,d} inseridas/alteradas", t0)
         if len(met):
             print(met.groupby("modelo_codigo")[["wape", "spearman", "prec_top10"]].mean().round(3).to_string())
-        curva = curva_espera(curva_espera_por_corte(var, prev, comp))
-        antecedencia = resumo_antecedencia(prev, curva)
+        curva, antecedencia = avaliar_antecedencia(var, prev, comp)
         c.execute(text("DELETE FROM ml.antecedencia_deteccao"))
         c.execute(text("DELETE FROM ml.curva_espera_deteccao"))
         loader.copiar(c, "ml.antecedencia_deteccao", antecedencia.assign(execucao_id=execucao_id))
@@ -202,6 +205,12 @@ def _deteccao(ref: date):
             print(antecedencia.round(3).to_string(index=False))
         resumo = {"variaveis": len(var), "previsoes": len(prev), "facto": n, "metricas": len(metricas),
                   "antecedencia": len(antecedencia)}
+        if CORTE_OPERACIONAL in ajustes:          # RM9: os modelos do corte operacional ficam guardados, fora do Git
+            caminhos = artefactos.guardar_corte(ajustes[CORTE_OPERACIONAL], CORTE_OPERACIONAL, c.engine.url.database,
+                                                ref, execucao_id)
+            resumo["artefactos"] = [caminho.name for caminho in caminhos]
+            _log(f"{len(caminhos)} modelos do corte operacional guardados em modelos/ "
+                 f"(registo de versões em modelos/{artefactos.REGISTO})", t0)
         return resumo, var["data_origem"].max().to_pydatetime() if len(var) else None
     return corpo
 

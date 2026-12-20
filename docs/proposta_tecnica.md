@@ -67,7 +67,7 @@ Os dados são históricos e não chegam ao longo do tempo. Por isso:
 - o ETL recebe uma `--data-referencia` (por exemplo, todas as segundas-feiras de 2018 a 2020);
 - só extrai registos com data de negócio entre o último watermark e essa data de referência.
 
-Isto dá significado real ao watermark (como na PL04). Além disso, garante por construção que nenhum indicador ou modelo usa dados posteriores à data de referência.
+Isto dá significado real ao watermark (como na PL04). Além disso, impede por construção que algum indicador ou modelo usa dados posteriores à data de referência.
 
 ---
 
@@ -343,7 +343,7 @@ visuelle-tendencias/
 - Um só `docker-compose`.
 - `bootstrap/` separado do ETL.
 - Pasta `analise/` para indicadores e modelos.
-- Pasta `tests/` para garantir que não há fuga de informação.
+- Pasta `tests/` para verificar que não há fuga de informação.
 - Quarentena guardada na base de dados e não em CSV soltos.
 
 ---

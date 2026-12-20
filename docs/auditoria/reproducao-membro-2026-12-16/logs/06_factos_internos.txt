@@ -1,0 +1,51 @@
+﻿[   4.3s] ExtraÝdos 5577 produtos, 129 lojas e marcos Ó data 2020-02-24
+[   4.6s] Dimens§es carregadas (COMMIT)
+[   6.2s] origem.compra_cliente: extraÝdas 3,150,685 linhas (watermark None, referÛncia 2020-02-24)
+[  13.7s]   raw: 3,150,685 linhas
+[  16.1s]   transformaþÒo: 3,150,684 linhas para stg
+[  22.6s]   stg e quarentena: 4 deteþ§es
+[  36.3s] dw.fact_compra: 3,150,684 linhas inseridas/alteradas, 4 deteþ§es na quarentena (COMMIT)
+[   4.7s] origem.reposicao: extraÝdas 939,679 linhas (watermark None, referÛncia 2020-02-24)
+[   6.8s]   raw: 939,679 linhas
+[   7.0s]   transformaþÒo: 939,678 linhas para stg
+[   8.6s]   stg e quarentena: 1 deteþ§es
+[  11.6s] dw.fact_reposicao: 939,678 linhas inseridas/alteradas, 1 deteþ§es na quarentena (COMMIT)
+[   5.7s] origem.venda_semanal_relatorio: extraÝdas 1,280,416 linhas (watermark None, referÛncia 2020-02-24)
+[  11.8s]   raw: 2,667,682 linhas
+[  12.0s]   transformaþÒo: 1,280,416 linhas para stg
+[  16.9s]   stg e quarentena: 3,382 deteþ§es
+[  21.6s] dw.fact_relatorio_vendas: 1,280,416 linhas inseridas/alteradas, 3382 deteþ§es na quarentena (COMMIT)
+
+Resumo:
+  dimensoes.dim_atributo                           96
+  dimensoes.dim_produto                         5,577
+  dimensoes.dim_loja                                0
+  dimensoes.dim_data                            2,922
+  dimensoes.dim_modelo                             26
+  dimensoes.raw_versoes_novas                       0
+  dimensoes.quarentena_Q07                        222
+  fact_compra.lidas                         3,150,685
+  fact_compra.raw                           3,150,685
+  fact_compra.stg                           3,150,684
+  fact_compra.facto                         3,150,684
+  fact_compra.quarentena                            4
+  fact_compra.q_Q03                                 1
+  fact_compra.q_Q05                                 3
+  fact_compra.q_Q08                                 0
+  fact_reposicao.lidas                        939,679
+  fact_reposicao.raw                          939,679
+  fact_reposicao.stg                          939,678
+  fact_reposicao.facto                        939,678
+  fact_reposicao.quarentena                         1
+  fact_reposicao.q_Q04                              1
+  fact_reposicao.q_Q08                              0
+  fact_relatorio_vendas.lidas               2,667,682
+  fact_relatorio_vendas.raw                 2,667,682
+  fact_relatorio_vendas.stg                 1,280,416
+  fact_relatorio_vendas.facto               1,280,416
+  fact_relatorio_vendas.quarentena              3,382
+  fact_relatorio_vendas.q_Q01                   3,381
+  fact_relatorio_vendas.q_Q02                       1
+  fact_relatorio_vendas.q_Q08                       0
+
+

@@ -109,10 +109,11 @@ Como o ficheiro termina a 2019-12-16, nas semanas seguintes (até 2020-02-23) o 
 | `valor_em_falta` | boolean | Q09; `CHECK (valor_em_falta = indice_interesse IS NULL)` |
 | `execucao_id` (FK `ctl.execucao`) | bigint | linhagem |
 
-Os `CHECK` garantem que o índice está em [0, 100] e que a chave do atributo é positiva.
+Os `CHECK` limitam o índice a [0, 100] e exigem uma chave de atributo positiva.
 
 - **Tipo de facto:** snapshot periódico; grão atributo × semana.
 - **O índice é relativo a cada série:** não se compara entre termos (o 100 de `blue` não é o 100 de `red`) e **não é uma medida de procura**.
+- **A escala usa o futuro, e o facto guarda-a tal como vem** (achado ML-02 da auditoria final, [ADR-0021](decisoes/ADR-0021-escala-do-google-trends.md)). Cada termo vem normalizado a 100 no máximo de toda a janela de recolha, e em 28 dos 96 termos esse máximo cai em 2019 (24 dos 80 que chegam a 100, mais 4 dos 13 que nunca lá chegam; 3 termos não têm dados). O facto fica como cópia fiel da fonte; a correção está no consumo: as variáveis do produto reescalam cada termo por 100 / máximo das semanas já terminadas. Na execução de 2026-12-10, só o M1 e o M3 mudaram, a previsão por atributo ficou igual (126 comparações, diferença máxima 0) e o Google Trends continua sem ganho consistente ([fase5_analise.md](fase5_analise.md) §7.6).
 - **Ausência de dados vs zero:** um −1 do fornecedor nunca vira 0, e um 0 nunca vira `NULL`. Ambos são testados valor a valor.
 
 ### `dim_atributo` (preenchida nesta fase)
@@ -203,11 +204,11 @@ Nenhum destes comandos altera `visuelle_origem` nem o CSV original. É criado um
 
 ## 12. Notas para o relatório
 
-- **Fonte de natureza distinta (requisito do enunciado):** cumprido pela origem, pelo canal, pelo grão e pela semântica, não pela estrutura. Todas as fontes são estruturadas, e isso deve ser declarado na análise crítica.
+- **Fonte de natureza distinta (requisito do enunciado):** cumprido pela origem, pelo canal, pelo grão e pela semântica, não pela estrutura. Todas as fontes são estruturadas, e isso deve ser declarado na análise crítica. *Nota (2026-12-10): isto valia até à Fase 9. Desde o [ADR-0019](decisoes/ADR-0019-reviews-amazon-mongodb.md), as reviews da Amazon (documentos JSON em MongoDB) são a fonte semiestruturada, e o texto dos produtos é a parte não estruturada ([fase9_reviews.md](fase9_reviews.md)).*
 - **Integração:** zona de aterragem com cópia datada e verificação de integridade (SHA-256); conversão largo → longo; tabela de lookup atributo → termo (PL04); watermark no destino.
 - **Qualidade:** distinção explícita entre ausência de dado e zero; qualidade das séries como atributo descritivo calculado à data.
 - **Limitações:**
   - o índice é relativo a cada série e foi recolhido pelo fornecedor do dataset (não sabemos a região nem a data exata da recolha);
   - acaba a 2019-12-16;
   - os termos ambíguos ficam sinalizados em `dim_atributo.termo_ambiguo`;
-  - a utilidade preditiva não foi demonstrada na análise exploratória e será reavaliada nas Fases 5 e 6.
+  - a utilidade preditiva não foi demonstrada na análise exploratória e foi reavaliada nas Fases 5 e 6: sem ganho consistente, também depois de corrigida a escala (2026-12-10, P-04).

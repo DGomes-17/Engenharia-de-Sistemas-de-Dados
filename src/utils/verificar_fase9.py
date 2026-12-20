@@ -5,8 +5,8 @@ com os ficheiros originais, lidos de forma independente do MongoDB e do ETL, em 
 
 Uso (a partir da raiz do projeto, com o ambiente virtual ativo):
     python -m src.utils.verificar_fase9                 # verificações (≈ 2 min: relê os ficheiros originais)
-    python -m src.utils.verificar_fase9 --amostra 100   # + amostra de correspondências para validação manual
-    python -m src.utils.verificar_fase9 --precisao      # precisão da amostra marcada à mão (não liga às bases)
+    python -m src.utils.verificar_fase9 --amostra 100   # + amostra de correspondências para validação (manual ou assistida)
+    python -m src.utils.verificar_fase9 --precisao      # precisão da amostra já marcada (não liga às bases)
 
 Termina com código 0 se todas as verificações passarem e 1 caso contrário (com --precisao: 1 se faltar o ficheiro
 ou houver itens por marcar).
@@ -106,7 +106,7 @@ def formatar_amostra(escolhidos: list[tuple], n_candidatos: int, n: int) -> str:
     """escolhidos: (parent_asin, termo, tipo, onde, documento do produto). Ordena por tipo, termo e produto."""
     total = f"{n_candidatos:,}".replace(",", " ")
     linhas = [
-        "# Fase 9 — validação manual das correspondências produto × atributo", "",
+        "# Fase 9 — amostra para validação (manual ou assistida) das correspondências produto × atributo", "",
         f"Gerada por `python -m src.utils.verificar_fase9 --amostra {n}` (semente {SEMENTE}): {len(escolhidos)} "
         f"correspondências sorteadas entre {total} de produtos de vestuário. Ficheiro local, fora do Git, porque tem "
         "títulos de produtos da Amazon.", "",
@@ -209,9 +209,9 @@ def imprimir_precisao(caminho: Path = AMOSTRA) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Verificação só de leitura da Fase 9 (reviews em MongoDB).")
-    parser.add_argument("--amostra", type=int, default=0, help="escreve N correspondências para validação manual")
+    parser.add_argument("--amostra", type=int, default=0, help="escreve N correspondências para validação (manual ou assistida)")
     parser.add_argument("--precisao", action="store_true",
-                        help="calcula a precisão a partir da amostra marcada à mão (não liga às bases)")
+                        help="calcula a precisão a partir da amostra já marcada (não liga às bases)")
     args = parser.parse_args(argv)
     if args.precisao:
         return imprimir_precisao()

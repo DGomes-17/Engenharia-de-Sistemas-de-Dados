@@ -1,0 +1,36 @@
+﻿Base: visuelle_dw em localhost:15433
+
+RevalidaþÒo (mÚdias dos 4 cortes trimestrais de 2019; explorat¾rio: M0 0,449/0,45/0,40, M2 0,396/0,64/0,47):
+  oficial            P_INGENUO_CAT    WAPE 0.602  Spearman 0.191  top-10% 0.182
+  oficial            P_M0             WAPE 0.490  Spearman 0.552  top-10% 0.386
+  oficial            P_M1_GT          WAPE 0.472  Spearman 0.550  top-10% 0.363
+  oficial            P_M2_TALOES      WAPE 0.426  Spearman 0.649  top-10% 0.506
+  oficial            P_M3_TALOES_GT   WAPE 0.431  Spearman 0.647  top-10% 0.481
+  lancamento_mais_0  P_INGENUO_CAT    WAPE 0.558  Spearman 0.209  top-10% 0.189
+  lancamento_mais_0  P_M0             WAPE 0.454  Spearman 0.512  top-10% 0.290
+  lancamento_mais_0  P_M1_GT          WAPE 0.442  Spearman 0.498  top-10% 0.259
+  lancamento_mais_0  P_M2_TALOES      WAPE 0.403  Spearman 0.624  top-10% 0.401
+  lancamento_mais_0  P_M3_TALOES_GT   WAPE 0.408  Spearman 0.609  top-10% 0.374
+
+  OK     1. scripts 08 e 09 aplicados                                           True
+  OK     1. anßlises executadas (watermarks)                                    True
+  OK     2. ml.painel_par_semana: linhas (par x semana ativa, com zeros)        4521954
+  OK     2. painel: semanas futuras / semana do ciclo mßxima                    (0, 11)
+  OK     2. painel: unidades = tal§es dos pares ativos (sem clientes an¾malos)  2204681
+  OK     3. fact_tendencia_atributo: linhas, atributos                          (13685, 96)
+  OK     3. tendÛncia: intensidade = unidades / pares (com >= 30 pares)         0
+  OK     3. tendÛncia: nada posterior Ó data de referÛncia                      0
+  OK     3. tendÛncia: alertas (normal, queda, subida)                          (3583, 115, 77)
+  OK     4. ml.variaveis_produto_d14: produtos, com alvo conhecido              (5577, 5575)
+  OK     4. varißveis: data mßxima usada < origem                               0
+  OK     4. fact_previsao: previs§es por modelo (nÝvel produto)                 {'P_M2_TALOES': 1887, 'P_M3_TALOES_GT': 1887, 'P_M1_GT': 1887, 'P_INGENUO_CAT': 1887, 'P_M0': 1887}
+  OK     4. fact_previsao: ¾rfÒos ou datas incoerentes                          0
+  OK     4. chaves estrangeiras por validar (dw, ml)                            0
+  OK     5. revalidaþÒo: M2 (tal§es D1û14) melhor do que M0 nas 3 mÚtricas      True
+  OK     5. sensibilidade: 9 definiþ§es de par ativo                            9
+  OK     execuþ§es da anßlise presas 'em_curso'                                 0
+  OK     ·ltima execuþÒo de cada etapa da anßlise com sucesso                   {'deteccao': 'sucesso', 'sensibilidade': 'sucesso', 'tendencias': 'sucesso'}
+
+18/18 verificaþ§es OK
+
+

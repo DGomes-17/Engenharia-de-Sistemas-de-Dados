@@ -1,0 +1,659 @@
+{
+ "inicio_utc": "2026-12-15T11:48:47+00:00",
+ "tabelas": [
+  {
+   "base": "visuelle_dw",
+   "tabela": "ctl.erro",
+   "grupo": "pode diferir",
+   "linhas_principal": 0,
+   "linhas_e2e": 0
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "ctl.execucao",
+   "grupo": "pode diferir",
+   "linhas_principal": 115,
+   "linhas_e2e": 13
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "ctl.ficheiro_externo",
+   "grupo": "tem de ser igual",
+   "colunas_excluidas": [
+    "copia_landing",
+    "execucao_id",
+    "recebido_em"
+   ],
+   "linhas_principal": 1,
+   "linhas_e2e": 1,
+   "soma_hashtext_principal": -1667147015,
+   "soma_hashtext_e2e": -1667147015,
+   "igual": true
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "ctl.quarentena",
+   "grupo": "tem de ser igual",
+   "colunas_excluidas": [
+    "quarentena_id",
+    "execucao_id",
+    "criado_em",
+    "ultima_execucao_id",
+    "ultima_detecao_em"
+   ],
+   "linhas_principal": 14631,
+   "linhas_e2e": 14631,
+   "soma_hashtext_principal": -279118691669,
+   "soma_hashtext_e2e": -279118691669,
+   "igual": true
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "ctl.quarentena_detecao",
+   "grupo": "pode diferir",
+   "linhas_principal": 33858,
+   "linhas_e2e": 14853
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "ctl.regra_qualidade",
+   "grupo": "tem de ser igual",
+   "colunas_excluidas": [],
+   "linhas_principal": 13,
+   "linhas_e2e": 13,
+   "soma_hashtext_principal": -3168985575,
+   "soma_hashtext_e2e": -3168985575,
+   "igual": true
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "ctl.script_sql",
+   "grupo": "tem de ser igual",
+   "colunas_excluidas": [
+    "aplicado_em",
+    "modo"
+   ],
+   "linhas_principal": 18,
+   "linhas_e2e": 18,
+   "soma_hashtext_principal": -1945484306,
+   "soma_hashtext_e2e": -1529176398,
+   "igual": false
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "ctl.watermark",
+   "grupo": "tem de ser igual",
+   "colunas_excluidas": [
+    "execucao_id",
+    "atualizado_em"
+   ],
+   "linhas_principal": 9,
+   "linhas_e2e": 9,
+   "soma_hashtext_principal": -237539352,
+   "soma_hashtext_e2e": -237539352,
+   "igual": true
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "dw.dim_atributo",
+   "grupo": "tem de ser igual",
+   "colunas_excluidas": [],
+   "linhas_principal": 98,
+   "linhas_e2e": 98,
+   "soma_hashtext_principal": -1757248110,
+   "soma_hashtext_e2e": -1757248110,
+   "igual": true
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "dw.dim_data",
+   "grupo": "tem de ser igual",
+   "colunas_excluidas": [],
+   "linhas_principal": 2922,
+   "linhas_e2e": 2922,
+   "soma_hashtext_principal": 131539082646,
+   "soma_hashtext_e2e": 131539082646,
+   "igual": true
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "dw.dim_loja",
+   "grupo": "tem de ser igual",
+   "colunas_excluidas": [
+    "atualizado_em"
+   ],
+   "linhas_principal": 129,
+   "linhas_e2e": 129,
+   "soma_hashtext_principal": -16780354641,
+   "soma_hashtext_e2e": -16780354641,
+   "igual": true
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "dw.dim_modelo",
+   "grupo": "tem de ser igual",
+   "colunas_excluidas": [],
+   "linhas_principal": 26,
+   "linhas_e2e": 26,
+   "soma_hashtext_principal": 6154497782,
+   "soma_hashtext_e2e": 6154497782,
+   "igual": true
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "dw.dim_produto",
+   "grupo": "tem de ser igual",
+   "colunas_excluidas": [
+    "atualizado_em"
+   ],
+   "linhas_principal": 5579,
+   "linhas_e2e": 5579,
+   "soma_hashtext_principal": -41784029712,
+   "soma_hashtext_e2e": -41784029712,
+   "igual": true
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "dw.fact_compra",
+   "grupo": "tem de ser igual",
+   "colunas_excluidas": [
+    "execucao_id"
+   ],
+   "linhas_principal": 3150684,
+   "linhas_e2e": 3150684,
+   "soma_hashtext_principal": 986667290460,
+   "soma_hashtext_e2e": 986667290460,
+   "igual": true
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "dw.fact_interesse_pesquisa",
+   "grupo": "tem de ser igual",
+   "colunas_excluidas": [
+    "execucao_id"
+   ],
+   "linhas_principal": 21120,
+   "linhas_e2e": 21120,
+   "soma_hashtext_principal": 1653746139,
+   "soma_hashtext_e2e": 1653746139,
+   "igual": true
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "dw.fact_opiniao_atributo",
+   "grupo": "tem de ser igual",
+   "colunas_excluidas": [
+    "execucao_id"
+   ],
+   "linhas_principal": 6433,
+   "linhas_e2e": 6433,
+   "soma_hashtext_principal": 33344512792,
+   "soma_hashtext_e2e": 33344512792,
+   "igual": true
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "dw.fact_previsao",
+   "grupo": "tem de ser igual",
+   "colunas_excluidas": [
+    "execucao_id"
+   ],
+   "linhas_principal": 56881,
+   "linhas_e2e": 56881,
+   "soma_hashtext_principal": 148863440465,
+   "soma_hashtext_e2e": 148863440465,
+   "igual": true
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "dw.fact_relatorio_vendas",
+   "grupo": "tem de ser igual",
+   "colunas_excluidas": [
+    "execucao_id"
+   ],
+   "linhas_principal": 1280416,
+   "linhas_e2e": 1280416,
+   "soma_hashtext_principal": -791328454692,
+   "soma_hashtext_e2e": -791328454692,
+   "igual": true
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "dw.fact_reposicao",
+   "grupo": "tem de ser igual",
+   "colunas_excluidas": [
+    "execucao_id"
+   ],
+   "linhas_principal": 939678,
+   "linhas_e2e": 939678,
+   "soma_hashtext_principal": -454580021653,
+   "soma_hashtext_e2e": -454580021653,
+   "igual": true
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "dw.fact_tendencia_atributo",
+   "grupo": "tem de ser igual",
+   "colunas_excluidas": [
+    "execucao_id"
+   ],
+   "linhas_principal": 13685,
+   "linhas_e2e": 13685,
+   "soma_hashtext_principal": -84302164180,
+   "soma_hashtext_e2e": -84302164180,
+   "igual": true
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "ml.antecedencia_deteccao",
+   "grupo": "tem de ser igual",
+   "colunas_excluidas": [
+    "execucao_id"
+   ],
+   "linhas_principal": 5,
+   "linhas_e2e": 5,
+   "soma_hashtext_principal": 1972285644,
+   "soma_hashtext_e2e": 1972285644,
+   "igual": true
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "ml.avaliacao_deteccao",
+   "grupo": "tem de ser igual",
+   "colunas_excluidas": [
+    "execucao_id"
+   ],
+   "linhas_principal": 76,
+   "linhas_e2e": 76,
+   "soma_hashtext_principal": 10954605260,
+   "soma_hashtext_e2e": 10954605260,
+   "igual": true
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "ml.comparacao_atributo",
+   "grupo": "tem de ser igual",
+   "colunas_excluidas": [
+    "execucao_id"
+   ],
+   "linhas_principal": 126,
+   "linhas_e2e": 126,
+   "soma_hashtext_principal": -2125874732,
+   "soma_hashtext_e2e": -2125874732,
+   "igual": true
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "ml.comparacao_reviews",
+   "grupo": "tem de ser igual",
+   "colunas_excluidas": [
+    "execucao_id"
+   ],
+   "linhas_principal": 108,
+   "linhas_e2e": 108,
+   "soma_hashtext_principal": 11021616628,
+   "soma_hashtext_e2e": 11021616628,
+   "igual": true
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "ml.curva_espera_deteccao",
+   "grupo": "tem de ser igual",
+   "colunas_excluidas": [
+    "execucao_id"
+   ],
+   "linhas_principal": 70,
+   "linhas_e2e": 70,
+   "soma_hashtext_principal": -15308449774,
+   "soma_hashtext_e2e": -15308449774,
+   "igual": true
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "ml.painel_par_semana",
+   "grupo": "tem de ser igual",
+   "colunas_excluidas": [],
+   "linhas_principal": 4521954,
+   "linhas_e2e": 4521954,
+   "soma_hashtext_principal": 1298141654099,
+   "soma_hashtext_e2e": 1298141654099,
+   "igual": true
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "ml.persistencia_alertas",
+   "grupo": "tem de ser igual",
+   "colunas_excluidas": [
+    "execucao_id"
+   ],
+   "linhas_principal": 8,
+   "linhas_e2e": 8,
+   "soma_hashtext_principal": 2011971018,
+   "soma_hashtext_e2e": 2011971018,
+   "igual": true
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "ml.robustez_deteccao",
+   "grupo": "tem de ser igual",
+   "colunas_excluidas": [
+    "execucao_id"
+   ],
+   "linhas_principal": 28,
+   "linhas_e2e": 28,
+   "soma_hashtext_principal": -1564500108,
+   "soma_hashtext_e2e": -1564500108,
+   "igual": true
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "ml.robustez_leitura",
+   "grupo": "tem de ser igual",
+   "colunas_excluidas": [
+    "execucao_id"
+   ],
+   "linhas_principal": 7,
+   "linhas_e2e": 7,
+   "soma_hashtext_principal": 4158802600,
+   "soma_hashtext_e2e": 4158802600,
+   "igual": true
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "ml.sensibilidade_par_ativo",
+   "grupo": "tem de ser igual",
+   "colunas_excluidas": [
+    "execucao_id"
+   ],
+   "linhas_principal": 9,
+   "linhas_e2e": 9,
+   "soma_hashtext_principal": 3881609659,
+   "soma_hashtext_e2e": 3881609659,
+   "igual": true
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "ml.variaveis_produto_d14",
+   "grupo": "tem de ser igual",
+   "colunas_excluidas": [],
+   "linhas_principal": 5577,
+   "linhas_e2e": 5577,
+   "soma_hashtext_principal": -135978599135,
+   "soma_hashtext_e2e": -135978599135,
+   "igual": true
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "raw.compra_cliente",
+   "grupo": "tem de ser igual",
+   "colunas_excluidas": [
+    "execucao_id"
+   ],
+   "linhas_principal": 3150685,
+   "linhas_e2e": 3150685,
+   "soma_hashtext_principal": -1499616150649,
+   "soma_hashtext_e2e": -1499616150649,
+   "igual": true
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "raw.desconto_semanal",
+   "grupo": "tem de ser igual",
+   "colunas_excluidas": [
+    "execucao_id"
+   ],
+   "linhas_principal": 1280416,
+   "linhas_e2e": 1280416,
+   "soma_hashtext_principal": 186342230493,
+   "soma_hashtext_e2e": 186342230493,
+   "igual": true
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "raw.gtrends_interesse",
+   "grupo": "tem de ser igual",
+   "colunas_excluidas": [
+    "execucao_id"
+   ],
+   "linhas_principal": 21120,
+   "linhas_e2e": 21120,
+   "soma_hashtext_principal": -25347408176,
+   "soma_hashtext_e2e": -25347408176,
+   "igual": true
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "raw.lancamento_produto_loja",
+   "grupo": "pode diferir",
+   "linhas_principal": 106850,
+   "linhas_e2e": 106850
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "raw.loja",
+   "grupo": "pode diferir",
+   "linhas_principal": 129,
+   "linhas_e2e": 129
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "raw.produto",
+   "grupo": "pode diferir",
+   "linhas_principal": 5577,
+   "linhas_e2e": 5577
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "raw.produto_marco",
+   "grupo": "pode diferir",
+   "linhas_principal": 5577,
+   "linhas_e2e": 5577
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "raw.produtos_amazon",
+   "grupo": "pode diferir",
+   "linhas_principal": 448080,
+   "linhas_e2e": 448080
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "raw.reposicao",
+   "grupo": "tem de ser igual",
+   "colunas_excluidas": [
+    "execucao_id"
+   ],
+   "linhas_principal": 939679,
+   "linhas_e2e": 939679,
+   "soma_hashtext_principal": 2501576498668,
+   "soma_hashtext_e2e": 2501576498668,
+   "igual": true
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "raw.reviews_amazon",
+   "grupo": "pode diferir",
+   "linhas_principal": 2553348,
+   "linhas_e2e": 1276674
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "raw.venda_semanal_relatorio",
+   "grupo": "tem de ser igual",
+   "colunas_excluidas": [
+    "execucao_id"
+   ],
+   "linhas_principal": 1280416,
+   "linhas_e2e": 1280416,
+   "soma_hashtext_principal": -2338617397540,
+   "soma_hashtext_e2e": -2338617397540,
+   "igual": true
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "stg.compra_cliente",
+   "grupo": "pode diferir",
+   "linhas_principal": 0,
+   "linhas_e2e": 3150684
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "stg.interesse_pesquisa",
+   "grupo": "pode diferir",
+   "linhas_principal": 0,
+   "linhas_e2e": 21120
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "stg.loja",
+   "grupo": "pode diferir",
+   "linhas_principal": 129,
+   "linhas_e2e": 129
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "stg.opiniao_atributo",
+   "grupo": "pode diferir",
+   "linhas_principal": 0,
+   "linhas_e2e": 6433
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "stg.produto",
+   "grupo": "pode diferir",
+   "linhas_principal": 5577,
+   "linhas_e2e": 5577
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "stg.produtos_amazon",
+   "grupo": "pode diferir",
+   "linhas_principal": 0,
+   "linhas_e2e": 24821
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "stg.relatorio_vendas",
+   "grupo": "pode diferir",
+   "linhas_principal": 0,
+   "linhas_e2e": 1280416
+  },
+  {
+   "base": "visuelle_dw",
+   "tabela": "stg.reposicao",
+   "grupo": "pode diferir",
+   "linhas_principal": 0,
+   "linhas_e2e": 939678
+  },
+  {
+   "base": "visuelle_origem",
+   "tabela": "origem.cliente",
+   "grupo": "tem de ser igual",
+   "colunas_excluidas": [],
+   "linhas_principal": 665285,
+   "linhas_e2e": 665285,
+   "soma_hashtext_principal": -1620743663377,
+   "soma_hashtext_e2e": -1620743663377,
+   "igual": true
+  },
+  {
+   "base": "visuelle_origem",
+   "tabela": "origem.compra_cliente",
+   "grupo": "tem de ser igual",
+   "colunas_excluidas": [],
+   "linhas_principal": 3184162,
+   "linhas_e2e": 3184162,
+   "soma_hashtext_principal": -1558726258258,
+   "soma_hashtext_e2e": -1558726258258,
+   "igual": true
+  },
+  {
+   "base": "visuelle_origem",
+   "tabela": "origem.desconto_semanal",
+   "grupo": "tem de ser igual",
+   "colunas_excluidas": [],
+   "linhas_principal": 1282200,
+   "linhas_e2e": 1282200,
+   "soma_hashtext_principal": 225834057661,
+   "soma_hashtext_e2e": 225834057661,
+   "igual": true
+  },
+  {
+   "base": "visuelle_origem",
+   "tabela": "origem.importacao",
+   "grupo": "tem de ser igual",
+   "colunas_excluidas": [
+    "importado_em"
+   ],
+   "linhas_principal": 4,
+   "linhas_e2e": 4,
+   "soma_hashtext_principal": -2666740447,
+   "soma_hashtext_e2e": -2666740447,
+   "igual": true
+  },
+  {
+   "base": "visuelle_origem",
+   "tabela": "origem.lancamento_produto_loja",
+   "grupo": "tem de ser igual",
+   "colunas_excluidas": [],
+   "linhas_principal": 106850,
+   "linhas_e2e": 106850,
+   "soma_hashtext_principal": -288714370523,
+   "soma_hashtext_e2e": -288714370523,
+   "igual": true
+  },
+  {
+   "base": "visuelle_origem",
+   "tabela": "origem.loja",
+   "grupo": "tem de ser igual",
+   "colunas_excluidas": [],
+   "linhas_principal": 129,
+   "linhas_e2e": 129,
+   "soma_hashtext_principal": -12448365066,
+   "soma_hashtext_e2e": -12448365066,
+   "igual": true
+  },
+  {
+   "base": "visuelle_origem",
+   "tabela": "origem.produto",
+   "grupo": "tem de ser igual",
+   "colunas_excluidas": [],
+   "linhas_principal": 5577,
+   "linhas_e2e": 5577,
+   "soma_hashtext_principal": 356918984,
+   "soma_hashtext_e2e": 356918984,
+   "igual": true
+  },
+  {
+   "base": "visuelle_origem",
+   "tabela": "origem.reposicao",
+   "grupo": "tem de ser igual",
+   "colunas_excluidas": [],
+   "linhas_principal": 949766,
+   "linhas_e2e": 949766,
+   "soma_hashtext_principal": 2441439816331,
+   "soma_hashtext_e2e": 2441439816331,
+   "igual": true
+  },
+  {
+   "base": "visuelle_origem",
+   "tabela": "origem.venda_semanal_relatorio",
+   "grupo": "tem de ser igual",
+   "colunas_excluidas": [],
+   "linhas_principal": 1282200,
+   "linhas_e2e": 1282200,
+   "soma_hashtext_principal": -2379447034688,
+   "soma_hashtext_e2e": -2379447034688,
+   "igual": true
+  }
+ ],
+ "resumo": {
+  "tem_de_ser_iguais": 42,
+  "iguais": 41,
+  "diferentes": [
+   "ctl.script_sql"
+  ],
+  "podem_diferir": 17
+ },
+ "fim_utc": "2026-12-15T11:49:24+00:00"
+}

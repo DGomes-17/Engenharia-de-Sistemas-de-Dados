@@ -34,6 +34,7 @@ from src.config import Config, carregar_config
 from src.utils.bd import criar_engine
 
 BASE_DEMO = "visuelle_dw_demo"
+PREFIXOS_DEMO = ("visuelle_dw_demo", "visuelle_dw_teste")     # as únicas bases que --preparar --recriar pode apagar
 INICIO_MINIMO = date(2019, 2, 4)          # antes de meados de jan/2019 a deteção e a previsão não têm cortes de 2019
 REFERENCIA_MAXIMA = date(2020, 2, 24)     # fim do período de análise (como em main_etl e main_analise)
 ETAPAS_ANALISE = ("tendencias", "deteccao", "sensibilidade", "previsao")     # ordem de src.main_analise.ETAPAS
@@ -48,10 +49,17 @@ class MicroloteRecusado(RuntimeError):
 
 # ====================================================================== regras (funções puras)
 def config_demo(cfg: Config, nome: str = BASE_DEMO) -> Config:
-    """Configuração igual à do .env, mas com o DW na base de demonstração."""
+    """Configuração igual à do .env, mas com o DW na base de demonstração.
+
+    Só aceita nomes de bases de demonstração ou de teste (`visuelle_dw_demo*`, `visuelle_dw_teste*`), porque a
+    preparação com --recriar apaga a base: o DW, a origem, a base do Metabase (no mesmo servidor) e as bases do
+    sistema ficam sempre de fora (achado ML-01)."""
     if nome in (cfg.dw.nome, cfg.origem.nome):
         raise MicroloteRecusado(f"'{nome}' é a base principal (DW ou origem do .env): os micro-lotes só correm "
                                 "numa base de demonstração separada.")
+    if not nome.startswith(PREFIXOS_DEMO):
+        raise MicroloteRecusado(f"'{nome}' não é uma base de demonstração: o nome tem de começar por "
+                                f"{' ou '.join(PREFIXOS_DEMO)}.")
     return dataclasses.replace(cfg, dw=dataclasses.replace(cfg.dw, nome=nome))
 
 

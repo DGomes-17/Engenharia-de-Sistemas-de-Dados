@@ -6,9 +6,13 @@
 # Hooks do Git (sem extensão; correm no sh do Git, também em Windows): sempre LF (D-08)
 .githooks/* text eol=lf
 
+# Fonte do relatório em Typst: sempre LF, como no projeto web (ADR-0022)
+*.typ text eol=lf
+
 # Binários: nunca converter
 *.pdf binary
 *.docx binary
 *.png binary
 *.jpg binary
 *.jpeg binary
+*.ttf binary

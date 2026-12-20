@@ -1,0 +1,54 @@
+inicio 2026-12-19T17:41:18Z
+AVISO (origem): ORIGEM_LEITURA_USER não está definido no .env; o ETL lê a origem com ORIGEM_USER, que a pode alterar. Para ler só com SELECT, defina ORIGEM_LEITURA_USER e ORIGEM_LEITURA_PASSWORD (ver .env.example) e corra python -m src.bootstrap.configurar_leitura_origem.
+Reprocessamento a partir da raw de visuelle_dw, sem a origem nem o MongoDB, na base visuelle_dw_teste_reprocessamento_verificacao
+  aplicado 01_esquemas.sql
+  aplicado 02_ctl.sql
+  aplicado 03_raw.sql
+  aplicado 04_stg.sql
+  aplicado 05_dimensoes.sql
+  aplicado 06_factos_internos.sql
+  aplicado 07_google_trends.sql
+  aplicado 08_factos_analiticos.sql
+  aplicado 09_ml.sql
+  aplicado 10_vistas.sql
+  aplicado 11_vistas_bi.sql
+  aplicado 12_reviews.sql
+  aplicado 13_avaliacao_alertas.sql
+  aplicado 14_metricas_smape_rmse.sql
+  aplicado 15_vista_loja_semana.sql
+  aplicado 16_robustez_e_correcoes.sql
+  aplicado 17_comentario_google_trends.sql
+  aplicado 18_operacao_monitorizacao_e_lojas.sql
+[   4.4s] Extraídos 5577 produtos, 129 lojas e marcos à data 2020-02-24
+[   5.6s] Dimensões carregadas (COMMIT)
+[  13.3s] origem.compra_cliente: extraídas 3,150,685 linhas (watermark None, referência 2020-02-24)
+[  40.0s]   raw: 3,150,685 linhas
+[  47.0s]   transformação: 3,150,684 linhas para stg
+[  75.6s]   stg e quarentena: 4 deteções
+[ 115.2s] dw.fact_compra: 3,150,684 linhas inseridas/alteradas, 4 deteções na quarentena (COMMIT)
+[   9.9s] origem.reposicao: extraídas 939,679 linhas (watermark None, referência 2020-02-24)
+[  23.5s]   raw: 939,679 linhas
+[  24.6s]   transformação: 939,678 linhas para stg
+[  32.8s]   stg e quarentena: 1 deteções
+[  48.7s] dw.fact_reposicao: 939,678 linhas inseridas/alteradas, 1 deteções na quarentena (COMMIT)
+[  11.3s] origem.venda_semanal_relatorio: extraídas 1,280,416 linhas (watermark None, referência 2020-02-24)
+[  32.1s]   raw: 2,667,682 linhas
+[  32.5s]   transformação: 1,280,416 linhas para stg
+[  47.5s]   stg e quarentena: 3,382 deteções
+[  61.7s] dw.fact_relatorio_vendas: 1,280,416 linhas inseridas/alteradas, 3382 deteções na quarentena (COMMIT)
+fact_interesse_pesquisa (a partir da raw): lidas 21 120, facto 21 120, q_Q09 3, q_Q08 0
+fact_opiniao_atributo (a partir da raw): lidas 1 276 674, facto 6 433, q_Q11 11 013, q_Q08 0
+
+Comparação com visuelle_dw, por chaves naturais (EXCEPT nos dois sentidos):
+  fact_compra              DW 3 150 684 | reprocessado 3 150 684 | iguais 3 150 684 | diferentes 0 (só no DW 0; só no reprocessado 0)
+  fact_reposicao           DW   939 678 | reprocessado   939 678 | iguais   939 678 | diferentes 0 (só no DW 0; só no reprocessado 0)
+  fact_relatorio_vendas    DW 1 280 416 | reprocessado 1 280 416 | iguais 1 280 416 | diferentes 0 (só no DW 0; só no reprocessado 0)
+  fact_interesse_pesquisa  DW    21 120 | reprocessado    21 120 | iguais    21 120 | diferentes 0 (só no DW 0; só no reprocessado 0)
+  fact_opiniao_atributo    DW     6 433 | reprocessado     6 433 | iguais     6 433 | diferentes 0 (só no DW 0; só no reprocessado 0)
+
+Resultado: todos os factos iguais ao DW
+
+real	6m16.750s
+user	0m0.015s
+sys	0m0.000s
+codigo 0 fim 2026-12-19T17:47:35Z

@@ -1,0 +1,7 @@
+$ python comparar_mongo.py <.env principal> <.env do clone> comparacao_mongo.json
+(A captura da consola ficou incompleta: um sed sobre a pasta saidas/ substituiu o ficheiro enquanto o comando corria.
+As linhas abaixo transcrevem o comparacao_mongo.json, escrito pelo próprio script; código de saída 0; 314 s.)
+pode diferir cargas 2 1
+tem de ser igual produtos 448080 448080 True
+tem de ser igual reviews 1276674 1276674 True
+resumo: {'tem_de_ser_iguais': 2, 'iguais': 2, 'em_falta': []}

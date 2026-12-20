@@ -1,15 +1,19 @@
 """Fase 7 — Metabase e dashboards.
 
 Grupos:
-1. Especificação (sem bases): as 6 consultas em database/queries/ e a disposição em src/metabase/dashboards.py são
+1. Especificação (sem bases): as consultas em database/queries/ e a disposição em src/metabase/dashboards.py são
    coerentes (todos os cartões existem, filtros ligados a variáveis, grelha sem sobreposições), não usam preços,
    lojas nem imagens, não leem tabelas operacionais ou técnicas e nunca juntam talões e relatório.
 2. DW com o utilizador SÓ DE LEITURA `metabase_leitura` (depois de `criar_dw --atualizar` e
    `python -m src.bootstrap.configurar_metabase`): permissões mínimas, todas as consultas devolvem dados com as
    combinações dos filtros, e os números mostrados são iguais aos do DW (lidos com o utilizador do DW).
-3. `metabase` — o serviço a correr e provisionado (`python -m src.metabase.provisionar`): os 6 dashboards existem,
+3. `metabase` — o serviço a correr e provisionado (`python -m src.metabase.provisionar`): os 7 dashboards existem,
    ligados ao DW com o utilizador só de leitura, e todos os cartões executam no Metabase e devolvem dados.
    Saltam (skip) se o Metabase não estiver acessível em METABASE_PORT.
+
+ADR-0025 (E28, E29, RO7, RM7): 49 cartões (mais o aviso de execuções no 6 e a monitorização no 4). Os testes do grupo 2
+precisam do script 18 aplicado ao DW (criar_dw --atualizar) e de configurar_metabase de novo (2 objetos de leitura
+novos). As consultas novas e alteradas são testadas também com dados sintéticos em tests/test_operacao_monitorizacao.py.
 """
 from __future__ import annotations
 
@@ -35,6 +39,7 @@ MODELOS_PRODUTO = FILTROS["modelo_produto"]["valores"]
 OMISSAO = {"tipo": "categoria", "atributo": None, "desde": None, "ate": None, "categoria": None,
            "modelo_produto": "P_M2_TALOES", "horizonte": 1, "modelo": "A_MOMENTUM", "periodo": "2019",
            "loja": None, "semana": date(2019, 10, 28)}                            # D-12 (dashboard 7)
+MAX_LINHAS_BARRAS_HORIZONTAIS = 13
 
 
 def _cartoes():
@@ -42,13 +47,16 @@ def _cartoes():
 
 
 # ====================================================================== 1. especificação
+@pytest.mark.unitario
 def test_todas_as_consultas_estao_num_dashboard_e_vice_versa():
     usadas = [c["chave"] for _, c in _cartoes()]
-    assert len(usadas) == len(set(usadas)) == len(CONSULTAS) == 47                 # 40 + 3 da auditoria (M1) + 4 da D-12
+    # 40 + 3 da auditoria (M1) + 4 da D-12 + 2 do ADR-0025 (aviso de execuções no 6 e monitorização no 4)
+    assert len(usadas) == len(set(usadas)) == len(CONSULTAS) == 49
     assert set(usadas) == set(CONSULTAS)
     assert [d["requisito"] for d in DASHBOARDS] == [f"RSD{i}" for i in range(1, 8)]
 
 
+@pytest.mark.unitario
 def test_perfis_cobrem_os_dashboards_sem_repetir_contas():
     """D-12: cada perfil tem uma conta própria e só requisitos que existem; cada dashboard tem pelo menos um perfil."""
     from src.metabase.dashboards import PERFIS
@@ -60,6 +68,7 @@ def test_perfis_cobrem_os_dashboards_sem_repetir_contas():
     assert "RSD7" in planeamento["requisitos"]
 
 
+@pytest.mark.unitario
 def test_filtros_ligados_as_variaveis_e_com_valor_por_omissao():
     for d, c in _cartoes():
         q = CONSULTAS[c["chave"]]
@@ -72,6 +81,7 @@ def test_filtros_ligados_as_variaveis_e_com_valor_por_omissao():
     assert FILTROS["horizonte"]["valores"] == [1, 4, 8]
 
 
+@pytest.mark.unitario
 def test_grelha_sem_sobreposicoes():
     for d in DASHBOARDS:
         ocupadas = set()
@@ -82,6 +92,7 @@ def test_grelha_sem_sobreposicoes():
             ocupadas |= celulas
 
 
+@pytest.mark.unitario
 def test_consultas_so_leem_objetos_permitidos_e_fora_do_ambito():
     proibidos = ("preco", "price", "desconto", "euro", "dim_loja", "loja_key", "image", "latitude", "longitude",
                  "fact_compra", "fact_relatorio_vendas", "fact_reposicao", "ctl.", "raw.", "stg.", "ml.")
@@ -92,11 +103,13 @@ def test_consultas_so_leem_objetos_permitidos_e_fora_do_ambito():
         assert objetos <= set(OBJETOS_LEITURA), (q.chave, objetos - set(OBJETOS_LEITURA))
 
 
+@pytest.mark.unitario
 def test_taloes_e_relatorio_nunca_na_mesma_consulta():
     for q in CONSULTAS.values():
         assert not ("vw_taloes" in q.sql and "vw_relatorio" in q.sql), q.chave
 
 
+@pytest.mark.unitario
 def test_niveis_de_previsao_nunca_misturados():
     """Toda a consulta a fact_previsao filtra o nível (produto ou atributo)."""
     for q in CONSULTAS.values():
@@ -105,6 +118,7 @@ def test_niveis_de_previsao_nunca_misturados():
             assert not ("m.nivel = 'produto'" in q.sql and "m.nivel <> 'produto'" in q.sql), q.chave
 
 
+@pytest.mark.unitario
 def test_textos_explicam_fontes_validade_e_google_trends():
     textos = {d["requisito"]: " ".join(c["texto"] for c in d["cartoes"] if "texto" in c) for d in DASHBOARDS}
     assert "nunca se somam" in textos["RSD1"]
@@ -113,6 +127,97 @@ def test_textos_explicam_fontes_validade_e_google_trends():
     assert "Não é comparável" in textos["RSD3"] and "1, 4 ou 8 semanas" in textos["RSD3"]
     assert "Limitações dos dados" in textos["RSD6"] and "não há alertas atuais" in textos["RSD2"]
     assert "sem identificadores de clientes" in textos["RSD7"] and "nunca se somam" in textos["RSD7"]
+
+
+def _textos():
+    return {d["requisito"]: " ".join(c["texto"] for c in d["cartoes"] if "texto" in c) for d in DASHBOARDS}
+
+
+def _cartao(chave, dashboards=DASHBOARDS):
+    return next(c for d in dashboards for c in d["cartoes"] if c.get("chave") == chave)
+
+
+@pytest.mark.unitario
+def test_ranking_ordenado_pelo_alerta_tambem_na_demonstracao():
+    """E28: a tabela da última semana começa pelos alertas, depois o maior |z| e depois o crescimento homólogo."""
+    from src.metabase.dashboards import DASHBOARD_DEMO
+    q = CONSULTAS["t_ranking"]
+    assert q.titulo.endswith("(ordenados pelo alerta)")
+    ordem = q.sql[q.sql.rindex("ORDER BY"):]
+    assert ordem.index("t.alerta IN ('subida_anomala', 'queda_anomala')") < ordem.index("abs(t.zscore_anomalia)") \
+        < ordem.index("t.crescimento_homologo") and "momentum" not in ordem
+    assert _cartao("t_ranking", [DASHBOARD_DEMO])                               # a demonstração usa a mesma consulta
+
+
+@pytest.mark.unitario
+def test_tendencias_avisam_o_fim_da_serie():
+    """E28: sem lançamentos depois de 12/2019, a intensidade desce e o momentum pode ficar inflacionado."""
+    from src.metabase.dashboards import TEXTO_TENDENCIAS
+    assert "Fim da série" in TEXTO_TENDENCIAS and "inflacionado" in TEXTO_TENDENCIAS
+    assert "pares ativos" in TEXTO_TENDENCIAS and "crescimento homólogo" in TEXTO_TENDENCIAS
+
+
+@pytest.mark.unitario
+def test_cada_dashboard_diz_pergunta_acao_e_limite():
+    """E29: um bloco «Como usar» por dashboard, com a ação escrita como «rever» (o sistema não decide sozinho)."""
+    for requisito, texto in _textos().items():
+        assert "**Como usar**" in texto and "*Pergunta:*" in texto and "*Limite:*" in texto, requisito
+        assert "*Ação:* rever" in texto, requisito
+
+
+@pytest.mark.unitario
+def test_blocos_como_usar_com_numeros_ja_publicados():
+    """E29: só números que o relatório já publica (cap. 1, cenários S1 a S5; cap. 6 e cap. 7)."""
+    textos = _textos()
+    for requisito, numeros in {"RSD1": ("3,7", "4,0", "1,2 vezes (2 de 13)"),
+                               "RSD2": ("dois em cada três", "673 unidades", "contra 272"),
+                               "RSD3": ("dashboard 4", "12,1%"),
+                               "RSD4": ("12,1%", "[6,5; 17,1]", "−7,7%"),
+                               "RSD5": ("8 dos 9 casos", "em 7"),
+                               "RSD6": ("14 631", "13 regras", "python -m src.agendamento --verificar"),
+                               "RSD7": ("33,1%", "unidades enviadas", "sem lançamentos")}.items():
+        assert all(n in textos[requisito] for n in numeros), (requisito, [n for n in numeros if n not in textos[requisito]])
+
+
+@pytest.mark.unitario
+def test_lista_de_alertas_diz_se_ficou_no_top10_real():
+    """E29: a mesma regra da precisão dos alertas (percentil 90 do valor real em cada corte, só com valor real)."""
+    lista, acerto = CONSULTAS["p_lista"].sql, CONSULTAS["p_acerto_alertas"].sql
+    assert '"Ficou no top-10% real?"' in lista and "'por observar'" in lista
+    regra = "percentile_cont(0.9) WITHIN GROUP (ORDER BY valor_real)"
+    assert regra in lista and regra in acerto and "f.valor_real IS NOT NULL" in lista
+
+
+@pytest.mark.unitario
+def test_defeitos_visuais_corrigidos():
+    """E29 (c) e (d): escala log real, títulos curtos com %, contagem visível, variação em % e por |variação|."""
+    grafico = _cartao("q_quarentena_grafico")["vis"]
+    assert grafico["display"] == "bar" and grafico["visualization_settings"]["graph.y_axis.scale"] == "log"
+    assert "Q11 domina" in CONSULTAS["q_quarentena_grafico"].descricao
+    assert CONSULTAS["q_produtos"].sql.startswith('SELECT count(*) AS "Produtos"')
+    for chave in ("p_sinalizados", "p_acerto_alertas", "p_cobertura"):
+        vis = _cartao(chave)["vis"]["visualization_settings"]
+        assert len(CONSULTAS[chave].titulo) <= 22, chave
+        assert [c.get("suffix") for c in vis["column_settings"].values()] == ["%"], chave
+    ganho = _cartao("a_ganho_grafico")["vis"]["visualization_settings"]
+    assert ganho["graph.dimensions"][1] == "Conclusão" and '"Conclusão"' in CONSULTAS["a_ganho_grafico"].sql
+    variacao = CONSULTAS["l_variacao"].sql
+    assert '"Variação (%)"' in variacao and "ORDER BY abs(" in variacao
+    assert '"% dos produtos vendidos em alerta"' in CONSULTAS["l_alertas"].sql
+    assert "semana" in _cartao("l_tabela")["filtros"]
+    from src.metabase.dashboards import TEXTO_LOJAS
+    assert "unidades enviadas" in TEXTO_LOJAS
+
+
+@pytest.mark.unitario
+def test_cartoes_de_operacao_e_monitorizacao():
+    """ADR-0025: o aviso de execuções a rever no dashboard 6 (RO7) e a monitorização retrospetiva no 4 (RM7)."""
+    onde = {c["chave"]: d["requisito"] for d, c in _cartoes()}
+    assert onde["q_execucoes_a_rever"] == "RSD6" and onde["a_monitorizacao"] == "RSD4"
+    assert "vw_execucoes_falhadas" in CONSULTAS["q_execucoes_a_rever"].sql
+    assert "vw_monitorizacao_modelo" in CONSULTAS["a_monitorizacao"].sql
+    assert {"vw_execucoes_falhadas", "vw_monitorizacao_modelo"} <= set(OBJETOS_LEITURA)
+    assert "deriva" in CONSULTAS["a_monitorizacao"].descricao and "2 h" in CONSULTAS["q_execucoes_a_rever"].descricao
 
 
 # ====================================================================== 2. DW com o utilizador só de leitura
@@ -218,6 +323,23 @@ def test_filtros_opcionais_restringem(leitura):
 
 # ------------------------------------------------------------------ consistência com o DW
 @pytest.mark.integracao
+def test_barras_horizontais_so_com_listas_curtas(leitura):
+    """No Metabase 0.58, as barras horizontais (display "row") juntam em «Outros» as linhas que não cabem na altura do
+    cartão, mesmo com `graph.max_categories_enabled` desligado; com uma série por horizonte, a barra «Outros» soma
+    valores de modelos diferentes. Por isso, só listas curtas (no máximo as 13 regras de qualidade) usam barras
+    horizontais; as listas longas usam barras verticais."""
+    longas = []
+    for d, c in _cartoes():
+        if c["vis"].get("display") != "row":
+            continue
+        _, linhas = correr(leitura, c["chave"])
+        categorias = {linha[0] for linha in linhas}
+        if len(categorias) > MAX_LINHAS_BARRAS_HORIZONTAIS:
+            longas.append((d["nome"][:1], c["chave"], len(categorias)))
+    assert longas == []
+
+
+@pytest.mark.integracao
 def test_tendencias_iguais_ao_dw(leitura, dw):
     total = {"subida_anomala": 0, "queda_anomala": 0}
     for tipo in ("categoria", "cor", "tecido"):
@@ -254,12 +376,51 @@ def test_precisao_dos_alertas_distinta_da_precisao_de_ordenacao(leitura, dw):
     i = colunas.index("Precisão top-10% de ordenação (%)")
     fase5 = [float(r[0]) for r in dw.connect().execute(text(
         "SELECT prec_top10 FROM ml.avaliacao_deteccao WHERE variante = 'oficial' AND modelo_codigo = 'P_M2_TALOES' ORDER BY data_corte"))]
-    assert [float(r[i]) for r in cortes] == pytest.approx([100 * x for x in fase5], abs=0.051)   # média 53,0
-    assert float(correr(leitura, "p_acerto_alertas")[1][0][0]) == pytest.approx(37.5, abs=0.05)
-    assert float(correr(leitura, "p_sinalizados")[1][0][0]) == pytest.approx(100 * 334 / 1887, abs=0.05)
-    assert float(correr(leitura, "p_cobertura")[1][0][0]) == pytest.approx(100 * 125 / 190, abs=0.05)
+    assert [float(r[i]) for r in cortes] == pytest.approx([100 * x for x in fase5], abs=0.051)   # média 50,6
+    # os valores de referência saem do cálculo em Python da D-03 (ml.antecedencia_deteccao) e do facto, não de
+    # números fixos: mudam com a reexecução (H-02: 33,1 %, 388 de 1 887 e 128 de 190 a 2026-12-10)
+    with dw.connect() as c:
+        ant = c.execute(text("SELECT precisao_alertas, n_verdadeiros, n_top10 FROM ml.antecedencia_deteccao "
+                             "WHERE modelo_codigo = 'P_M2_TALOES'")).one()
+        alertas, total = c.execute(text("""
+            SELECT count(*) FILTER (WHERE f.classe_alerta = 'aceleracao_forte'), count(*)
+            FROM dw.fact_previsao f JOIN dw.dim_modelo m USING (modelo_key)
+            WHERE m.codigo = 'P_M2_TALOES' AND m.nivel = 'produto'""")).one()
+    acerto = float(correr(leitura, "p_acerto_alertas")[1][0][0])
+    assert acerto == pytest.approx(100 * ant.precisao_alertas, abs=0.05)
+    assert abs(acerto - 100 * sum(fase5) / len(fase5)) > 1                     # as duas precisões não se confundem
+    assert float(correr(leitura, "p_sinalizados")[1][0][0]) == pytest.approx(100 * alertas / total, abs=0.05)
+    assert float(correr(leitura, "p_cobertura")[1][0][0]) == pytest.approx(100 * ant.n_verdadeiros / ant.n_top10,
+                                                                           abs=0.05)
     j = colunas.index("% sinalizados")
     assert all(float(r[j]) > 10 for r in cortes)                                  # o limiar do treino marca > 10%
+
+
+def _pt(x: float, casas: int) -> str:
+    return f"{x:.{casas}f}".replace(".", ",")
+
+
+@pytest.mark.integracao
+def test_textos_dos_dashboards_citam_os_numeros_do_dw(dw):
+    """Os textos fixos dos dashboards 2 e 4 citam números da análise; depois de uma reexecução têm de mudar com ela
+    (P-05: na v0.9 ficaram 37,5 % e 0,412 quando o DW já dizia 33,1 % e 0,426)."""
+    from src.metabase.dashboards import TEXTO_DETECAO, TEXTO_EXPLORATORIO
+    with dw.connect() as c:
+        precisao = c.execute(text("SELECT precisao_alertas FROM ml.antecedencia_deteccao "
+                                  "WHERE modelo_codigo = 'P_M2_TALOES'")).scalar_one()
+        medias = {m: (w, s, t) for m, w, s, t in c.execute(text(
+            """SELECT modelo_codigo, avg(wape), avg(spearman), avg(prec_top10) FROM ml.avaliacao_deteccao
+               WHERE variante = 'oficial' AND modelo_codigo IN ('P_M0', 'P_M2_TALOES') GROUP BY 1"""))}
+        pct = [float(r[0]) for r in c.execute(text(
+            """SELECT 100.0 * count(*) FILTER (WHERE f.classe_alerta = 'aceleracao_forte') / count(*)
+               FROM dw.fact_previsao f JOIN dw.dim_modelo m USING (modelo_key)
+               WHERE m.codigo = 'P_M2_TALOES' AND m.nivel = 'produto' GROUP BY f.data_corte_treino_key"""))]
+    assert f"({_pt(100 * precisao, 1)}% no M2)" in TEXTO_DETECAO
+    assert f"({_pt(medias['P_M2_TALOES'][2], 3)} no M2)" in TEXTO_DETECAO
+    assert f"sinaliza {_pt(min(pct), 1).removesuffix(',0')}% a {_pt(max(pct), 1).removesuffix(',0')}%" in TEXTO_DETECAO
+    for k, nome in enumerate(("Deteção M0 → M2 (WAPE)", "Spearman M0 → M2", "Top-10% M0 → M2")):
+        linha = next(x for x in TEXTO_EXPLORATORIO.splitlines() if x.startswith(f"| {nome} |"))
+        assert linha.endswith(f"| {_pt(medias['P_M0'][k], 3)} → **{_pt(medias['P_M2_TALOES'][k], 3)}** |"), linha
 
 
 @pytest.mark.integracao
@@ -338,6 +499,66 @@ def test_qualidade_igual_ao_controlo(leitura, dw):
     assert max(r[2] for r in wm) == date(2020, 2, 24)                           # nada além da referência
 
 
+@pytest.mark.integracao
+def test_lista_de_alertas_marca_o_top10_como_a_precisao(leitura, dw):
+    """E29: os «Sim» da lista de alertas do M2 são os verdadeiros positivos da precisão dos alertas (128 de 387)."""
+    colunas, lista = correr(leitura, "p_lista")
+    i = colunas.index("Ficou no top-10% real?")
+    with dw.connect() as c:
+        ant = c.execute(text("SELECT n_verdadeiros, precisao_alertas FROM ml.antecedencia_deteccao "
+                             "WHERE modelo_codigo = 'P_M2_TALOES'")).one()
+    sim = sum(r[i] == "Sim" for r in lista)
+    assert sim == ant.n_verdadeiros
+    assert sim / sum(r[i] in ("Sim", "Não") for r in lista) == pytest.approx(ant.precisao_alertas, abs=5e-4)
+
+
+@pytest.mark.integracao
+def test_ranking_comeca_pelo_alerta_ou_pelo_maior_z(leitura):
+    """E28: a 1.ª linha tem alerta ou, se nenhum atributo tiver alerta, o maior |z|."""
+    for tipo in ("categoria", "cor", "tecido"):
+        colunas, linhas = correr(leitura, "t_ranking", tipo=tipo)
+        a, z = colunas.index("Alerta"), colunas.index("Z-score")
+        alertas = [r for r in linhas if r[a] in ("Subida anómala", "Queda anómala")]
+        if alertas:
+            assert linhas[0][a] in ("Subida anómala", "Queda anómala"), tipo
+        else:
+            assert abs(linhas[0][z]) == max(abs(r[z]) for r in linhas if r[z] is not None), tipo
+
+
+@pytest.mark.integracao
+def test_texto_da_detecao_cita_as_vendas_dos_alertas(dw):
+    """E29: o bloco «Como usar» do dashboard 2 cita as vendas médias com e sem alerta (cap. 7: 673 contra 272)."""
+    from src.metabase.dashboards import TEXTO_DETECAO
+    com, sem = dw.connect().execute(text("""
+        SELECT round(avg(f.valor_real) FILTER (WHERE f.classe_alerta = 'aceleracao_forte')),
+               round(avg(f.valor_real) FILTER (WHERE f.classe_alerta <> 'aceleracao_forte'))
+        FROM dw.fact_previsao f JOIN dw.dim_modelo m USING (modelo_key)
+        WHERE m.codigo = 'P_M2_TALOES' AND m.nivel = 'produto' AND f.valor_real IS NOT NULL""")).one()
+    assert f"{int(com)} unidades" in TEXTO_DETECAO and f"contra {int(sem)}" in TEXTO_DETECAO
+
+
+@pytest.mark.integracao
+def test_aviso_de_execucoes_e_monitorizacao_iguais_as_vistas(leitura, dw):
+    """ADR-0025: o aviso conta as linhas por resolver da vista; a monitorização tem 6 modelos x 3 horizontes por tipo."""
+    colunas, aviso = correr(leitura, "q_execucoes_a_rever")
+    assert len(aviso) == 1
+    assert aviso[0][colunas.index("Execuções a rever")] == um(
+        dw, "SELECT count(*) FROM dw.vw_execucoes_falhadas WHERE por_resolver")
+    for tipo in ("categoria", "cor", "tecido"):
+        _, linhas = correr(leitura, "a_monitorizacao", tipo=tipo, horizonte=None)
+        assert len(linhas) == 18, tipo
+
+
+@pytest.mark.integracao
+def test_vendidos_em_alerta_nunca_passam_dos_vendidos_nem_dos_em_alerta(leitura):
+    """E29 (dashboard 7): a coluna nova da vista loja × semana é um subconjunto das duas contagens."""
+    with leitura.connect() as c:
+        incoerentes = c.execute(text("""
+            SELECT count(*) FROM dw.vw_loja_semana
+            WHERE produtos_vendidos_em_alerta > least(produtos_vendidos, produtos_em_alerta)""")).scalar_one()
+    assert incoerentes == 0
+
+
 # ====================================================================== 3. Metabase a correr
 @pytest.fixture(scope="module")
 def api():
@@ -382,14 +603,14 @@ def test_sete_dashboards_criados_e_todos_os_cartoes_com_dados(api):
     resultados = verificar(api)
     dashboards = {r[0] for r in resultados}
     assert dashboards == {d["nome"] for d in DASHBOARDS}
-    assert len(resultados) == len(_cartoes()) == 47
+    assert len(resultados) == len(_cartoes()) == 49                              # ADR-0025: 47 + 2
     falhas = [r for r in resultados if r[3] != "completed" or not r[2]]
     assert falhas == []
 
 
 @pytest.mark.metabase
 def test_cada_perfil_ve_so_os_seus_dashboards(api):
-    """D-12: cada utilizador de demonstração entra, vê só os dashboards do seu perfil (Tabela 4.10) e corre os
+    """D-12: cada utilizador de demonstração entra, vê só os dashboards do seu perfil (matriz perfil × RSD, secção 4.7) e corre os
     cartões deles; um dashboard de fora do perfil é recusado."""
     from src.metabase.dashboards import PERFIS
     from src.metabase.provisionar import Api, ErroMetabase

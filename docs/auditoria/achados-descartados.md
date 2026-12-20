@@ -1,5 +1,7 @@
 # Achados descartados e reclassificados (auditoria de 2026-11-08)
 
+> Nota de 14/12/2026: formulação revista para a voz do grupo (sem atribuição individual de trabalho); o conteúdo técnico não mudou.
+
 Cada achado de severidade Média ou superior foi revisto por um revisor independente que tentou refutá-lo com evidência do repositório, aplicando três lentes: refutação (já está tratado? é falso? não é exigido?), severidade (inflacionada ou subestimada face ao enunciado e ao prazo) e evidência (cada referência aberta e confirmada). Os revisores trabalharam por lotes (12, 12 e 5 achados) e reviram também as 9 hipóteses.
 
 ## 1. Achados refutados na verificação adversarial
@@ -32,7 +34,7 @@ Cada achado de severidade Média ou superior foi revisto por um revisor independ
 | D-01 | Média | Média | O código citado confirma-se (importar_origem.py:60-67; extract_origem.py:78-84) e as medições também: o máximo de 1 439 MB do Python aparece às 21:17:41, dentro da carga inicial dos factos (iniciada às 21:15:05, 411 s), e a análise demorou 742 s. O título é, porém, impreciso: o relatório não se limita à frase de cap. 2:37 — d… |
 | H-01 | Média | Média | Os excertos de código e do cap. 7 confirmam-se, mas o impacto declarado é falso numa parte: a precisão e o recall (cobertura) dos alertas por produto estão medidos e publicados por corte (cap. 7:297-312; 02_deteccao_precoce.sql:80-81), como a própria evidência m4-provisionar mostra, e o recálculo no DW dá 125/333 = 37,5% e 12… |
 | I-01 | Média | Baixa | Os factos confirmam-se (OBJETOS_LEITURA sem dim_loja, fact_reposicao nem fact_compra; nenhuma consulta agrega por loja), mas o achado omite que a ausência é uma decisão de âmbito declarada em dois capítulos e que, pela definição do próprio relatório (Tabela 4.1), a informação de que o perfil precisa são previsões e alertas, q… |
-| N-01 | Alta | Alta | Os factos citados confirmam-se (1 commit, 1 autor; uso «substancial» de IA declarado em 3.2), mas o enunciado não diz que os cinco membros têm de defender qualquer decisão — a secção 4 só trata da entrega por e-mail —, pelo que essa exigência deve ser atribuída às regras do grupo. Um único commit é, por si, um instantâneo pub… |
+| N-01 | Alta | Alta | Os factos citados confirmam-se (1 commit; uso «substancial» de IA declarado em 3.2), mas o enunciado não diz que os cinco membros têm de defender qualquer decisão — a secção 4 só trata da entrega por e-mail —, pelo que essa exigência deve ser atribuída às regras do grupo. Um único commit é, por si, um instantâneo pub… |
 
 O texto reformulado de cada achado está na secção 5 do relatório, junto do achado.
 

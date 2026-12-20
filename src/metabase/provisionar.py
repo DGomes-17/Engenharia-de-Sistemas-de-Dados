@@ -312,7 +312,23 @@ def _dashboards(api: Api, listas: dict, base_id: int, dashboards: list[dict], de
         api.put(f"/api/dashboard/{dash_id}", {**corpo, "width": "full", "dashcards": dashcards, "tabs": []})
         resumo.append({"id": dash_id, "nome": d["nome"], "cartoes": sum("chave" in c for c in d["cartoes"]),
                        "filtros": len(parametros)})
+    cartoes = {f"{d['nome'].split(' ')[0]} · {consultas[c['chave']].titulo}" for d in dashboards for c in d["cartoes"]
+               if "chave" in c}
+    for item in arquivar_obsoletos(api, procurar, cartoes, {d["nome"] for d in dashboards}):
+        print(f"  arquivado (saiu da especificação): {item}")
     return resumo
+
+
+def arquivar_obsoletos(api: Api, colecoes: list[int], cartoes: set[str], dashboards: set[str]) -> list[str]:
+    """Arquiva os cartões e os dashboards das coleções do projeto que já não estão na especificação (achado MB-15):
+    sem isto, um cartão que mudou de título ficava duplicado. Arquivar é reversível no Metabase."""
+    arquivados = []
+    for modelo, caminho, validos in (("card", "card", cartoes), ("dashboard", "dashboard", dashboards)):
+        for nome, item_id in _itens_em(api, colecoes, modelo).items():
+            if nome not in validos:
+                api.put(f"/api/{caminho}/{item_id}", {"archived": True})
+                arquivados.append(f"{modelo} «{nome}»")
+    return arquivados
 
 
 def _lista(r):

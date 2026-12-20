@@ -135,9 +135,10 @@ def ref_gt(dw):
     return ref
 
 
-pytestmark = pytest.mark.integracao
+integracao = pytest.mark.integracao                 # grupos 2 e 3 (o 1 é unitario)
 
 
+@integracao
 def test_estrutura_da_fase4(dw):
     assert "07_google_trends.sql" in {r[0] for r in q(dw, "SELECT nome FROM ctl.script_sql")}
     tabelas = {r[0] for r in q(dw, "SELECT table_schema || '.' || table_name FROM information_schema.tables "
@@ -156,6 +157,7 @@ def test_estrutura_da_fase4(dw):
     assert um(dw, "SELECT count(*) FROM pg_indexes WHERE indexname IN ('ux_dim_atributo_termo', 'ix_fact_interesse_data')") == 2
 
 
+@integracao
 def test_contagens_e_grao(dw, ref_gt):
     assert ref_gt >= ULTIMA + timedelta(days=7), "o teste espera a série completa carregada"
     n, atributos, semanas = q(dw, "SELECT count(*), count(DISTINCT atributo_key), count(DISTINCT data_key) "
@@ -170,6 +172,7 @@ def test_contagens_e_grao(dw, ref_gt):
     assert (ULTIMA - PRIMEIRA).days // 7 + 1 == SEMANAS                       # semanas contínuas
 
 
+@integracao
 def test_cada_termo_corresponde_a_um_atributo(dw, csv_longo):
     termos_csv = set(csv_longo["termo"])
     ligados = dict(q(dw, """SELECT a.termo_pesquisa, count(*) FROM dw.fact_interesse_pesquisa f
@@ -178,6 +181,7 @@ def test_cada_termo_corresponde_a_um_atributo(dw, csv_longo):
     assert um(dw, "SELECT count(*) FROM dw.fact_interesse_pesquisa WHERE atributo_key <= 0") == 0
 
 
+@integracao
 def test_reconciliacao_valor_a_valor_com_o_csv(dw, csv_longo):
     with dw.connect() as c:
         f = pd.read_sql(text("""SELECT a.termo_pesquisa AS termo, d.data AS semana, f.indice_interesse, f.valor_em_falta
@@ -193,6 +197,7 @@ def test_reconciliacao_valor_a_valor_com_o_csv(dw, csv_longo):
     assert um(dw, "SELECT sum(indice_interesse::text::numeric) FROM dw.fact_interesse_pesquisa") == soma_csv
 
 
+@integracao
 def test_nulos_distintos_de_zeros(dw, csv_longo):
     nulos = q(dw, """SELECT a.termo_pesquisa, count(*) FROM dw.fact_interesse_pesquisa f
                      JOIN dw.dim_atributo a USING (atributo_key) WHERE f.indice_interesse IS NULL GROUP BY 1""")
@@ -203,6 +208,7 @@ def test_nulos_distintos_de_zeros(dw, csv_longo):
     assert um(dw, "SELECT count(*) FROM dw.fact_interesse_pesquisa WHERE valor_em_falta <> (indice_interesse IS NULL)") == 0
 
 
+@integracao
 def test_raw_preserva_os_valores_originais(dw, csv_longo):
     with dw.connect() as c:
         r = pd.read_sql(text("SELECT semana, termo, valor FROM raw.gtrends_interesse"), c)
@@ -211,6 +217,7 @@ def test_raw_preserva_os_valores_originais(dw, csv_longo):
     assert len(m) == len(csv_longo) and (m["valor_csv"] == m["valor_raw"]).all()       # -1 preservado em raw
 
 
+@integracao
 def test_qualidade_das_series_em_dim_atributo(dw):
     qual = {r[0]: set(r[1]) for r in q(dw, "SELECT qualidade_gt, array_agg(termo_pesquisa) FROM dw.dim_atributo "
                                            "WHERE atributo_key > 0 GROUP BY 1")}
@@ -220,6 +227,7 @@ def test_qualidade_das_series_em_dim_atributo(dw):
     assert um(dw, "SELECT count(*) FROM dw.dim_atributo WHERE atributo_key < 0 AND qualidade_gt IS NOT NULL") == 0
 
 
+@integracao
 def test_quarentena_sem_duplicacoes(dw):
     por_regra = {r[0]: {x for x in r[1]} for r in q(dw, """SELECT regra, array_agg(chave_origem) FROM ctl.quarentena
                                                           WHERE fonte = :f GROUP BY regra""", f=FONTE)}
@@ -232,6 +240,7 @@ def test_quarentena_sem_duplicacoes(dw):
     assert sum(d["semanas"] for d in detalhes) == 660
 
 
+@integracao
 def test_nenhuma_informacao_posterior_a_data_de_referencia(dw, ref_gt):
     assert um(dw, """SELECT count(*) FROM dw.fact_interesse_pesquisa f JOIN dw.dim_data d USING (data_key)
                      WHERE d.data + 7 > :r""", r=ref_gt) == 0
@@ -241,6 +250,7 @@ def test_nenhuma_informacao_posterior_a_data_de_referencia(dw, ref_gt):
     assert wm[0].date() + timedelta(days=7) <= wm[1] == ref_gt
 
 
+@integracao
 def test_csv_original_intacto_e_copia_de_landing(dw):
     caminho = CFG.caminho_fonte(FICHEIRO_EXTERNO_GTRENDS)
     tamanho, sha_manifesto = ler_manifesto()[FICHEIRO_EXTERNO_GTRENDS]
@@ -253,6 +263,7 @@ def test_csv_original_intacto_e_copia_de_landing(dw):
     assert len(list(gt.PASTA_LANDING.glob(f"*_{sha_manifesto[:16]}.csv"))) == 1             # uma cópia por conteúdo
 
 
+@integracao
 def test_reexecucao_a_mesma_data_e_idempotente(dw, ref_gt):
     consulta = {
         "facto": "SELECT count(*), sum(indice_interesse::text::numeric), sum(execucao_id::numeric) FROM dw.fact_interesse_pesquisa",
@@ -326,6 +337,7 @@ def futuro(engine, ref) -> int:
             + um(engine, "SELECT count(*) FROM raw.gtrends_interesse WHERE semana + 7 > :r", r=ref))
 
 
+@integracao
 def test_disponibilidade_semana_a_semana(temporario, tmp_path):
     base = temporario("disponibilidade")
     e, cfg = base.engine, base.cfg
@@ -354,6 +366,7 @@ SEQUENCIA = ([date(2015, 10, 10), date(2015, 10, 12), date(2015, 10, 14)]
              + [date(2016, 6, 1), date(2017, 6, 5), date(2019, 12, 22), date(2019, 12, 23), date(2020, 2, 24)])
 
 
+@integracao
 def test_equivalencia_incremental_vs_carga_unica(temporario, tmp_path):
     unica, incremental = temporario("unica"), temporario("incremental")
     etapa_google_trends(SEQUENCIA[-1], "inicial", unica.cfg, tmp_path)
@@ -373,6 +386,7 @@ def test_equivalencia_incremental_vs_carga_unica(temporario, tmp_path):
     assert q10(unica.engine) == TERMOS_ESPARSOS <= q10(incremental.engine)
 
 
+@integracao
 def test_modos_recusados_nao_alteram_nada(temporario, tmp_path):
     sem_dims = temporario("sem_dimensoes", com_dimensoes=False)
     with pytest.raises(CargaRecusada, match="dimensoes"):
@@ -391,6 +405,7 @@ def test_modos_recusados_nao_alteram_nada(temporario, tmp_path):
     assert (estado(e), um(e, "SELECT count(*) FROM ctl.execucao")) == antes
 
 
+@integracao
 def test_falha_simulada_nao_deixa_facto_nem_watermark(temporario, tmp_path):
     base = temporario("falha")
     e, cfg = base.engine, base.cfg
@@ -411,6 +426,7 @@ def test_falha_simulada_nao_deixa_facto_nem_watermark(temporario, tmp_path):
     assert futuro(e, date(2016, 3, 7)) == 0
 
 
+@integracao
 def test_ficheiro_diferente_do_manifesto_e_recusado(temporario, tmp_path):
     """Um CSV alterado (numa CÓPIA, nunca no original) não é carregado."""
     pasta = tmp_path / "fontes"

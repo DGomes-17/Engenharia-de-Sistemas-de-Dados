@@ -1,0 +1,115 @@
+-- P-20, 2026-12-15 13:42:16 UTC, papel metabase_leitura, base visuelle_dw
+-- consulta a_mase (04_avaliacao_modelos.sql): MASE por modelo e horizonte (nível atributo)
+-- valores: {"tipo": "categoria", "periodo": "2019", "horizonte": null}
+-- reinício do DW antes do plano a frio: 5.9 s
+-- SQL:
+--   SELECT m.nome AS "Modelo", v.horizonte::text || ' sem.' AS "Horizonte", round(v.mase::numeric, 3) AS "MASE"
+--   FROM dw.vw_avaliacao_modelo v JOIN dw.dim_modelo m ON m.codigo = v.modelo_codigo AND m.nivel = v.nivel AND m.versao = 1
+--   WHERE v.nivel = :tipo AND v.periodo = :periodo 
+--   ORDER BY 1, v.horizonte
+
+Sort  (cost=108811.82..108811.83 rows=1 width=97) (actual time=7536.976..7537.046 rows=21 loops=1)
+  Sort Key: m.nome, v.horizonte
+  Sort Method: quicksort  Memory: 26kB
+  Buffers: shared hit=2758240 read=1209, temp written=458
+  ->  Nested Loop  (cost=3798.80..108811.81 rows=1 width=97) (actual time=502.471..7536.915 rows=21 loops=1)
+        Join Filter: ((m.codigo)::text = (v.modelo_codigo)::text)
+        Rows Removed by Join Filter: 63
+        Buffers: shared hit=2758234 read=1209, temp written=458
+        ->  Subquery Scan on v  (cost=3798.80..108808.32 rows=1 width=126) (actual time=502.444..7536.315 rows=21 loops=1)
+              Filter: ((v.periodo)::text = '2019'::text)
+              Rows Removed by Filter: 21
+              Buffers: shared hit=2758198 read=1209, temp written=458
+              ->  Append  (cost=3798.80..108804.85 rows=278 width=222) (actual time=502.440..7536.261 rows=42 loops=1)
+                    Buffers: shared hit=2758198 read=1209, temp written=458
+                    CTE base
+                      ->  Hash Join  (cost=421.07..2464.51 rows=56872 width=51) (actual time=2.292..46.339 rows=56871 loops=1)
+                            Hash Cond: (f.data_corte_treino_key = c.data_key)
+                            Buffers: shared hit=145 read=1146
+                            ->  Hash Join  (cost=212.33..2106.26 rows=56872 width=51) (actual time=0.769..35.727 rows=56871 loops=1)
+                                  Hash Cond: (f.data_origem_key = o.data_key)
+                                  Buffers: shared hit=145 read=1003
+                                  ->  Hash Join  (cost=3.58..1748.01 rows=56872 width=51) (actual time=0.210..25.472 rows=56871 loops=1)
+                                        Hash Cond: (f.modelo_key = m_1.modelo_key)
+                                        Buffers: shared hit=2 read=1003
+                                        ->  Seq Scan on fact_previsao f  (cost=0.00..1570.81 rows=56872 width=38) (actual time=0.114..15.372 rows=56871 loops=1)
+                                              Filter: (valor_real IS NOT NULL)
+                                              Rows Removed by Filter: 10
+                                              Buffers: shared read=1002
+                                        ->  Hash  (cost=3.26..3.26 rows=26 width=21) (actual time=0.041..0.042 rows=26 loops=1)
+                                              Buckets: 1024  Batches: 1  Memory Usage: 10kB
+                                              Buffers: shared hit=2 read=1
+                                              ->  Seq Scan on dim_modelo m_1  (cost=0.00..3.26 rows=26 width=21) (actual time=0.007..0.028 rows=26 loops=1)
+                                                    Buffers: shared hit=2 read=1
+                                  ->  Hash  (cost=172.22..172.22 rows=2922 width=8) (actual time=0.544..0.545 rows=2922 loops=1)
+                                        Buckets: 4096  Batches: 1  Memory Usage: 147kB
+                                        Buffers: shared hit=143
+                                        ->  Seq Scan on dim_data o  (cost=0.00..172.22 rows=2922 width=8) (actual time=0.008..0.271 rows=2922 loops=1)
+                                              Buffers: shared hit=143
+                            ->  Hash  (cost=172.22..172.22 rows=2922 width=8) (actual time=1.507..1.508 rows=2922 loops=1)
+                                  Buckets: 4096  Batches: 1  Memory Usage: 147kB
+                                  Buffers: shared read=143
+                                  ->  Seq Scan on dim_data c  (cost=0.00..172.22 rows=2922 width=8) (actual time=0.056..1.178 rows=2922 loops=1)
+                                        Buffers: shared read=143
+                    CTE prod
+                      ->  WindowAgg  (cost=1291.25..1334.29 rows=284 width=214) (never executed)
+                            ->  WindowAgg  (cost=1291.25..1321.51 rows=284 width=174) (never executed)
+                                  ->  Incremental Sort  (cost=1291.25..1315.83 rows=284 width=166) (never executed)
+                                        Sort Key: b_1.codigo, b_1.data_corte, b_1.valor_real
+                                        Presorted Key: b_1.codigo, b_1.data_corte
+                                        ->  WindowAgg  (cost=1291.19..1303.26 rows=284 width=166) (never executed)
+                                              ->  WindowAgg  (cost=1291.19..1297.58 rows=284 width=158) (never executed)
+                                                    ->  Sort  (cost=1291.19..1291.90 rows=284 width=150) (never executed)
+                                                          Sort Key: b_1.codigo, b_1.data_corte, b_1.valor_previsto
+                                                          ->  CTE Scan on base b_1  (cost=0.00..1279.62 rows=284 width=150) (never executed)
+                                                                Filter: ((nivel)::text = 'produto'::text)
+                    ->  HashAggregate  (cost=0.00..0.03 rows=1 width=258) (actual time=61.528..61.529 rows=0 loops=1)
+                          Group Key: codigo, horizonte
+                          Batches: 1  Memory Usage: 24kB
+                          ->  Result  (cost=0.00..0.00 rows=0 width=0) (actual time=61.523..61.523 rows=0 loops=1)
+                                One-Time Filter: false
+                    ->  Subquery Scan on "*SELECT* 2"  (cost=1434.03..105004.63 rows=277 width=222) (actual time=440.909..7474.617 rows=42 loops=1)
+                          Buffers: shared hit=2758198 read=1209, temp written=458
+                          ->  GroupAggregate  (cost=1434.03..105001.86 rows=277 width=222) (actual time=440.905..7474.581 rows=42 loops=1)
+                                Group Key: b.codigo, b.horizonte, (CASE WHEN (b.data_origem <= '2019-12-16'::date) THEN '2019'::text ELSE '2019-12-23_a_2020-02'::text END)
+                                Buffers: shared hit=2758198 read=1209, temp written=458
+                                ->  Sort  (cost=1434.03..1434.74 rows=283 width=174) (actual time=102.533..109.212 rows=18550 loops=1)
+                                      Sort Key: b.codigo, b.horizonte, (CASE WHEN (b.data_origem <= '2019-12-16'::date) THEN '2019'::text ELSE '2019-12-23_a_2020-02'::text END), b.data_origem
+                                      Sort Method: quicksort  Memory: 2325kB
+                                      Buffers: shared hit=148 read=1146, temp written=458
+                                      ->  CTE Scan on base b  (cost=0.00..1422.51 rows=283 width=174) (actual time=3.970..79.454 rows=18550 loops=1)
+                                            Filter: (((nivel)::text <> 'produto'::text) AND ((nivel)::text = 'categoria'::text))
+                                            Rows Removed by Filter: 38321
+                                            Buffers: shared hit=145 read=1146, temp written=458
+                                SubPlan 3
+                                  ->  Aggregate  (cost=365.75..365.76 rows=1 width=8) (actual time=0.392..0.392 rows=1 loops=18550)
+                                        Buffers: shared hit=2758050 read=63
+                                        ->  Hash Join  (cost=176.12..365.51 rows=48 width=8) (actual time=0.106..0.383 rows=133 loops=18550)
+                                              Hash Cond: (d.data_key = t.data_key)
+                                              Buffers: shared hit=2758050 read=63
+                                              ->  Seq Scan on dim_data d  (cost=0.00..186.83 rows=974 width=4) (actual time=0.001..0.217 rows=1647 loops=18550)
+                                                    Filter: ((data + 7) <= b.data_origem)
+                                                    Rows Removed by Filter: 1275
+                                                    Buffers: shared hit=2652650
+                                              ->  Hash  (cost=174.34..174.34 rows=143 width=12) (actual time=0.049..0.049 rows=165 loops=18550)
+                                                    Buckets: 1024  Batches: 1  Memory Usage: 15kB
+                                                    Buffers: shared hit=105400 read=63
+                                                    ->  Bitmap Heap Scan on fact_tendencia_atributo t  (cost=5.39..174.34 rows=143 width=12) (actual time=0.011..0.030 rows=165 loops=18550)
+                                                          Recheck Cond: (atributo_key = b.atributo_key)
+                                                          Heap Blocks: exact=62405
+                                                          Buffers: shared hit=105400 read=63
+                                                          ->  Bitmap Index Scan on fact_tendencia_atributo_pkey  (cost=0.00..5.36 rows=143 width=0) (actual time=0.008..0.008 rows=165 loops=18550)
+                                                                Index Cond: (atributo_key = b.atributo_key)
+                                                                Buffers: shared hit=43045 read=13
+        ->  Seq Scan on dim_modelo m  (cost=0.00..3.39 rows=7 width=48) (actual time=0.004..0.005 rows=4 loops=21)
+              Filter: (((nivel)::text = 'categoria'::text) AND (versao = 1))
+              Rows Removed by Filter: 5
+              Buffers: shared hit=36
+Planning:
+  Buffers: shared hit=614 read=69
+Planning Time: 3.681 ms
+JIT:
+  Functions: 91
+  Options: Inlining false, Optimization false, Expressions true, Deforming true
+  Timing: Generation 8.776 ms, Inlining 0.000 ms, Optimization 2.665 ms, Emission 59.101 ms, Total 70.541 ms
+Execution Time: 7573.880 ms

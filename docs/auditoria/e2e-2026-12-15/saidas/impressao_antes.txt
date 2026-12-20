@@ -1,0 +1,6 @@
+$ python impressao.py <.env principal> impressao_antes.json
+visuelle_origem: 9 tabelas (12 s)
+visuelle_dw: 50 tabelas (17 s)
+visuelle_dw_demo_inst: 50 tabelas (12 s)
+reviews_amazon: 3 coleções (193 s)
+(código 0; 3 min 56 s)

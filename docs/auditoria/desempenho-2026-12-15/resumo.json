@@ -1,0 +1,515 @@
+{
+  "inicio": "2026-12-15 13:32:37 UTC",
+  "ensaio": false,
+  "comando": "docs/auditoria/desempenho-2026-12-15/p20_desempenho.py",
+  "maquina": {
+    "cpu": "Intel(R) Core(TM) i7-1065G7 CPU @ 1.30GHz",
+    "nucleos": 4,
+    "logicos": 8,
+    "so": "Microsoft Windows 11 Pro",
+    "versao": "10.0.26300",
+    "build": "26300",
+    "ram_kb": 33130532,
+    "docker_version": "Docker Desktop 4.73.1 (226574)|29.4.3|29.4.3",
+    "docker_info": "8|16556646400|Docker Desktop (containerized)|6.18.58.1-microsoft-standard-WSL2",
+    "contentores": [
+      "visuelle-metabase-1|metabase/metabase:v0.58.38|Up 15 hours (healthy)",
+      "visuelle-mongo_reviews-1|mongo:8.0.34|Up 15 hours (healthy)",
+      "visuelle-postgres_origem-1|postgres:16|Up 15 hours (healthy)",
+      "visuelle-postgres_dw-1|postgres:16|Up 3 minutes (healthy)"
+    ],
+    "python": "3.14.7"
+  },
+  "maquina_resumo": {
+    "cpu": "Intel Core i7-1065G7",
+    "nucleos": 4,
+    "logicos": 8,
+    "ram_gb": 31.59573745727539,
+    "docker_versao": "4.73.1",
+    "vm_gib": 15.419578552246094
+  },
+  "configuracao_pg": {
+    "dw": {
+      "server_version": "16.15 (Debian 16.15-1.pgdg13+2)",
+      "shared_buffers": "128MB",
+      "work_mem": "4MB",
+      "jit": "on",
+      "max_parallel_workers_per_gather": "2",
+      "parallel_leader_participation": "on",
+      "effective_cache_size": "4GB",
+      "random_page_cost": "4",
+      "statement_timeout": "0",
+      "papel_leitura": [
+        "default_transaction_read_only=on",
+        "statement_timeout=120s",
+        "search_path=dw"
+      ],
+      "papeis_utilizador": "dw,metabase_app,metabase_leitura"
+    },
+    "origem": {
+      "server_version": "16.15 (Debian 16.15-1.pgdg13+2)",
+      "shared_buffers": "128MB",
+      "work_mem": "4MB",
+      "jit": "on",
+      "max_parallel_workers_per_gather": "2",
+      "parallel_leader_participation": "on",
+      "effective_cache_size": "4GB",
+      "random_page_cost": "4",
+      "statement_timeout": "0",
+      "papeis_utilizador": "origem"
+    }
+  },
+  "latencia_health": {
+    "localhost": [
+      2.0592223999556154,
+      2.0551103000179864,
+      2.0491138999932446
+    ],
+    "127.0.0.1": [
+      0.004965499974787235,
+      0.005226199980825186,
+      0.0044181999983266
+    ]
+  },
+  "url_api": "http://127.0.0.1:13000",
+  "metabase": {
+    "enable-query-caching": false,
+    "enable-preemptive-caching?": false,
+    "enable-cache-granular-controls?": false,
+    "query-caching-max-kb": null,
+    "query-caching-max-ttl": null,
+    "unaggregated-query-row-limit": null,
+    "aggregated-query-row-limit": null,
+    "api_cache_root": {
+      "data": []
+    },
+    "versao": {
+      "date": "2026-10-23",
+      "tag": "v0.58.38",
+      "hash": "04eaf86"
+    }
+  },
+  "md5_antes": {
+    "instante_servidor": "2026-12-15 13:32:52.990160+00:00",
+    "linhas": [
+      "dw.fact_previsao\t56881\tcac251f7a45ed1e88875d60cee525a6d",
+      "dw.fact_tendencia_atributo\t13685\t3783d3396d876b7938a40d55c68a6d5f",
+      "ml.avaliacao_deteccao\t76\ta088300ef1b6c2de30bb0de34d3d870f",
+      "ml.antecedencia_deteccao\t5\t96f1cc84385b43f8c7a7ee6b62ab84e3",
+      "ml.persistencia_alertas\t8\t387c39ce770818b06178ee53bc0b37f2",
+      "ml.comparacao_atributo\t126\t0b30416b4e9c2c9bd915fe452e35e0ab",
+      "ml.robustez_deteccao\t28\t78733fe332bdd754ca6720f8711d9517",
+      "ml.robustez_leitura\t7\tea53884d1f46db05165617af3c9cbca8",
+      "ctl.execucao\t115\t59032ef138a5720180c7f33b0e8e6819"
+    ],
+    "global": "ea18a5ffb29bedbf3c01f97f5bc54731",
+    "max_execucao_id": 129,
+    "origem_compra_cliente": 3184162
+  },
+  "planos_escolhidos": [
+    "a_mase",
+    "l_tabela",
+    "l_alertas"
+  ],
+  "planos": {
+    "a_mase": {
+      "frio_execucao_ms": 7573.88,
+      "quente_execucao_ms": 7225.388,
+      "frio_jit_ms": 70.541,
+      "quente_jit_ms": 48.968,
+      "quente_no_mais_exclusivo": "GroupAggregate",
+      "quente_exclusivo_ms": 7089.812,
+      "cte_scan_frio": [],
+      "cte_scan_quente": [],
+      "le_vw_loja_semana": false
+    },
+    "l_tabela": {
+      "frio_execucao_ms": 6022.476,
+      "quente_execucao_ms": 5881.001,
+      "frio_jit_ms": 889.41,
+      "quente_jit_ms": 874.669,
+      "quente_no_mais_exclusivo": "Incremental Sort",
+      "quente_exclusivo_ms": 1315.091,
+      "cte_scan_frio": [
+        "reposicoes",
+        "taloes"
+      ],
+      "cte_scan_quente": [
+        "reposicoes",
+        "taloes"
+      ],
+      "le_vw_loja_semana": true
+    },
+    "l_alertas": {
+      "frio_execucao_ms": 6923.287,
+      "quente_execucao_ms": 4944.424,
+      "frio_jit_ms": 877.21,
+      "quente_jit_ms": 875.803,
+      "quente_no_mais_exclusivo": "Incremental Sort",
+      "quente_exclusivo_ms": 1329.262,
+      "cte_scan_frio": [
+        "reposicoes",
+        "taloes"
+      ],
+      "cte_scan_quente": [
+        "reposicoes",
+        "taloes"
+      ],
+      "le_vw_loja_semana": true
+    }
+  },
+  "extracao": {
+    "transacao": [
+      "on",
+      "origem",
+      "visuelle_origem"
+    ],
+    "watermark_semanal": "2019-11-24 21:48:35",
+    "semanal_sql": "SELECT linha_id, cliente_id, loja_id, produto_id, data_hora, quantidade FROM origem.compra_cliente WHERE data_hora < '2019-12-02'::date AND ('2019-11-24T21:48:35'::timestamp::timestamp IS NULL OR data_hora > '2019-11-24T21:48:35'::timestamp::timestamp) ORDER BY linha_id",
+    "inicial_sql": "SELECT linha_id, cliente_id, loja_id, produto_id, data_hora, quantidade FROM origem.compra_cliente WHERE data_hora < '2020-02-24'::date AND (NULL::timestamp IS NULL OR data_hora > NULL::timestamp) ORDER BY linha_id",
+    "h2": {
+      "h2": "refutada",
+      "semanal_usa_indice": true,
+      "inicial_le_tabela": false,
+      "no_indice": "Index Scan using ix_compra_data_hora on compra_cliente",
+      "no_seq": null,
+      "nos_semanal": [
+        "Index Scan using ix_compra_data_hora on compra_cliente"
+      ],
+      "nos_inicial": [
+        "Index Scan using compra_cliente_pkey on compra_cliente"
+      ],
+      "formas_iguais": true
+    },
+    "nos_compra_cliente": {
+      "semanal_1": [
+        "Index Scan using ix_compra_data_hora on compra_cliente"
+      ],
+      "semanal_2": [
+        "Index Scan using ix_compra_data_hora on compra_cliente"
+      ],
+      "inicial_1": [
+        "Index Scan using compra_cliente_pkey on compra_cliente"
+      ],
+      "inicial_2": [
+        "Index Scan using compra_cliente_pkey on compra_cliente"
+      ]
+    },
+    "execucao_ms": {
+      "semanal_1": 71.7,
+      "semanal_2": 41.058,
+      "inicial_1": 715.081,
+      "inicial_2": 631.852
+    }
+  },
+  "religacao_metabase": {
+    "falhas_app": 1,
+    "falhas_dw": 0,
+    "segundos": 3.100116199988406
+  },
+  "cartoes_metabase": 49,
+  "tamanhos": {
+    "bases": {
+      "visuelle_dw": 2747407383,
+      "visuelle_dw_demo": 1641405463,
+      "metabase_app": 25639959,
+      "visuelle_origem": 905321495
+    },
+    "mongo": {
+      "db": "reviews_amazon",
+      "collections": 3,
+      "objects": 1724756,
+      "dataSize": 1326462831.0,
+      "storageSize": 669655040.0,
+      "indexSize": 263626752.0,
+      "totalSize": 933281792.0,
+      "scaleFactor": 1
+    },
+    "esquemas": {
+      "ctl": {
+        "total_b": 17555456,
+        "dados_toast_b": 12165120,
+        "indices_b": 5390336,
+        "relacoes": 8
+      },
+      "dw": {
+        "total_b": 756277248,
+        "dados_toast_b": 432054272,
+        "indices_b": 324222976,
+        "relacoes": 12
+      },
+      "information_schema": {
+        "total_b": 253952,
+        "dados_toast_b": 253952,
+        "indices_b": 0,
+        "relacoes": 4
+      },
+      "ml": {
+        "total_b": 411762688,
+        "dados_toast_b": 237379584,
+        "indices_b": 174383104,
+        "relacoes": 11
+      },
+      "pg_catalog": {
+        "total_b": 9461760,
+        "dados_toast_b": 6348800,
+        "indices_b": 3112960,
+        "relacoes": 53
+      },
+      "raw": {
+        "total_b": 1551040512,
+        "dados_toast_b": 1009614848,
+        "indices_b": 541425664,
+        "relacoes": 11
+      },
+      "stg": {
+        "total_b": 835584,
+        "dados_toast_b": 557056,
+        "indices_b": 278528,
+        "relacoes": 8
+      }
+    },
+    "soma_esquemas_b": 2747187200,
+    "residuo_b": 220183,
+    "residuo_fracao": 8.014210100854199e-05,
+    "residuo_ok": true,
+    "raw_csv_b": 711868416,
+    "raw_reviews_b": 839172096,
+    "mongo_disco_b": 933281792.0,
+    "fatores": {
+      "raw_csv": 4.608974758939246,
+      "raw_reviews": 1.624022073051712,
+      "dw": 4.093415695226273,
+      "origem": 5.861482017457764,
+      "mongo": 1.806149463036074
+    },
+    "indices_b": 1048813568,
+    "indices_fracao": 0.38174665122096313,
+    "painel_b": 410099712,
+    "copias_linhas": 3119561,
+    "copias_execucoes": 4,
+    "copias_ultima": 1842887,
+    "entradas_manifestos_ok": true,
+    "entradas_disco_ok": true
+  },
+  "md5_depois": {
+    "instante_servidor": "2026-12-15 13:45:53.584841+00:00",
+    "linhas": [
+      "dw.fact_previsao\t56881\tcac251f7a45ed1e88875d60cee525a6d",
+      "dw.fact_tendencia_atributo\t13685\t3783d3396d876b7938a40d55c68a6d5f",
+      "ml.avaliacao_deteccao\t76\ta088300ef1b6c2de30bb0de34d3d870f",
+      "ml.antecedencia_deteccao\t5\t96f1cc84385b43f8c7a7ee6b62ab84e3",
+      "ml.persistencia_alertas\t8\t387c39ce770818b06178ee53bc0b37f2",
+      "ml.comparacao_atributo\t126\t0b30416b4e9c2c9bd915fe452e35e0ab",
+      "ml.robustez_deteccao\t28\t78733fe332bdd754ca6720f8711d9517",
+      "ml.robustez_leitura\t7\tea53884d1f46db05165617af3c9cbca8",
+      "ctl.execucao\t115\t59032ef138a5720180c7f33b0e8e6819"
+    ],
+    "global": "ea18a5ffb29bedbf3c01f97f5bc54731",
+    "max_execucao_id": 129,
+    "origem_compra_cliente": 3184162
+  },
+  "md5_iguais": true,
+  "leitura": {
+    "data": "2026-12-15",
+    "cpu": "Intel Core i7-1065G7",
+    "nucleos": 4,
+    "logicos": 8,
+    "ram_gb": 31.59573745727539,
+    "docker_versao": "4.73.1",
+    "vm_gib": 15.419578552246094,
+    "n_registadas_api": 47,
+    "n_registadas_sql": 47,
+    "classes": {
+      "ate_1s": 42,
+      "1_a_10s": 5,
+      "mais_10s": 0,
+      "falha": 0
+    },
+    "classes_running_time": {
+      "ate_1s": 42,
+      "1_a_10s": 5,
+      "mais_10s": 0,
+      "falha": 0
+    },
+    "cartoes_acima": [],
+    "h1": "confirmada",
+    "razoes_frio": [
+      2.175831433133948,
+      2.986919434379336,
+      3.2028413847581656,
+      2.9281949592784997,
+      1.7427053654355507,
+      1.961241134785089,
+      2.397082861300061,
+      2.1992495828031227,
+      5.988442168300566,
+      2.206078898344222,
+      2.1274813566704607,
+      2.363444951781774,
+      1.0461917921645383,
+      1.7541720594380368,
+      1.0573869069287287,
+      2.229055179321093,
+      1.8711686982367726,
+      1.7609913737346674,
+      9.207678851522697,
+      2.6645297833405768,
+      1.6498984765320732,
+      2.216127325957678,
+      1.5615254899035105,
+      2.328060766807192,
+      2.5846700007289964,
+      2.566989096848481,
+      3.433871418786076,
+      2.3354003563921153,
+      1.0611377036882026,
+      3.586492170239744,
+      2.2384267180838604,
+      3.8620151494762998,
+      2.4001674451415926,
+      2.689862000084127,
+      2.8845190028360768,
+      7.524035088733915,
+      2.2657819911419157,
+      1.577442156606781,
+      1.6146780305218096,
+      2.5755623753336123,
+      2.383782760343361,
+      3.311284321055266,
+      3.1713566561487623,
+      0.9329418843181724,
+      1.064370577652079,
+      0.9610435823871604,
+      1.0804587027183872
+    ],
+    "api_menos_sql": [
+      0.06296710000606254,
+      0.05017649999354035,
+      0.05435009999200702,
+      0.04753579996759072,
+      0.06631789996754378,
+      0.050068499986082315,
+      0.046584999945480376,
+      0.0666835000156425,
+      0.059291399957146496,
+      0.04651650000596419,
+      0.061064999958034605,
+      0.06447580002713948,
+      0.0789881000528112,
+      0.05229580000741407,
+      0.07723209995310754,
+      0.05583900003693998,
+      0.08051760005764663,
+      0.052926399977877736,
+      0.06943229999160394,
+      0.05787089996738359,
+      0.03707910003140569,
+      0.04934000002685934,
+      0.06309920002240688,
+      0.04920970002422109,
+      0.09065480000572279,
+      0.06044830003520474,
+      0.048300799971912056,
+      0.05307139997603372,
+      0.3910389000084251,
+      0.03973079996649176,
+      0.047253800032194704,
+      0.0492396000190638,
+      0.06901510001625866,
+      0.047280200000386685,
+      0.051951900066342205,
+      0.0490585999796167,
+      0.04431059997295961,
+      0.051249199954327196,
+      0.04181829997105524,
+      0.05511999997543171,
+      0.0694215000839904,
+      0.045475499995518476,
+      0.046539400005713105,
+      0.040307599934749305,
+      -0.020405900024343282,
+      0.2085629000212066,
+      0.2560951000195928
+    ],
+    "validacao_linhas_falhas": [],
+    "sql_metabase_diferente": [],
+    "planos_vista": [
+      "l_tabela",
+      "l_alertas"
+    ],
+    "cte_materializadas": [
+      "reposicoes",
+      "taloes"
+    ],
+    "adr": {
+      "chave": "l_tabela",
+      "titulo": "Loja × semana",
+      "t_ms": 5881.001,
+      "no": "Incremental Sort",
+      "x_ms": 1315.091
+    },
+    "h2": {
+      "h2": "refutada",
+      "semanal_usa_indice": true,
+      "inicial_le_tabela": false,
+      "no_indice": "Index Scan using ix_compra_data_hora on compra_cliente",
+      "no_seq": null,
+      "nos_semanal": [
+        "Index Scan using ix_compra_data_hora on compra_cliente"
+      ],
+      "nos_inicial": [
+        "Index Scan using compra_cliente_pkey on compra_cliente"
+      ],
+      "formas_iguais": true
+    },
+    "tamanhos": {
+      "dw_b": 2747407383,
+      "demo_b": 1641405463,
+      "app_b": 25639959,
+      "origem_b": 905321495,
+      "esquemas_b": {
+        "ctl": 17555456,
+        "dw": 756277248,
+        "information_schema": 253952,
+        "ml": 411762688,
+        "pg_catalog": 9461760,
+        "raw": 1551040512,
+        "stg": 835584
+      },
+      "mongo_storage_b": 669655040.0,
+      "mongo_index_b": 263626752.0
+    },
+    "fatores": {
+      "raw_csv": 4.608974758939246,
+      "raw_reviews": 1.624022073051712,
+      "dw": 4.093415695226273,
+      "origem": 5.861482017457764,
+      "mongo": 1.806149463036074
+    },
+    "decomposicao": {
+      "indices_b": 1048813568,
+      "indices_fracao": 0.38174665122096313,
+      "painel_b": 410099712,
+      "linhas": 3119561,
+      "execucoes": 4,
+      "ultima": 1842887
+    }
+  },
+  "textos": [
+    "Desempenho medido a 2026-12-15, num portátil (Intel Core i7-1065G7, 4 núcleos e 8 processadores lógicos, 31,6 GB de RAM, Windows 11, Docker Desktop 4.73.1 com 15,4 GiB para a VM): dos 47 cartões registados dos dashboards, a quente e pela API do Metabase (mediana de 5 execuções, relógio do cliente), 42 respondem em 1 s ou menos, 5 em mais de 1 s e até 10 s, e 0 em mais de 10 s (limites de tempo de resposta de Nielsen, 1993). São tempos de ordem de grandeza, de uma máquina e de uma data, e não se comparam entre máquinas.",
+    "H1 confirmada: todos os cartões respondem em 10 s ou menos.",
+    "A frio (primeira execução depois de reiniciar o contentor do DW, sem controlar a cache do sistema operativo), a razão entre o tempo a frio e a mediana a quente vai de 0,9 a 9,2 nas 47 consultas (mediana 2,3); o valor de cada consulta está no Anexo H.",
+    "O custo do Metabase (mediana pela API menos mediana em SQL, a quente) vai de -0,020 a 0,39 s nos 47 cartões (mediana 0,053 s); o valor de cada cartão está no Anexo H.",
+    "Na `dw.vw_loja_semana`, as CTE `reposicoes` e `taloes` ficam materializadas: o plano mostra `CTE Scan` em `reposicoes` e `taloes`.",
+    "Nota de 2026-12-15 (P-20): medido a quente com `EXPLAIN (ANALYZE, BUFFERS)`, a consulta `l_tabela` («Loja × semana») executa em 5 900 ms. O nó com o maior tempo exclusivo é «Incremental Sort», com 1 300 ms (22,4 % do tempo de execução).",
+    "A extração semanal de talões (janela do lote de pico, referência 2019-12-02) usa o índice `ix_compra_data_hora` («Index Scan using ix_compra_data_hora on compra_cliente»).",
+    "H2 refutada: o plano da carga inicial não mostra `Seq Scan` em `compra_cliente`. Plano obtido: semanal: Index Scan using ix_compra_data_hora on compra_cliente; inicial: Index Scan using compra_cliente_pkey on compra_cliente.",
+    "Volumes medidos a 2026-12-15: DW 2,6 GB (1 479 MB na `raw`, 721 MB na `dw`, 393 MB na `ml`, 17 MB na `ctl` e 1 MB na `stg`); base de demonstração 1,5 GB; base da aplicação do Metabase 24 MB; origem 863 MB; MongoDB com 890 MB em disco (639 MB de dados comprimidos e 251 MB de índices).",
+    "Fator de amplificação face às entradas: a `raw` dos CSV ocupa 4,6 vezes os 154,5 MB dos CSV; a `raw` das reviews ocupa 1,6 vezes os 516,7 MB dos JSONL comprimidos com gzip (um fator que não se compara com o dos CSV, porque a entrada vem comprimida); o DW inteiro ocupa 4,1 vezes a soma das duas entradas (671,2 MB); a origem, 5,9 vezes os CSV; e o MongoDB (dados e índices em disco), 1,8 vezes os JSONL comprimidos.",
+    "Decomposição medida: os índices ocupam 1 000 MB do DW (38,2 %); a `ml.painel_par_semana` ocupa 391 MB; as 6 tabelas `raw` de cópias por execução têm 3 119 561 linhas, de 4 execuções, das quais 1 842 887 da última execução de cada tabela.",
+    "Uma máquina, uma data e uma execução; os tempos são de ordem de grandeza, sem intervalos de confiança."
+  ],
+  "fim": "2026-12-15 13:45:56 UTC",
+  "duracao_s": 799.1381495000096
+}

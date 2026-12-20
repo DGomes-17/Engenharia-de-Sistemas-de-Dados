@@ -1,0 +1,138 @@
+{
+  "commit_resumo": "c1c1481",
+  "instante": "2026-12-15 14:02:02 UTC",
+  "planos": {
+    "a_mase_frio": {
+      "execucao_ms": 7573.88,
+      "no_mais_exclusivo": "Seq Scan on dim_data d",
+      "exclusivo_ms": 4025.35,
+      "cte_scan": [],
+      "tres_maiores": [
+        [
+          "Seq Scan on dim_data d",
+          4025.35
+        ],
+        [
+          "Hash Join",
+          2170.3500000000004
+        ],
+        [
+          "Bitmap Heap Scan on fact_tendencia_atributo t",
+          408.1
+        ]
+      ]
+    },
+    "a_mase_quente": {
+      "execucao_ms": 7225.388,
+      "no_mais_exclusivo": "Seq Scan on dim_data d",
+      "exclusivo_ms": 3914.0499999999997,
+      "cte_scan": [],
+      "tres_maiores": [
+        [
+          "Seq Scan on dim_data d",
+          3914.0499999999997
+        ],
+        [
+          "Hash Join",
+          2077.6000000000004
+        ],
+        [
+          "Bitmap Heap Scan on fact_tendencia_atributo t",
+          389.54999999999995
+        ]
+      ]
+    },
+    "l_tabela_frio": {
+      "execucao_ms": 6022.476,
+      "no_mais_exclusivo": "Incremental Sort",
+      "exclusivo_ms": 1308.103,
+      "cte_scan": [
+        "reposicoes",
+        "taloes"
+      ],
+      "tres_maiores": [
+        [
+          "Incremental Sort",
+          1308.103
+        ],
+        [
+          "Nested Loop",
+          888.024
+        ],
+        [
+          "Limit",
+          879.0659999999998
+        ]
+      ]
+    },
+    "l_tabela_quente": {
+      "execucao_ms": 5881.001,
+      "no_mais_exclusivo": "Incremental Sort",
+      "exclusivo_ms": 1315.091,
+      "cte_scan": [
+        "reposicoes",
+        "taloes"
+      ],
+      "tres_maiores": [
+        [
+          "Incremental Sort",
+          1315.091
+        ],
+        [
+          "Nested Loop",
+          894.297
+        ],
+        [
+          "Limit",
+          864.6300000000001
+        ]
+      ]
+    },
+    "l_alertas_frio": {
+      "execucao_ms": 6923.287,
+      "no_mais_exclusivo": "Incremental Sort",
+      "exclusivo_ms": 2109.989,
+      "cte_scan": [
+        "reposicoes",
+        "taloes"
+      ],
+      "tres_maiores": [
+        [
+          "Incremental Sort",
+          2109.989
+        ],
+        [
+          "Nested Loop",
+          1394.9930000000002
+        ],
+        [
+          "Index Scan using ix_fact_compra_loja on fact_compra c_1",
+          1216.385
+        ]
+      ]
+    },
+    "l_alertas_quente": {
+      "execucao_ms": 4944.424,
+      "no_mais_exclusivo": "Incremental Sort",
+      "exclusivo_ms": 1329.262,
+      "cte_scan": [
+        "reposicoes",
+        "taloes"
+      ],
+      "tres_maiores": [
+        [
+          "Incremental Sort",
+          1329.262
+        ],
+        [
+          "Nested Loop",
+          902.764
+        ],
+        [
+          "Limit",
+          870.8919999999998
+        ]
+      ]
+    }
+  }
+}

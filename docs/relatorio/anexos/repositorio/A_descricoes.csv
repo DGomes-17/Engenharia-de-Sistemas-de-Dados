@@ -1,0 +1,348 @@
+objeto,coluna,modo,descricao
+dw.dim_atributo,atributo_key,complementa,"#strong[chave substituta]\; −1 desconhecido, −2 não aplicável \[DDL\]"
+dw.dim_atributo,termo_pesquisa,complementa,termo do Google Trends; igual ao próprio valor \[transform\_dimensoes.py\]
+dw.dim_atributo,tipo,complementa,"categoria, cor ou tecido (ou membro especial) \[DDL; transform\_dimensoes.py\]"
+dw.dim_atributo,valor,complementa,"valor do atributo na origem (categoria, cor ou tecido) \[transform\_dimensoes.py\]"
+dw.dim_data,ano,complementa,ano civil \[transform\_dimensoes.py\]
+dw.dim_data,ano_iso,complementa,ano ISO da semana \[transform\_dimensoes.py\]
+dw.dim_data,data,complementa,dia do calendário \[DDL\]
+dw.dim_data,data_key,complementa,AAAAMMDD \[comentário no DDL\]
+dw.dim_data,dia_ano,complementa,dia do ano \[transform\_dimensoes.py\]
+dw.dim_data,dia_mes,complementa,dia do mês \[transform\_dimensoes.py\]
+dw.dim_data,dia_semana_iso,complementa,"dia da semana ISO, 1 = segunda a 7 = domingo \[transform\_dimensoes.py\]"
+dw.dim_data,feriado_nacional,complementa,"feriado nacional italiano (datas fixas, Páscoa e segunda-feira de Páscoa) \[transform\_dimensoes.py\]"
+dw.dim_data,fim_de_semana,complementa,sábado ou domingo \[transform\_dimensoes.py\]
+dw.dim_data,inicio_semana,complementa,segunda-feira da semana ISO \[comentário no DDL\]
+dw.dim_data,inicio_semana_key,complementa,`data_key` da segunda-feira da semana \[transform\_dimensoes.py\]
+dw.dim_data,mes,complementa,mês (1--12) \[transform\_dimensoes.py\]
+dw.dim_data,nome_dia,complementa,nome do dia da semana \[transform\_dimensoes.py\]
+dw.dim_data,nome_feriado,complementa,"nome do feriado, em italiano \[transform\_dimensoes.py\]"
+dw.dim_data,nome_mes,complementa,nome do mês \[transform\_dimensoes.py\]
+dw.dim_data,semana_iso,complementa,semana ISO \[transform\_dimensoes.py\]
+dw.dim_data,trimestre,complementa,trimestre (1--4) \[transform\_dimensoes.py\]
+dw.dim_loja,atualizado_em,complementa,data e hora da última escrita da linha (técnico) \[DDL\]
+dw.dim_loja,loja_id,complementa,"#strong[chave natural] da loja (`retail` na origem), única; a chave substituta é `loja_key` \[{cap-6}\]"
+dw.dim_loja,loja_key,complementa,#strong[chave substituta] (gerada no DW) \[DDL\]
+dw.dim_modelo,alvo,complementa,o que o modelo prevê (ex.: unidades fidelizadas entre D+14 e D+83) \[catalogo\_modelos.py; conteúdo de dim\_modelo\]
+dw.dim_modelo,codigo,complementa,"código do modelo (ex.: P\_M2\_TALOES, A\_MOMENTUM) \[catalogo\_modelos.py; conteúdo de dim\_modelo\]"
+dw.dim_modelo,descricao,complementa,descrição textual (pode estar vazia) \[catalogo\_modelos.py; conteúdo de dim\_modelo\]
+dw.dim_modelo,familia,complementa,"ingénuo, ETS, regressão ou #emph[gradient boosting] \[DDL\]"
+dw.dim_modelo,modelo_key,complementa,#strong[chave substituta] \[DDL\]
+dw.dim_modelo,nivel,complementa,"produto, categoria, cor ou tecido (C3) \[DDL\]"
+dw.dim_modelo,nome,complementa,"nome legível (ex.: \""M2 --- lançamento + talões dos primeiros 14 dias\"") \[catalogo\_modelos.py; conteúdo de dim\_modelo\]"
+dw.dim_modelo,usa_gt,complementa,o modelo usa o Google Trends \[catalogo\_modelos.py; conteúdo de dim\_modelo\]
+dw.dim_modelo,usa_taloes,complementa,o modelo usa talões recentes \[catalogo\_modelos.py; conteúdo de dim\_modelo\]
+dw.dim_modelo,variaveis,complementa,variáveis usadas pelo modelo \[catalogo\_modelos.py; conteúdo de dim\_modelo\]
+dw.dim_modelo,versao,complementa,"versão da configuração, prevista para um SCD tipo 2; hoje vale 1 em todas as linhas, porque as correções do catálogo foram aplicadas por reexecução, com o histórico no Git e nos ADR \[DDL; catalogo\_modelos.py; {cap-5}\]"
+dw.dim_produto,,sobrepoe,"Produtos, sem preço nem agregados de vendas (regra anti-fuga). SCD tipo 1: categoria, cor e tecido só mudam por correção; `data_lancamento_ref` e `origem_data_lancamento` mudam com a data de referência e cada carga sobrescreve-as, com as versões em `raw.produto_marco` ({cap-5}). O comentário SQL original diz «atributos estáticos» \[comentário SQL; loader.py; {cap-5}\]"
+dw.dim_produto,ano_estacao,complementa,"ano da estação: \""20\"" + 3.º e 4.º caracteres \[transform\_dimensoes.py\]"
+dw.dim_produto,atributos_conhecidos,complementa,"como em `origem.produto` \[{cap-6}, {tab-6-8}\]"
+dw.dim_produto,atualizado_em,complementa,data e hora da última escrita da linha (técnico) \[DDL\]
+dw.dim_produto,categoria_key,complementa,categoria do produto (papel de `dim_atributo`) \[DDL; transform\_dimensoes.py\]
+dw.dim_produto,cor_key,complementa,cor do produto (papel de `dim_atributo`) \[DDL; transform\_dimensoes.py\]
+dw.dim_produto,estacao,complementa,estação da origem \[transform\_dimensoes.py\]
+dw.dim_produto,origem_data_lancamento,complementa,evento que deu `data_lancamento_ref`: `reposicao` ou `primeira_compra` \[DDL; comentário de data\_lancamento\_ref\]
+dw.dim_produto,produto_id,complementa,"#strong[chave natural] do produto (`external_code` na origem), única; a chave substituta é `produto_key` \[{cap-6}\]"
+dw.dim_produto,produto_key,complementa,"#strong[chave substituta] (gerada no DW); −1 desconhecido, −2 não aplicável \[DDL\]"
+dw.dim_produto,tecido_key,complementa,tecido do produto (papel de `dim_atributo`) \[DDL; transform\_dimensoes.py\]
+dw.dim_produto,tipo_estacao,complementa,2 primeiros caracteres da estação: SS ou AW \[transform\_dimensoes.py\]
+dw.fact_compra,cliente_id,sobrepoe,identificador de cliente #strong[pseudonimizado] (dimensão degenerada; 0 = desconhecido). O comentário SQL original diz «anonimizado» (ver nota no início) \[comentário SQL; {cap-2}\]
+dw.fact_compra,data_hora,complementa,"data e hora do talão, sem alteração \[{cap-6}\]"
+dw.fact_compra,data_key,complementa,data do talão (AAAAMMDD) \[{cap-6}\]
+dw.fact_compra,loja_key,complementa,"#strong[chave substituta] de `dim_loja`, obtida por junção pela chave natural `loja_id` \[{cap-6}\]"
+dw.fact_compra,produto_key,complementa,"#strong[chave substituta] de `dim_produto`, obtida por junção pela chave natural `produto_id` \[{cap-6}\]"
+dw.fact_interesse_pesquisa,atributo_key,complementa,"#strong[chave substituta] de `dim_atributo`, obtida por junção pelo termo de pesquisa (coluna do ficheiro) \[{cap-6}\]"
+dw.fact_interesse_pesquisa,data_key,complementa,origem coluna `date`\; segunda-feira de início da semana; a extração recusa datas que não sejam segundas-feiras e semanas repetidas ({cap-6}) \[{cap-6}\]
+dw.fact_interesse_pesquisa,execucao_id,complementa,execução (`ctl.execucao`) que escreveu a linha (técnico) \[DDL\]
+dw.fact_opiniao_atributo,atributo_key,complementa,"#strong[chave substituta] de `dim_atributo`, obtida por junção do termo encontrado no texto do produto com `termo_pesquisa` (só os termos não ambíguos) \[loader.py; transform\_reviews.py\]"
+dw.fact_opiniao_atributo,data_key,complementa,segunda-feira (UTC) da semana do `timestamp` da review; só semanas já terminadas na data de referência \[transform\_reviews.py; extract\_reviews.py\]
+dw.fact_opiniao_atributo,n_reviews,complementa,"reviews de produtos de vestuário cujo texto menciona o termo, nessa semana; uma review repetida no ficheiro conta uma vez (Q11) \[transform\_reviews.py\]"
+dw.fact_opiniao_atributo,n_verificadas,complementa,reviews marcadas como compra verificada (`verified_purchase`) \[extract\_reviews.py; transform\_reviews.py\]
+dw.fact_opiniao_atributo,soma_notas,complementa,soma das notas (1 a 5 estrelas) dessas reviews; a nota média é `soma_notas` ÷ `n_reviews` \[transform\_reviews.py; 12\_reviews.sql\]
+dw.fact_previsao,atributo_key,complementa,atributo previsto; −2 nas previsões por produto \[DDL\]
+dw.fact_previsao,data_alvo_inicio_key,complementa,primeiro dia do período-alvo \[DDL; {cap-7}\]
+dw.fact_previsao,execucao_id,complementa,execução (`ctl.execucao`) que escreveu a linha (técnico) \[DDL\]
+dw.fact_previsao,medida,complementa,`unidades_fidelizadas` (produto) ou `log_intensidade` (atributo) \[DDL; {cap-7}\]
+dw.fact_previsao,modelo_key,complementa,modelo (`dim_modelo`) \[DDL\]
+dw.fact_previsao,produto_key,complementa,produto previsto; −2 nas previsões por atributo \[DDL\]
+dw.fact_previsao,valor_previsto,complementa,"valor previsto, na medida indicada \[DDL\]"
+dw.fact_relatorio_vendas,execucao_id,complementa,execução (`ctl.execucao`) que escreveu a linha (técnico) \[DDL\]
+dw.fact_relatorio_vendas,loja_key,complementa,"#strong[chave substituta] de `dim_loja`, obtida por junção pela chave natural `loja_id` \[{cap-6}\]"
+dw.fact_relatorio_vendas,produto_key,complementa,"#strong[chave substituta] de `dim_produto`, obtida por junção pela chave natural `produto_id` \[{cap-6}\]"
+dw.fact_relatorio_vendas,semana_ciclo,complementa,origem `semana_ciclo`\; sem alteração (0 a 11) ({cap-6}) \[{cap-6}\]
+dw.fact_reposicao,data_key,complementa,"origem `ano_iso`, `semana_iso`, `semana_inicio`\; segunda-feira da semana ISO; a transformação verifica que `semana_inicio` coincide com (`ano_iso`, `semana_iso`) e falha se não coincidir ({cap-6}) \[{cap-6}\]"
+dw.fact_reposicao,execucao_id,complementa,execução (`ctl.execucao`) que escreveu a linha (técnico) \[DDL\]
+dw.fact_reposicao,loja_key,complementa,"#strong[chave substituta] de `dim_loja`, obtida por junção pela chave natural `loja_id` \[{cap-6}\]"
+dw.fact_reposicao,n_linhas_origem,complementa,origem `reposicao_id`\; número de linhas de origem agregadas ({cap-6}) \[{cap-6}\]
+dw.fact_reposicao,produto_key,complementa,"#strong[chave substituta] de `dim_produto`, obtida por junção pela chave natural `produto_id` \[{cap-6}\]"
+dw.fact_tendencia_atributo,atributo_key,complementa,atributo (`dim_atributo`) \[DDL\]
+dw.fact_tendencia_atributo,data_key,complementa,segunda-feira da semana \[DDL; conteúdo do facto\]
+dw.fact_tendencia_atributo,execucao_id,complementa,execução (`ctl.execucao`) que escreveu a linha (técnico) \[DDL\]
+dw.fact_tendencia_atributo,momentum_14d,sobrepoe,"log(talões dos últimos 14 dias ÷ média dos pares ativos nessas 2 semanas + 0,05), menos o mesmo valor um ano antes. O numerador inclui os talões de #strong[todos] os pares do atributo, também os que já saíram da janela ativa, por isso não é uma taxa «por par ativo» em sentido estrito (I72). O comentário SQL original diz «por par ativo» \[indicadores.py; {cap-7}\]"
+dw.vw_avaliacao_modelo,horizonte,complementa,`fact_previsao.horizonte_semanas` \[10\_vistas.sql\]
+dw.vw_avaliacao_modelo,mae,complementa,MAE na escala log (só atributo) \[10\_vistas.sql\]
+dw.vw_avaliacao_modelo,mase,complementa,MAE ÷ média de |crescimento homólogo| das semanas anteriores à origem (só atributo) \[10\_vistas.sql\]
+dw.vw_avaliacao_modelo,modelo_codigo,complementa,`dim_modelo.codigo` \[10\_vistas.sql\]
+dw.vw_avaliacao_modelo,n,complementa,número de previsões com valor real \[10\_vistas.sql\]
+dw.vw_avaliacao_modelo,n_cortes,complementa,cortes (produto) ou origens distintas (atributo) \[10\_vistas.sql\]
+dw.vw_avaliacao_modelo,nivel,complementa,nível da previsão (C3) \[10\_vistas.sql\]
+dw.vw_avaliacao_modelo,periodo,complementa,`2019` ou `2019-12-23_a_2020-02` (atributo); `2019` (produto) \[10\_vistas.sql\]
+dw.vw_avaliacao_modelo,prec_top10,complementa,"precisão no top-10%, média dos cortes (só produto) \[10\_vistas.sql\]"
+dw.vw_avaliacao_modelo,rmse,complementa,"RMSE: em unidades fidelizadas, média dos cortes (produto), ou na escala da intensidade (atributo); compara-se só nas mesmas linhas \[14\_metricas\_smape\_rmse.sql\]"
+dw.vw_avaliacao_modelo,smape,complementa,sMAPE (0 a 2): média dos cortes (produto) ou na escala da intensidade (atributo) \[14\_metricas\_smape\_rmse.sql\]
+dw.vw_avaliacao_modelo,spearman,complementa,"correlação de postos, média dos cortes (só produto) \[10\_vistas.sql\]"
+dw.vw_avaliacao_modelo,vies,complementa,"viés relativo, calculado como a WAPE \[10\_vistas.sql\]"
+dw.vw_avaliacao_modelo,wape,complementa,WAPE: média dos cortes (produto) ou na escala da intensidade (atributo) \[10\_vistas.sql\]
+dw.vw_comparacao_modelos,ganho_vs_b0_const,complementa,1 − MAE ÷ MAE do sazonal ingénuo com constante \[`ml.comparacao_atributo`\; avaliacao.py\]
+dw.vw_comparacao_modelos,ganho_vs_b0_puro,complementa,1 − MAE ÷ MAE do sazonal ingénuo \[`ml.comparacao_atributo`\; avaliacao.py\]
+dw.vw_comparacao_modelos,horizonte,complementa,horizonte em semanas \[`ml.comparacao_atributo`\; avaliacao.py\]
+dw.vw_comparacao_modelos,ic95_inf,complementa,"percentil 2,5 do ganho em 400 réplicas #emph[bootstrap] por blocos de 4 semanas; vazio com um só bloco \[`ml.comparacao_atributo`\; avaliacao.py\]"
+dw.vw_comparacao_modelos,ic95_sup,complementa,"percentil 97,5, idem \[`ml.comparacao_atributo`\; avaliacao.py\]"
+dw.vw_comparacao_modelos,mae,complementa,MAE do modelo (escala log) \[`ml.comparacao_atributo`\; avaliacao.py\]
+dw.vw_comparacao_modelos,mae_b0_puro,complementa,MAE do sazonal ingénuo nas mesmas linhas \[`ml.comparacao_atributo`\; avaliacao.py\]
+dw.vw_comparacao_modelos,mase,complementa,média de erro ÷ escala do sazonal ingénuo \[`ml.comparacao_atributo`\; avaliacao.py\]
+dw.vw_comparacao_modelos,melhor_que_b0_com_ic,complementa,limite inferior do IC \> 0 \[11\_vistas\_bi.sql\]
+dw.vw_comparacao_modelos,modelo_codigo,complementa,código do modelo \[`ml.comparacao_atributo`\; avaliacao.py\]
+dw.vw_comparacao_modelos,modelo_nome,complementa,`dim_modelo.nome` \[11\_vistas\_bi.sql\]
+dw.vw_comparacao_modelos,n,complementa,linhas avaliadas (emparelhadas com o sazonal ingénuo) \[`ml.comparacao_atributo`\; avaliacao.py\]
+dw.vw_comparacao_modelos,n_origens,complementa,origens distintas \[`ml.comparacao_atributo`\; avaliacao.py\]
+dw.vw_comparacao_modelos,periodo,complementa,período das origens \[`ml.comparacao_atributo`\; avaliacao.py\]
+dw.vw_comparacao_modelos,pior_que_b0_com_ic,complementa,limite superior do IC \< 0 \[11\_vistas\_bi.sql\]
+dw.vw_comparacao_modelos,rmse,complementa,RMSE na escala da intensidade \[`ml.comparacao_atributo`\; 14\_metricas\_smape\_rmse.sql\]
+dw.vw_comparacao_modelos,smape,complementa,sMAPE na escala da intensidade \[`ml.comparacao_atributo`\; 14\_metricas\_smape\_rmse.sql\]
+dw.vw_comparacao_modelos,tipo,complementa,"categoria, cor ou tecido \[`ml.comparacao_atributo`\; avaliacao.py\]"
+dw.vw_comparacao_modelos,usa_gt,complementa,`dim_modelo.usa_gt` \[11\_vistas\_bi.sql\]
+dw.vw_comparacao_modelos,validade,complementa,rótulo de validade do período (2019 não é validação independente) \[11\_vistas\_bi.sql\]
+dw.vw_comparacao_modelos,vies,complementa,viés relativo na escala da intensidade \[`ml.comparacao_atributo`\; avaliacao.py\]
+dw.vw_comparacao_modelos,wape,complementa,WAPE na escala da intensidade \[`ml.comparacao_atributo`\; avaliacao.py\]
+dw.vw_execucoes_falhadas,execucao_id,complementa,`ctl.execucao.execucao_id` \[18\_operacao\_monitorizacao\_e\_lojas.sql\]
+dw.vw_execucoes_falhadas,processo,complementa,"processo da execução (`etl` ou `analise`), como em `ctl.execucao` \[18\_operacao\_monitorizacao\_e\_lojas.sql\]"
+dw.vw_execucoes_falhadas,etapa,complementa,"etapa da execução, como em `ctl.execucao` \[18\_operacao\_monitorizacao\_e\_lojas.sql\]"
+dw.vw_execucoes_falhadas,modo,complementa,"modo da execução, como em `ctl.execucao` \[18\_operacao\_monitorizacao\_e\_lojas.sql\]"
+dw.vw_execucoes_falhadas,data_referencia,complementa,"data de referência da execução, como em `ctl.execucao` \[18\_operacao\_monitorizacao\_e\_lojas.sql\]"
+dw.vw_execucoes_falhadas,inicio,complementa,início da execução \[18\_operacao\_monitorizacao\_e\_lojas.sql\]
+dw.vw_execucoes_falhadas,fim,complementa,fim da execução; vazio se ainda está em\_curso \[18\_operacao\_monitorizacao\_e\_lojas.sql\]
+dw.vw_execucoes_falhadas,situacao,complementa,"`falha`, ou `presa em curso` (em\_curso há mais de 2 h) \[18\_operacao\_monitorizacao\_e\_lojas.sql\]"
+dw.vw_execucoes_falhadas,tipo_erro,complementa,"tipo do último erro da execução em `ctl.erro`, sem mensagem \[18\_operacao\_monitorizacao\_e\_lojas.sql\]"
+dw.vw_execucoes_falhadas,por_resolver,complementa,"verdadeiro se a execução está presa, ou se é uma falha sem sucesso posterior da mesma etapa \[18\_operacao\_monitorizacao\_e\_lojas.sql\]"
+dw.vw_loja_semana,linhas_taloes,complementa,linhas de talão nessas condições \[15\_vista\_loja\_semana.sql\]
+dw.vw_loja_semana,loja_id,complementa,#strong[chave natural] da loja (`dim_loja.loja_id`) \[15\_vista\_loja\_semana.sql\]
+dw.vw_loja_semana,produtos_em_alerta,complementa,"produtos com alerta do `P_M2_TALOES` que a loja vendeu ou repôs nessa semana, contados só entre a origem do alerta (dia 14) e o fim do alvo (dia 83) \[15\_vista\_loja\_semana.sql\]"
+dw.vw_loja_semana,produtos_repostos,complementa,produtos distintos repostos na semana \[15\_vista\_loja\_semana.sql\]
+dw.vw_loja_semana,produtos_vendidos,complementa,produtos distintos nesses talões \[15\_vista\_loja\_semana.sql\]
+dw.vw_loja_semana,semana,complementa,segunda-feira da semana ISO \[15\_vista\_loja\_semana.sql\]
+dw.vw_loja_semana,unidades_repostas,complementa,"unidades repostas na semana (`fact_reposicao`, sem semanas fora do período) \[15\_vista\_loja\_semana.sql\]"
+dw.vw_loja_semana,unidades_vendidas,complementa,unidades dos talões de clientes fidelizados (sem clientes anómalos nem linhas fora do período); 0 sem talões \[15\_vista\_loja\_semana.sql\]
+dw.vw_monitorizacao_modelo,tipo,complementa,"nível da previsão: categoria, cor ou tecido (`dim_modelo.nivel`) \[18\_operacao\_monitorizacao\_e\_lojas.sql\]"
+dw.vw_monitorizacao_modelo,modelo_codigo,complementa,`dim_modelo.codigo` \[18\_operacao\_monitorizacao\_e\_lojas.sql\]
+dw.vw_monitorizacao_modelo,modelo_nome,complementa,`dim_modelo.nome` \[18\_operacao\_monitorizacao\_e\_lojas.sql\]
+dw.vw_monitorizacao_modelo,horizonte,complementa,horizonte em semanas (`fact_previsao.horizonte_semanas`) \[18\_operacao\_monitorizacao\_e\_lojas.sql\]
+dw.vw_monitorizacao_modelo,origem_inicial,complementa,primeira das 4 origens da janela \[18\_operacao\_monitorizacao\_e\_lojas.sql\]
+dw.vw_monitorizacao_modelo,origem_final,complementa,última das 4 origens da janela \[18\_operacao\_monitorizacao\_e\_lojas.sql\]
+dw.vw_monitorizacao_modelo,n_origens,complementa,origens da janela (sempre 4: só entram janelas completas) \[18\_operacao\_monitorizacao\_e\_lojas.sql\]
+dw.vw_monitorizacao_modelo,n,complementa,linhas da janela (atributo × origem × semana-alvo) com alvo observado \[18\_operacao\_monitorizacao\_e\_lojas.sql\]
+dw.vw_monitorizacao_modelo,mae,complementa,"MAE do modelo na janela, na escala log: soma dos erros ÷ n \[18\_operacao\_monitorizacao\_e\_lojas.sql\]"
+dw.vw_monitorizacao_modelo,mae_b0_puro,complementa,MAE do sazonal ingénuo (A\_B0\_PURO) nas mesmas linhas \[18\_operacao\_monitorizacao\_e\_lojas.sql\]
+dw.vw_monitorizacao_modelo,ganho_vs_b0_puro,complementa,1 − mae ÷ mae\_b0\_puro \[18\_operacao\_monitorizacao\_e\_lojas.sql\]
+dw.vw_monitorizacao_modelo,deriva,complementa,"verdadeiro se mae ≥ mae\_b0\_puro (regra da P-08, sem margem) \[18\_operacao\_monitorizacao\_e\_lojas.sql\]"
+dw.vw_opiniao_atributo,atributo_key,complementa,igual a `fact_opiniao_atributo.atributo_key` \[12\_reviews.sql\]
+dw.vw_opiniao_atributo,n_produtos,complementa,igual a `fact_opiniao_atributo.n_produtos` (não aditivo entre semanas) \[12\_reviews.sql\]
+dw.vw_opiniao_atributo,n_reviews,complementa,igual a `fact_opiniao_atributo.n_reviews` \[12\_reviews.sql\]
+dw.vw_opiniao_atributo,n_reviews_vestuario_semana,complementa,igual a `fact_opiniao_atributo.n_reviews_vestuario_semana` \[12\_reviews.sql\]
+dw.vw_opiniao_atributo,nota_media,complementa,"`soma_notas` ÷ `n_reviews`, com 3 casas decimais \[12\_reviews.sql\]"
+dw.vw_opiniao_atributo,pct_positivas,complementa,"100 × `n_positivas` ÷ `n_reviews` (4 ou 5 estrelas), com 1 casa decimal \[12\_reviews.sql\]"
+dw.vw_opiniao_atributo,pct_verificadas,complementa,"100 × `n_verificadas` ÷ `n_reviews`, com 1 casa decimal \[12\_reviews.sql\]"
+dw.vw_opiniao_atributo,quota,complementa,`n_reviews` ÷ `n_reviews_vestuario_semana`: normaliza o crescimento da própria plataforma; é a base do sinal da experiência da Fase 9 \[12\_reviews.sql; experiencia\_reviews.py\]
+dw.vw_opiniao_atributo,semana,complementa,`dim_data.data` da segunda-feira da semana \[12\_reviews.sql\]
+dw.vw_opiniao_atributo,termo_pesquisa,complementa,termo procurado no texto do produto (`dim_atributo.termo_pesquisa`) \[12\_reviews.sql\]
+dw.vw_opiniao_atributo,tipo,complementa,"categoria, cor ou tecido (`dim_atributo.tipo`) \[12\_reviews.sql\]"
+dw.vw_opiniao_atributo,valor,complementa,valor do atributo (`dim_atributo.valor`) \[12\_reviews.sql\]
+dw.vw_qualidade_cargas,data_referencia,complementa,igual a `ctl.execucao.data_referencia` \[definição da vista\]
+dw.vw_qualidade_cargas,duracao_s,complementa,"fim − início, em segundos \[11\_vistas\_bi.sql\]"
+dw.vw_qualidade_cargas,estado_ultima_execucao,complementa,estado da última execução \[11\_vistas\_bi.sql\]
+dw.vw_qualidade_cargas,etapa,complementa,etapa da execução \[11\_vistas\_bi.sql\]
+dw.vw_qualidade_cargas,execucoes,complementa,número total de execuções do processo e etapa \[11\_vistas\_bi.sql\]
+dw.vw_qualidade_cargas,falhas,complementa,número de execuções com estado `falha` \[11\_vistas\_bi.sql\]
+dw.vw_qualidade_cargas,fim,complementa,fim da última execução \[11\_vistas\_bi.sql\]
+dw.vw_qualidade_cargas,inicio,complementa,início da última execução \[11\_vistas\_bi.sql\]
+dw.vw_qualidade_cargas,linhas_carregadas,complementa,linhas carregadas na última execução \[11\_vistas\_bi.sql\]
+dw.vw_qualidade_cargas,linhas_lidas,complementa,linhas lidas na última execução \[11\_vistas\_bi.sql\]
+dw.vw_qualidade_cargas,linhas_quarentena,complementa,linhas em quarentena na última execução \[11\_vistas\_bi.sql\]
+dw.vw_qualidade_cargas,modo,complementa,modo da última execução \[11\_vistas\_bi.sql\]
+dw.vw_qualidade_cargas,processo,complementa,`ctl.execucao.processo` (ETL ou análise) \[11\_vistas\_bi.sql\]
+dw.vw_qualidade_quarentena,acao,complementa,`ctl.regra_qualidade.acao` \[11\_vistas\_bi.sql\]
+dw.vw_qualidade_quarentena,descricao,complementa,`ctl.regra_qualidade.descricao` \[11\_vistas\_bi.sql\]
+dw.vw_qualidade_quarentena,fonte,complementa,fonte do problema \[11\_vistas\_bi.sql\]
+dw.vw_qualidade_quarentena,por_resolver,complementa,problemas não marcados como resolvidos \[11\_vistas\_bi.sql\]
+dw.vw_qualidade_quarentena,primeira_detecao,complementa,primeira deteção \[11\_vistas\_bi.sql\]
+dw.vw_qualidade_quarentena,problemas,complementa,número de problemas (regra × fonte × chave de origem) \[11\_vistas\_bi.sql\]
+dw.vw_qualidade_quarentena,regra,complementa,código da regra (Q01--Q13) \[11\_vistas\_bi.sql; 12\_reviews.sql\]
+dw.vw_qualidade_quarentena,tabela_destino,complementa,tabela de destino \[11\_vistas\_bi.sql\]
+dw.vw_qualidade_quarentena,ultima_detecao,complementa,última deteção \[11\_vistas\_bi.sql\]
+dw.vw_qualidade_watermark,atualizado_em,complementa,última atualização do watermark (técnico) \[11\_vistas\_bi.sql\]
+dw.vw_qualidade_watermark,data_referencia,complementa,igual a `ctl.watermark.data_referencia` \[definição da vista\]
+dw.vw_qualidade_watermark,fonte,complementa,fonte ou etapa (`ctl.watermark.fonte`) \[11\_vistas\_bi.sql\]
+dw.vw_qualidade_watermark,ultima_data_negocio,complementa,igual a `ctl.watermark.ultima_data_negocio` \[definição da vista\]
+dw.vw_relatorio_semanal_atributo,atributo,complementa,`dim_atributo.valor` \[11\_vistas\_bi.sql\]
+dw.vw_relatorio_semanal_atributo,atributo_key,complementa,`dim_atributo.atributo_key` (sem membros especiais) \[11\_vistas\_bi.sql\]
+dw.vw_relatorio_semanal_atributo,pares_reportados,complementa,linhas par produto × loja × semana \[11\_vistas\_bi.sql\]
+dw.vw_relatorio_semanal_atributo,semana,complementa,`dim_data.inicio_semana` (segunda-feira) \[11\_vistas\_bi.sql\]
+dw.vw_relatorio_semanal_atributo,tipo,complementa,"categoria, cor ou tecido \[11\_vistas\_bi.sql\]"
+dw.vw_relatorio_semanal_atributo,unidades_reportadas_validas,complementa,soma de `dw.fact_relatorio_vendas.unidades_reportadas_validas` por atributo e semana \[definição da vista\]
+dw.vw_taloes_semanais_atributo,atributo,complementa,`dim_atributo.valor` \[11\_vistas\_bi.sql\]
+dw.vw_taloes_semanais_atributo,atributo_key,complementa,`dim_atributo.atributo_key` (sem membros especiais) \[11\_vistas\_bi.sql\]
+dw.vw_taloes_semanais_atributo,semana,complementa,`dim_data.inicio_semana` (segunda-feira) \[11\_vistas\_bi.sql\]
+dw.vw_taloes_semanais_atributo,tipo,complementa,"categoria, cor ou tecido \[11\_vistas\_bi.sql\]"
+dw.vw_taloes_semanais_atributo,unidades_fidelizadas,complementa,"soma de `dw.fact_compra.unidades_fidelizadas` por atributo e semana, sem clientes anómalos nem linhas fora do período \[definição da vista\]"
+ml.antecedencia_deteccao,antecedencia_equivalente_dias,complementa,dias que a regra sem modelo tem de esperar para igualar o modelo (0 = já iguala na origem) \[13\_avaliacao\_alertas.sql\]
+ml.antecedencia_deteccao,cobertura_alertas,complementa,`n_verdadeiros` ÷ `n_top10` \[13\_avaliacao\_alertas.sql\]
+ml.antecedencia_deteccao,modelo_codigo,complementa,modelo de deteção precoce (`dim_modelo.codigo`) \[13\_avaliacao\_alertas.sql\]
+ml.antecedencia_deteccao,n_alertas,complementa,previsões com `classe_alerta` = `aceleracao_forte` \[13\_avaliacao\_alertas.sql\]
+ml.antecedencia_deteccao,n_cortes,complementa,cortes de 2019 avaliados \[13\_avaliacao\_alertas.sql\]
+ml.antecedencia_deteccao,n_top10,complementa,produtos do top-10% real nos cortes \[avaliacao\_alertas.py\]
+ml.antecedencia_deteccao,n_verdadeiros,complementa,alertas cujo produto ficou no top-10% real \[13\_avaliacao\_alertas.sql\]
+ml.antecedencia_deteccao,prec_top10_modelo,complementa,"precisão no top-10% do modelo, média dos cortes \[13\_avaliacao\_alertas.sql\]"
+ml.antecedencia_deteccao,prec_top10_vendas_d14,complementa,a mesma métrica para a regra sem modelo (talões D1--14) \[13\_avaliacao\_alertas.sql\]
+ml.antecedencia_deteccao,precisao_alertas,complementa,`n_verdadeiros` ÷ `n_alertas` \[13\_avaliacao\_alertas.sql\]
+ml.avaliacao_deteccao,data_corte,complementa,corte da origem móvel \[deteccao\_precoce.py\]
+ml.avaliacao_deteccao,modelo_codigo,complementa,código do modelo \[deteccao\_precoce.py\]
+ml.avaliacao_deteccao,n_teste,complementa,produtos avaliados no corte \[deteccao\_precoce.py\]
+ml.avaliacao_deteccao,n_treino,complementa,exemplos de treino \[deteccao\_precoce.py\]
+ml.avaliacao_deteccao,prec_top10,complementa,precisão no top-10% (ordenação) \[deteccao\_precoce.py\]
+ml.avaliacao_deteccao,spearman,complementa,correlação de Spearman \[deteccao\_precoce.py\]
+ml.avaliacao_deteccao,variante,complementa,`oficial` (lançamento = 1.ª reposição + 7 dias) ou `lancamento_mais_0` (sensibilidade C2) \[comentário da tabela\]
+ml.avaliacao_deteccao,wape,complementa,WAPE \[deteccao\_precoce.py\]
+ml.comparacao_atributo,ganho_vs_b0_const,complementa,1 − MAE ÷ MAE do sazonal ingénuo com constante \[avaliacao.py\]
+ml.comparacao_atributo,ganho_vs_b0_puro,complementa,1 − MAE ÷ MAE do sazonal ingénuo \[avaliacao.py\]
+ml.comparacao_atributo,horizonte,complementa,horizonte em semanas \[avaliacao.py\]
+ml.comparacao_atributo,ic95_inf,complementa,"percentil 2,5 do ganho em 400 réplicas #emph[bootstrap] por blocos de 4 semanas; vazio com um só bloco \[avaliacao.py\]"
+ml.comparacao_atributo,ic95_sup,complementa,"percentil 97,5, idem \[avaliacao.py\]"
+ml.comparacao_atributo,mae,complementa,MAE do modelo (escala log) \[avaliacao.py\]
+ml.comparacao_atributo,mae_b0_puro,complementa,MAE do sazonal ingénuo nas mesmas linhas \[avaliacao.py\]
+ml.comparacao_atributo,mase,complementa,média de erro ÷ escala do sazonal ingénuo \[avaliacao.py\]
+ml.comparacao_atributo,modelo_codigo,complementa,código do modelo \[avaliacao.py\]
+ml.comparacao_atributo,n,complementa,linhas avaliadas (emparelhadas com o sazonal ingénuo) \[avaliacao.py\]
+ml.comparacao_atributo,n_origens,complementa,origens distintas \[avaliacao.py\]
+ml.comparacao_atributo,periodo,complementa,período das origens \[avaliacao.py\]
+ml.comparacao_atributo,tipo,complementa,"categoria, cor ou tecido \[avaliacao.py\]"
+ml.comparacao_atributo,vies,complementa,viés relativo na escala da intensidade \[avaliacao.py\]
+ml.comparacao_atributo,wape,complementa,WAPE na escala da intensidade \[avaliacao.py\]
+ml.comparacao_reviews,ganho_vs_b0_const,complementa,1 − MAE ÷ MAE do sazonal ingénuo com constante \[avaliacao.py\]
+ml.comparacao_reviews,ganho_vs_b0_puro,complementa,1 − MAE ÷ MAE do sazonal ingénuo \[avaliacao.py\]
+ml.comparacao_reviews,horizonte,complementa,horizonte em semanas \[avaliacao.py\]
+ml.comparacao_reviews,ic95_inf,complementa,"percentil 2,5 do ganho em 400 réplicas #emph[bootstrap] por blocos de 4 semanas; vazio com um só bloco \[avaliacao.py\]"
+ml.comparacao_reviews,ic95_sup,complementa,"percentil 97,5, idem \[avaliacao.py\]"
+ml.comparacao_reviews,mae,complementa,MAE do modelo (escala log) \[avaliacao.py\]
+ml.comparacao_reviews,mae_b0_puro,complementa,MAE do sazonal ingénuo nas mesmas linhas \[avaliacao.py\]
+ml.comparacao_reviews,mase,complementa,média de erro ÷ escala do sazonal ingénuo \[avaliacao.py\]
+ml.comparacao_reviews,modelo_codigo,complementa,código do modelo \[avaliacao.py\]
+ml.comparacao_reviews,n,complementa,linhas avaliadas (emparelhadas com o sazonal ingénuo) \[avaliacao.py\]
+ml.comparacao_reviews,n_origens,complementa,origens distintas \[avaliacao.py\]
+ml.comparacao_reviews,periodo,complementa,período das origens \[avaliacao.py\]
+ml.comparacao_reviews,rmse,complementa,como em `ml.comparacao_atributo.rmse` \[12\_reviews.sql; 14\_metricas\_smape\_rmse.sql\]
+ml.comparacao_reviews,smape,complementa,como em `ml.comparacao_atributo.smape` \[12\_reviews.sql; 14\_metricas\_smape\_rmse.sql\]
+ml.comparacao_reviews,tipo,complementa,"categoria, cor ou tecido \[avaliacao.py\]"
+ml.comparacao_reviews,vies,complementa,viés relativo na escala da intensidade \[avaliacao.py\]
+ml.comparacao_reviews,wape,complementa,WAPE na escala da intensidade \[avaliacao.py\]
+ml.curva_espera_deteccao,dias_espera,complementa,dias de vendas que a regra espera depois da origem (0 a 69) \[13\_avaliacao\_alertas.sql\]
+ml.curva_espera_deteccao,n_cortes,complementa,cortes de 2019 avaliados \[13\_avaliacao\_alertas.sql\]
+ml.curva_espera_deteccao,precisao_media,complementa,"precisão no top-10% da regra, média dos cortes \[13\_avaliacao\_alertas.sql\]"
+ml.persistencia_alertas,direcao,complementa,`subida_anomala` ou `queda_anomala` \[13\_avaliacao\_alertas.sql\]
+ml.persistencia_alertas,lift,complementa,`taxa_persistencia` ÷ `taxa_base` \[13\_avaliacao\_alertas.sql\]
+ml.persistencia_alertas,n_alertas,complementa,alertas por atributo (|z| ≥ 3) \[13\_avaliacao\_alertas.sql\]
+ml.persistencia_alertas,n_avaliaveis,complementa,alertas com as 4 semanas seguintes já terminadas \[13\_avaliacao\_alertas.sql\]
+ml.persistencia_alertas,n_persistentes,complementa,alertas avaliáveis que persistem no mesmo sentido \[13\_avaliacao\_alertas.sql\]
+ml.persistencia_alertas,taxa_base,complementa,a mesma medida nas semanas sem alerta \[13\_avaliacao\_alertas.sql\]
+ml.persistencia_alertas,taxa_persistencia,complementa,`n_persistentes` ÷ `n_avaliaveis` \[13\_avaliacao\_alertas.sql\]
+ml.persistencia_alertas,tipo,complementa,"categoria, cor, tecido ou todos \[13\_avaliacao\_alertas.sql\]"
+ml.robustez_deteccao,ic95_inf,complementa,"percentil 2,5 da diferença nas réplicas #emph[bootstrap] \[16\_robustez\_e\_correcoes.sql\]"
+ml.robustez_deteccao,ic95_sup,complementa,"percentil 97,5, idem \[16\_robustez\_e\_correcoes.sql\]"
+ml.robustez_deteccao,media_a,complementa,média dos cortes da métrica do modelo a \[16\_robustez\_e\_correcoes.sql\]
+ml.robustez_deteccao,media_b,complementa,média dos cortes da métrica do modelo b \[16\_robustez\_e\_correcoes.sql\]
+ml.robustez_deteccao,metrica,complementa,"`wape`, `spearman` ou `prec_top10` \[16\_robustez\_e\_correcoes.sql\]"
+ml.robustez_deteccao,modelo_a,complementa,modelo comparado \[experiencia\_robustez.py\]
+ml.robustez_deteccao,modelo_b,complementa,modelo de referência da comparação \[experiencia\_robustez.py\]
+ml.robustez_deteccao,n_cortes,complementa,cortes do período \[16\_robustez\_e\_correcoes.sql\]
+ml.robustez_deteccao,n_teste,complementa,produtos de teste somados nos cortes \[experiencia\_robustez.py\]
+ml.robustez_deteccao,periodo,complementa,2018 (cortes retroativos) ou 2019 (cortes oficiais) \[16\_robustez\_e\_correcoes.sql\]
+ml.robustez_deteccao,replicas,complementa,réplicas #emph[bootstrap] (2 000) \[experiencia\_robustez.py\]
+ml.robustez_deteccao,semente,complementa,semente do sorteio (0) \[experiencia\_robustez.py\]
+ml.robustez_leitura,detalhe,complementa,"diferenças, IC 95% e cortes a favor que sustentam o resultado \[experiencia\_robustez.py\]"
+ml.robustez_leitura,hipotese,complementa,"hipótese pré-registada (H1, H2, P-04, P-05, P-06) \[docs/ideias.md; experiencia\_robustez.py\]"
+ml.robustez_leitura,periodo,complementa,2018 ou 2019 \[16\_robustez\_e\_correcoes.sql\]
+ml.robustez_leitura,regra,complementa,"regra de leitura, tal como foi registada antes de correr \[experiencia\_robustez.py\]"
+ml.robustez_leitura,resultado,complementa,"resultado da regra (ex.: confirmada, refutada, mantém-se) \[experiencia\_robustez.py\]"
+origem.cliente,,sobrepoe,"Clientes com cartão de fidelização (ids anonimizados de customer\_data.csv; inclui o id 0) #emph[\[comentário SQL original; neste relatório, os identificadores são tratados como pseudonimizados --- {cap-2}\]]"
+origem.cliente,cliente_id,complementa,identificador de cliente (`customer` de customer\_data.csv); pseudonimizado ({cap-2}) \[importar\_origem.py\]
+origem.compra_cliente,cliente_id,complementa,`customer` do talão: identificador de cliente pseudonimizado ({cap-2}) \[importar\_origem.py\]
+origem.compra_cliente,data_hora,complementa,`data` do talão (AAAA-MM-DD HH:MM:SS) \[importar\_origem.py\]
+origem.compra_cliente,loja_id,complementa,#strong[chave natural] `retail` do talão \[importar\_origem.py\]
+origem.compra_cliente,produto_id,complementa,#strong[chave natural] `external_code` do talão \[importar\_origem.py\]
+origem.compra_cliente,quantidade,complementa,`qty` do talão \[importar\_origem.py\]
+origem.desconto_semanal,desconto,complementa,"valor da coluna semanal; fração de 0 a 1, NaN → NULL \[importar\_origem.py; comentário da tabela\]"
+origem.desconto_semanal,loja_id,complementa,#strong[chave natural] `retail` \[importar\_origem.py\]
+origem.desconto_semanal,produto_id,complementa,#strong[chave natural] `external_code` \[importar\_origem.py\]
+origem.desconto_semanal,semana_ciclo,complementa,coluna semanal 0--11 de price\_discount\_series.csv \[importar\_origem.py\]
+origem.desconto_semanal,semana_inicio,complementa,`release_date` de sales.csv + 7 × semana\_ciclo \[importar\_origem.py\]
+origem.importacao,bytes,complementa,tamanho do ficheiro em bytes \[importar\_origem.py\]
+origem.importacao,ficheiro,complementa,nome do CSV importado \[importar\_origem.py\]
+origem.importacao,importado_em,complementa,data e hora do registo (valor por omissão `now()`) \[DDL\]
+origem.importacao,linhas_csv,complementa,número de linhas de dados lidas do CSV \[importar\_origem.py\]
+origem.importacao,sha256,complementa,SHA-256 do ficheiro \[importar\_origem.py\]
+origem.importacao,tabelas_destino,complementa,tabelas da origem povoadas a partir do ficheiro \[importar\_origem.py\]
+origem.lancamento_produto_loja,loja_id,complementa,#strong[chave natural] `retail` de sales.csv \[importar\_origem.py\]
+origem.lancamento_produto_loja,produto_id,complementa,#strong[chave natural] `external_code` de sales.csv \[importar\_origem.py\]
+origem.loja,loja_id,complementa,"#strong[chave natural]: `retail`, união dos identificadores de loja dos 4 CSV internos \[importar\_origem.py\]"
+origem.produto,atributos_conhecidos,complementa,verdadeiro se o produto está em sales.csv (com atributos); falso se só aparece noutros ficheiros \[importar\_origem.py\]
+origem.produto,categoria,complementa,`category` de sales.csv \[importar\_origem.py\]
+origem.produto,cor,complementa,`color` de sales.csv \[importar\_origem.py\]
+origem.produto,estacao,complementa,`season` de sales.csv \[importar\_origem.py\]
+origem.produto,produto_id,complementa,#strong[chave natural]: `external_code` \[importar\_origem.py\]
+origem.produto,tecido,complementa,`fabric` de sales.csv \[importar\_origem.py\]
+origem.reposicao,ano_iso,complementa,`year` de restocks.csv \[importar\_origem.py\]
+origem.reposicao,loja_id,complementa,#strong[chave natural] `retail` \[importar\_origem.py\]
+origem.reposicao,produto_id,complementa,#strong[chave natural] `external_code` \[importar\_origem.py\]
+origem.reposicao,quantidade,complementa,`qty` de restocks.csv \[importar\_origem.py\]
+origem.reposicao,semana_iso,complementa,`week` de restocks.csv \[importar\_origem.py\]
+origem.venda_semanal_relatorio,loja_id,complementa,#strong[chave natural] `retail` \[importar\_origem.py\]
+origem.venda_semanal_relatorio,produto_id,complementa,#strong[chave natural] `external_code` \[importar\_origem.py\]
+origem.venda_semanal_relatorio,semana_ciclo,complementa,coluna semanal 0--11 de sales.csv \[importar\_origem.py\]
+origem.venda_semanal_relatorio,unidades,complementa,valor da coluna semanal; negativos preservados \[importar\_origem.py; comentário da tabela\]
+raw.produtos_amazon,caracteristicas,complementa,"`features` do produto, em JSON \[extract\_reviews.py\]"
+raw.produtos_amazon,categorias,complementa,"`categories` do produto, em JSON \[extract\_reviews.py\]"
+raw.produtos_amazon,conteudo_sha256,complementa,"SHA-256 do título, das categorias, das características e dos detalhes: identifica uma versão do conteúdo \[extract\_reviews.py\]"
+raw.produtos_amazon,detalhes,complementa,"`details` do produto, em JSON; as chaves mudam de produto para produto \[12\_reviews.sql; extract\_reviews.py\]"
+raw.produtos_amazon,execucao_id,complementa,execução que extraiu esta versão pela primeira vez \[12\_reviews.sql\]
+raw.produtos_amazon,parent_asin,complementa,`_id` do produto no MongoDB \[extract\_reviews.py\]
+raw.produtos_amazon,tem_metadados,complementa,o produto existe na coleção `produtos` (falso = Q12) \[extract\_reviews.py; transform\_reviews.py\]
+raw.produtos_amazon,titulo,complementa,`title` do produto: base do filtro de vestuário e da procura dos termos \[extract\_reviews.py; transform\_reviews.py\]
+raw.reviews_amazon,compra_verificada,complementa,`verified_purchase` da review \[extract\_reviews.py\]
+raw.reviews_amazon,data_hora,complementa,"`timestamp` da review, em UTC \[12\_reviews.sql; extract\_reviews.py\]"
+raw.reviews_amazon,nota,complementa,`rating` da review (1 a 5; Q13 rejeita outros valores) \[extract\_reviews.py; transform\_reviews.py\]
+raw.reviews_amazon,ocorrencias,complementa,cópias da mesma linha no ficheiro (`_ocorrencias`); \> 1 = Q11 \[12\_reviews.sql\]
+raw.reviews_amazon,parent_asin,complementa,produto da Amazon a que a review se refere \[extract\_reviews.py\]
+raw.reviews_amazon,review_id,complementa,`_id` da review no MongoDB: `user_id|parent_asin|timestamp` (inclui o `user_id` pseudonimizado da fonte) \[12\_reviews.sql; importar\_reviews.py\]
+stg.compra_cliente,,complementa,área de preparação transitória de `fact_compra` (UNLOGGED): esvaziada (TRUNCATE) no início de cada carga dessa fonte; pode ficar com as linhas da última carga \[04\_stg.sql; main\_etl.py\]
+stg.interesse_pesquisa,,complementa,área de preparação transitória de `fact_interesse_pesquisa` (UNLOGGED): esvaziada (TRUNCATE) no início de cada carga dessa fonte; pode ficar com as linhas da última carga \[04\_stg.sql; main\_etl.py\]
+stg.loja,,complementa,área de preparação transitória de `dim_loja` (UNLOGGED): esvaziada (TRUNCATE) no início de cada carga dessa fonte; pode ficar com as linhas da última carga \[04\_stg.sql; main\_etl.py\]
+stg.opiniao_atributo,,complementa,"área de preparação transitória de `fact_opiniao_atributo` (UNLOGGED), por termo e semana; esvaziada no início de cada carga das reviews \[12\_reviews.sql; main\_etl.py\]"
+stg.opiniao_atributo,n_positivas,complementa,como em `dw.fact_opiniao_atributo.n_positivas` \[12\_reviews.sql\]
+stg.opiniao_atributo,n_produtos,complementa,como em `dw.fact_opiniao_atributo.n_produtos` \[12\_reviews.sql\]
+stg.opiniao_atributo,n_reviews,complementa,como em `dw.fact_opiniao_atributo.n_reviews` \[12\_reviews.sql\]
+stg.opiniao_atributo,n_reviews_vestuario_semana,complementa,como em `dw.fact_opiniao_atributo.n_reviews_vestuario_semana` \[12\_reviews.sql\]
+stg.opiniao_atributo,n_verificadas,complementa,como em `dw.fact_opiniao_atributo.n_verificadas` \[12\_reviews.sql\]
+stg.opiniao_atributo,semana,complementa,segunda-feira (UTC) da semana \[transform\_reviews.py\]
+stg.opiniao_atributo,soma_notas,complementa,como em `dw.fact_opiniao_atributo.soma_notas` \[12\_reviews.sql\]
+stg.opiniao_atributo,termo,complementa,termo do atributo encontrado no texto do produto \[transform\_reviews.py\]
+stg.produto,,complementa,área de preparação transitória de `dim_produto` (UNLOGGED): esvaziada (TRUNCATE) no início de cada carga dessa fonte; pode ficar com as linhas da última carga \[04\_stg.sql; main\_etl.py\]
+stg.produtos_amazon,,complementa,área de preparação transitória dos metadados de produto extraídos do MongoDB (UNLOGGED); esvaziada em cada bloco da carga das reviews \[12\_reviews.sql; main\_etl.py\]
+stg.produtos_amazon,caracteristicas,complementa,"`features` do produto, em JSON \[extract\_reviews.py\]"
+stg.produtos_amazon,categorias,complementa,"`categories` do produto, em JSON \[extract\_reviews.py\]"
+stg.produtos_amazon,conteudo_sha256,complementa,"SHA-256 do título, das categorias, das características e dos detalhes: identifica uma versão do conteúdo \[extract\_reviews.py\]"
+stg.produtos_amazon,detalhes,complementa,"`details` do produto, em JSON; as chaves mudam de produto para produto \[12\_reviews.sql; extract\_reviews.py\]"
+stg.produtos_amazon,execucao_id,complementa,execução da carga em curso \[main\_etl.py\]
+stg.produtos_amazon,parent_asin,complementa,`_id` do produto no MongoDB \[extract\_reviews.py\]
+stg.produtos_amazon,tem_metadados,complementa,o produto existe na coleção `produtos` (falso = Q12) \[extract\_reviews.py; transform\_reviews.py\]
+stg.produtos_amazon,titulo,complementa,`title` do produto: base do filtro de vestuário e da procura dos termos \[extract\_reviews.py; transform\_reviews.py\]
+stg.relatorio_vendas,,complementa,área de preparação transitória de `fact_relatorio_vendas` (UNLOGGED): esvaziada (TRUNCATE) no início de cada carga dessa fonte; pode ficar com as linhas da última carga \[04\_stg.sql; main\_etl.py\]
+stg.reposicao,,complementa,área de preparação transitória de `fact_reposicao` (UNLOGGED): esvaziada (TRUNCATE) no início de cada carga dessa fonte; pode ficar com as linhas da última carga \[04\_stg.sql; main\_etl.py\]
