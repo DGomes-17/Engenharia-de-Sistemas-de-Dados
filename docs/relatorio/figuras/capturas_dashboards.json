@@ -1,0 +1,97 @@
+{
+ "data": "2026-12-19",
+ "qualidade_jpeg": 75,
+ "figuras": {
+  "fig7_3_dashboard1_tendencias": {
+   "dashboard": "1 · Tendências por categoria, cor e tecido",
+   "largura": 1560,
+   "altura": 2487,
+   "cortes": [
+    758,
+    947,
+    1451,
+    1892,
+    2459,
+    2487
+   ]
+  },
+  "fig7_4_dashboard2_deteccao": {
+   "dashboard": "2 · Deteção precoce e alertas de produtos promissores",
+   "largura": 1560,
+   "altura": 2550,
+   "cortes": [
+    758,
+    947,
+    1262,
+    1892,
+    2522,
+    2550
+   ]
+  },
+  "fig7_5_dashboard3_previsoes": {
+   "dashboard": "3 · Previsões versus valores observados",
+   "largura": 1560,
+   "altura": 2361,
+   "cortes": [
+    506,
+    695,
+    1199,
+    1640,
+    1766,
+    2333,
+    2361
+   ]
+  },
+  "fig7_6_dashboard4_avaliacao": {
+   "dashboard": "4 · Avaliação e comparação dos modelos",
+   "largura": 1560,
+   "altura": 2991,
+   "cortes": [
+    947,
+    1136,
+    1640,
+    2207,
+    2648,
+    2963,
+    2991
+   ]
+  },
+  "fig7_7_dashboard5_google_trends": {
+   "dashboard": "5 · Vendas e Google Trends (comparação descritiva)",
+   "largura": 1560,
+   "altura": 1794,
+   "cortes": [
+    632,
+    821,
+    1325,
+    1766,
+    1794
+   ]
+  },
+  "fig7_8_dashboard6_qualidade": {
+   "dashboard": "6 · Qualidade dos dados e quarentena",
+   "largura": 1560,
+   "altura": 2186,
+   "cortes": [
+    772,
+    961,
+    1339,
+    1780,
+    2158,
+    2186
+   ]
+  },
+  "fig7_9_dashboard7_loja": {
+   "dashboard": "7 · Planeamento e reposição por loja",
+   "largura": 1560,
+   "altura": 2424,
+   "cortes": [
+    758,
+    1262,
+    1829,
+    2396,
+    2424
+   ]
+  }
+ }
+}

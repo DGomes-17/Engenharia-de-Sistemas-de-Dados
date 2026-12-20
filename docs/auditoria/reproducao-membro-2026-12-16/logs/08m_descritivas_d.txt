@@ -1,0 +1,58 @@
+﻿# P-17 (E52-d) — python -m src.analise.experiencia_descritivas --parte d
+início: 2026-12-19T12:46:06+00:00; commit e23624a6c63d415db4bfd0fa6be62cc32aa0e646; árvore com alterações por gravar; duração 341.7 s
+
+Resumo MD5 (antes | depois):
+  dw.fact_previsao               56881 e72d325fce577b5a746bbddd1d2abebc |   56881 e72d325fce577b5a746bbddd1d2abebc
+  dw.fact_tendencia_atributo     13685 4c58a7268218f0b4481e191f5c682b91 |   13685 4c58a7268218f0b4481e191f5c682b91
+  ml.avaliacao_deteccao             76 c831e9f38a4af614135b05df73b85890 |      76 c831e9f38a4af614135b05df73b85890
+  ml.antecedencia_deteccao           5 0f721067cd47f22973bd08bcffaf5102 |       5 0f721067cd47f22973bd08bcffaf5102
+  ml.persistencia_alertas            8 1eabaa104e271b7f093a496f950e2341 |       8 1eabaa104e271b7f093a496f950e2341
+  ml.comparacao_atributo           126 4c681db167295b64e9083bfbeb9031bc |     126 4c681db167295b64e9083bfbeb9031bc
+  ml.robustez_deteccao              28 d065a46d4ef259edca178f584eeb09bb |      28 d065a46d4ef259edca178f584eeb09bb
+  ml.robustez_leitura                7 ca3c9ca8297a8a7b426039a813074a60 |       7 ca3c9ca8297a8a7b426039a813074a60
+  global                               86c68bcc16b1df7e78e5c31c2d6c0dd6 |         86c68bcc16b1df7e78e5c31c2d6c0dd6  (coincidem)
+
+Verificações:
+  - previsões do M0 e do M2 de 2019 = dw.fact_previsao (3770 linhas; máx |dif.| = 0.000e+00)
+  - WAPE, Spearman e top-10% por corte = ml.avaliacao_deteccao (oficial em 2019, retroativo_2018 em 2018; 16 linhas; máx |dif.| = 0.000e+00; n_treino e n_teste iguais)
+  - curva com 100% do treino = ponto oficial (máx |dif.| = 0.000e+00)
+  - tamanhos do treino dos cortes de 2018 = [1583, 1932, 2316, 2767] (os do registo)
+  - referência da regra em 2019: prec_top10_vendas_d14 de ml.antecedencia_deteccao = 0.44664574425157905 (média dos 4 cortes recalculada: np.float64(0.446645744251579); |dif.| = 5.551e-17)
+
+CSV gravados:
+  - docs/auditoria/2026-12-14-excelencia/E52d_sensibilidade.csv (184 linhas)
+  - docs/auditoria/2026-12-14-excelencia/E52d_sensibilidade_resumo.csv (22 linhas)
+  - docs/auditoria/2026-12-14-excelencia/E52d_curva_aprendizagem.csv (84 linhas)
+
+Leitura (regra registada):
+  P-05 (2019): robusta à configuração: o M2 tem WAPE menor do que o M0 em pelo menos 3 dos 4 cortes de 2019 nas 11 configurações. É uma leitura sem IC, mais fraca do que a oficial, e não a substitui.
+  H1 (2018): robusta à configuração: o M2 tem WAPE menor do que o M0 em pelo menos 3 dos 4 cortes de 2018 nas 11 configurações. É uma leitura sem IC, mais fraca do que a oficial, e não a substitui.
+  H2: a H2 fica refutada em todas as configurações.
+  Tamanho do treino: precisão no top-10% do M2 em 2019 com os tamanhos de 2018 (média de 4 cortes × 5 sementes) = 0.4608, contra 0.4466 da regra → «o tamanho do treino, sozinho, não explica a H2».
+
+Tabela:
+      configuracao periodo  n_cortes  wape_m2  wape_m0  dif_wape_m2_m0  cortes_m2_melhor_wape  spearman_m2  spearman_m0  prec_top10_m2  prec_top10_m0  prec_top10_regra  dif_prec_top10_m2_regra  cortes_m2_melhor_prec_top10_regra
+     lr0.025_it150    2018         4 0.415481 0.483754       -0.068274                      3     0.697876     0.553102       0.465637       0.304851          0.506458                -0.040821                                  0
+     lr0.025_it300    2018         4 0.422979 0.494318       -0.071339                      3     0.692268     0.549135       0.437442       0.327364          0.506458                -0.069017                                  0
+     lr0.025_it600    2018         4 0.436585 0.508846       -0.072261                      3     0.681472     0.534509       0.454273       0.320954          0.506458                -0.052185                                  0
+      lr0.05_it150    2018         4 0.423166 0.494766       -0.071599                      3     0.688945     0.549278       0.460318       0.309079          0.506458                -0.046141                                  0
+      lr0.05_it300    2018         4 0.433996 0.508923       -0.074928                      3     0.677608     0.540790       0.455798       0.303760          0.506458                -0.050660                                  0
+      lr0.05_it600    2018         4 0.441707 0.527090       -0.085384                      3     0.669153     0.527336       0.460321       0.305285          0.506458                -0.046138                                  0
+       lr0.1_it150    2018         4 0.434211 0.510121       -0.075910                      3     0.685091     0.544118       0.437442       0.322479          0.506458                -0.069017                                  0
+       lr0.1_it300    2018         4 0.442517 0.522851       -0.080334                      3     0.676322     0.531817       0.431249       0.305285          0.506458                -0.075210                                  0
+       lr0.1_it600    2018         4 0.447068 0.544382       -0.097315                      3     0.667510     0.511180       0.431760       0.305285          0.506458                -0.074698                                  0
+lr0.05_it300_msl10    2018         4 0.431475 0.506379       -0.074905                      3     0.679504     0.539926       0.472193       0.292099          0.506458                -0.034266                                  0
+lr0.05_it300_msl40    2018         4 0.428580 0.509053       -0.080473                      3     0.683189     0.527270       0.455219       0.298078          0.506458                -0.051240                                  0
+     lr0.025_it150    2019         4 0.411202 0.455667       -0.044465                      4     0.647004     0.579747       0.490768       0.426053          0.446646                 0.044122                                  3
+     lr0.025_it300    2019         4 0.412568 0.467931       -0.055363                      4     0.653173     0.574201       0.512570       0.397628          0.446646                 0.065924                                  3
+     lr0.025_it600    2019         4 0.419429 0.482709       -0.063280                      4     0.654439     0.560543       0.514861       0.390943          0.446646                 0.068215                                  4
+      lr0.05_it150    2019         4 0.420460 0.477059       -0.056599                      4     0.648087     0.569648       0.517497       0.407447          0.446646                 0.070851                                  4
+      lr0.05_it300    2019         4 0.425913 0.490050       -0.064137                      4     0.649074     0.552023       0.505515       0.385645          0.446646                 0.058869                                  3
+      lr0.05_it600    2019         4 0.436437 0.506057       -0.069620                      4     0.647030     0.527788       0.492675       0.357391          0.446646                 0.046029                                  3
+       lr0.1_it150    2019         4 0.427896 0.488779       -0.060883                      4     0.649944     0.546897       0.481462       0.381698          0.446646                 0.034816                                  3
+       lr0.1_it300    2019         4 0.437200 0.503016       -0.065816                      4     0.650154     0.530691       0.497217       0.357415          0.446646                 0.050571                                  4
+       lr0.1_it600    2019         4 0.446709 0.524125       -0.077416                      4     0.646352     0.508824       0.492587       0.357133          0.446646                 0.045941                                  4
+lr0.05_it300_msl10    2019         4 0.422116 0.492031       -0.069915                      4     0.652010     0.547844       0.490979       0.361885          0.446646                 0.044333                                  3
+lr0.05_it300_msl40    2019         4 0.428561 0.486808       -0.058247                      4     0.644023     0.545021       0.492932       0.338424          0.446646                 0.046286                                  2
+
+

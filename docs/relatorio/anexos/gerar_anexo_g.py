@@ -5,12 +5,16 @@ para dois sítios:
 
 * `docs/relatorio/anexos/repositorio/G_*.csv`: os CSV com precisão total, no repositório;
 * `docs/relatorio/anexos/G_dados.typ`: os mesmos CSV em blocos de texto, que o Anexo G lê com `csv()` (tabelas
-  arredondadas) e anexa ao PDF. Os `.csv` soltos não chegavam ao compilador: `src.utils.relatorio compilar` só copia
-  os `.typ` e as imagens, e o zip para o typst.app só leva `.typ`.
+  arredondadas) e anexa ao PDF. Os `G_*.csv` ficam no repositório com precisão total; o `compilar` e o `empacotar`
+  de `src.utils.relatorio` também os levam.
 
 Só lê: nenhuma consulta escreve, e o utilizador é o do DW porque o papel do Metabase não vê o esquema `ml`.
 Ficam de fora a coluna técnica `execucao_id` (as execuções de origem vão para `G_dados.typ`) e qualquer dado
 individual de clientes (as tabelas são agregadas por produto, atributo, corte ou origem).
+
+Os CSV das experiências pré-registadas (P-08 a P-12, `EXPERIENCIAS`) não saem de tabelas `ml`: grava-os o script de
+cada experiência, só de leitura, em `anexos/repositorio/`. Aqui só se leem, sem mudar um valor, e entram em
+`G_dados.typ` com o registo, o script e o SHA-256 do conteúdo (fins de linha LF, como no repositório).
 
 Uso, na raiz do repositório, com a stack a correr: `python docs/relatorio/anexos/gerar_anexo_g.py`
 (opções: `--contentor`, `--utilizador`, `--base`; por omissão visuelle-postgres_dw-1, dw, visuelle_dw).
@@ -18,6 +22,7 @@ Uso, na raiz do repositório, com a stack a correr: `python docs/relatorio/anexo
 from __future__ import annotations
 
 import argparse
+import hashlib
 import re
 import subprocess
 from datetime import date
@@ -61,6 +66,18 @@ CONSULTAS = (
      "ORDER BY periodo, modelo_a, modelo_b, CASE metrica WHEN 'wape' THEN 1 WHEN 'spearman' THEN 2 ELSE 3 END"),
     ("G_robustez_leitura.csv", "ml.robustez_leitura",
      "SELECT hipotese, periodo, regra, resultado, detalhe FROM ml.robustez_leitura ORDER BY periodo, hipotese, regra"),
+)
+
+# (ficheiro, registo em docs/ideias.md, script que o grava): experiências do programa de 14/12/2026. As P-14 a P-18
+# ficam fora do Anexo G, como diz o registo (docs/auditoria/2026-12-14-excelencia/).
+EXPERIENCIAS = (
+    ("G_monitorizacao_resumo.csv", "P-08", "src/analise/experiencia_monitorizacao.py"),
+    ("G_monitorizacao_janelas.csv", "P-08", "src/analise/experiencia_monitorizacao.py"),
+    ("G_previsao_atributo_2018s2.csv", "P-09", "src/analise/experiencia_atributo_2018.py"),
+    ("G_referencia_empresa_d14.csv", "P-10", "src/analise/experiencia_empresa_d14.py"),
+    ("G_curva_limiares_produto.csv", "P-11", "src/analise/experiencia_limiares.py"),
+    ("G_curva_limiares_atributo.csv", "P-11", "src/analise/experiencia_limiares.py"),
+    ("G_intervalos_previsao.csv", "P-12", "src/analise/experiencia_intervalos.py"),
 )
 
 
@@ -108,10 +125,24 @@ def main() -> int:
         f"'YYYY-MM-DD HH24:MI') AS inicio_utc FROM ({uniao}) u JOIN ctl.execucao e USING (execucao_id) "
         f"GROUP BY 1, 2, 3, 4, 5 ORDER BY 1, 2"))
     origens.append(f"  \"execucoes.csv\": {bloco_typst(execucoes)}.text,")
+    # CSV das experiências pré-registadas: lidos tal como os gravou o script de cada uma (rastreabilidade: registo e
+    # SHA-256 em experiencias.csv).
+    registo = ["ficheiro,registo,script,linhas,sha256"]
+    for ficheiro, chave, script in EXPERIENCIAS:
+        caminho = REPOSITORIO / ficheiro
+        if not caminho.exists():
+            raise SystemExit(f"{ficheiro} não existe: corra primeiro {script} ({chave})")
+        texto = caminho.read_bytes().decode("utf-8").replace("\r\n", "\n")
+        blocos.append(f"  {cadeia_typst(ficheiro)}: {bloco_typst(texto)}.text,")
+        linhas = texto.count("\n") - 1
+        registo.append(f"{ficheiro},{chave},{script},{linhas},{hashlib.sha256(texto.encode('utf-8')).hexdigest()}")
+        print(f"{ficheiro}: {linhas} linhas de {script} ({chave})")
+    origens.append(f"  \"experiencias.csv\": {bloco_typst(chr(10).join(registo) + chr(10))}.text,")
     modulo = (
         "// Gerado por docs/relatorio/anexos/gerar_anexo_g.py: não editar à mão (ADR-0022).\n"
-        "// Exportação só de leitura do DW (\\copy … TO STDOUT WITH CSV HEADER). Os mesmos CSV estão em\n"
-        "// anexos/repositorio/; aqui ficam em blocos de texto para chegar ao compilador.\n"
+        "// Exportação só de leitura do DW (\\copy … TO STDOUT WITH CSV HEADER) e CSV das experiências pré-registadas,\n"
+        "// lidos do repositório sem mudar um valor. Os mesmos CSV estão em anexos/repositorio/; aqui ficam em blocos de\n"
+        "// texto para chegar ao compilador.\n"
         f"#let exportacao = (data: {cadeia_typst(date.today().isoformat())}, base: {cadeia_typst(args.base)})\n"
         "#let csvs = (\n" + "\n".join(blocos + origens) + "\n)\n"
     )

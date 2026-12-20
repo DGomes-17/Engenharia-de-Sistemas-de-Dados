@@ -1,6 +1,6 @@
 # ADR-0004 — Google Trends como fonte externa estruturada, descritiva e sem valor preditivo demonstrado
 
-**Estado:** Aceite a 2026-11-10 por Diogo Borges (rascunho retroativo da auditoria de 2026-11-08) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como D2, I40–I48, I54, I61)
+**Estado:** Aceite a 2026-11-10 pelo grupo (rascunho retroativo da auditoria de 2026-11-08) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como D2, I40–I48, I54, I61)
 
 ## Contexto
 

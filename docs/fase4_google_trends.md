@@ -109,11 +109,11 @@ Como o ficheiro termina a 2019-12-16, nas semanas seguintes (até 2020-02-23) o 
 | `valor_em_falta` | boolean | Q09; `CHECK (valor_em_falta = indice_interesse IS NULL)` |
 | `execucao_id` (FK `ctl.execucao`) | bigint | linhagem |
 
-Os `CHECK` garantem que o índice está em [0, 100] e que a chave do atributo é positiva.
+Os `CHECK` limitam o índice a [0, 100] e exigem uma chave de atributo positiva.
 
 - **Tipo de facto:** snapshot periódico; grão atributo × semana.
 - **O índice é relativo a cada série:** não se compara entre termos (o 100 de `blue` não é o 100 de `red`) e **não é uma medida de procura**.
-- **A escala usa o futuro, e o facto guarda-a tal como vem** (achado ML-02 da auditoria final, [ADR-0021](decisoes/ADR-0021-escala-do-google-trends.md)). Cada termo vem normalizado a 100 no máximo de toda a janela de recolha, e em 24 dos 96 termos esse máximo cai em 2019. O facto fica como cópia fiel da fonte; a correção está no consumo: as variáveis do produto reescalam cada termo por 100 / máximo das semanas já terminadas. Na execução de 2026-12-10, só o M1 e o M3 mudaram, a previsão por atributo ficou igual (126 comparações, diferença máxima 0) e o Google Trends continua sem ganho consistente ([fase5_analise.md](fase5_analise.md) §7.6).
+- **A escala usa o futuro, e o facto guarda-a tal como vem** (achado ML-02 da auditoria final, [ADR-0021](decisoes/ADR-0021-escala-do-google-trends.md)). Cada termo vem normalizado a 100 no máximo de toda a janela de recolha, e em 28 dos 96 termos esse máximo cai em 2019 (24 dos 80 que chegam a 100, mais 4 dos 13 que nunca lá chegam; 3 termos não têm dados). O facto fica como cópia fiel da fonte; a correção está no consumo: as variáveis do produto reescalam cada termo por 100 / máximo das semanas já terminadas. Na execução de 2026-12-10, só o M1 e o M3 mudaram, a previsão por atributo ficou igual (126 comparações, diferença máxima 0) e o Google Trends continua sem ganho consistente ([fase5_analise.md](fase5_analise.md) §7.6).
 - **Ausência de dados vs zero:** um −1 do fornecedor nunca vira 0, e um 0 nunca vira `NULL`. Ambos são testados valor a valor.
 
 ### `dim_atributo` (preenchida nesta fase)

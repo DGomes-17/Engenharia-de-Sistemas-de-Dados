@@ -169,7 +169,7 @@ Configuração igual à do teste exploratório 2a: HistGradientBoosting, alvo em
 | **M2** | **0,493** | **242,8** |
 | M3 | 0,499 | 247,7 |
 
-- **A ordem é a do WAPE:** o M2 é o melhor nas três métricas.
+- **A ordem é a da WAPE:** o M2 é o melhor nas três métricas.
 - **A exceção é o par M0 e M1.** O RMSE inverte-o por pouco: o Google Trends reduz o erro típico, mas aumenta alguns erros grandes.
 
 Por corte:
@@ -326,6 +326,20 @@ Leitura:
 - **No top-10%, a vantagem sobre a regra sem modelo não é robusta.** Em 2018, ordenar pelos talões D1–14 põe mais produtos no top-10% real do que o M2 (0,506 contra 0,456), em todos os cortes. Em 2019, o M2 fica à frente, sem significância. O M2 ordena melhor o sortido todo (Spearman, com o IC a excluir 0 nos dois anos) e prevê melhor a quantidade do que a log-linear com os mesmos talões.
 - **Consequência:** a antecedência de 14 dias (§7.5) é um resultado dos cortes de 2019. O valor do M2 está na quantidade e na ordenação de todo o sortido; para escolher só os 10% de topo, uma regra simples sobre os talões D1–14 é uma alternativa à altura.
 
+### 7.7 Programa de excelência: modelos guardados e experiências pré-registadas (2026-12-15)
+
+**Modelos guardados (RM9, emenda de 2026-12-15 ao ADR-0010).** A etapa `deteccao` guarda em `modelos/` (fora do Git) os 5 modelos do corte operacional (os 4 HistGradientBoosting e o ingénuo), com o commit, os parâmetros, o SHA-256 do treino e a distribuição fora da dobra; `artefactos.prever` reproduz a previsão, o percentil e a classe sem retreinar, e `python -m src.analise.artefactos` lista e confere os SHA-256. Os resultados não mudaram: no DW principal, a etapa voltou a correr a 2026-12-15 (execução 129) e as tabelas da deteção só mudaram no `execucao_id`.
+
+**Experiências.** Só de leitura, registadas em `docs/ideias.md` antes de correr (P-10 a P-12, P-15, P-17, P-18 e P-21), uma execução cada, com o resumo MD5 das tabelas de resultados igual antes e depois e uma revisão cética. Não substituem os resultados das §7.2 a §7.6, e nenhuma leitura das P-04 a P-07 muda. Os textos abaixo são os que as regras fixaram (`docs/auditoria/2026-12-14-excelencia/resultados_*.md`).
+
+- **P-10, o M2 contra a decisão revelada da empresa (ordenar pelo stock até D+14; `G_referencia_empresa_d14.csv`): confirmada.** «O M2 ordena melhor do que a decisão revelada da empresa, nos dois anos e nas duas métricas: 2018, Spearman: o M2 ordena melhor do que a decisão revelada (diferença +0,100 [IC 95 % +0,062; +0,135]; melhor em 4 de 4 cortes); 2018, precisão no top-10 %: o M2 ordena melhor do que a decisão revelada (diferença +0,110 [IC 95 % +0,037; +0,184]; melhor em 4 de 4 cortes); 2019, Spearman: o M2 ordena melhor do que a decisão revelada (diferença +0,077 [IC 95 % +0,043; +0,116]; melhor em 4 de 4 cortes); 2019, precisão no top-10 %: o M2 ordena melhor do que a decisão revelada (diferença +0,092 [IC 95 % +0,004; +0,184]; melhor em 3 de 4 cortes).» Contexto, sempre ao lado: «Os cortes não são novos: os de 2019 orientaram o desenho e os de 2018 já tinham sido usados na P-06, com o M0 e o M2 publicados. O M2 também usa o stock e as lojas abastecidas entre as suas variáveis, por isso o resultado era o provável; só a ordenação pelo stock é nova. O stock até D+14 inclui reposições das duas primeiras semanas, que já podem reagir às vendas.» Médias da referência: Spearman 0,577 e 0,572, top-10 % 0,345 e 0,414 (2018 e 2019). Descritivo: o M0 fica abaixo da ordenação pelo stock nas 4 células (só no Spearman de 2018 o IC exclui 0).
+- **P-11, curva de limiares do produto (`G_curva_limiares_produto.csv`; descritiva):** «Entre P = 0,80 e P = 0,95, a precisão dos alertas do M2 vai de 23,4 % a 44,7 %, a cobertura de 84,2 % a 55,3 %, e os produtos marcados de 36,3 % a 12,5 %.» A linha P = 0,90 reproduz a §7.5 (387 alertas, 128 verdadeiros positivos, 33,1 %, 67,4 %). Nenhum limiar é ótimo nem melhor do que o P90, que não muda. No atributo (`G_curva_limiares_atributo.csv`; emenda ao ADR-0023), os alertas persistem mais do que a taxa de base em toda a grelha de |*z*| de 2,00 a 3,50, nos dois sentidos (*lift* mínimo 3,50), e um alerta com |*z*| ≥ 3 persiste mais do que um quase-alerta (subida 46,7 % contra 41,2 %; queda 72,0 % contra 58,6 %); em parte por construção, por isso não mostra que o limiar 3 seja melhor do que outro.
+- **P-12, intervalos de previsão empíricos do M2, parte A (`G_intervalos_previsao.csv`):** «Intervalo empírico pelos resíduos fora da dobra, M2 (parte A). O registo já esperava, antes de correr, que em 2019 o intervalo cobrisse menos do que o nominal (as coortes de 2019 venderam mais do que o histórico), e os 8 cortes já tinham servido às métricas pontuais (P-05 e P-06). 2018, intervalo de 80 %: calibrado (cobertura média de 79,8 %; 4 de 4 cortes em [75 %; 85 %]). 2019, intervalo de 80 %: cobre menos do que o nominal (cobertura média de 74,5 %; 2 de 4 cortes em [75 %; 85 %]); das 508 falhas dos 4 cortes, 212 ficam acima e 296 abaixo do intervalo (41,7 % acima): cobre menos, sem assimetria clara: a ligação à deriva não se sustenta. Leitura secundária, intervalo de 95 %: em 2018, calibrado (cobertura média de 94,7 %; 3 de 4 cortes em [92,5 %; 97,5 %]); em 2019, cobre menos do que o nominal (cobertura média de 90,2 %; 2 de 4 cortes na banda); das 204 falhas, 67 ficam acima e 137 abaixo (32,8 % acima): cobre menos, sobretudo por vendas abaixo do intervalo: a deriva de nível não explica a falta de cobertura. A parte B (atributo) não foi executada.» Em 2019, a 80 %, as coberturas por corte são 55,9 %, 77,5 %, 77,8 % e 86,7 % (só descritivo). Os intervalos não vão para o `fact_previsao` nem para os dashboards.
+- **P-15, importância por permutação agrupada (descritiva):** «Em 2018 e em 2019, o grupo com maior ΔWAPE média no M2 é o dos talões, e é o mesmo no ΔSpearman.» A ablação já o fazia esperar (WAPE de 2019: 0,490 no M0, 0,449 só com os talões, 0,426 no M2).
+- **P-17, sensibilidade aos hiperparâmetros e curva de aprendizagem (descritiva):** a P-05 (2019) e a H1 (2018) são «robustas à configuração» nas 11 configurações (leitura sem IC, mais fraca do que a oficial, que não a substitui); «a H2 fica refutada em todas as configurações»; «o tamanho do treino, sozinho, não explica a H2» (com os tamanhos de 2018, o top-10 % do M2 em 2019 é 0,461, contra 0,447 da regra).
+- **P-18, erros por segmento (descritiva, sempre com o n):** só se comentam as ordens que se repetem nos dois anos. No M2, a WAPE por tercil do volume previsto segue T1 > T3 > T2, e o viés T3 > T2 > T1; nas categorias raras no treino (107 produtos de teste em 2018 e 50 em 2019), a WAPE do M2 é maior e o Spearman menor. Nada é causal, e há multiplicidade.
+- **P-21, recálculo do alvo e do *bootstrap* por um caminho de código separado (`docs/auditoria/a8_numeros_finais.py`):** A «igual», B «reprodução exata» (o IC de M2 − M0 na WAPE de 2019, −0,064 [−0,097; −0,041], com |Δ| = 0), C «IC estável à semente», D «coerente». Os valores já eram conhecidos, o IC de 2018 não foi refeito, e a verificação não é independente: usa as mesmas definições e foi escrita pelo grupo.
+
 ## 8. Sensibilidade (C2)
 
 ### 8.1 Data de lançamento: +0 ou +7 dias
@@ -382,7 +396,7 @@ A justificação é **metodológica**, baseada na disponibilidade da informaçã
 | `ml.curva_espera_deteccao` (D-03) | 70 (dias de espera 0 a 69) |
 | `ml.persistencia_alertas` (D-03) | 8 (4 tipos × 2 sentidos) |
 
-## 10. Como se garante que não há informação futura
+## 10. Como se evita a informação futura
 
 | Onde | Regra | Teste |
 |---|---|---|
@@ -445,6 +459,7 @@ Os testes rápidos passam a demorar cerca de 5 min. A reexecução idempotente (
 - **Março de 2020 está fora do DW principal** (decisão do grupo, I58): fica documentado como experiência separada numa base temporária (teste `completo`). O DW principal mantém a referência 2020-02-24.
 - **Google Trends:** sem valor preditivo consistente. Mantém-se como hipótese testada e indicador descritivo.
 - **Métricas da deteção:** são médias de 4 cortes. Desde a P-06, as diferenças entre modelos têm IC de 95% por *bootstrap* por conglomerado, e há 4 cortes de 2018 nunca usados no desenho (§7.6). A Fase 6 acrescentou a vista de avaliação (`vw_avaliacao_modelo`) sobre `fact_previsao` ([`fase6_previsao.md`](fase6_previsao.md)).
+- **Previsões pontuais:** o sistema não dá intervalos de previsão. O intervalo empírico da P-12 (§7.7) cobre menos do que o nominal em 2019 e fica fora do `fact_previsao` e dos dashboards.
 
 ## 14. Como executar no computador do grupo
 

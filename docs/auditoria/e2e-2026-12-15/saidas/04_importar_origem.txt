@@ -1,0 +1,27 @@
+$ python -m src.bootstrap.importar_origem
+[   0.3s] CSV originais verificados (SHA-256 = manifesto)
+[   4.0s] CSV lidos
+[   8.1s] Pressupostos estruturais validados
+[  13.7s] Transformações estruturais concluídas (largo -> longo, datas, chaves)
+[  13.9s]   loja                              129 linhas
+[  13.9s]   produto                         5,577 linhas
+[  15.7s]   cliente                       665,285 linhas
+[  16.5s]   lancamento_produto_loja       106,850 linhas
+[  22.7s]   venda_semanal_relatorio     1,282,200 linhas
+[  33.8s]   desconto_semanal            1,282,200 linhas
+[  42.3s]   reposicao                     949,766 linhas
+[  65.7s]   compra_cliente              3,184,162 linhas
+[  88.1s] Chaves estrangeiras validadas e índices criados
+[  88.1s] Transação confirmada (COMMIT)
+[  89.5s] CSV originais verificados novamente: intactos
+AVISO: ORIGEM_LEITURA_USER não está definido: o papel só de leitura do ETL não foi configurado e o ETL lê a origem com ORIGEM_USER (ver .env.example).
+
+Importação concluída:
+  origem.loja                              129
+  origem.produto                         5,577
+  origem.cliente                       665,285
+  origem.lancamento_produto_loja       106,850
+  origem.venda_semanal_relatorio     1,282,200
+  origem.desconto_semanal            1,282,200
+  origem.reposicao                     949,766
+  origem.compra_cliente              3,184,162

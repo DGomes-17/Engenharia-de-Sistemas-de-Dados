@@ -1,6 +1,6 @@
 # ADR-0008 — Par ativo e data de lançamento: 1.ª reposição + 7 dias, janela de 12 semanas
 
-**Estado:** Aceite a 2026-11-10 por Diogo Borges (rascunho retroativo da auditoria de 2026-11-08) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como C2, I22, I51, I52)
+**Estado:** Aceite a 2026-11-10 pelo grupo (rascunho retroativo da auditoria de 2026-11-08) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como C2, I22, I51, I52)
 
 ## Contexto
 

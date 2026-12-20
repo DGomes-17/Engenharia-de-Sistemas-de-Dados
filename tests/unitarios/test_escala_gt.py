@@ -1,7 +1,8 @@
 """Escala do Google Trends sem informação futura (ADR-0021), com dados sintéticos.
 
 O Google Trends normaliza cada termo a 100 no máximo da janela descarregada. Os CSV do Visuelle foram descarregados
-uma vez, com a janela toda, por isso o valor de uma semana antiga depende do máximo de semanas futuras. O oráculo
+uma vez, com a janela toda: a escala de cada termo é uma constante fixada por essa janela (nem sempre com o máximo em
+100), por isso o valor de uma semana antiga depende de semanas futuras. O oráculo
 destes testes é a descarga feita na origem: a série até à última semana terminada, normalizada ao seu próprio máximo.
 """
 from __future__ import annotations

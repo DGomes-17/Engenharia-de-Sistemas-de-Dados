@@ -1,15 +1,21 @@
 -- =====================================================================================
 -- Dashboard 4 — Avaliação e comparação dos modelos (RSD4)
 -- Fontes: dw.vw_comparacao_modelos (Fase 6, nível atributo: comparação emparelhada com o sazonal ingénuo e IC 95%)
---         e dw.vw_avaliacao_modelo (nível produto, Fase 5; nível atributo, Fase 6).
+--         e dw.vw_avaliacao_modelo (nível produto, Fase 5; nível atributo, Fase 6); dw.vw_monitorizacao_modelo
+--         (RM7, ADR-0025 e P-08: janelas de 4 origens face ao sazonal ingénuo, sem o filtro de período).
 -- Validade: as origens de 2019 foram usadas na análise exploratória (não é validação independente); o período
 -- 2019-12-23 a 2020-02 ficou fora dela, mas tem poucas origens.
 -- Variáveis: {{tipo}} (obrigatória), {{periodo}} (obrigatória: '2019' ou '2019-12-23_a_2020-02'), {{horizonte}} (opcional).
 -- =====================================================================================
 
 -- [a_ganho_grafico] Ganho de MAE face ao sazonal ingénuo, por modelo e horizonte
--- descrição: 1 − MAE do modelo ÷ MAE do sazonal ingénuo nas mesmas semanas e atributos. Positivo = melhor do que a referência.
-SELECT modelo_nome AS "Modelo", horizonte::text || ' sem.' AS "Horizonte", round(ganho_vs_b0_puro::numeric, 3) AS "Ganho vs sazonal ingénuo"
+-- descrição: 1 − MAE do modelo ÷ MAE do sazonal ingénuo nas mesmas semanas e atributos. Positivo = melhor do que a referência. A cor é a conclusão da tabela abaixo: só há melhoria ou piora quando o IC 95% exclui o zero.
+SELECT modelo_nome || ' · ' || horizonte::text || ' sem.' AS "Modelo e horizonte",
+       CASE WHEN melhor_que_b0_com_ic THEN 'melhor (IC > 0)'
+            WHEN pior_que_b0_com_ic THEN 'pior (IC < 0)'
+            WHEN ic95_inf IS NULL THEN 'sem IC (amostra mínima)'
+            ELSE 'sem diferença clara' END AS "Conclusão",
+       round(ganho_vs_b0_puro::numeric, 3) AS "Ganho vs sazonal ingénuo"
 FROM dw.vw_comparacao_modelos
 WHERE tipo = {{tipo}} AND periodo = {{periodo}} AND modelo_codigo <> 'A_B0_PURO' [[AND horizonte = {{horizonte}}]]
 ORDER BY modelo_nome, horizonte;
@@ -48,6 +54,29 @@ SELECT modelo_codigo AS "Modelo", round(wape::numeric, 3) AS "WAPE", round(vies:
        n AS "Produtos", n_cortes AS "Cortes", round(smape::numeric, 3) AS "sMAPE", round(rmse::numeric, 1) AS "RMSE (unid.)"
 FROM dw.vw_avaliacao_modelo WHERE nivel = 'produto'
 ORDER BY wape;
+
+-- [a_monitorizacao] Monitorização: última janela de 4 origens face ao sazonal ingénuo
+-- descrição: RM7, só retrospetiva (dw.vw_monitorizacao_modelo, regra pré-registada na P-08): para cada modelo e horizonte, a última janela de 4 origens consecutivas com alvo observado, com o MAE do modelo e o do sazonal ingénuo nas mesmas linhas. "deriva (batia em 2019)" = o modelo, que batia a referência nas origens de 2019 com IC 95% > 0, deixou de a bater na janela (MAE ≥ ao do sazonal ingénuo); "não bate (sem ganho claro em 2019)" = a mesma marca numa série em que o modelo já não tinha ganho claro em 2019, por isso não é deriva. Não é um teste estatístico nem compara o modelo com o seu desempenho anterior. Os modelos com Google Trends acabam em 2019-12-23. Não depende do filtro de período.
+SELECT "Modelo", "Horizonte (sem.)", "1.ª origem da janela", "Última origem", "Período da janela", "Previsões",
+       "MAE (log)", "MAE sazonal ingénuo", "Ganho", "Sinal"
+FROM (
+    SELECT DISTINCT ON (v.modelo_codigo, v.horizonte)
+           v.modelo_nome AS "Modelo", v.horizonte AS "Horizonte (sem.)", v.origem_inicial AS "1.ª origem da janela",
+           v.origem_final AS "Última origem", v.periodo AS "Período da janela", v.n AS "Previsões",
+           round(v.mae::numeric, 3) AS "MAE (log)", round(v.mae_b0_puro::numeric, 3) AS "MAE sazonal ingénuo",
+           round(v.ganho_vs_b0_puro::numeric, 3) AS "Ganho",
+           CASE WHEN NOT v.deriva THEN 'bate a referência'
+                WHEN c.melhor_que_b0_com_ic THEN 'deriva (batia em 2019)'
+                WHEN c.melhor_que_b0_com_ic IS NOT NULL THEN 'não bate (sem ganho claro em 2019)'
+                ELSE 'não bate a referência' END AS "Sinal",
+           v.ganho_vs_b0_puro AS ordem
+    FROM dw.vw_monitorizacao_modelo v
+    LEFT JOIN dw.vw_comparacao_modelos c ON c.tipo = v.tipo AND c.modelo_codigo = v.modelo_codigo
+                                        AND c.horizonte = v.horizonte AND c.periodo = '2019'
+    WHERE v.tipo = {{tipo}} [[AND v.horizonte = {{horizonte}}]]
+    ORDER BY v.modelo_codigo, v.horizonte, v.origem_final DESC
+) ultima_janela
+ORDER BY "Horizonte (sem.)", ordem;
 
 -- [a_mase] MASE por modelo e horizonte (nível atributo)
 -- descrição: Média de |erro| ÷ erro histórico do sazonal ingénuo antes de cada origem (dw.vw_avaliacao_modelo). Abaixo de 1 = melhor do que essa referência. Atenção: o ETS e os modelos com Google Trends só cobrem parte das semanas.

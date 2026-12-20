@@ -1,0 +1,8 @@
+$ python -m src.analise.artefactos
+                    base data_referencia         codigo  execucao_id                                   commit           criado_em
+visuelle_dw_e2e_20261215      2020-02-24  P_INGENUO_CAT            8 bc02e2c94d4317040e5e9a2d3fd0a46706d1fd41 2026-12-15T11:23:06
+visuelle_dw_e2e_20261215      2020-02-24           P_M0            8 bc02e2c94d4317040e5e9a2d3fd0a46706d1fd41 2026-12-15T11:23:06
+visuelle_dw_e2e_20261215      2020-02-24        P_M1_GT            8 bc02e2c94d4317040e5e9a2d3fd0a46706d1fd41 2026-12-15T11:23:06
+visuelle_dw_e2e_20261215      2020-02-24    P_M2_TALOES            8 bc02e2c94d4317040e5e9a2d3fd0a46706d1fd41 2026-12-15T11:23:06
+visuelle_dw_e2e_20261215      2020-02-24 P_M3_TALOES_GT            8 bc02e2c94d4317040e5e9a2d3fd0a46706d1fd41 2026-12-15T11:23:06
+5 artefactos com o SHA-256 conferido; 5 gravações no registo.

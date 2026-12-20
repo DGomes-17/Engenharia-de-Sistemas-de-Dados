@@ -13,8 +13,8 @@
   let lx = 0
   let lw = 3.6
   let lh = 0.8
-  caixa(lx, 0.55, lw, lh, fundo: cores.simulado)[*Pontos de venda das lojas* \ talões e vendas por loja]
-  caixa(lx, 1.5, lw, lh, fundo: cores.simulado)[*Programa de fidelização (CRM)* \ clientes com cartão]
+  caixa(lx, 0.55, lw, lh, fundo: cores.simulado)[*Pontos de venda das lojas* \ relatório de vendas por produto e loja]
+  caixa(lx, 1.5, lw, lh, fundo: cores.simulado)[*Programa de fidelização (CRM)* \ clientes com cartão e os seus talões]
   caixa(lx, 2.45, lw, lh, fundo: cores.simulado)[*ERP comercial* \ catálogo, atributos, preços e descontos]
   caixa(lx, 3.4, lw, lh, fundo: cores.simulado)[*Logística e armazém* \ reposições das lojas]
   caixa(lx, 4.35, lw, lh, tracejado: true, cor-texto: cinza)[*Loja online* \ sem dados no Visuelle 2.0]
@@ -35,11 +35,16 @@
   seta(lw, 8.1, 4.2, 8.1)
 
   // Fluxos de retorno propostos
-  caixa(4.2, 4.65, 3.2, 2.0, tracejado: true, cor-texto: tinta)[
+  let proposto = rgb("fce7f3")
+  caixa(4.2, 4.65, 3.2, 2.0, fundo: proposto, tracejado: true, cor-texto: tinta)[
     *Proposto, não implementado*
 
     alertas e previsões para o planeamento das reposições; atributos em alta para o CRM (lote semanal, _push_)]
   seta(4.2, 5.3, lw, 4.0, tracejada: true, cor: cinza)
+  // segunda seta, para o CRM (atributos em alta)
+  linha(4.2, 4.95, 3.85, 4.95, tracejada: true, cor: cinza)
+  linha(3.85, 4.95, 3.85, 2.1, tracejada: true, cor: cinza)
+  seta(3.85, 2.1, lw, 2.1, tracejada: true, cor: cinza)
 
   // Integração, armazenamento, análise e visualização
   caixa(8.0, 0.55, 2.6, 7.95, fundo: cores.sistema)[
@@ -84,5 +89,6 @@
   item-legenda(9.6, 10.5, white, tracejado: true)[em falta (fora do âmbito)]
   item-legenda(0, 10.95, cores.sistema)[componente do sistema de dados]
   item-legenda(5.2, 10.95, cores.pessoas)[áreas e perfis de utilização]
-  texto(0, 11.35, 15, [Setas cheias: fluxos implementados. Seta a tracejado: fluxo proposto para produção.], tam: 6pt)
+  item-legenda(9.6, 10.95, proposto, tracejado: true)[proposto, não implementado]
+  texto(0, 11.35, 15, [Setas cheias: fluxos implementados. Setas a tracejado: fluxos propostos para produção.], tam: 6pt)
 })

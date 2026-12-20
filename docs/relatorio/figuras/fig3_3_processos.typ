@@ -44,7 +44,7 @@
 
     previsão a 1, 4 e 8 semanas
 
-    → `dw` e `ml`; M2 em `modelos/`]
+    → `dw` e `ml`; modelos do corte operacional em `modelos/`]
   caixa(x(4), 0, w, h, fundo: cores.docker)[
     *5. Visualização*
 

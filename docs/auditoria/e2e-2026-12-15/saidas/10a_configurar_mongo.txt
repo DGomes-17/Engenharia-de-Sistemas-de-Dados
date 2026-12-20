@@ -1,0 +1,10 @@
+$ python -m src.bootstrap.configurar_mongo
+AVISO (MongoDB): [linha omitida neste registo: aviso do código sobre os valores das palavras-passe no .env]
+MongoDB localhost:17017, base reviews_amazon_e2e
+  reviews_carga                       criado
+  reviews_leitura                     criado
+  colecao.reviews                     criada
+  colecao.produtos                    criada
+  colecao.cargas                      criada
+  indice.reviews.timestamp            ix_timestamp
+  indice.reviews.parent_asin          ix_parent_asin

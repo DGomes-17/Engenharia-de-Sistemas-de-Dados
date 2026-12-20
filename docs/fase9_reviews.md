@@ -218,8 +218,8 @@ Cada item é marcado segundo as regras no topo do ficheiro:
 de Wilson, no total e por tipo. Para não se perderem marcas, o gerador recusa substituir um ficheiro já marcado.
 
 **Quem marcou (10/11/2026):**
-- Diogo Borges marcou 23 itens: os 17 primeiros, todos de categoria, e 6 dos 7 que têm o termo fora do título.
-- O modelo de linguagem Claude Opus 5.5 marcou os outros 77, a pedido de Diogo Borges, com uma justificação curta
+- O grupo marcou 23 itens: os 17 primeiros, todos de categoria, e 6 dos 7 que têm o termo fora do título.
+- O modelo de linguagem Claude Opus 5.5 marcou os outros 77, a pedido do grupo, com uma justificação curta
   por item.
 - Os dois conjuntos não se sobrepõem, por isso não há medida de concordância entre eles.
 
@@ -242,7 +242,7 @@ Nenhum item ficou com «?».
     - «shorts» foi apanhado num macacão curto, em «Top Shorts Rompers» (#24).
   - O quarto vem do filtro de vestuário: umas meias de liga com «Lace Top» passaram como vestuário (#95), porque as
     meias de liga e os collants não estão nas exclusões.
-- **Caso discutível:** no #59, o «blue» vem de uma lista de palavras-chave nas características. Diogo Borges
+- **Caso discutível:** no #59, o «blue» vem de uma lista de palavras-chave nas características. O grupo
   marcou-o «s».
 - **Conclusão:**
   - Com 96 % de precisão, o resultado negativo de §10 dificilmente se explica por falsos positivos na
@@ -330,7 +330,7 @@ Ganho de MAE face ao sazonal ingénuo puro, origens de 2019, IC 95% (positivo = 
 | | `A_REV` | −0,031 [−0,054; −0,011] | −0,045 [−0,073; −0,022] | −0,032 [−0,051; −0,014] |
 
 **Leitura pela regra registada:** juntar o sinal ao momentum melhora o MAE em **0 das 9** combinações (piora entre
-0,003 e 0,027), por isso a conclusão da §10 mantém-se. Sozinho, o sinal continua pior do que o sazonal ingénuo nas 9,
+0,002 e 0,027), por isso a conclusão da §10 mantém-se. Sozinho, o sinal continua pior do que o sazonal ingénuo nas 9,
 com o intervalo todo abaixo de 0 em 8. O `A_MOMENTUM` e o `A_MOMENTUM_AMOSTRA_REV` não mudam, porque não usam as
 reviews. A precisão de 96 % da §9.2 mede os falsos positivos e não foi refeita.
 

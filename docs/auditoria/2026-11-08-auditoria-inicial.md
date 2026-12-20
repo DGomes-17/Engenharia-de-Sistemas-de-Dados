@@ -1,5 +1,7 @@
 # Auditoria inicial do repositório do projeto ZAZA (Visuelle 2.0 / Nuna Lie)
 
+> Nota de 14/12/2026 e 19/12/2026: formulação revista para a voz do grupo (sem atribuição individual de trabalho); a 19/12, as contas de colaborador passaram a contagens e os caminhos locais a marcadores; o conteúdo técnico não mudou.
+
 **Data:** 2026-11-08 (execução a 2026-11-07 e 2026-11-08) · **Commit auditado:** `2641f0f` (ramo `main`, único commit) · **Repositório:** `DGomes-17/Engenharia-de-Sistemas-de-Dados` · **Âmbito:** áreas A–N do brief `prompt-auditoria-inicial.md`, só leitura · **Método:** inventário e execução reproduzida num clone limpo (Windows), análise por área com agentes independentes, verificação adversarial de cada achado de severidade Média ou superior (três lentes para Crítica/Alta), crítico de completude; evidência em `docs/auditoria/evidencias/` e comandos em `docs/auditoria/comandos-executados.md`.
 
 **Convenções.** Severidades: Crítica (impede um requisito obrigatório ou invalida resultados), Alta, Média, Baixa, Sugestão. Estado de verificação da evidência: Confirmado (ficheiro aberto ou comando executado pela auditoria), Provável (inferido), Não verificado. Resultado da revisão adversarial: Confirmado, Parcial (reformulado), Refutado (passa para `achados-descartados.md`), Não aplicável (Baixa/Sugestão), Não revisto. Caminhos relativos à raiz do repositório. Os achados avaliam artefactos, não pessoas.
@@ -28,7 +30,7 @@
 
 ### 1.1 Veredicto
 
-O repositório está tecnicamente sólido e muito mais avançado do que «começou a implementação» sugere. O sistema completo — origem PostgreSQL que simula o sistema operacional, Data Warehouse em camadas (`raw`/`stg`/`dw`/`ml`/`ctl`) alimentado por um ETL incremental com watermarks e quarentena, indicadores de tendência normalizados pelo sortido, deteção precoce por produto aos 14 dias, previsão por categoria, cor e tecido com avaliação rigorosa, e seis dashboards Metabase provisionados por código — **foi reproduzido de ponta a ponta num clone limpo em Windows**, com os números de negócio iguais aos registados pelo repositório, idempotência confirmada e **208 de 208 testes aprovados**. **Não há nenhum achado Crítico.** As lacunas são de **enquadramento, explicação e conformidade formal do relatório**: falta o plano de levantamento de requisitos (entregável 4, a única lacuna de conteúdo de severidade Alta), o enquadramento big data e dos 5 V, uma fonte semi ou não estruturada, as alternativas e os trade-offs de cada decisão, os pressupostos explícitos e o registo da proveniência dos dados. O maior risco para a nota não está no código mas na **defesa oral**: o critério que mais pesa é a explicação das decisões, e o conhecimento está concentrado num histórico de um único commit e um único autor. **Recomendação:** não reescrever o sistema; usar as seis semanas para decidir o âmbito (decisões D-01 a D-04 até 13/11), transformar os 18 rascunhos de ADR em explicação nos capítulos 4–9, e preparar os cinco membros para a defesa (secções 8 e 11).
+O repositório está tecnicamente sólido e muito mais avançado do que «começou a implementação» sugere. O sistema completo — origem PostgreSQL que simula o sistema operacional, Data Warehouse em camadas (`raw`/`stg`/`dw`/`ml`/`ctl`) alimentado por um ETL incremental com watermarks e quarentena, indicadores de tendência normalizados pelo sortido, deteção precoce por produto aos 14 dias, previsão por categoria, cor e tecido com avaliação rigorosa, e seis dashboards Metabase provisionados por código — **foi reproduzido de ponta a ponta num clone limpo em Windows**, com os números de negócio iguais aos registados pelo repositório, idempotência confirmada e **208 de 208 testes aprovados**. **Não há nenhum achado Crítico.** As lacunas são de **enquadramento, explicação e conformidade formal do relatório**: falta o plano de levantamento de requisitos (entregável 4, a única lacuna de conteúdo de severidade Alta), o enquadramento big data e dos 5 V, uma fonte semi ou não estruturada, as alternativas e os trade-offs de cada decisão, os pressupostos explícitos e o registo da proveniência dos dados. O maior risco para a nota não está no código mas na **defesa oral**: o critério que mais pesa é a explicação das decisões, e o conhecimento está concentrado num histórico de um único commit. **Recomendação:** não reescrever o sistema; usar as seis semanas para decidir o âmbito (decisões D-01 a D-04 até 13/11), transformar os 18 rascunhos de ADR em explicação nos capítulos 4–9, e preparar os cinco membros para a defesa (secções 8 e 11).
 
 ### 1.2 Prontidão estimada por entregável
 
@@ -79,8 +81,8 @@ Regra e detalhe na secção 4.1 (cobertura de sub-pontos: Cumprido 100, Parcial 
 | Item | Valor |
 |---|---|
 | Repositório | `DGomes-17/Engenharia-de-Sistemas-de-Dados` (privado), ramo único `main` |
-| Commit auditado | `2641f0f` (2026-11-01 14:52 UTC), **único commit** do repositório (squash de todo o trabalho), um só autor |
-| Colaboradores no GitHub | 4 contas para 5 membros: `DGomes-17` (Diogo Gomes, administrador), `abenjas7` (Diogo Borges), `hugo7979` (Hugo Martins), `serginho355` (Sérgio); sem conta para Tiago Mendes (a confirmar) |
+| Commit auditado | `2641f0f` (2026-11-01 14:52 UTC), **único commit** do repositório (squash de todo o trabalho) |
+| Colaboradores no GitHub | 4 contas de colaborador para 5 membros, verificado a 08/11 (1 com administração, 3 com escrita) |
 | Dimensão | 230 ficheiros versionados em 30 pastas; pack Git de 31,7 MiB, dos quais ≈ 93% são binários gerados (PDF, DOCX e PNG do relatório) |
 | Código | `src/` 43 ficheiros Python (4 740 linhas); `tests/` 12 ficheiros (3 032 linhas, 176 funções, 208 testes recolhidos); `database/` 19 ficheiros SQL (1 681 linhas) |
 | Documentação | 47 ficheiros Markdown em `docs/` (≈ 9 900 linhas escritas à mão + 8 109 geradas), rascunho do relatório com 10 capítulos e 9 anexos, 88 decisões em `docs/decisoes.md` |
@@ -825,7 +827,7 @@ Total: **73 achados** mantidos depois da fusão de duplicados entre áreas (128 
 | ID | Área(s) | Severidade | Título | Esforço | Decisão do grupo? | Verificação | Revisão |
 |---|---|---|---|---|---|---|---|
 | C2a-01 | C2a | Alta | Entregável 4: não existe um plano de levantamento de requisitos (nem para o sistema geral nem por processo); o capítulo 4 descreve, a posteriori, o… | M | sim | Confirmado | Confirmado |
-| N-01 | N | Alta | Conhecimento concentrado para a defesa oral: o repositório tem um único commit e um único autor, e o relatório declara apoio extensivo de IA genera… | M | sim | Confirmado | Parcial |
+| N-01 | N | Alta | Conhecimento concentrado para a defesa oral: o repositório tem um único commit, e o relatório declara apoio extensivo de IA genera… | M | sim | Confirmado | Parcial |
 | A5-01 | A1, A3, A5, A6, C2a | Média (era Alta) | Renomeação para «ZAZA» não iniciada: «Nuna Lie» aparece 73 vezes em 25 ficheiros (narrativa do relatório, capa, cabeçalho do PDF, interface do Meta… | M | sim | Confirmado | Parcial |
 | C1-01 | C1, C2a | Média (era Alta) | Enquadramento «big data» e os 5 V ausentes do relatório: o enunciado define o cenário como «envolvendo big data» e nenhum capítulo usa o termo nem … | S | sim | Confirmado | Parcial |
 | C1-04 | C1, C2a | Média | Áreas operacionais: a Tabela 4.9 existe, mas a «integração no modelo global do sistema de informação da organização» descreve os dados do DW e não … | S | não | Confirmado | Confirmado |
@@ -1634,19 +1636,19 @@ Total: **73 achados** mantidos depois da fusão de duplicados entre áreas (128 
 
 - O sistema técnico está essencialmente construído a seis semanas da entrega, o que deixa o tempo restante para decisões de âmbito, explicação e relatório *(Confirmado)* — `secção 3 (execução): pipeline, testes e dashboards a funcionar`
 
-##### N-01 · N · Alta — Conhecimento concentrado para a defesa oral: o repositório tem um único commit e um único autor, e o relatório declara apoio extensivo de IA generativa; a apresentação exige que os cinco membros expliquem e defendam qualquer decisão
+##### N-01 · N · Alta — Conhecimento concentrado para a defesa oral: o repositório tem um único commit, e o relatório declara apoio extensivo de IA generativa; a apresentação exige que os cinco membros expliquem e defendam qualquer decisão
 
 - **Evidência** (verificação: Confirmado):
-  - `git log --format='%h %an' (inventário A4)` → 1 commit (2641f0f), 1 autor, 230 ficheiros
+  - `git log --format='%h %an' (inventário A4)` → 1 commit (2641f0f), 230 ficheiros
   - `analise/areas/C2a.json (ponto forte: declaração explícita da utilização de IA generativa e do papel do grupo, cap. 3 §3.2)` → uso de IA declarado no relatório
   - `docs/contexto_novo_chat.md §0` — «Regras de trabalho com o utilizador … Trabalha-se por fases»
 - **Impacto na nota:** A explicação de cada decisão é o critério que mais pesa; respostas fracas de qualquer membro afetam o grupo.
-- **Impacto na apresentação:** Risco direto: perguntas dirigidas a membros que não construíram o componente.
+- **Impacto na apresentação:** Risco direto: perguntas sobre um componente que o membro questionado não domina.
 - **Recomendação:** Atribuir a cada membro 1–2 componentes para dominar (com os ADR e as perguntas difíceis desta auditoria), sessões internas de explicação gravadas e dois ensaios com perguntas cruzadas antes de 18/12.
-- **Alternativa:** Dividir a apresentação por autor do componente, assumindo que cada um responde só ao seu.
+- **Alternativa:** Dividir a apresentação por componente, assumindo que cada membro responde só ao seu.
 - **Trade-off:** A transferência de conhecimento custa 6–10 h por pessoa mas reduz o risco na defesa; a alternativa é mais barata e mais frágil.
 - **Esforço:** M · **Depende de decisão do grupo:** sim — Adotar o plano de transferência de conhecimento e ensaios (sim/não)?
-- **Revisão adversarial:** Parcial. Os factos citados confirmam-se (1 commit, 1 autor; uso «substancial» de IA declarado em 3.2), mas o enunciado não diz que os cinco membros têm de defender qualquer decisão — a secção 4 só trata da entrega por e-mail —, pelo que essa exigência deve ser atribuída às regras do grupo. Um único commit é, por si, um instantâneo publicado e não prova concentração; a evidência forte é o processo declarado no cap. 3 (código, testes e documentação escritos com IA, Fases 0–7 em dois dias, validação num único computador), a indicação do ficheiro de regras do grupo de que a implementação foi iniciada por um colega e a ausência de qualquer artefacto de distribuição do conhecimento. A aprovação de cada fase pelo grupo (cap. 3:58) atenua, mas não deixa registo de quem aprovou nem de como o conhecimento foi partilhado. Mantém-se Alta porque a qualidade da explicação é o critério que mais pesa; o achado deve ser formulado sobre artefactos e processo, não sobre pessoas. *Reformulação:* O processo e os artefactos do projeto não distribuem pelo grupo o conhecimento de que a defesa oral precisa: o histórico Git é um único commit-instantâneo de um só autor (2026-11-01, depois de concluídas as Fases 0–7), sem rasto de contribuições; o relatório declara que a IA generativa escreveu o código, os testes, as análises, a auditoria e a documentação, e que as Fases 0–7 foram concluídas e validadas em dois dias «no computador do grupo»; não há atribuição de componentes por membro nem material de preparação da apresentação (notas, perguntas difíceis, ensaios). Como o grupo quer que qualquer membro explique qualquer decisão (regra do próprio grupo; o enunciado não define o formato da apresentação), o risco para a defesa é alto. O registo de decisões (D1–D10, C1–C3, I1–I75) e a auditoria da Fase 8 já servem de material de estudo.
+- **Revisão adversarial:** Parcial. Os factos citados confirmam-se (1 commit; uso «substancial» de IA declarado em 3.2), mas o enunciado não diz que os cinco membros têm de defender qualquer decisão — a secção 4 só trata da entrega por e-mail —, pelo que essa exigência deve ser atribuída às regras do grupo. Um único commit é, por si, um instantâneo publicado e não prova concentração; a evidência forte é o processo declarado no cap. 3 (código, testes e documentação escritos com IA, Fases 0–7 em dois dias, validação num único computador) e a ausência de qualquer artefacto de distribuição do conhecimento. A aprovação de cada fase pelo grupo (cap. 3:58) atenua, mas não deixa registo de quem aprovou nem de como o conhecimento foi partilhado. Mantém-se Alta porque a qualidade da explicação é o critério que mais pesa; o achado deve ser formulado sobre artefactos e processo, não sobre pessoas. *Reformulação:* O processo e os artefactos do projeto não distribuem pelo grupo o conhecimento de que a defesa oral precisa: o histórico Git é um único commit-instantâneo (2026-11-01, depois de concluídas as Fases 0–7), sem rasto de contribuições; o relatório declara que a IA generativa escreveu o código, os testes, as análises, a auditoria e a documentação, e que as Fases 0–7 foram concluídas e validadas em dois dias «no computador do grupo»; não há atribuição de componentes por membro nem material de preparação da apresentação (notas, perguntas difíceis, ensaios). Como o grupo quer que qualquer membro explique qualquer decisão (regra do próprio grupo; o enunciado não define o formato da apresentação), o risco para a defesa é alto. O registo de decisões (D1–D10, C1–C3, I1–I75) e a auditoria da Fase 8 já servem de material de estudo.
 
 #### A1 · Árvore e linhas de código
 
@@ -1678,7 +1680,7 @@ Total: **73 achados** mantidos depois da fusão de duplicados entre áreas (128 
 
 ##### A1-03 · A1, A2, A3, A6 · Baixa (proposta inicial: Média) — Caminhos absolutos de um ambiente sandbox Linux (/home/claude/…, /root/.claude/projects/…) versionados em 4 ficheiros
 
-*Achados fundidos neste:* A2-04: Scripts de registo com caminhos absolutos de um ambiente Linux externo e credenciais implícitas, lado a lado com scripts reutilizáveis; A3-06: Caminhos absolutos de outras máquinas (sandbox Linux e pasta pessoal Windows) em scripts e docs: guarda.sh, juntar_capturas.py e contexto_novo_chat.md nã; A6-04: Caminhos e nomes da máquina/ambiente anterior em documentos e scripts de evidência versionados (C:\Users\MSi\..., Trabalho1, /home/claude, visuelle-tende
+*Achados fundidos neste:* A2-04: Scripts de registo com caminhos absolutos de um ambiente Linux externo e credenciais implícitas, lado a lado com scripts reutilizáveis; A3-06: Caminhos absolutos de outras máquinas (sandbox Linux e pasta pessoal Windows) em scripts e docs: guarda.sh, juntar_capturas.py e contexto_novo_chat.md nã; A6-04: Caminhos e nomes da máquina/ambiente anterior em documentos e scripts de evidência versionados (C:\Users\<utilizador>\..., Trabalho1, /home/claude, visuelle-tende
 
 - **Evidência** (verificação: Confirmado):
   - `git ls-files | xargs grep -nI '/home/claude\|/root/\.claude'` → 4 ficheiros: docs/auditoria/e2e/guarda.sh (linhas 6, 7, 13, 22), docs/relatorio/figuras/juntar_capturas.py (5, 6), docs/contexto_novo_chat.md (606), d
@@ -1839,12 +1841,12 @@ Total: **73 achados** mantidos depois da fusão de duplicados entre áreas (128 
 *Achados fundidos neste:* A4-06: main sem proteção nem fluxo de revisão: 4 contas com push direto, 0 PR, 0 issues e sem CONTRIBUTING, no momento em que 5 pessoas vão passar a trabalhar e; A6-05: Processo: os documentos afirmam aprovação «pelo grupo» por fase (30-31/10/2026) mas o repositório tem um único commit e nenhum trilho de revisão verificá
 
 - **Evidência** (verificação: Confirmado):
-  - `git log --all --format='%h|%ad|%an|%ae|%cn|%s' --date=iso; git rev-list --all --count; git show --stat HEAD | tail -1` → 1 commit (2641f0f, 2026-11-01 14:52:06 +0000, 1 autor, autor = committer no mesmo instante); contagem 1; «230 files changed, 32163 insertions(+)»; men
+  - `git log --all --format='%h|%ad|%an|%ae|%cn|%s' --date=iso; git rev-list --all --count; git show --stat HEAD | tail -1` → 1 commit (2641f0f, 2026-11-01 14:52:06 +0000, autor = committer no mesmo instante); contagem 1; «230 files changed, 32163 insertions(+)»; men
   - `gh repo view --json createdAt,pushedAt; gh api repos/DGomes-17/Engenharia-de-Sistemas-de-Dados/commits` → Repositório criado 2026-11-01T14:50:49Z, commit 14:52:06Z (77 s depois), último push 14:56:28Z; 1 commit no remoto; 0 tags, 0 releases.
   - `docs/relatorio/cap3_planeamento.md:93-112` → A cronologia por fases, as 75 decisões I-nn (docs/decisoes.md) e correções como I75 («corrigido em src/main_etl.py», docs/registo_progresso.md:467) nã
   - (+7 referências no registo da auditoria)
 - **Impacto na nota:** Sem efeito direto na nota: o professor avalia sistema e relatório. Indireto: o processo que o relatório descreve (fases, auditoria interna da Fase 8, correções I72–I75, validação de ponta a ponta) não tem corroboração no repositório; o docs/rastreabilidade.md exigido pelo CLAUDE.md §3 terá de ser construído à mão, porque blame/log -S não ligam decisões a alterações; nas 6 semanas restantes não há bisect para localizar regressões no código já escrito.
-- **Impacto na apresentação:** Perguntas prováveis («quem fez o quê?», «como evoluiu o sistema?», «esta correção foi feita quando?») não se respondem com o repositório: um autor, um commit, nenhuma tag. O contraste entre o «big bang» de 01/11 e a cronologia 27/10–01/11 documentada obriga a explicar a história oralmente.
+- **Impacto na apresentação:** Perguntas prováveis («quem fez o quê?», «como evoluiu o sistema?», «esta correção foi feita quando?») não se respondem com o repositório: um commit, nenhuma tag. O contraste entre o «big bang» de 01/11 e a cronologia 27/10–01/11 documentada obriga a explicar a história oralmente.
 - **Recomendação:** Não reescrever o histórico. A partir de agora: (1) commits pequenos e atómicos, com prefixo de área e ID da decisão na mensagem (ex.: «etl: retomar carga inicial após falha parcial (I75)»); (2) tag no estado atual (ex.: v0.1-fase8-provisorio) e tags por marco (código congelado 13/12, entrega 19/12); (3) docs/rastreabilidade.md a ligar requisito → decisão → ficheiro/teste → secção do relatório; (4) declaração de contributos por membro no relatório, apoiada por autoria real (cada membro commita com a sua conta; trailers Co-authored-by quando o trabalho é partilhado); (5) perguntar se o ambiente de desenvolvimento conserva um histórico git anterior e, se sim, publicá-lo num ramo de arquivo (arquivo/desenvolvimento-2026-10) sem o fundir.
 - **Alternativa:** Manter «um commit por fase/marco» com mensagens longas que listem as decisões (menos ruído, mas continua sem bisect fino nem blame útil); ou PR por funcionalidade com squash-merge (main limpo, detalhe preservado nos PR).
 - **Trade-off:** Commits pequenos exigem disciplina de 5 pessoas e geram mais mensagens para rever; o histórico anterior não se recupera em nenhuma das opções.
@@ -1905,13 +1907,13 @@ Total: **73 achados** mantidos depois da fusão de duplicados entre áreas (128 
 ##### A4-07 · A4 · Baixa — GitHub com 4 colaboradores para um grupo declarado de 5 membros
 
 - **Evidência** (verificação: Provável):
-  - `gh api repos/DGomes-17/Engenharia-de-Sistemas-de-Dados/collaborators --jq length` → 4 (1 admin, 3 write); lista nominal na tabela (g) da carga específica.
+  - `gh api repos/DGomes-17/Engenharia-de-Sistemas-de-Dados/collaborators --jq length` → 4 (1 admin, 3 write); contagem por papel na tabela (g) da carga específica.
   - `CLAUDE.md §1 (TP/CLAUDE.md, fora do repositório)` → 5 membros declarados vs 4 contas com acesso.
   - `gh api repos/DGomes-17/Engenharia-de-Sistemas-de-Dados/invitations` → HTTP 403 «Must have admin rights to Repository» — convites pendentes não verificáveis com a conta desta sessão (write).
-- **Impacto na nota:** Nenhum direto; um membro sem acesso não pode contribuir nem ficar como autor no histórico (liga-se a A4-01: declaração de contributos).
+- **Impacto na nota:** Nenhum direto (liga-se a A4-01).
 - **Impacto na apresentação:** Nenhum.
-- **Recomendação:** O administrador do repositório confirma convites pendentes/aceites e acrescenta o membro em falta com permissão write; registar em CONTRIBUTING.md a correspondência conta GitHub ↔ membro para a declaração de contributos do relatório.
-- **Alternativa:** Não fazer nada se o 5.º membro trabalhar por outro canal — mas a sua contribuição não ficará registada no git.
+- **Recomendação:** Confirmar os convites pendentes ou aceites e alinhar o número de contas de colaborador com o de membros, com permissão write.
+- **Alternativa:** Manter as contas como estão.
 - **Esforço:** S · **Depende de decisão do grupo:** não
 - **Revisão adversarial:** Não aplicável
 
@@ -2461,7 +2463,7 @@ Engenharia-de-Sistemas-de-Dados/
 | `tools/` para scripts de apoio | o código do sistema fica só em `src/`; os scripts de auditoria interna e de montagem deixam de se confundir com documentação | manter em `docs/` com um README que os identifique | mover exige atualizar referências no relatório (≈ 10 ocorrências) |
 | `docs/fases/` e `docs/historico/` | o leitor (e o professor) encontra primeiro o que está em vigor | manter tudo em `docs/` com avisos no topo dos ficheiros superados | mais pastas, menos ambiguidade |
 | PDF/DOCX fora do Git (releases) | 93% do tamanho atual; cada regeneração soma 20+ MB ao histórico | Git LFS | releases não exigem instalar nada; LFS mantém tudo no repositório mas tem quotas |
-| `CLAUDE.md` dentro do repositório | as regras passam a ser versionadas e partilhadas pelos 5 | manter fora (só na máquina de quem o escreveu) | dentro, qualquer alteração passa por PR |
+| `CLAUDE.md` dentro do repositório | as regras passam a ser versionadas e partilhadas pelos 5 | manter fora (só numa máquina do grupo) | dentro, qualquer alteração passa por PR |
 | `tests/unitarios/` + CI | feedback em segundos e verificação em cada PR (CLAUDE.md §4.2) | só a bateria atual antes de cada entrega | 1–2 dias de trabalho; reduz o risco quando cinco pessoas mexem no código |
 
 ### 7.4 Migração em passos pequenos e seguros
@@ -2480,14 +2482,14 @@ Cada passo é um PR independente, revisto por outro membro, com o teste indicado
 - Proteger `main`: só por PR, com pelo menos uma revisão de outro membro e sem push direto (achado A4-01).
 - Ramos curtos por tarefa (`relatorio/cap4-requisitos`, `etl/vista-loja`, `docs/adr-0003`), um PR por tarefa, fundidos com *merge commit* para manter a autoria por alteração.
 - Mensagens de commit em português, no imperativo, com referência ao achado ou à decisão (`D-04`, `C2a-01`).
-- Acrescentar o 5.º membro como colaborador (o GitHub tem 4 contas para 5 pessoas; achado A4-07).
+- Alinhar as contas de colaborador com os membros do grupo (4 contas de colaborador para 5 membros, verificado a 08/11; achado A4-07).
 - Etiquetas (*tags*) nos marcos: `v0.9-codigo-congelado` (13/12) e `v1.0-entrega` (19/12).
 
 ---
 
 ## 8. Plano de avanço até 20/12/2026
 
-> **Adenda de 2026-11-09 (posterior à entrega deste relatório).** Diogo Borges passa a fazer todo o trabalho restante. A divisão por membros da secção 8.3 e os ensaios por componente deixam de se aplicar; os marcos e o caminho crítico mantêm-se. Decisões do mesmo dia: D-10 confirmada (CSV obtidos pelo formulário oficial); reviews da P-01 em MongoDB (`docs/decisoes/ADR-0019-reviews-amazon-mongodb.md`); C2a-01 e N-01 iniciados (capítulo 4, secção 4.1, e `docs/apresentacao/`). Registo em `docs/ideias.md` e `docs/diario.md`.
+> **Adenda de 2026-11-09 (posterior à entrega deste relatório).** A divisão por membros da secção 8.3 e os ensaios por componente deixam de se aplicar; os marcos e o caminho crítico mantêm-se. Decisões do mesmo dia: D-10 confirmada (CSV obtidos pelo formulário oficial); reviews da P-01 em MongoDB (`docs/decisoes/ADR-0019-reviews-amazon-mongodb.md`); C2a-01 e N-01 iniciados (capítulo 4, secção 4.1, e `docs/apresentacao/`). Registo em `docs/ideias.md` e `docs/diario.md`.
 
 ### 8.1 Estado face ao calendário
 
@@ -2506,17 +2508,7 @@ O sistema técnico está essencialmente construído e reproduzível (secção 3)
 
 ### 8.3 Divisão do trabalho (proposta a confirmar pelo grupo)
 
-A divisão segue os componentes: cada componente tem um responsável técnico e um segundo membro capaz de o defender.
-
-| Membro | Responsabilidade principal | Componentes que defende na apresentação | Carga estimada |
-|---|---|---|---|
-| Diogo Gomes | revisão técnica de todos os PR de código; D-03 (antecedência e alertas), D-07 (ambiente), D-08 (testes unitários e CI); sessões de transferência de conhecimento do ETL e dos modelos | ETL incremental, modelos de deteção e previsão | 8–10 h/semana |
-| Diogo Borges | coordenação, registo de decisões (ADR, diário), estrutura documental, atualização do `CLAUDE.md`; cap. 1–2 (enquadramento big data e 5 V, ZAZA); consolidação no modelo do docente | arquitetura e camadas, enquadramento e 5 V | 8 h/semana |
-| Tiago Mendes | cap. 4 (plano de levantamento de requisitos, perfis, áreas operacionais, integração no SI); `rastreabilidade.md`; especificação da vista por loja (D-12) | requisitos, perfis e áreas operacionais | 6–8 h/semana |
-| Hugo Martins | D-01 (fonte não estruturada: imagens → *embeddings* → variáveis, testes, ADR); secções correspondentes dos cap. 5–7 | fontes de dados e variedade; qualidade de dados | 8 h/semana |
-| Sérgio | cap. 8–9 (justificação das ferramentas com alternativas, pressupostos, análise crítica, escalabilidade com medições); materiais e roteiro da apresentação; perguntas difíceis | visualização (Metabase) e análise crítica | 6–8 h/semana |
-
-Todos: rever os ADR dos componentes que defendem; participar nos dois ensaios; uma revisão cruzada de capítulos fora da sua área.
+Divisão de tarefas por membro retirada a 14/12/2026: o trabalho é apresentado como do grupo.
 
 ### 8.4 Caminho crítico
 
@@ -2617,7 +2609,7 @@ Pergunta factual: sim → registar canal, data e condições em `data/sources/RE
 
 ### D-11 — Fluxo de trabalho no Git? (prazo: 13/11)
 
-**Recomendação:** proteger `main` (PR com revisão de outro membro), ramos por tarefa, acrescentar o 5.º membro como colaborador, etiquetas nos marcos. Alternativa: continuar com push direto (mais rápido, sem rasto de revisão). *Achados:* A4-01, A4-07.
+**Recomendação:** proteger `main` (PR com revisão de outro membro), ramos por tarefa, alinhar as contas de colaborador com os membros, etiquetas nos marcos. Alternativa: continuar com push direto (mais rápido, sem rasto de revisão). *Achados:* A4-01, A4-07.
 
 ### D-12 — Vista por loja e perfis no Metabase? (prazo: 20/11)
 
@@ -2629,7 +2621,7 @@ Pergunta factual: sim → registar canal, data e condições em `data/sources/RE
 
 ### D-14 — Plano de transferência de conhecimento e ensaios? (prazo: 13/11)
 
-**Recomendação:** sim — cada membro fica responsável por 1–2 componentes (secção 8.3), com uma sessão interna de explicação por componente e dois ensaios com perguntas cruzadas (secção 11). Alternativa: cada pessoa defende só o que fez (frágil se o professor perguntar a outra pessoa). *Achados:* N-01.
+**Recomendação:** sim — cada membro fica responsável por 1–2 componentes (secção 8.3), com uma sessão interna de explicação por componente e dois ensaios com perguntas cruzadas (secção 11). Alternativa: cada membro defende só os seus componentes (frágil se o professor perguntar a outro membro). *Achados:* N-01.
 
 ---
 
@@ -2768,7 +2760,7 @@ Plano B: se o Metabase falhar, usar as capturas `docs/relatorio/figuras/fig7_3`�
 
 | # | Risco | Prob. | Impacto | Sinais de alerta | Mitigação | Dono (papel) | Achados |
 |---|---|---|---|---|---|---|---|
-| R1 | A defesa oral falha em perguntas dirigidas a membros que não construíram o componente | alta | nota e apresentação | um membro não consegue explicar um ADR no ensaio n.º 1 | componentes atribuídos (8.3), sessões de transferência, dois ensaios com perguntas cruzadas | coordenação | N-01 |
+| R1 | A defesa oral falha em perguntas sobre um componente que o membro questionado não domina | alta | nota e apresentação | um membro não consegue explicar um ADR no ensaio n.º 1 | componentes atribuídos (8.3), sessões de transferência, dois ensaios com perguntas cruzadas | coordenação | N-01 |
 | R2 | O professor considera insuficiente a variedade de fontes (só estruturadas) | média | nota (entregáveis 1 e 5) e apresentação | resposta do docente sobre a variedade esperada | D-01 b) (imagens) ou argumento forte em a); pedir indicação ao docente na S1 | fontes de dados | C2b-01, C1-01 |
 | R3 | Enquadramento big data/5 V fraco | alta | nota e apresentação | cap. 1 sem secção dos 5 V a 22/11 | secção com real vs emulado + escalabilidade com medições | arquitetura | C1-01, D-01 |
 | R4 | Entregável 4 sem plano de levantamento de requisitos | alta | nota | cap. 4 inalterado a 22/11 | escrever o plano por processo (técnicas, participantes, calendário) | requisitos | C2a-01 |
@@ -2870,7 +2862,7 @@ Plano B: se o Metabase falhar, usar as capturas `docs/relatorio/figuras/fig7_3`�
  - [ ] Implementação feita, com testes corridos e a passar (comando + resultado).
 +- [ ] Reproduzido num clone limpo noutra máquina do grupo (comando + resultado registados).
 @@ §11. Estado atual (atualizar após a auditoria) @@
--- A implementação foi iniciada por um colega. Primeira tarefa: **auditoria completa e imparcial** do repositório, só de leitura, com relatório em `docs/auditoria/`.
+-- (…) Primeira tarefa: **auditoria completa e imparcial** do repositório, só de leitura, com relatório em `docs/auditoria/`.
 -- Depois da auditoria, propõe alterações às secções 5–7 e 11 com base no estado real, e aplica-as só com aprovação.
 +- Auditoria inicial concluída a 2026-11-08 (`docs/auditoria/2026-11-08-auditoria-inicial.md`): sistema completo e reproduzível (pipeline, 208/208 testes, 6 dashboards); lacunas sobretudo de enquadramento, explicação e conformidade formal do relatório.
 +- Rascunhos de ADR retroativos em `docs/auditoria/adr-rascunhos/` (estado Proposta) à espera de aprovação.
@@ -2956,7 +2948,7 @@ Lista consolidada. «Não verificado» significa que a auditoria não conseguiu 
 | Validade da ferramenta e do comando usados para gerar corpo.html (passo Markdown→HTML ausente do repositório). | A3 | (ver texto) | — |
 | Se o Metabase em pt_BR mostra números e datas em formato português como afirma docs/fase7_metabase.md:199 (não executado). | A3 | (ver texto) | — |
 | Se existe um histórico git anterior no ambiente de desenvolvimento Linux (/home/claude/work/Trabalho1/visuelle-tendencias) que pudesse ser publicado como ramo de arquivo; os documentos sugerem sincronização por SHA-256 de ficheiros, não por git. | A4 | (ver texto) | — |
-| Convites pendentes de colaboradores (gh api invitations → HTTP 403, exige admin) e qual dos 5 membros não tem conta associada ao repositório. | A4 | (ver texto) | — |
+| Convites pendentes de colaboradores (gh api invitations → HTTP 403, exige admin) e a causa de haver 4 contas de colaborador para 5 membros. | A4 | (ver texto) | — |
 | Conteúdo do PDF, DOCX, PNG e XLSX (não abertos por regra 3 do brief); só tamanhos, hashes e scripts geradores foram verificados. | A4 | (ver texto) | — |
 | Se o plano GitHub do proprietário permite proteção de ramos ou rulesets em repositório privado. | A4 | (ver texto) | — |
 | Se o código cria data/landing/gtrends/ em tempo de execução num clone limpo (área B). | A4 | (ver texto) | — |

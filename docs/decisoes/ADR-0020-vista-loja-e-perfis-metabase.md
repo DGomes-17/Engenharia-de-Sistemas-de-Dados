@@ -1,8 +1,14 @@
 # ADR-0020 — Vista agregada loja × semana e acesso por perfil no Metabase (coleções por dashboard)
 
-**Estado:** Aceite a 2026-11-10 por Diogo Borges (decisão D-12 da auditoria, aprovada pelo grupo a 2026-11-08; implementação aprovada no plano de 2026-11-10) · **Decisores:** Diogo Borges
+**Estado:** Aceite a 2026-11-10 pelo grupo (decisão D-12 da auditoria, aprovada pelo grupo a 2026-11-08; implementação aprovada no plano de 2026-11-10) · **Decisores:** o grupo
+
+> **Emenda de 2026-12-11 (verificação final; D11-04, D11-08):** as remissões para o relatório seguem a numeração do PDF final: os perfis estão na Tabela 4.5 e a matriz de acesso perfil × RSD na Tabela 4.12 (onde este ADR dizia «Tabela 4.10»), o estado dos requisitos na Tabela 4.15 e a ligação RSD–testes na Tabela 4.16. A dívida da figura do dashboard 7 foi paga (Figura 7.13 do PDF de 15/12/2026, ficheiro `fig7_9_dashboard7_loja.jpg`, 11/12/2026). Os «28 requisitos implementados em 33» eram o estado de 10/11; desde 11/12 são 30 implementados em 35 (Tabela 4.15).
 
 > **Emenda de 2026-12-10 (auditoria final; LING-06):** «clientes anonimizados» passa a «identificador pseudonimizado», como no cap. 2 e no Anexo A do relatório.
+
+> **Emenda de 2026-12-15 (programa de excelência; ADR-0025):** o script 18 redefine `dw.vw_loja_semana` com a coluna `produtos_vendidos_em_alerta` no fim, com as colunas antigas na mesma ordem (o 15 já está aplicado, por isso a mudança vai num script novo, ETL-09). Alimenta a coluna «% dos produtos vendidos em alerta» do dashboard 7. Com os dois cartões novos do ADR-0025, as consultas da especificação passam de 47 a 49.
+
+> **Nota de 2026-12-15 (P-20, E27; causa medida):** medido a quente com `EXPLAIN (ANALYZE, BUFFERS)`, a consulta `l_tabela` («Loja × semana») executa em 5 900 ms. O nó com o maior tempo exclusivo é «Incremental Sort», com 1 300 ms (22,4 % do tempo de execução). Na `dw.vw_loja_semana`, as CTE `reposicoes` e `taloes` ficam materializadas: o plano mostra `CTE Scan` em `reposicoes` e `taloes`. Os «5 a 7 s» deste ADR vêm de uma medição pontual de 10/11/2026. Na medição da P-20 (um portátil, uma data e uma execução; tempos de ordem de grandeza), os 4 cartões da vista responderam pela API em 3,8 a 5,1 s (mediana de 5 execuções a quente; os 5 900 ms acima incluem o custo da instrumentação do `EXPLAIN`), e nenhum dos 47 cartões registados passou de 10 s (H1 confirmada), por isso o gatilho «consultas acima de 10 s» não disparou e a vista continua simples. Evidência: `docs/auditoria/2026-12-14-excelencia/resultados_desempenho.md` e `docs/auditoria/desempenho-2026-12-15/` (planos em `planos/`); relatório, Anexo H (H.6).
 
 ## Contexto
 
@@ -44,7 +50,7 @@ Opção A: cumprir o requisito com a edição gratuita e com uma regra explicáv
 - **Dívida aceite:**
   - as contas são de demonstração (`<perfil>@zaza.local`), com uma palavra-passe comum de desenvolvimento (`METABASE_DEMO_PASSWORD`);
   - as consultas à vista demoram 5 a 7 s;
-  - o dashboard 7 ainda não tem figura no cap. 7.
+  - o dashboard 7 ainda não tinha figura no cap. 7 (paga a 11/12/2026: ver a emenda).
 
 ## Validação
 

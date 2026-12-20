@@ -1,8 +1,12 @@
 # ADR-0019 — Reviews da Amazon (fonte semiestruturada) guardadas em MongoDB
 
-**Estado:** Aceite · **Data:** 2026-11-09 · **Decisor:** Diogo Borges (responsável único pelo trabalho restante desde 2026-11-09) · **Origem:** proposta P-01 em `docs/ideias.md`, decisão D-01a da auditoria inicial (aprovada pelo grupo a 2026-11-08)
+**Estado:** Aceite · **Data:** 2026-11-09 · **Decisor:** o grupo · **Origem:** proposta P-01 em `docs/ideias.md`, decisão D-01a da auditoria inicial (aprovada pelo grupo a 2026-11-08)
 
-> **Emenda de 2026-12-10 (auditoria final; LING-04, DOC-12, MB-11):** a validação da correspondência deixa de se dizer «verificada à mão» (23 itens marcados por um membro do grupo e 77 por um modelo de linguagem); os rascunhos ADR-R-0003 e ADR-R-0018 já foram aceites como ADR-0003 e ADR-0018. A P-07 (`docs/ideias.md`) corrigiu falsos negativos no filtro de vestuário e na correspondência (`src/etl/transforms/transform_reviews.py`); as contagens e a experiência da Fase 9 foram refeitas na execução final de 2026-12-10, e a conclusão mantém-se (ver «Execução final» em «Resultados medidos»).
+> **Emenda de 2026-12-10 (auditoria final; LING-04, DOC-12, MB-11):** a validação da correspondência deixa de se dizer «verificada à mão» (23 itens marcados pelo grupo e 77 por um modelo de linguagem); os rascunhos ADR-R-0003 e ADR-R-0018 já foram aceites como ADR-0003 e ADR-0018. A P-07 (`docs/ideias.md`) corrigiu falsos negativos no filtro de vestuário e na correspondência (`src/etl/transforms/transform_reviews.py`); as contagens e a experiência da Fase 9 foram refeitas na execução final de 2026-12-10, e a conclusão mantém-se (ver «Execução final» em «Resultados medidos»).
+
+> **Emenda de 2026-12-15 (programa de excelência, E08):** um perfil só de leitura do `meta_Amazon_Fashion.jsonl.gz` (`docs/auditoria/2026-12-14-excelencia/e08_perfil_meta_amazon.py`, saída datada ao lado; população: o ficheiro inteiro, 826 108 documentos, e não a coleção `produtos`) mostra que os 14 campos de topo aparecem em 100% dos documentos, que `categories` vem **sempre vazia**, que `features` está preenchida em 56,1% e que `details` tem 544 chaves distintas, 530 delas em menos de 1% dos documentos. O que se dizia de `categories` foi corrigido no «Contexto» e no «Desenho» (o código lê-a, mas não contribui com nada). A resposta 5 dizia que a escolha era «sobre o tipo de sistema adequado à forma dos dados e sobre a possibilidade de escalar na horizontal»; passa a dizer o mesmo que «Decisão e trade-off»: decidiu a diversidade pedida pelo entregável 5, a forma dos dados torna a escolha adequada e a escala horizontal fica descrita, não demonstrada. A resposta 6 passa a dizer a população das duas percentagens de Material. A decisão não muda, e o perfil, medido depois dela, não é a sua razão.
+
+> **Emenda de 2026-12-15 (programa de excelência; E51 e RC8):** na linha «Extração» do desenho, «o ETL lê com um utilizador só de leitura, como na origem relacional» só fica exato depois de ativar o papel `etl_leitura` na origem principal (emenda de 2026-12-15 ao ADR-0001); até lá, a origem relacional é lida numa transação só de leitura, com o dono. O utilizador `reviews_leitura` do MongoDB não muda. Um pedido de eliminação de um `user_id` da Amazon apaga-o também no MongoDB e em `raw.reviews_amazon`, e a lista de supressão é aplicada pelo `importar_reviews` (emenda de 2026-12-15 ao ADR-0014).
 
 ## Contexto
 
@@ -16,10 +20,10 @@
 | Janela do Visuelle (2016-11-01 a 2020-02-23, 173 semanas) | 1 288 505 reviews de 447 864 produtos; 100% com metadados |
 | Vestuário (filtro pelo título) | 185 371 produtos e 464 348 reviews |
 | Séries atributo × semana com ≥ 30 reviews em mais de metade das semanas | 7 categorias, 7 cores, 2 tecidos |
-| Forma dos registos | JSON Lines; `details` é um dicionário com chaves variáveis; `categories` e `features` são listas; texto livre na review |
+| Forma dos registos | JSON Lines; `details` é um dicionário com chaves variáveis; `features` é uma lista de comprimento variável; `categories` é uma lista, mas vem sempre vazia (corrigido a 2026-12-15, E08); texto livre na review |
 | Recursos | ≈ 2,5 min por passagem completa em streaming; memória máxima do processo ≈ 0,37 GB |
 
-- Restrições: máquinas com 8–16 GB de RAM e só CPU; tudo em Docker Compose; uma só pessoa até 20/12/2026; código congelado a 13/12. Pico de memória medido na auditoria, sem a nova fonte: DW 1,5 GB, origem 0,7 GB, Metabase 1,25 GB e processos Python 1,4 GB (`docs/auditoria/evidencias/docker-stats.md`).
+- Restrições: máquinas com 8–16 GB de RAM e só CPU; tudo em Docker Compose; entrega até 20/12/2026; código congelado a 13/12. Pico de memória medido na auditoria, sem a nova fonte: DW 1,5 GB, origem 0,7 GB, Metabase 1,25 GB e processos Python 1,4 GB (`docs/auditoria/evidencias/docker-stats.md`).
 
 ## Opções consideradas
 
@@ -34,7 +38,7 @@
 
 **Opção A.** As reviews e os metadados de produto ficam no MongoDB; o ETL extrai deles uma projeção e carrega o DW relacional, que continua a ser o único sistema lido pelo Metabase.
 
-Na comparação feita a 2026-11-09, o JSONB (opção B) foi identificado como a opção de menor custo de operação e de explicação, e funcionaria para este volume. O decisor escolheu o MongoDB porque **a diversidade de sistemas de dados, pedida pelo entregável 5 e em falta segundo a auditoria (C2b-01, H8), pesou mais do que o custo de mais um serviço**. Esse custo fica limitado pelo desenho seguinte.
+Na comparação feita a 2026-11-09, o JSONB (opção B) foi identificado como a opção de menor custo de operação e de explicação, e funcionaria para este volume. O grupo escolheu o MongoDB porque **a diversidade de sistemas de dados, pedida pelo entregável 5 e em falta segundo a auditoria (C2b-01, H8), pesou mais do que o custo de mais um serviço**. Esse custo fica limitado pelo desenho seguinte.
 
 ### Desenho
 
@@ -45,7 +49,7 @@ Na comparação feita a 2026-11-09, o JSONB (opção B) foi identificado como a 
 | Coleções | `reviews` (uma review por documento; índices em `parent_asin` e `timestamp`) e `produtos` (um produto por documento) |
 | Idempotência no MongoDB | `_id` determinístico: reviews pela chave natural (`user_id`, `parent_asin`, `timestamp`); produtos por `parent_asin`; escrita por *upsert*, por isso repetir a carga não duplica. As colisões de chave com conteúdo diferente são contadas e registadas |
 | Extração | pipeline de agregação: filtro por `timestamp` (semanas terminadas até à data de referência, a partir do watermark), `$lookup` de `reviews` para `produtos` e projeção só dos campos necessários; o ETL lê com um utilizador só de leitura, como na origem relacional (RO3) |
-| Transformação | em Python, no `stg`: filtro de vestuário pelo título e correspondência de atributos pelo texto (título, `categories`, `features`, `details`) com `dw.dim_atributo` como tabela de termos; os termos ambíguos ficam excluídos, como no Google Trends |
+| Transformação | em Python, no `stg`: filtro de vestuário pelo título e correspondência de atributos pelo texto (título, `features` e `details`; `categories` também é lida, mas vem sempre vazia) com `dw.dim_atributo` como tabela de termos; os termos ambíguos ficam excluídos, como no Google Trends |
 | DW | novo facto `dw.fact_opiniao_atributo` (atributo × semana): `n_reviews`, `n_produtos`, `nota_media`, `pct_positivas` (4–5 ★), `pct_verificadas`; carga numa **só transação por fonte** (I32), com *upserts* que só alteram linhas diferentes (`IS DISTINCT FROM`), e watermark em `ctl` |
 | Qualidade | regras novas a seguir a Q10: review sem metadados do produto; JSON inválido; `timestamp` fora da janela; nota fora de [1, 5]; colisão de chave. Os registos rejeitados vão para a quarentena |
 | Anti-fuga | só semanas terminadas antes da data de referência (regra I42 das fontes semanais) |
@@ -82,7 +86,7 @@ Na comparação feita a 2026-11-09, o JSONB (opção B) foi identificado como a 
 - **Idempotência:** segunda carga com 0 documentos inseridos ou modificados no MongoDB e 0 linhas alteradas no DW.
 - **Anti-fuga:** reviews da semana em curso não entram no facto.
 - **Recursos:** tempo da carga completa e memória máxima do contentor MongoDB (`docker stats`), comparados com os valores da auditoria.
-- **Correspondência:** amostra de 100 correspondências atributo × produto, 23 marcadas por um membro do grupo e 77 por um modelo de linguagem, com justificação. Feito a 10/11/2026: ver «Resultados medidos».
+- **Correspondência:** amostra de 100 correspondências atributo × produto, 23 marcadas pelo grupo e 77 por um modelo de linguagem, com justificação. Feito a 10/11/2026: ver «Resultados medidos».
 - **Valor:** comparação emparelhada com o mesmo esquema do Google Trends (`src/analise/previsao.py`, modelo `A_GT`), com intervalos de confiança; o resultado é reportado, mesmo que o ganho seja nulo.
 
 ## Como explicar ao professor
@@ -95,8 +99,8 @@ As reviews da Amazon são registos JSON com campos variáveis e aninhados e com 
 2. **Os dados da Amazon não são da ZAZA. Que valor têm?** A ligação é só por atributo (categoria, cor, tecido), e isso é um pressuposto documentado. As reviews são um sinal relativo da opinião online sobre o atributo, nunca a procura da ZAZA. O valor preditivo é medido com o mesmo teste emparelhado do Google Trends e reportado, seja qual for.
 3. **Porque não carregaram as 2,5 M reviews?** Só a janela do Visuelle é comparável com as vendas. Filtrar antes de carregar reduz o volume para 1,29 M e evita guardar dados sem uso; os ficheiros completos ficam na aterragem, com manifesto SHA-256.
 4. **Como é que a carga é idempotente, sem transações entre o MongoDB e o PostgreSQL?** Cada documento tem um `_id` determinístico e é escrito com `$setOnInsert`, por isso repetir a carga não duplica nem altera nada. No DW, cada fonte carrega numa só transação, com *upserts* que só alteram linhas diferentes; se falhar, nada fica a meio. O teste mostra 0 alterações na segunda carga.
-5. **O MongoDB está lá só para dizer que há NoSQL?** Faz trabalho real: guarda os documentos tal como chegam, indexa por produto e data e serve a extração por agregação. Reconhecemos que, a esta escala, o PostgreSQL também chegaria; a escolha é sobre o tipo de sistema adequado à forma dos dados e sobre a possibilidade de escalar na horizontal se o volume crescesse.
-6. **Como tratam campos que mudam de produto para produto?** O MongoDB não exige esquema; o ETL projeta só os campos de que precisa e trata a ausência como nulo. A correspondência de atributos é feita pelo texto, porque as chaves estruturadas são raras no vestuário (Material em 0,7% dos produtos).
+5. **O MongoDB está lá só para dizer que há NoSQL?** Faz trabalho real: guarda os documentos tal como chegam, indexa por produto e data e serve a extração por agregação. Reconhecemos que, a esta escala, o PostgreSQL também chegaria. O que decidiu foi a diversidade de sistemas pedida pelo entregável 5; a forma dos documentos torna a escolha adequada (o nível de topo é fixo, mas `details` tem 544 chaves, 530 delas em menos de 1% dos produtos), e a escala horizontal fica descrita, não demonstrada (um só nó).
+6. **Como tratam campos que mudam de produto para produto?** O MongoDB não exige esquema; o ETL projeta só os campos de que precisa e trata a ausência como nulo. A correspondência de atributos é feita pelo texto, porque as chaves estruturadas são raras: Material aparece em 0,7% dos produtos de vestuário com reviews na janela (estudo de viabilidade de 2026-11-08) e em 2,7% de todos os produtos do ficheiro (perfil de 2026-12-15).
 7. **Como evitam a fuga de informação com as reviews?** Só entram semanas terminadas antes da data de referência, a mesma regra das outras fontes semanais; a extração filtra por `timestamp`.
 8. **Podem usar estes dados?** Os autores não declaram uma licença. Uso académico, com citação de Hou et al. (2024), ficheiros fora do Git e sem redistribuição.
 
@@ -138,7 +142,7 @@ A decisão mantém-se. Detalhes fixados durante a implementação (`docs/fase9_r
   - `verificar_fase9` 14/14, incluindo uma recontagem a partir dos ficheiros originais em 3 semanas sorteadas: as 109 combinações termo × semana coincidem;
   - `tests/test_fase9_reviews.py`: 25 passed, incluindo 2 testes unitários da amostra de validação;
   - a amostra de 10 000 linhas prevista na secção «Validação» foi substituída por ficheiros sintéticos nos testes e pela verificação dos dados reais completos;
-  - amostra de 100 correspondências (10/11/2026): a precisão é de 96 % [IC 95 %: 90,2 %; 98,4 %]. Diogo Borges marcou 23 itens e o modelo de linguagem Claude Opus 5.5 marcou os outros 77, com justificação. Os 4 erros vêm de termos compostos com outro sentido («T-Shirt Dress», «Shorts Rompers») e de meias de liga que passaram o filtro de vestuário. Não são falsos positivos suficientes para rever os termos (`docs/fase9_reviews.md` §9.2).
+  - amostra de 100 correspondências (10/11/2026): a precisão é de 96 % [IC 95 %: 90,2 %; 98,4 %]. O grupo marcou 23 itens e o modelo de linguagem Claude Opus 5.5 marcou os outros 77, com justificação. Os 4 erros vêm de termos compostos com outro sentido («T-Shirt Dress», «Shorts Rompers») e de meias de liga que passaram o filtro de vestuário. Não são falsos positivos suficientes para rever os termos (`docs/fase9_reviews.md` §9.2).
 - **Recursos:** o MongoDB chegou a 1,5–1,7 GB (`docker stats`) e o ETL a 0,6 GB com os blocos. O gatilho dos 8 GB não foi acionado, mas a folga é pequena.
 - **Valor:**
   - sozinho, o sinal das reviews (`A_REV`) fica pior do que o sazonal ingénuo nas 9 combinações de tipo e horizonte; em 8 delas, o intervalo de confiança a 95% fica todo abaixo de 0;

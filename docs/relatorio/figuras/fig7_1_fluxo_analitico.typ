@@ -1,9 +1,10 @@
 // Figura 7.1 — fluxo analítico (Cap. 7). Desenho em Typst nativo, sem pacotes (ADR-0022).
 // Substitui o fig7_1_fluxo_analitico.mmd (31/10/2026: «6 dashboards», sem MongoDB, reviews nem micro-lotes).
 // Gera o PNG que o capítulo inclui (na raiz do repositório):
-//   typst compile --root docs/relatorio/figuras --ppi 190 docs/relatorio/figuras/fig7_1_fluxo_analitico.typ docs/relatorio/figuras/fig7_1_fluxo_analitico.png
-// O PNG é o artefacto versionado: a compilação do relatório só copia imagens de figuras/, não ficheiros .typ.
-// Não se usa SVG porque acrescentava cerca de 1 MB ao PDF, contra menos de 300 KB do PNG.
+//   typst compile --root docs/relatorio/figuras --ppi 300 docs/relatorio/figuras/fig7_1_fluxo_analitico.typ docs/relatorio/figuras/fig7_1_fluxo_analitico.png
+// O PNG é o artefacto versionado que o capítulo inclui (300 ppi desde 15/12/2026; antes, 190 ppi).
+// Não se usa SVG porque acrescentava cerca de 1 MB ao PDF (medido com o PNG de 190 ppi, de menos de 300 KB; o de 300 ppi
+// tem cerca de 520 KB).
 
 #set page(width: 15.2cm, height: auto, margin: 0.1cm)
 #set text(font: ("Calibri", "Carlito"), size: 7pt, lang: "pt", region: "PT")
@@ -87,7 +88,7 @@
 
   // ---------------------------------------------------------------- resultados
   caixa(xc, r1.at(0), wc, r1.at(1), cor: cor-dw, [#dw("dw.fact_tendencia_atributo") \ #ml("ml.painel_par_semana · ml.persistencia_alertas")])
-  caixa(xc, r2.at(0), wc, r2.at(1), cor: cor-dw, [#dw("dw.fact_previsao (nível produto)") \ #ml("ml.variaveis_produto_d14 · ml.avaliacao_deteccao · ml.antecedencia_deteccao · ml.curva_espera_deteccao") \ #ml("modelos/: artefacto do M2 (RM9)")])
+  caixa(xc, r2.at(0), wc, r2.at(1), cor: cor-dw, [#dw("dw.fact_previsao (nível produto)") \ #ml("ml.variaveis_produto_d14 · ml.avaliacao_deteccao · ml.antecedencia_deteccao · ml.curva_espera_deteccao") \ #ml("modelos/: 5 modelos do corte operacional (RM9)")])
   caixa(xc, r3.at(0), wc, r3.at(1), cor: cor-ml, [#ml("ml.sensibilidade_par_ativo")])
   caixa(xc, r4.at(0), wc, r4.at(1), cor: cor-dw, [#dw("dw.fact_previsao (nível atributo)") \ #dw("dw.vw_avaliacao_modelo") \ #ml("ml.comparacao_atributo (IC)")])
   caixa(xc, r5.at(0), wc, r5.at(1), cor: cor-ml, tracejado: true, [#ml("ml.robustez_deteccao · ml.robustez_leitura · ml.avaliacao_deteccao (2018)")])
@@ -98,11 +99,11 @@
   // ---------------------------------------------------------------- consumo
   caixa(xd, r1.at(0), wd, r4.at(0) + r4.at(1) - r1.at(0), cor: cor-bi, [
     #titulo("Metabase") \ \
-    #nome("7 dashboards, um por requisito (RSD1–RSD7), com 47 cartões") \ \
-    #nome("papel metabase_leitura: SELECT só em 15 objetos do esquema dw") \ \
+    #nome("7 dashboards, um por requisito (RSD1–RSD7), com 49 cartões") \ \
+    #nome("papel metabase_leitura: SELECT só em 17 objetos do esquema dw") \ \
     #nome("uma coleção e um grupo por perfil (D-12)")])
   caixa(xd, r5.at(0), wd, r6.at(0) + r6.at(1) - r5.at(0), cor: (fundo: white, traco: luma(120)), tracejado: true,
-    nota("O esquema ml fica fora do Metabase: os resultados das tabelas ml e das experiências estão no relatório."))
+    nota("O Metabase não lê o esquema ml diretamente: os IC de ml.comparacao_atributo chegam-lhe pela vista dw.vw_comparacao_modelos (dashboard 4). As outras tabelas ml e as experiências estão só no relatório."))
 
   // ---------------------------------------------------------------- faixas
   caixa(0cm, 9.55cm, 15cm, 0.66cm, cor: (fundo: rgb("fbf7ee"), traco: cor-fonte.traco),

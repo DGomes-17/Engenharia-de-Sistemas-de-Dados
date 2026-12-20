@@ -33,5 +33,5 @@ METABASE_ADMIN_PASSWORD=[redigido]
 # --- Fontes de dados ---
 # Pasta com os CSV originais do Visuelle 2.0 (lida, nunca alterada).
 # Caminho relativo à raiz do projeto ou absoluto.
-DADOS_ORIGEM_DIR=C:\Users\al80884\OneDrive - UTAD\Documentos\MESTRADO\minho\1ºANO\1ºSemestre\ESD\TP\visuelle2
+DADOS_ORIGEM_DIR=<pasta-local>\visuelle2
 COMPOSE_PROJECT_NAME=zaza_auditoria

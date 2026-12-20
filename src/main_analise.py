@@ -6,7 +6,8 @@ Etapas (cada uma numa ÚNICA transação; registo em ctl.execucao com processo =
   * deteccao       ml.variaveis_produto_d14 -> modelos M0–M3 e ingénuo (origem móvel) -> dw.fact_previsao
                    (nível produto) + métricas em ml.avaliacao_deteccao (variante oficial e lançamento + 0 dias)
                    + alertas e antecedência equivalente em ml.antecedencia_deteccao e ml.curva_espera_deteccao (D-03)
-                   + o P_M2_TALOES do corte operacional em modelos/ (joblib + metadados, RM9)
+                   + os 4 HistGradientBoosting e o ingénuo do corte operacional em modelos/ (joblib, metadados e
+                   registo de versões, RM9)
   * sensibilidade  ml.sensibilidade_par_ativo (definição de par ativo: 0/7/14 dias x 8/12/16 semanas)
   * previsao       (Fase 6) previsões por categoria/cor/tecido a 1, 4 e 8 semanas -> dw.fact_previsao (nível
                    atributo) + comparação emparelhada com o sazonal ingénuo em ml.comparacao_atributo;
@@ -204,11 +205,12 @@ def _deteccao(ref: date):
             print(antecedencia.round(3).to_string(index=False))
         resumo = {"variaveis": len(var), "previsoes": len(prev), "facto": n, "metricas": len(metricas),
                   "antecedencia": len(antecedencia)}
-        if CORTE_OPERACIONAL in ajustes:          # RM9: o modelo operacional fica guardado, fora do Git
-            caminho = artefactos.guardar(artefactos.construir(ajustes[CORTE_OPERACIONAL], CORTE_OPERACIONAL),
-                                         c.engine.url.database, ref, execucao_id)
-            resumo["artefacto"] = caminho.name
-            _log(f"modelo {artefactos.MODELO_GUARDADO} do corte operacional guardado em modelos/{caminho.name}", t0)
+        if CORTE_OPERACIONAL in ajustes:          # RM9: os modelos do corte operacional ficam guardados, fora do Git
+            caminhos = artefactos.guardar_corte(ajustes[CORTE_OPERACIONAL], CORTE_OPERACIONAL, c.engine.url.database,
+                                                ref, execucao_id)
+            resumo["artefactos"] = [caminho.name for caminho in caminhos]
+            _log(f"{len(caminhos)} modelos do corte operacional guardados em modelos/ "
+                 f"(registo de versões em modelos/{artefactos.REGISTO})", t0)
         return resumo, var["data_origem"].max().to_pydatetime() if len(var) else None
     return corpo
 

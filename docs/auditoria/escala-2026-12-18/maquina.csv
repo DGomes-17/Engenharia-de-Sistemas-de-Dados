@@ -1,0 +1,30 @@
+chave,valor
+cpu,Intel(R) Core(TM) i7-1065G7 CPU @ 1.30GHz
+nucleos,4
+logicos,8
+so,Microsoft Windows 11 Pro
+versao,10.0.26300
+build,26300
+ram_kb,33130532
+ram_gib,31.59573745727539
+docker_versao,Docker Desktop 4.73.1 (226574)|29.4.3|29.4.3
+docker_info (NCPU|MemTotal|SO|kernel),8|16556646400|Docker Desktop (containerized)|6.18.58.1-microsoft-standard-WSL2
+vm_memoria_gib,15.419578552246094
+contentores,visuelle-metabase-1|metabase/metabase:v0.58.38|Up 38 minutes (healthy) ; visuelle-mongo_reviews-1|mongo:8.0.34|Up 38 minutes (healthy) ; visuelle-postgres_origem-1|postgres:16|Up 38 minutes (healthy) ; visuelle-postgres_dw-1|postgres:16|Up 38 minutes (healthy)
+pg_dw_server_version,16.15 (Debian 16.15-1.pgdg13+2)
+pg_dw_shared_buffers,128MB
+pg_dw_work_mem,4MB
+pg_dw_maintenance_work_mem,64MB
+pg_dw_effective_cache_size,4GB
+pg_dw_max_parallel_workers_per_gather,2
+pg_dw_jit,on
+pg_origem_server_version,16.15 (Debian 16.15-1.pgdg13+2)
+pg_origem_shared_buffers,128MB
+pg_origem_work_mem,4MB
+pg_origem_maintenance_work_mem,64MB
+pg_origem_effective_cache_size,4GB
+pg_origem_max_parallel_workers_per_gather,2
+pg_origem_jit,on
+python,3.14.7
+commit,842c57b1fb269afdab561530f1ecfeb6bd19f035
+momento_utc,2026-12-18 22:00:16

@@ -1,12 +1,14 @@
-# ADR-0022 — Relatório em Typst com o modelo do grupo
+# ADR-0022 — Relatório em Typst com o modelo do docente
 
-**Estado:** Aceite a 2026-12-10 por Diogo Borges (plano da auditoria final, Bloco 4); registado a 2026-12-11 · **Decisores:** Diogo Borges · **Substitui:** a montagem provisória do relatório em `docs/relatorio/montagem/` (Markdown → HTML → PDF e DOCX)
+**Estado:** Aceite a 2026-12-10 pelo grupo (plano da auditoria final, Bloco 4); registado a 2026-12-11 · **Decisores:** o grupo · **Substitui:** a montagem provisória do relatório em `docs/relatorio/montagem/` (Markdown → HTML → PDF e DOCX)
 
 ## Contexto
 
 Até à auditoria final, o relatório vivia em Markdown: um ficheiro por capítulo e por anexo (`docs/relatorio/cap*.md`, `anexos/*.md`). Os scripts de `montagem/` juntavam tudo num Markdown único e geravam um PDF com o Chromium e um DOCX com o pandoc. Os números das tabelas, das figuras e das secções eram escritos à mão («Tabela 4.3», «secção 7.2»). A auditoria final mostrou o custo disso: remissões desatualizadas depois de cada renumeração e 110 legendas sem ligação ao texto que as cita.
 
-Faltava o modelo do docente. O modelo chegou como um projeto Typst em typst.app, preparado por um membro do grupo:
+> **Emenda de 2026-12-11 (verificação final; CRI-04):** o grupo confirmou que o modelo é o do docente. Onde a versão anterior deste ADR dizia «modelo do grupo», lê-se «modelo do docente».
+
+Faltava o modelo do docente. O modelo chegou como um projeto Typst em typst.app, partilhado no grupo:
 - `main.typ`: capa com os 5 membros, Resumo, índices e listas;
 - `template.typ`: A4, Calibri/Carlito 10 pt, títulos «1.», anexos como `figure(kind: "attachment")`;
 - `cover.typ`: as duas páginas de capa;
@@ -19,10 +21,10 @@ O enunciado não impõe formato nem limite de páginas. A entrega é um PDF por 
 
 | Opção | Prós | Contras |
 |---|---|---|
-| **A. Typst no repositório, com o modelo do grupo intacto e regras próprias à parte** (*escolhida*) | uma só fonte, versionada e revista como o código; numeração, remissões e listas automáticas; compila em segundos sem dependências pesadas; o mesmo projeto abre na web (zip) | uma conversão inicial (≈ 5 400 linhas de Markdown); o grupo tem de aprender a sintaxe Typst |
+| **A. Typst no repositório, com o modelo do docente intacto e regras próprias à parte** (*escolhida*) | uma só fonte, versionada e revista como o código; numeração, remissões e listas automáticas; compila em segundos sem dependências pesadas; o mesmo projeto abre na web (zip) | uma conversão inicial (≈ 5 400 linhas de Markdown); o grupo tem de aprender a sintaxe Typst |
 | B. Manter o Markdown e a montagem com pandoc e Chromium; copiar o texto para o projeto web no fim | nada a converter agora | duas fontes por sincronizar até ao fim; números à mão; a montagem depende do Playwright e do `pdftotext` |
-| C. LaTeX | maduro, muito usado em relatórios académicos | o modelo do grupo é Typst; compilação mais lenta e pesada; ninguém no grupo o propôs |
-| Não fazer (entregar o PDF da montagem antiga) | zero esforço | não usa o modelo do grupo; mantém as remissões à mão |
+| C. LaTeX | maduro, muito usado em relatórios académicos | o modelo do docente é Typst; compilação mais lenta e pesada; ninguém no grupo o propôs |
+| Não fazer (entregar o PDF da montagem antiga) | zero esforço | não usa o modelo do docente; mantém as remissões à mão |
 
 ## Decisão e trade-off
 
@@ -76,8 +78,8 @@ Opção A.
   - quem editar o relatório tem de escrever Typst;
   - as tabelas do pandoc ficam com colunas automáticas, e algumas precisam de larguras ajustadas à mão.
 - **Dívida aceite:**
-  - a numeração das secções de nível 3 e dos anexos (por exemplo, «9.2.1» e «A.1») continua escrita no título, sem numeração automática;
-  - o Abstract e a lista de siglas vêm do relatório antigo e têm de ser revistos com o resto do conteúdo (passo 6 do Bloco 4).
+  - as secções de nível 3 dos capítulos não são numeradas, por opção (`zaza.typ`: só os níveis 1 e 2 têm número); só os anexos mantêm a numeração escrita no título (A.1, …);
+  - o Abstract e a lista de siglas, que vinham do relatório antigo, foram revistos a 11/12/2026 (commits 0357c42 e 581c57d).
 
 ## Validação
 
@@ -88,13 +90,13 @@ Opção A.
 
 ## Como explicar ao professor
 
-O relatório estava em Markdown, com os números das tabelas e das secções escritos à mão, e o modelo do grupo chegou em Typst. Convertemos o texto uma única vez e passámos a escrever em Typst no repositório, com o modelo do grupo intacto. A numeração e as remissões passaram a ser automáticas e o compilador recusa uma remissão sem destino. Um script verifica o que o compilador não vê: citações sem referência, palavras proibidas no nosso guia de escrita e carateres sem glifo na fonte do modelo.
+O relatório estava em Markdown, com os números das tabelas e das secções escritos à mão, e o modelo do docente chegou em Typst. Convertemos o texto uma única vez e passámos a escrever em Typst no repositório, com o modelo do docente intacto. A numeração e as remissões passaram a ser automáticas e o compilador recusa uma remissão sem destino. Um script verifica o que o compilador não vê: citações sem referência, palavras proibidas no nosso guia de escrita e carateres sem glifo na fonte do modelo.
 
 ## Perguntas prováveis do júri
 
-- **P:** Porque não Word ou LaTeX? — **R:** O modelo do grupo é Typst. O Word não se versiona bem, e o LaTeX não traria nada que o Typst não faça aqui, com uma compilação mais lenta.
+- **P:** Porque não Word ou LaTeX? — **R:** O modelo do docente é Typst. O Word não se versiona bem, e o LaTeX não traria nada que o Typst não faça aqui, com uma compilação mais lenta.
 - **P:** A conversão automática não alterou o conteúdo? — **R:** Foi verificada: o compilador resolve todas as remissões, os números das legendas foram validados contra a ordem do texto, e o texto do PDF foi comparado com o do Markdown por amostragem.
-- **P:** Mexeram no modelo do grupo? — **R:** Não. O `template.typ` e o `cover.typ` estão iguais aos da web, o que se confirma pelo CRC32 com `comparar-web`. As regras próprias estão noutro ficheiro.
+- **P:** Mexeram no modelo do docente? — **R:** Não. O `template.typ` e o `cover.typ` estão iguais aos da web, o que se confirma pelo CRC32 com `comparar-web`. As regras próprias estão noutro ficheiro.
 
 ## Gatilhos de revisão
 

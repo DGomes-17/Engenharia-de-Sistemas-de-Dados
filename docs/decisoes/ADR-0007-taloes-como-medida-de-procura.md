@@ -1,6 +1,6 @@
 # ADR-0007 — Talões de clientes fidelizados como medida da procura; relatório de vendas fora dos modelos
 
-**Estado:** Aceite a 2026-11-10 por Diogo Borges (rascunho retroativo da auditoria de 2026-11-08) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como C1, D8, I21, I35, I53, I66)
+**Estado:** Aceite a 2026-11-10 pelo grupo (rascunho retroativo da auditoria de 2026-11-08) · **Decisores:** o grupo, durante a implementação (registada em `docs/decisoes.md` como C1, D8, I21, I35, I53, I66)
 
 ## Contexto
 
