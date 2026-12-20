@@ -1,0 +1,750 @@
+[
+ {
+  "passo": "03a",
+  "nome": "config",
+  "comando": "python -m src.config",
+  "guarda": {
+   "origem": "visuelle_origem_e2e_20261215",
+   "dw": "visuelle_dw_e2e_20261215",
+   "mongo": "reviews_amazon_e2e",
+   "mongo_ping": "ok",
+   "raiz": "clone",
+   "dados_origem_absoluto": true,
+   "dados_reviews_absoluto": true
+  },
+  "disco_livre_antes_gb": 25.52,
+  "inicio_utc": "2026-12-15T11:04:02+00:00",
+  "duracao_s": 0.8,
+  "codigo_saida": 0,
+  "pico_memoria_processo_mib": 34,
+  "pico_memoria_job_mib": 35,
+  "pico_docker_mib": {
+   "visuelle-metabase-1": 1095,
+   "visuelle-mongo_reviews-1": 1246,
+   "visuelle-postgres_dw-1": 2357,
+   "visuelle-postgres_origem-1": 460
+  },
+  "disco_livre_depois_gb": 25.52,
+  "saida": "saidas/03a_config.txt"
+ },
+ {
+  "passo": "03b",
+  "nome": "integridade",
+  "comando": "python -m src.utils.integridade verificar",
+  "guarda": {
+   "origem": "visuelle_origem_e2e_20261215",
+   "dw": "visuelle_dw_e2e_20261215",
+   "mongo": "reviews_amazon_e2e",
+   "raiz": "clone",
+   "dados_origem_absoluto": true,
+   "dados_reviews_absoluto": true
+  },
+  "disco_livre_antes_gb": 25.52,
+  "inicio_utc": "2026-12-15T11:04:10+00:00",
+  "duracao_s": 1.0,
+  "codigo_saida": 0,
+  "pico_memoria_processo_mib": 35,
+  "pico_memoria_job_mib": 36,
+  "pico_docker_mib": {
+   "visuelle-metabase-1": 1095,
+   "visuelle-mongo_reviews-1": 1246,
+   "visuelle-postgres_dw-1": 2357,
+   "visuelle-postgres_origem-1": 460
+  },
+  "disco_livre_depois_gb": 25.52,
+  "saida": "saidas/03b_integridade.txt"
+ },
+ {
+  "passo": "03c",
+  "nome": "bd",
+  "comando": "python -m src.utils.bd",
+  "guarda": {
+   "origem": "visuelle_origem_e2e_20261215",
+   "dw": "visuelle_dw_e2e_20261215",
+   "mongo": "reviews_amazon_e2e",
+   "raiz": "clone",
+   "dados_origem_absoluto": true,
+   "dados_reviews_absoluto": true
+  },
+  "disco_livre_antes_gb": 25.51,
+  "inicio_utc": "2026-12-15T11:04:17+00:00",
+  "duracao_s": 6.6,
+  "codigo_saida": 0,
+  "pico_memoria_processo_mib": 37,
+  "pico_memoria_job_mib": 38,
+  "pico_docker_mib": {
+   "visuelle-metabase-1": 1096,
+   "visuelle-mongo_reviews-1": 1246,
+   "visuelle-postgres_dw-1": 2357,
+   "visuelle-postgres_origem-1": 460
+  },
+  "disco_livre_depois_gb": 25.52,
+  "saida": "saidas/03c_bd.txt"
+ },
+ {
+  "passo": "04",
+  "nome": "importar_origem",
+  "comando": "python -m src.bootstrap.importar_origem",
+  "guarda": {
+   "origem": "visuelle_origem_e2e_20261215",
+   "dw": "visuelle_dw_e2e_20261215",
+   "mongo": "reviews_amazon_e2e",
+   "raiz": "clone",
+   "dados_origem_absoluto": true,
+   "dados_reviews_absoluto": true
+  },
+  "cache_wsl_libertada": true,
+  "disco_livre_antes_gb": 25.52,
+  "inicio_utc": "2026-12-15T11:04:39+00:00",
+  "duracao_s": 91.8,
+  "codigo_saida": 0,
+  "pico_memoria_processo_mib": 1440,
+  "pico_memoria_job_mib": 1441,
+  "pico_docker_mib": {
+   "visuelle-metabase-1": 1092,
+   "visuelle-mongo_reviews-1": 879,
+   "visuelle-postgres_dw-1": 166,
+   "visuelle-postgres_origem-1": 743
+  },
+  "disco_livre_depois_gb": 25.14,
+  "saida": "saidas/04_importar_origem.txt"
+ },
+ {
+  "passo": "05a",
+  "nome": "criar_dw",
+  "comando": "python -m src.bootstrap.criar_dw",
+  "guarda": {
+   "origem": "visuelle_origem_e2e_20261215",
+   "dw": "visuelle_dw_e2e_20261215",
+   "mongo": "reviews_amazon_e2e",
+   "raiz": "clone",
+   "dados_origem_absoluto": true,
+   "dados_reviews_absoluto": true
+  },
+  "disco_livre_antes_gb": 25.14,
+  "inicio_utc": "2026-12-15T11:06:22+00:00",
+  "duracao_s": 5.6,
+  "codigo_saida": 0,
+  "pico_memoria_processo_mib": 38,
+  "pico_memoria_job_mib": 39,
+  "pico_docker_mib": {
+   "visuelle-metabase-1": 1092,
+   "visuelle-mongo_reviews-1": 880,
+   "visuelle-postgres_dw-1": 166,
+   "visuelle-postgres_origem-1": 608
+  },
+  "disco_livre_depois_gb": 25.14,
+  "saida": "saidas/05a_criar_dw.txt"
+ },
+ {
+  "passo": "05b",
+  "nome": "etl_dimensoes",
+  "comando": "python -m src.main_etl --etapa dimensoes --data-referencia 2020-02-24",
+  "guarda": {
+   "origem": "visuelle_origem_e2e_20261215",
+   "dw": "visuelle_dw_e2e_20261215",
+   "mongo": "reviews_amazon_e2e",
+   "raiz": "clone",
+   "dados_origem_absoluto": true,
+   "dados_reviews_absoluto": true
+  },
+  "cache_wsl_libertada": true,
+  "disco_livre_antes_gb": 25.14,
+  "inicio_utc": "2026-12-15T11:06:36+00:00",
+  "duracao_s": 10.8,
+  "codigo_saida": 0,
+  "pico_memoria_processo_mib": 181,
+  "pico_memoria_job_mib": 182,
+  "pico_docker_mib": {
+   "visuelle-metabase-1": 1086,
+   "visuelle-mongo_reviews-1": 620,
+   "visuelle-postgres_dw-1": 167,
+   "visuelle-postgres_origem-1": 306
+  },
+  "disco_livre_depois_gb": 25.14,
+  "saida": "saidas/05b_etl_dimensoes.txt"
+ },
+ {
+  "passo": "06a",
+  "nome": "criar_dw_atualizar",
+  "comando": "python -m src.bootstrap.criar_dw --atualizar",
+  "guarda": {
+   "origem": "visuelle_origem_e2e_20261215",
+   "dw": "visuelle_dw_e2e_20261215",
+   "mongo": "reviews_amazon_e2e",
+   "raiz": "clone",
+   "dados_origem_absoluto": true,
+   "dados_reviews_absoluto": true
+  },
+  "disco_livre_antes_gb": 25.14,
+  "inicio_utc": "2026-12-15T11:07:01+00:00",
+  "duracao_s": 2.9,
+  "codigo_saida": 0,
+  "pico_memoria_processo_mib": 39,
+  "pico_memoria_job_mib": 39,
+  "pico_docker_mib": {
+   "visuelle-metabase-1": 1092,
+   "visuelle-mongo_reviews-1": 725,
+   "visuelle-postgres_dw-1": 166,
+   "visuelle-postgres_origem-1": 307
+  },
+  "disco_livre_depois_gb": 25.14,
+  "saida": "saidas/06a_criar_dw_atualizar.txt"
+ },
+ {
+  "passo": "06b",
+  "nome": "etl_factos_internos",
+  "comando": "python -m src.main_etl --etapa factos_internos --modo inicial --data-referencia 2020-02-24",
+  "guarda": {
+   "origem": "visuelle_origem_e2e_20261215",
+   "dw": "visuelle_dw_e2e_20261215",
+   "mongo": "reviews_amazon_e2e",
+   "raiz": "clone",
+   "dados_origem_absoluto": true,
+   "dados_reviews_absoluto": true
+  },
+  "cache_wsl_libertada": true,
+  "disco_livre_antes_gb": 25.14,
+  "inicio_utc": "2026-12-15T11:07:14+00:00",
+  "duracao_s": 220.1,
+  "codigo_saida": 0,
+  "pico_memoria_processo_mib": 1665,
+  "pico_memoria_job_mib": 1665,
+  "pico_docker_mib": {
+   "visuelle-metabase-1": 1092,
+   "visuelle-mongo_reviews-1": 883,
+   "visuelle-postgres_dw-1": 1310,
+   "visuelle-postgres_origem-1": 594
+  },
+  "disco_livre_depois_gb": 24.72,
+  "saida": "saidas/06b_etl_factos_internos.txt"
+ },
+ {
+  "passo": "07",
+  "nome": "etl_google_trends",
+  "comando": "python -m src.main_etl --etapa google_trends --modo inicial --data-referencia 2020-02-24",
+  "guarda": {
+   "origem": "visuelle_origem_e2e_20261215",
+   "dw": "visuelle_dw_e2e_20261215",
+   "mongo": "reviews_amazon_e2e",
+   "raiz": "clone",
+   "dados_origem_absoluto": true,
+   "dados_reviews_absoluto": true
+  },
+  "disco_livre_antes_gb": 24.71,
+  "inicio_utc": "2026-12-15T11:11:09+00:00",
+  "duracao_s": 8.3,
+  "codigo_saida": 0,
+  "pico_memoria_processo_mib": 187,
+  "pico_memoria_job_mib": 188,
+  "pico_docker_mib": {
+   "visuelle-metabase-1": 1092,
+   "visuelle-mongo_reviews-1": 726,
+   "visuelle-postgres_dw-1": 1355,
+   "visuelle-postgres_origem-1": 594
+  },
+  "disco_livre_depois_gb": 24.87,
+  "saida": "saidas/07_etl_google_trends.txt"
+ },
+ {
+  "passo": "07v",
+  "nome": "verificar_fase4",
+  "comando": "python -m src.utils.verificar_fase4",
+  "guarda": {
+   "origem": "visuelle_origem_e2e_20261215",
+   "dw": "visuelle_dw_e2e_20261215",
+   "mongo": "reviews_amazon_e2e",
+   "raiz": "clone",
+   "dados_origem_absoluto": true,
+   "dados_reviews_absoluto": true
+  },
+  "disco_livre_antes_gb": 24.86,
+  "inicio_utc": "2026-12-15T11:11:23+00:00",
+  "duracao_s": 7.9,
+  "codigo_saida": 0,
+  "pico_memoria_processo_mib": 184,
+  "pico_memoria_job_mib": 185,
+  "pico_docker_mib": {
+   "visuelle-metabase-1": 1092,
+   "visuelle-mongo_reviews-1": 888,
+   "visuelle-postgres_dw-1": 1365,
+   "visuelle-postgres_origem-1": 602
+  },
+  "disco_livre_depois_gb": 24.84,
+  "saida": "saidas/07v_verificar_fase4.txt"
+ },
+ {
+  "passo": "08a",
+  "nome": "analise_todas",
+  "comando": "python -m src.main_analise --etapa todas --data-referencia 2020-02-24",
+  "guarda": {
+   "origem": "visuelle_origem_e2e_20261215",
+   "dw": "visuelle_dw_e2e_20261215",
+   "mongo": "reviews_amazon_e2e",
+   "raiz": "clone",
+   "dados_origem_absoluto": true,
+   "dados_reviews_absoluto": true
+  },
+  "cache_wsl_libertada": true,
+  "disco_livre_antes_gb": 24.84,
+  "inicio_utc": "2026-12-15T11:11:43+00:00",
+  "duracao_s": 998.7,
+  "codigo_saida": 0,
+  "pico_memoria_processo_mib": 1168,
+  "pico_memoria_job_mib": 1169,
+  "pico_docker_mib": {
+   "visuelle-metabase-1": 1094,
+   "visuelle-mongo_reviews-1": 890,
+   "visuelle-postgres_dw-1": 1083,
+   "visuelle-postgres_origem-1": 176
+  },
+  "disco_livre_depois_gb": 25.2,
+  "saida": "saidas/08a_analise_todas.txt"
+ },
+ {
+  "passo": "08b",
+  "nome": "verificar_fase5",
+  "comando": "python -m src.utils.verificar_fase5",
+  "guarda": {
+   "origem": "visuelle_origem_e2e_20261215",
+   "dw": "visuelle_dw_e2e_20261215",
+   "mongo": "reviews_amazon_e2e",
+   "raiz": "clone",
+   "dados_origem_absoluto": true,
+   "dados_reviews_absoluto": true
+  },
+  "disco_livre_antes_gb": 25.2,
+  "inicio_utc": "2026-12-15T11:28:40+00:00",
+  "duracao_s": 6.4,
+  "codigo_saida": 0,
+  "pico_memoria_processo_mib": 37,
+  "pico_memoria_job_mib": 38,
+  "pico_docker_mib": {
+   "visuelle-metabase-1": 1092,
+   "visuelle-mongo_reviews-1": 727,
+   "visuelle-postgres_dw-1": 700,
+   "visuelle-postgres_origem-1": 171
+  },
+  "disco_livre_depois_gb": 25.2,
+  "saida": "saidas/08b_verificar_fase5.txt"
+ },
+ {
+  "passo": "08c",
+  "nome": "verificar_fase6",
+  "comando": "python -m src.utils.verificar_fase6",
+  "guarda": {
+   "origem": "visuelle_origem_e2e_20261215",
+   "dw": "visuelle_dw_e2e_20261215",
+   "mongo": "reviews_amazon_e2e",
+   "raiz": "clone",
+   "dados_origem_absoluto": true,
+   "dados_reviews_absoluto": true
+  },
+  "disco_livre_antes_gb": 25.2,
+  "inicio_utc": "2026-12-15T11:28:53+00:00",
+  "duracao_s": 18.5,
+  "codigo_saida": 0,
+  "pico_memoria_processo_mib": 37,
+  "pico_memoria_job_mib": 38,
+  "pico_docker_mib": {
+   "visuelle-metabase-1": 1093,
+   "visuelle-mongo_reviews-1": 726,
+   "visuelle-postgres_dw-1": 750,
+   "visuelle-postgres_origem-1": 172
+  },
+  "disco_livre_depois_gb": 25.2,
+  "saida": "saidas/08c_verificar_fase6.txt"
+ },
+ {
+  "passo": "08d",
+  "nome": "artefactos",
+  "comando": "python -m src.analise.artefactos",
+  "guarda": {
+   "origem": "visuelle_origem_e2e_20261215",
+   "dw": "visuelle_dw_e2e_20261215",
+   "mongo": "reviews_amazon_e2e",
+   "raiz": "clone",
+   "dados_origem_absoluto": true,
+   "dados_reviews_absoluto": true
+  },
+  "disco_livre_antes_gb": 25.18,
+  "inicio_utc": "2026-12-15T11:29:17+00:00",
+  "duracao_s": 3.5,
+  "codigo_saida": 0,
+  "pico_memoria_processo_mib": 330,
+  "pico_memoria_job_mib": 331,
+  "pico_docker_mib": {
+   "visuelle-metabase-1": 1092,
+   "visuelle-mongo_reviews-1": 727,
+   "visuelle-postgres_dw-1": 700,
+   "visuelle-postgres_origem-1": 172
+  },
+  "disco_livre_depois_gb": 25.18,
+  "saida": "saidas/08d_artefactos.txt"
+ },
+ {
+  "passo": "08e",
+  "nome": "experiencia_robustez",
+  "comando": "python -m src.analise.experiencia_robustez --data-referencia 2020-02-24",
+  "guarda": {
+   "origem": "visuelle_origem_e2e_20261215",
+   "dw": "visuelle_dw_e2e_20261215",
+   "mongo": "reviews_amazon_e2e",
+   "raiz": "clone",
+   "dados_origem_absoluto": true,
+   "dados_reviews_absoluto": true
+  },
+  "cache_wsl_libertada": true,
+  "disco_livre_antes_gb": 25.19,
+  "inicio_utc": "2026-12-15T11:29:37+00:00",
+  "duracao_s": 153.8,
+  "codigo_saida": 0,
+  "pico_memoria_processo_mib": 391,
+  "pico_memoria_job_mib": 392,
+  "pico_docker_mib": {
+   "visuelle-metabase-1": 1092,
+   "visuelle-mongo_reviews-1": 882,
+   "visuelle-postgres_dw-1": 171,
+   "visuelle-postgres_origem-1": 172
+  },
+  "disco_livre_depois_gb": 25.18,
+  "saida": "saidas/08e_experiencia_robustez.txt"
+ },
+ {
+  "passo": "08f",
+  "nome": "experiencia_atributo_2018",
+  "comando": "python -m src.analise.experiencia_atributo_2018 --data-referencia 2020-02-24",
+  "guarda": {
+   "origem": "visuelle_origem_e2e_20261215",
+   "dw": "visuelle_dw_e2e_20261215",
+   "mongo": "reviews_amazon_e2e",
+   "raiz": "clone",
+   "dados_origem_absoluto": true,
+   "dados_reviews_absoluto": true
+  },
+  "disco_livre_antes_gb": 25.18,
+  "inicio_utc": "2026-12-15T11:32:29+00:00",
+  "duracao_s": 10.4,
+  "codigo_saida": 0,
+  "pico_memoria_processo_mib": 385,
+  "pico_memoria_job_mib": 386,
+  "pico_docker_mib": {
+   "visuelle-metabase-1": 1093,
+   "visuelle-mongo_reviews-1": 726,
+   "visuelle-postgres_dw-1": 161,
+   "visuelle-postgres_origem-1": 171
+  },
+  "disco_livre_depois_gb": 25.18,
+  "saida": "saidas/08f_experiencia_atributo_2018.txt"
+ },
+ {
+  "passo": "10a",
+  "nome": "configurar_mongo",
+  "comando": "python -m src.bootstrap.configurar_mongo",
+  "guarda": {
+   "origem": "visuelle_origem_e2e_20261215",
+   "dw": "visuelle_dw_e2e_20261215",
+   "mongo": "reviews_amazon_e2e",
+   "mongo_ping": "ok",
+   "raiz": "clone",
+   "dados_origem_absoluto": true,
+   "dados_reviews_absoluto": true
+  },
+  "disco_livre_antes_gb": 25.17,
+  "inicio_utc": "2026-12-15T11:33:03+00:00",
+  "duracao_s": 2.5,
+  "codigo_saida": 0,
+  "pico_memoria_processo_mib": 42,
+  "pico_memoria_job_mib": 43,
+  "pico_docker_mib": {
+   "visuelle-metabase-1": 1092,
+   "visuelle-mongo_reviews-1": 726,
+   "visuelle-postgres_dw-1": 161,
+   "visuelle-postgres_origem-1": 171
+  },
+  "disco_livre_depois_gb": 25.17,
+  "saida": "saidas/10a_configurar_mongo.txt"
+ },
+ {
+  "passo": "10b",
+  "nome": "importar_reviews",
+  "comando": "python -m src.bootstrap.importar_reviews",
+  "guarda": {
+   "origem": "visuelle_origem_e2e_20261215",
+   "dw": "visuelle_dw_e2e_20261215",
+   "mongo": "reviews_amazon_e2e",
+   "mongo_ping": "ok",
+   "raiz": "clone",
+   "dados_origem_absoluto": true,
+   "dados_reviews_absoluto": true
+  },
+  "cache_wsl_libertada": true,
+  "disco_livre_antes_gb": 25.16,
+  "inicio_utc": "2026-12-15T11:33:16+00:00",
+  "duracao_s": 147.5,
+  "codigo_saida": 0,
+  "pico_memoria_processo_mib": 313,
+  "pico_memoria_job_mib": 314,
+  "pico_docker_mib": {
+   "visuelle-metabase-1": 1093,
+   "visuelle-mongo_reviews-1": 1338,
+   "visuelle-postgres_dw-1": 169,
+   "visuelle-postgres_origem-1": 164
+  },
+  "disco_livre_depois_gb": 25.09,
+  "saida": "saidas/10b_importar_reviews.txt"
+ },
+ {
+  "passo": "10c",
+  "nome": "criar_dw_atualizar",
+  "comando": "python -m src.bootstrap.criar_dw --atualizar",
+  "guarda": {
+   "origem": "visuelle_origem_e2e_20261215",
+   "dw": "visuelle_dw_e2e_20261215",
+   "mongo": "reviews_amazon_e2e",
+   "raiz": "clone",
+   "dados_origem_absoluto": true,
+   "dados_reviews_absoluto": true
+  },
+  "disco_livre_antes_gb": 25.09,
+  "inicio_utc": "2026-12-15T11:36:00+00:00",
+  "duracao_s": 3.1,
+  "codigo_saida": 0,
+  "pico_memoria_processo_mib": 39,
+  "pico_memoria_job_mib": 40,
+  "pico_docker_mib": {
+   "visuelle-metabase-1": 1091,
+   "visuelle-mongo_reviews-1": 1153,
+   "visuelle-postgres_dw-1": 168,
+   "visuelle-postgres_origem-1": 163
+  },
+  "disco_livre_depois_gb": 25.09,
+  "saida": "saidas/10c_criar_dw_atualizar.txt"
+ },
+ {
+  "passo": "10d",
+  "nome": "etl_reviews",
+  "comando": "python -m src.main_etl --etapa reviews --modo inicial --data-referencia 2020-02-24",
+  "guarda": {
+   "origem": "visuelle_origem_e2e_20261215",
+   "dw": "visuelle_dw_e2e_20261215",
+   "mongo": "reviews_amazon_e2e",
+   "mongo_ping": "ok",
+   "raiz": "clone",
+   "dados_origem_absoluto": true,
+   "dados_reviews_absoluto": true
+  },
+  "cache_wsl_libertada": true,
+  "disco_livre_antes_gb": 25.09,
+  "inicio_utc": "2026-12-15T11:36:09+00:00",
+  "duracao_s": 310.2,
+  "codigo_saida": 0,
+  "pico_memoria_processo_mib": 719,
+  "pico_memoria_job_mib": 720,
+  "pico_docker_mib": {
+   "visuelle-metabase-1": 1093,
+   "visuelle-mongo_reviews-1": 1541,
+   "visuelle-postgres_dw-1": 526,
+   "visuelle-postgres_origem-1": 174
+  },
+  "disco_livre_depois_gb": 25.0,
+  "saida": "saidas/10d_etl_reviews.txt"
+ },
+ {
+  "passo": "10e",
+  "nome": "verificar_fase9",
+  "comando": "python -m src.utils.verificar_fase9",
+  "guarda": {
+   "origem": "visuelle_origem_e2e_20261215",
+   "dw": "visuelle_dw_e2e_20261215",
+   "mongo": "reviews_amazon_e2e",
+   "mongo_ping": "ok",
+   "raiz": "clone",
+   "dados_origem_absoluto": true,
+   "dados_reviews_absoluto": true
+  },
+  "cache_wsl_libertada": true,
+  "disco_livre_antes_gb": 25.0,
+  "inicio_utc": "2026-12-15T11:41:38+00:00",
+  "duracao_s": 58.3,
+  "codigo_saida": 0,
+  "pico_memoria_processo_mib": 432,
+  "pico_memoria_job_mib": 433,
+  "pico_docker_mib": {
+   "visuelle-metabase-1": 1092,
+   "visuelle-mongo_reviews-1": 1529,
+   "visuelle-postgres_dw-1": 531,
+   "visuelle-postgres_origem-1": 171
+  },
+  "disco_livre_depois_gb": 25.0,
+  "saida": "saidas/10e_verificar_fase9.txt"
+ },
+ {
+  "passo": "10f",
+  "nome": "experiencia_reviews",
+  "comando": "python -m src.analise.experiencia_reviews --data-referencia 2020-02-24",
+  "guarda": {
+   "origem": "visuelle_origem_e2e_20261215",
+   "dw": "visuelle_dw_e2e_20261215",
+   "mongo": "reviews_amazon_e2e",
+   "mongo_ping": "ok",
+   "raiz": "clone",
+   "dados_origem_absoluto": true,
+   "dados_reviews_absoluto": true
+  },
+  "cache_wsl_libertada": true,
+  "disco_livre_antes_gb": 25.0,
+  "inicio_utc": "2026-12-15T11:42:43+00:00",
+  "duracao_s": 17.9,
+  "codigo_saida": 0,
+  "pico_memoria_processo_mib": 395,
+  "pico_memoria_job_mib": 396,
+  "pico_docker_mib": {
+   "visuelle-metabase-1": 1086,
+   "visuelle-mongo_reviews-1": 908,
+   "visuelle-postgres_dw-1": 169,
+   "visuelle-postgres_origem-1": 162
+  },
+  "disco_livre_depois_gb": 25.0,
+  "saida": "saidas/10f_experiencia_reviews.txt"
+ },
+ {
+  "passo": "12u",
+  "nome": "pytest_unitario",
+  "comando": "python -m pytest -m unitario -q -p no:cacheprovider",
+  "guarda": {
+   "origem": "visuelle_origem_e2e_20261215",
+   "dw": "visuelle_dw_e2e_20261215",
+   "mongo": "reviews_amazon_e2e",
+   "raiz": "clone",
+   "dados_origem_absoluto": true,
+   "dados_reviews_absoluto": true
+  },
+  "disco_livre_antes_gb": 25.0,
+  "inicio_utc": "2026-12-15T11:43:20+00:00",
+  "duracao_s": 196.4,
+  "codigo_saida": 0,
+  "pico_memoria_processo_mib": 421,
+  "pico_memoria_job_mib": 444,
+  "pico_docker_mib": {
+   "visuelle-metabase-1": 1093,
+   "visuelle-mongo_reviews-1": 1006,
+   "visuelle-postgres_dw-1": 171,
+   "visuelle-postgres_origem-1": 163
+  },
+  "disco_livre_depois_gb": 24.97,
+  "saida": "saidas/12u_pytest_unitario.txt"
+ },
+ {
+  "passo": "V4",
+  "nome": "verificar_fase4_final",
+  "comando": "python -m src.utils.verificar_fase4",
+  "guarda": {
+   "origem": "visuelle_origem_e2e_20261215",
+   "dw": "visuelle_dw_e2e_20261215",
+   "mongo": "reviews_amazon_e2e",
+   "mongo_ping": "ok",
+   "raiz": "clone",
+   "dados_origem_absoluto": true,
+   "dados_reviews_absoluto": true
+  },
+  "disco_livre_antes_gb": 24.97,
+  "inicio_utc": "2026-12-15T11:46:52+00:00",
+  "duracao_s": 7.4,
+  "codigo_saida": 0,
+  "pico_memoria_processo_mib": 184,
+  "pico_memoria_job_mib": 185,
+  "pico_docker_mib": {
+   "visuelle-metabase-1": 1092,
+   "visuelle-mongo_reviews-1": 1007,
+   "visuelle-postgres_dw-1": 229,
+   "visuelle-postgres_origem-1": 256
+  },
+  "disco_livre_depois_gb": 24.97,
+  "saida": "saidas/V4_verificar_fase4_final.txt"
+ },
+ {
+  "passo": "V5",
+  "nome": "verificar_fase5_final",
+  "comando": "python -m src.utils.verificar_fase5",
+  "guarda": {
+   "origem": "visuelle_origem_e2e_20261215",
+   "dw": "visuelle_dw_e2e_20261215",
+   "mongo": "reviews_amazon_e2e",
+   "mongo_ping": "ok",
+   "raiz": "clone",
+   "dados_origem_absoluto": true,
+   "dados_reviews_absoluto": true
+  },
+  "disco_livre_antes_gb": 24.97,
+  "inicio_utc": "2026-12-15T11:47:06+00:00",
+  "duracao_s": 6.1,
+  "codigo_saida": 0,
+  "pico_memoria_processo_mib": 37,
+  "pico_memoria_job_mib": 38,
+  "pico_docker_mib": {
+   "visuelle-metabase-1": 1092,
+   "visuelle-mongo_reviews-1": 854,
+   "visuelle-postgres_dw-1": 743,
+   "visuelle-postgres_origem-1": 256
+  },
+  "disco_livre_depois_gb": 24.97,
+  "saida": "saidas/V5_verificar_fase5_final.txt"
+ },
+ {
+  "passo": "V6",
+  "nome": "verificar_fase6_final",
+  "comando": "python -m src.utils.verificar_fase6",
+  "guarda": {
+   "origem": "visuelle_origem_e2e_20261215",
+   "dw": "visuelle_dw_e2e_20261215",
+   "mongo": "reviews_amazon_e2e",
+   "mongo_ping": "ok",
+   "raiz": "clone",
+   "dados_origem_absoluto": true,
+   "dados_reviews_absoluto": true
+  },
+  "disco_livre_antes_gb": 24.97,
+  "inicio_utc": "2026-12-15T11:47:19+00:00",
+  "duracao_s": 18.3,
+  "codigo_saida": 0,
+  "pico_memoria_processo_mib": 37,
+  "pico_memoria_job_mib": 38,
+  "pico_docker_mib": {
+   "visuelle-metabase-1": 1092,
+   "visuelle-mongo_reviews-1": 1003,
+   "visuelle-postgres_dw-1": 759,
+   "visuelle-postgres_origem-1": 256
+  },
+  "disco_livre_depois_gb": 24.97,
+  "saida": "saidas/V6_verificar_fase6_final.txt"
+ },
+ {
+  "passo": "V9",
+  "nome": "verificar_fase9_final",
+  "comando": "python -m src.utils.verificar_fase9",
+  "guarda": {
+   "origem": "visuelle_origem_e2e_20261215",
+   "dw": "visuelle_dw_e2e_20261215",
+   "mongo": "reviews_amazon_e2e",
+   "mongo_ping": "ok",
+   "raiz": "clone",
+   "dados_origem_absoluto": true,
+   "dados_reviews_absoluto": true
+  },
+  "disco_livre_antes_gb": 24.97,
+  "inicio_utc": "2026-12-15T11:47:43+00:00",
+  "duracao_s": 56.2,
+  "codigo_saida": 0,
+  "pico_memoria_processo_mib": 433,
+  "pico_memoria_job_mib": 433,
+  "pico_docker_mib": {
+   "visuelle-metabase-1": 1093,
+   "visuelle-mongo_reviews-1": 1513,
+   "visuelle-postgres_dw-1": 769,
+   "visuelle-postgres_origem-1": 256
+  },
+  "disco_livre_depois_gb": 24.97,
+  "saida": "saidas/V9_verificar_fase9_final.txt"
+ }
+]

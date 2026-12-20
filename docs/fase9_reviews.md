@@ -1,11 +1,13 @@
 # Fase 9 — Reviews da Amazon em MongoDB (fonte semiestruturada)
 
-**Estado:** implementada a 09/11/2026 no ramo `p01-reviews-mongodb`, seguindo o
+**Estado:** implementada a 09/11/2026 no ramo `p01-reviews-mongodb` e integrada no `main` (PR #1, 10/11/2026), seguindo o
 [ADR-0019](decisoes/ADR-0019-reviews-amazon-mongodb.md). Verificação: `verificar_fase9` 14/14;
 `tests/test_fase9_reviews.py` 25 passed; bateria rápida (`-m "not lento and not completo"`, com o Metabase ligado):
 224 passed, 7 deselected, em 32 min, antes dos 2 testes unitários da amostra (§8). Sem regressões:
 `verificar_fase4` 30/30, `verificar_fase5` 18/18, `verificar_fase6` 13/13, `verificar_fase7` 12/12. Validação da
-amostra de 100 correspondências (§9.2): precisão de 96 % [90,2 %; 98,4 %].
+amostra de 100 correspondências (§9.2): precisão de 96 % [90,2 %; 98,4 %]. **Repetida a 2026-12-10** com os falsos
+negativos do filtro corrigidos (P-07 da auditoria final): mais 9 379 correspondências, e a conclusão da §10 mantém-se
+(§10.1).
 
 ## 1. Objetivo
 
@@ -123,15 +125,15 @@ A vista calcula as taxas a partir das medidas: `nota_media`, `pct_positivas`, `p
 (reviews do atributo ÷ reviews de vestuário da semana). Assim, uma agregação por mês ou por período soma as medidas
 e só depois divide.
 
-| Medida (09/11/2026) | Valor |
-|---|---|
-| Linhas do facto | 6 402 |
-| Semanas | 173, todas segundas-feiras |
-| Termos com reviews | 67 de 88: categoria 24 de 27, cor 10 de 10, tecido 33 de 51 |
-| Correspondências review × termo | 596 458 |
-| Termos com mais reviews | *black* 102 724; *long sleeve* 66 655; *blue* 55 039; *cotton* 51 803; *sleeveless* 48 357 |
-| Médias das linhas do facto | nota 3,86; 67,8% positivas; 95,8% compras verificadas |
-| Séries com ≥ 30 reviews em mais de metade das semanas | 7 categorias, 7 cores e 2 tecidos, como no estudo de viabilidade |
+| Medida | 09/11/2026 | 2026-12-10 (com a P-07) |
+|---|---|---|
+| Linhas do facto | 6 402 | 6 433 |
+| Semanas | 173, todas segundas-feiras | igual |
+| Termos com reviews | 67 de 88: categoria 24 de 27, cor 10 de 10, tecido 33 de 51 | igual |
+| Correspondências review × termo | 596 458 | 605 837 |
+| Termos com mais reviews | *black* 102 724; *long sleeve* 66 655; *blue* 55 039; *cotton* 51 803; *sleeveless* 48 357 | *black* 103 854; *long sleeve* 68 052; *blue* 55 902; *cotton* 51 968; *sleeveless* 48 874 |
+| Médias das linhas do facto | nota 3,86; 67,8% positivas; 95,8% compras verificadas | nota 3,85; 67,6% positivas; 95,8% compras verificadas |
+| Séries com ≥ 30 reviews em mais de metade das semanas | 7 categorias, 7 cores e 2 tecidos, como no estudo de viabilidade | igual |
 
 ## 6. Qualidade e quarentena
 
@@ -194,11 +196,12 @@ carga. Q12 e Q13 têm 0 casos nos dados reais; existem para a carga não depende
 - `12_reviews.sql` aplicado; 173 semanas, todas segundas-feiras; nenhuma semana depois da referência;
 - `raw` = reviews do MongoDB; produtos no `raw` = produtos com reviews;
 - Q11 = reviews com `_ocorrencias > 1`; produtos sem metadados, Q12 e Q13 = (0, 0, 0);
-- **recontagem independente:** relê os ficheiros originais, sem passar pelo MongoDB nem pelo ETL, para 3 semanas
-  sorteadas com semente fixa (23/01/2017, 25/09/2017 e 25/03/2019). As 109 combinações termo × semana coincidem com o
+- **recontagem a partir dos ficheiros originais:** relê-os sem passar pelo MongoDB nem pela extração e agregação do
+  ETL, mas aplica as mesmas regras de filtro e de correspondência (importadas do ETL), cuja validade se mede na §9.2.
+  Fá-lo para 3 semanas sorteadas com semente fixa (23/01/2017, 25/09/2017 e 25/03/2019). As 109 combinações termo × semana coincidem com o
   facto.
 
-### 9.2 Validação manual das correspondências
+### 9.2 Validação das correspondências (manual e assistida)
 
 `python -m src.utils.verificar_fase9 --amostra 100` escreve `docs/fase9_amostra_correspondencias.md`, com
 100 correspondências produto × termo sorteadas entre 230 344 (semente 20261109): 33 de categoria, 48 de cor e 19 de
@@ -215,8 +218,8 @@ Cada item é marcado segundo as regras no topo do ficheiro:
 de Wilson, no total e por tipo. Para não se perderem marcas, o gerador recusa substituir um ficheiro já marcado.
 
 **Quem marcou (10/11/2026):**
-- Diogo Borges marcou 23 itens: os 17 primeiros, todos de categoria, e 6 dos 7 que têm o termo fora do título.
-- O modelo de linguagem Claude Opus 5.5 marcou os outros 77, a pedido de Diogo Borges, com uma justificação curta
+- O grupo marcou 23 itens: os 17 primeiros, todos de categoria, e 6 dos 7 que têm o termo fora do título.
+- O modelo de linguagem Claude Opus 5.5 marcou os outros 77, a pedido do grupo, com uma justificação curta
   por item.
 - Os dois conjuntos não se sobrepõem, por isso não há medida de concordância entre eles.
 
@@ -239,7 +242,7 @@ Nenhum item ficou com «?».
     - «shorts» foi apanhado num macacão curto, em «Top Shorts Rompers» (#24).
   - O quarto vem do filtro de vestuário: umas meias de liga com «Lace Top» passaram como vestuário (#95), porque as
     meias de liga e os collants não estão nas exclusões.
-- **Caso discutível:** no #59, o «blue» vem de uma lista de palavras-chave nas características. Diogo Borges
+- **Caso discutível:** no #59, o «blue» vem de uma lista de palavras-chave nas características. O grupo
   marcou-o «s».
 - **Conclusão:**
   - Com 96 % de precisão, o resultado negativo de §10 dificilmente se explica por falsos positivos na
@@ -281,7 +284,7 @@ As linhas da cor e do tecido são as mesmas da categoria: 6 836 para o `A_MOMENT
 somadas pelos três tipos. As 983 linhas sem sinal são de 25 termos sem nenhuma review no facto (verificado a
 09/11/2026).
 
-**Conclusão: as reviews não melhoram a previsão.**
+**Conclusão: as reviews não melhoram a previsão** (confirmada a 2026-12-10, §10.1).
 - Sozinho, o sinal das reviews (`A_REV`) fica pior do que o sazonal ingénuo nas 9 combinações de tipo e horizonte. Em 8
   delas o intervalo de confiança fica todo abaixo de 0.
 - Comparado na mesma amostra, juntar o sinal ao momentum (`A_MOMENTUM_REV` contra `A_MOMENTUM_AMOSTRA_REV`) piora as
@@ -290,6 +293,46 @@ somadas pelos três tipos. As 983 linhas sem sinal são de 25 termos sem nenhuma
   Google Trends na Fase 4.
 - É um resultado negativo útil: mostra que a integração funciona e que a pergunta foi testada com o mesmo rigor das
   outras fontes.
+
+### 10.1 Repetição com os falsos negativos corrigidos (P-07, 2026-12-10)
+
+- **O problema (achado MB-11 da auditoria final):** títulos como «Dress with Belt», «Boot Cut Jeans» ou «Scarf Neck
+  Blouse» eram excluídos por uma palavra de acessório, e «long-sleeve», com hífen, não correspondia ao termo
+  «long sleeve».
+- **A correção:** exceções às exclusões e o hífen entre letras tratado como espaço, sem partir «t-shirt», com testes
+  unitários com esses títulos (`tests/unitarios/test_reviews_falsos_negativos.py`). O facto e o *watermark* das reviews
+  foram limpos e a carga inicial correu de novo (317 s), seguida da experiência (16 s).
+- **Regra de leitura, registada antes (P-07 em `docs/ideias.md`):** as reviews passam a melhorar a previsão se,
+  juntas ao momentum, melhorarem o MAE em pelo menos 5 das 9 combinações tipo × horizonte.
+
+**O que mudou na carga:**
+- reviews de vestuário nas 173 semanas: 460 218 → 465 957 (+5 739);
+- correspondências review × termo: 596 458 → 605 837 (+9 379, +1,6 %); linhas do facto: 6 402 → 6 433;
+- maiores ganhos: *long sleeve* +1 397, *maxi* +1 367, *black* +1 130, *blue* +863, *long dress* +668; 35 dos 67
+  termos ficam iguais, e só o *nylon* perde (−28);
+- a quarentena Q11 não muda (11 013), as séries com volume suficiente também não, e o `verificar_fase9` passa 14/14.
+
+Ganho de MAE face ao sazonal ingénuo puro, origens de 2019, IC 95% (positivo = melhor), com as mesmas linhas da §10:
+
+| Tipo | Modelo | h = 1 | h = 4 | h = 8 |
+|---|---|---|---|---|
+| categoria | `A_MOMENTUM` | +0,121 [+0,070; +0,168] | +0,055 [+0,024; +0,084] | +0,031 [+0,006; +0,054] |
+| | `A_MOMENTUM_AMOSTRA_REV` | +0,117 [+0,062; +0,167] | +0,064 [+0,036; +0,097] | +0,037 [+0,012; +0,062] |
+| | `A_MOMENTUM_REV` | +0,106 [+0,047; +0,157] | +0,039 [+0,007; +0,069] | +0,019 [−0,014; +0,040] |
+| | `A_REV` | −0,023 [−0,040; −0,008] | −0,041 [−0,084; −0,014] | −0,015 [−0,034; +0,006] |
+| cor | `A_MOMENTUM` | +0,060 [+0,029; +0,088] | +0,007 [−0,012; +0,027] | −0,002 [−0,013; +0,009] |
+| | `A_MOMENTUM_AMOSTRA_REV` | +0,060 [+0,030; +0,089] | +0,007 [−0,014; +0,025] | −0,002 [−0,012; +0,010] |
+| | `A_MOMENTUM_REV` | +0,055 [+0,024; +0,083] | −0,014 [−0,041; +0,010] | −0,029 [−0,050; −0,008] |
+| | `A_REV` | −0,023 [−0,053; −0,002] | −0,045 [−0,069; −0,022] | −0,024 [−0,041; −0,009] |
+| tecido | `A_MOMENTUM` | +0,052 [+0,000; +0,091] | −0,006 [−0,038; +0,020] | −0,019 [−0,038; −0,003] |
+| | `A_MOMENTUM_AMOSTRA_REV` | +0,054 [−0,005; +0,099] | −0,004 [−0,039; +0,029] | −0,024 [−0,049; +0,004] |
+| | `A_MOMENTUM_REV` | +0,051 [−0,004; +0,096] | −0,012 [−0,052; +0,027] | −0,029 [−0,057; −0,007] |
+| | `A_REV` | −0,031 [−0,054; −0,011] | −0,045 [−0,073; −0,022] | −0,032 [−0,051; −0,014] |
+
+**Leitura pela regra registada:** juntar o sinal ao momentum melhora o MAE em **0 das 9** combinações (piora entre
+0,002 e 0,027), por isso a conclusão da §10 mantém-se. Sozinho, o sinal continua pior do que o sazonal ingénuo nas 9,
+com o intervalo todo abaixo de 0 em 8. O `A_MOMENTUM` e o `A_MOMENTUM_AMOSTRA_REV` não mudam, porque não usam as
+reviews. A precisão de 96 % da §9.2 mede os falsos positivos e não foi refeita.
 
 ## 11. Recursos (medições de 09/11/2026, Windows 11, 31,6 GB de RAM)
 

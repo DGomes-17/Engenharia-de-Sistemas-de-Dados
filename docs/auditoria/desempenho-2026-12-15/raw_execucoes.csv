@@ -1,0 +1,13 @@
+tabela,execucao_id,linhas,copias_por_execucao
+raw.compra_cliente,3,3150685,f
+raw.desconto_semanal,5,1280416,f
+raw.gtrends_interesse,6,21120,f
+raw.lancamento_produto_loja,5,106850,t
+raw.loja,1,129,t
+raw.produto,1,5577,t
+raw.produto_marco,1,5577,t
+raw.produtos_amazon,12,448080,t
+raw.reposicao,4,939679,f
+raw.reviews_amazon,12,1276674,t
+raw.reviews_amazon,95,1276674,t
+raw.venda_semanal_relatorio,5,1280416,f

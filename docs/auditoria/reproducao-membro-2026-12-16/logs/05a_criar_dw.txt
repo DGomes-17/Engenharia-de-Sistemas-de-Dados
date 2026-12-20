@@ -1,0 +1,21 @@
+﻿  aplicado 01_esquemas.sql
+  aplicado 02_ctl.sql
+  aplicado 03_raw.sql
+  aplicado 04_stg.sql
+  aplicado 05_dimensoes.sql
+  aplicado 06_factos_internos.sql
+  aplicado 07_google_trends.sql
+  aplicado 08_factos_analiticos.sql
+  aplicado 09_ml.sql
+  aplicado 10_vistas.sql
+  aplicado 11_vistas_bi.sql
+  aplicado 12_reviews.sql
+  aplicado 13_avaliacao_alertas.sql
+  aplicado 14_metricas_smape_rmse.sql
+  aplicado 15_vista_loja_semana.sql
+  aplicado 16_robustez_e_correcoes.sql
+  aplicado 17_comentario_google_trends.sql
+  aplicado 18_operacao_monitorizacao_e_lojas.sql
+Estrutura do DW criada: esquemas raw, stg, dw, ml, ctl
+
+

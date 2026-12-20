@@ -1,0 +1,36 @@
+﻿Base: visuelle_dw em localhost:15433
+
+  OK     1. scripts SQL aplicados (01–07)                               ['01_esquemas.sql', '02_ctl.sql', '03_raw.sql', '04_stg.sql', '05_dimensoes.sql', '06_factos_internos.sql', '07_google_trends.sql']
+  OK     2. fact_interesse_pesquisa: linhas, atributos, semanas         (21120, 96, 220)
+  OK     2. atributos por tipo                                          {'categoria': 27, 'cor': 10, 'tecido': 59}
+  OK     2. semanas: 1.ª, última, todas segundas-feiras                 ('2015-10-05', '2019-12-16', True)
+  OK     3. valores indisponíveis (NULL)                                660
+  OK     3. termos com NULL (3 x 220)                                   {'fluid polyviscous': 220, 'polyviscous': 220, 'muslin cotton or silk': 220}
+  OK     3. zeros (valor real, não NULL)                                1243
+  OK     3. valor_em_falta coerente com NULL                            0
+  OK     3. soma exata dos índices                                      1050882.6
+  OK     3. reconciliação valor a valor com o CSV (valores diferentes)  0
+  OK     4. órfãos (atributo, data, execução) no facto                  (0, 0, 0)
+  OK     4. chaves estrangeiras validadas no facto                      3
+  OK     4. chaves estrangeiras por validar no DW                       0
+  OK     4. raw.gtrends_interesse: linhas, repetidas, -1 preservados    (21120, 0, 660)
+  OK     4. ficheiro registado (SHA-256 = manifesto)                    ['f87881f5956913fda42453fe78b0c8f60dd5a3feb8d7205b25de14619a9e0225']
+  OK     4. raw ligado ao ficheiro registado                            0
+  OK     4. watermarks (fontes)                                         ['gtrends.vis2_gtrends_data', 'origem.compra_cliente', 'origem.reposicao', 'origem.venda_semanal_relatorio']
+  OK     4. watermark do Google Trends                                  2019-12-16
+  OK     4. nada posterior à data de referência (facto e raw)           0
+  OK     4. quarentena GT: Q09 (em falta)                               {'polyviscous', 'fluid polyviscous', 'muslin cotton or silk'}
+  OK     4. quarentena GT: Q10 (esparsas)                               {'viscose twill', 'milano stitch', 'shiny jersey', 'gitana skirt', 'chambree', 'dainetto'}
+  OK     4. quarentena GT: Q08 (sem dimensão)                           set()
+  OK     4. quarentena sem problemas repetidos                          0
+  OK     4. dim_atributo.qualidade_gt                                   {'valida': 87, 'esparsa': 6, 'em_falta': 3}
+  OK     execuções presas 'em_curso'                                    0
+  OK     última execução do Google Trends com sucesso                   sucesso
+  OK     factos internos da Fase 3 preservados                          {'fact_compra': 3150684, 'fact_reposicao': 939678, 'fact_relatorio_vendas': 1280416}
+  OK     origem intacta (talões, reposições, relatório)                 (3184162, 949766, 1282200)
+  OK     CSV original = manifesto (SHA-256)                             f87881f5956913fda42453fe78b0c8f60dd5a3feb8d7205b25de14619a9e0225
+  OK     cópia de landing (1, mesmo SHA-256)                            ['f87881f5956913fda42453fe78b0c8f60dd5a3feb8d7205b25de14619a9e0225']
+
+30/30 verificações OK
+
+

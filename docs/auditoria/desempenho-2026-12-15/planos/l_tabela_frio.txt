@@ -1,0 +1,199 @@
+-- P-20, 2026-12-15 13:42:36 UTC, papel metabase_leitura, base visuelle_dw
+-- consulta l_tabela (07_lojas.sql): Loja × semana
+-- valores: {"semana": "2019-10-28", "loja": null}
+-- reinício do DW antes do plano a frio: 5.9 s
+-- SQL:
+--   SELECT loja_id AS "Loja", semana AS "Semana", unidades_vendidas AS "Unidades vendidas (talões)", linhas_taloes AS "Linhas de talão",
+--          produtos_vendidos AS "Produtos vendidos", unidades_repostas AS "Unidades repostas", produtos_repostos AS "Produtos repostos",
+--          produtos_em_alerta AS "Produtos em alerta", produtos_vendidos_em_alerta AS "Vendidos em alerta"
+--   FROM dw.vw_loja_semana
+--   WHERE semana BETWEEN CAST(:semana AS date) - 28 AND CAST(:semana AS date) 
+--   ORDER BY semana DESC, loja_id
+--   LIMIT 2000
+
+Limit  (cost=737407.82..737412.82 rows=2000 width=48) (actual time=5992.523..5992.601 rows=520 loops=1)
+  Buffers: shared hit=514712 read=65916, temp read=6891 written=8028
+  ->  Sort  (cost=737407.82..737417.02 rows=3680 width=48) (actual time=5113.483..5113.535 rows=520 loops=1)
+        Sort Key: s.semana DESC, l.loja_id
+        Sort Method: quicksort  Memory: 94kB
+        Buffers: shared hit=514712 read=65916, temp read=6891 written=8028
+        ->  Merge Left Join  (cost=736761.83..737189.87 rows=3680 width=48) (actual time=5067.161..5113.158 rows=520 loops=1)
+              Merge Cond: ((s.loja_key = t.loja_key) AND (s.semana = t.semana))
+              Buffers: shared hit=514712 read=65916, temp read=6891 written=8028
+              CTE taloes
+                ->  GroupAggregate  (cost=4249.01..549449.98 rows=46398 width=28) (actual time=58.051..3226.579 rows=13268 loops=1)
+                      Group Key: c_1.loja_key, d_2.inicio_semana
+                      Buffers: shared hit=77610 read=51540, temp read=1718 written=1724
+                      ->  Incremental Sort  (cost=4249.01..510216.37 rows=3092291 width=16) (actual time=57.984..2975.949 rows=3094775 loops=1)
+                            Sort Key: c_1.loja_key, d_2.inicio_semana, c_1.produto_key
+                            Presorted Key: c_1.loja_key
+                            Full-sort Groups: 111  Sort Method: quicksort  Average Memory: 27kB  Peak Memory: 27kB
+                            Pre-sorted Groups: 113  Sort Methods: quicksort, external merge  Average Memory: 388kB  Peak Memory: 4016kB  Average Disk: 2008kB  Peak Disk: 2280kB
+                            Buffers: shared hit=77610 read=51540, temp read=1718 written=1724
+                            ->  Nested Loop  (cost=0.72..243259.31 rows=3092291 width=16) (actual time=0.076..1667.846 rows=3094775 loops=1)
+                                  Buffers: shared hit=77610 read=51540
+                                  ->  Index Scan using ix_fact_compra_loja on fact_compra c_1  (cost=0.43..165622.86 rows=3092291 width=16) (actual time=0.039..779.822 rows=3094775 loops=1)
+                                        Filter: ((NOT cliente_anomalo) AND (NOT fora_periodo))
+                                        Rows Removed by Filter: 55909
+                                        Buffers: shared hit=74135 read=51487
+                                  ->  Memoize  (cost=0.29..0.31 rows=1 width=8) (actual time=0.000..0.000 rows=1 loops=3094775)
+                                        Cache Key: c_1.data_key
+                                        Cache Mode: logical
+                                        Hits: 3093599  Misses: 1176  Evictions: 0  Overflows: 0  Memory Usage: 125kB
+                                        Buffers: shared hit=3475 read=53
+                                        ->  Index Scan using dim_data_pkey on dim_data d_2  (cost=0.28..0.30 rows=1 width=8) (actual time=0.002..0.002 rows=1 loops=1176)
+                                              Index Cond: (data_key = c_1.data_key)
+                                              Buffers: shared hit=3475 read=53
+              CTE reposicoes
+                ->  GroupAggregate  (cost=128271.81..144035.53 rows=321420 width=20) (actual time=654.124..805.348 rows=13354 loops=1)
+                      Group Key: r_2.loja_key, d_3.data
+                      Buffers: shared hit=2 read=7051, temp read=2994 written=3008
+                      ->  Sort  (cost=128271.81..130621.00 rows=939678 width=16) (actual time=654.074..738.274 rows=939678 loops=1)
+                            Sort Key: r_2.loja_key, d_3.data, r_2.produto_key
+                            Sort Method: external merge  Disk: 23952kB
+                            Buffers: shared hit=2 read=7051, temp read=2994 written=3008
+                            ->  Hash Join  (cost=208.75..18985.76 rows=939678 width=16) (actual time=0.870..203.430 rows=939678 loops=1)
+                                  Hash Cond: (r_2.data_key = d_3.data_key)
+                                  Buffers: shared hit=2 read=7051
+                                  ->  Seq Scan on fact_reposicao r_2  (cost=0.00..16306.78 rows=939678 width=16) (actual time=0.053..83.353 rows=939678 loops=1)
+                                        Filter: (NOT fora_periodo)
+                                        Buffers: shared read=6910
+                                  ->  Hash  (cost=172.22..172.22 rows=2922 width=8) (actual time=0.792..0.793 rows=2922 loops=1)
+                                        Buckets: 4096  Batches: 1  Memory Usage: 147kB
+                                        Buffers: shared hit=2 read=141
+                                        ->  Seq Scan on dim_data d_3  (cost=0.00..172.22 rows=2922 width=8) (actual time=0.012..0.495 rows=2922 loops=1)
+                                              Buffers: shared hit=2 read=141
+              CTE alerta
+                ->  Nested Loop  (cost=0.85..760.26 rows=14 width=12) (actual time=0.162..4.582 rows=388 loops=1)
+                      Buffers: shared hit=11591 read=206
+                      ->  Nested Loop  (cost=0.57..730.16 rows=14 width=12) (actual time=0.145..4.064 rows=388 loops=1)
+                            Buffers: shared hit=10428 read=205
+                            ->  Nested Loop  (cost=0.29..700.06 rows=14 width=12) (actual time=0.128..3.366 rows=388 loops=1)
+                                  Join Filter: (m.modelo_key = f.modelo_key)
+                                  Rows Removed by Join Filter: 1769
+                                  Buffers: shared hit=9265 read=204
+                                  ->  Seq Scan on dim_modelo m  (cost=0.00..3.39 rows=1 width=4) (actual time=0.072..0.085 rows=1 loops=1)
+                                        Filter: (((codigo)::text = 'P_M2_TALOES'::text) AND ((nivel)::text = 'produto'::text))
+                                        Rows Removed by Filter: 25
+                                        Buffers: shared read=3
+                                  ->  Index Scan using ix_fact_previsao_produto on fact_previsao f  (cost=0.29..692.27 rows=352 width=16) (actual time=0.035..3.117 rows=2157 loops=1)
+                                        Filter: ((classe_alerta)::text = 'aceleracao_forte'::text)
+                                        Rows Removed by Filter: 7278
+                                        Buffers: shared hit=9265 read=201
+                            ->  Index Scan using dim_data_pkey on dim_data o  (cost=0.28..2.15 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=388)
+                                  Index Cond: (data_key = f.data_origem_key)
+                                  Buffers: shared hit=1163 read=1
+                      ->  Index Scan using dim_data_pkey on dim_data fa  (cost=0.28..2.15 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=388)
+                            Index Cond: (data_key = f.data_alvo_fim_key)
+                            Buffers: shared hit=1163 read=1
+              ->  Merge Left Join  (cost=37991.84..38019.20 rows=3174 width=32) (actual time=5063.703..5107.584 rows=520 loops=1)
+                    Merge Cond: ((s.loja_key = c.loja_key) AND (s.semana = d.inicio_semana))
+                    Buffers: shared hit=514712 read=65916, temp read=6891 written=8028
+                    ->  Sort  (cost=18460.25..18468.18 rows=3174 width=24) (actual time=4043.891..4043.941 rows=520 loops=1)
+                          Sort Key: s.loja_key, s.semana
+                          Sort Method: quicksort  Memory: 53kB
+                          Buffers: shared hit=77612 read=58592, temp read=4712 written=4732
+                          ->  Hash Join  (cost=10146.48..18275.64 rows=3174 width=24) (actual time=4042.020..4043.835 rows=520 loops=1)
+                                Hash Cond: (s.loja_key = l.loja_key)
+                                Buffers: shared hit=77612 read=58592, temp read=4712 written=4732
+                                ->  Hash Right Join  (cost=10142.58..18258.53 rows=4926 width=20) (actual time=4041.928..4043.684 rows=520 loops=1)
+                                      Hash Cond: ((r.loja_key = s.loja_key) AND (r.semana = s.semana))
+                                      Buffers: shared hit=77612 read=58591, temp read=4712 written=4732
+                                      ->  CTE Scan on reposicoes r  (cost=0.00..6428.40 rows=321420 width=20) (actual time=0.001..0.852 rows=13354 loops=1)
+                                      ->  Hash  (cost=10133.39..10133.39 rows=613 width=8) (actual time=4041.887..4041.891 rows=520 loops=1)
+                                            Buckets: 1024  Batches: 1  Memory Usage: 29kB
+                                            Buffers: shared hit=77612 read=58591, temp read=4712 written=4732
+                                            ->  Subquery Scan on s  (cost=10121.13..10133.39 rows=613 width=8) (actual time=4041.654..4041.826 rows=520 loops=1)
+                                                  Buffers: shared hit=77612 read=58591, temp read=4712 written=4732
+                                                  ->  HashAggregate  (cost=10121.13..10127.26 rows=613 width=8) (actual time=4041.651..4041.704 rows=520 loops=1)
+                                                        Group Key: taloes.loja_key, taloes.semana
+                                                        Batches: 1  Memory Usage: 73kB
+                                                        Buffers: shared hit=77612 read=58591, temp read=4712 written=4732
+                                                        ->  Append  (cost=0.00..10118.06 rows=613 width=8) (actual time=62.259..4040.536 rows=1030 loops=1)
+                                                              Buffers: shared hit=77612 read=58591, temp read=4712 written=4732
+                                                              ->  CTE Scan on taloes  (cost=0.00..1275.95 rows=77 width=8) (actual time=62.257..3232.022 rows=510 loops=1)
+                                                                    Filter: ((loja_key > 0) AND (semana >= '2019-09-30'::date) AND (semana <= '2019-10-28'::date))
+                                                                    Rows Removed by Filter: 12758
+                                                                    Buffers: shared hit=77610 read=51540, temp read=1718 written=1724
+                                                              ->  CTE Scan on reposicoes  (cost=0.00..8839.05 rows=536 width=8) (actual time=655.383..808.301 rows=520 loops=1)
+                                                                    Filter: ((loja_key > 0) AND (semana >= '2019-09-30'::date) AND (semana <= '2019-10-28'::date))
+                                                                    Rows Removed by Filter: 12834
+                                                                    Buffers: shared hit=2 read=7051, temp read=2994 written=3008
+                                ->  Hash  (cost=2.29..2.29 rows=129 width=8) (actual time=0.079..0.079 rows=129 loops=1)
+                                      Buckets: 1024  Batches: 1  Memory Usage: 14kB
+                                      Buffers: shared read=1
+                                      ->  Seq Scan on dim_loja l  (cost=0.00..2.29 rows=129 width=8) (actual time=0.055..0.062 rows=129 loops=1)
+                                            Buffers: shared read=1
+                    ->  GroupAggregate  (cost=19531.60..19533.85 rows=82 width=16) (actual time=1019.448..1063.045 rows=5340 loops=1)
+                          Group Key: c.loja_key, d.inicio_semana
+                          Buffers: shared hit=437100 read=7324, temp read=2179 written=3296
+                          ->  Sort  (cost=19531.60..19531.80 rows=82 width=13) (actual time=1019.382..1042.418 rows=188893 loops=1)
+                                Sort Key: c.loja_key, d.inicio_semana, c.produto_key
+                                Sort Method: external merge  Disk: 4264kB
+                                Buffers: shared hit=437100 read=7324, temp read=2179 written=3296
+                                ->  Hash Join  (cost=19373.26..19528.99 rows=82 width=13) (actual time=741.118..933.389 rows=189017 loops=1)
+                                      Hash Cond: (c.produto_key = l_1.produto_key)
+                                      Join Filter: ((d.inicio_semana >= l_1.inicio) AND (d.inicio_semana <= l_1.fim))
+                                      Rows Removed by Join Filter: 153725
+                                      Buffers: shared hit=437100 read=7324, temp read=1646 written=2761
+                                      ->  HashAggregate  (cost=19372.80..19478.02 rows=10522 width=13) (actual time=736.333..888.788 rows=342742 loops=1)
+                                            Group Key: c.loja_key, d.inicio_semana, c.produto_key, (true)
+                                            Batches: 21  Memory Usage: 10289kB  Disk Usage: 11848kB
+                                            Buffers: shared hit=425509 read=7118, temp read=1646 written=2761
+                                            ->  Append  (cost=209.49..19267.58 rows=10522 width=13) (actual time=0.909..541.634 rows=543970 loops=1)
+                                                  Buffers: shared hit=425509 read=7118
+                                                  ->  Hash Join  (cost=209.49..15194.00 rows=8010 width=13) (actual time=0.908..443.405 rows=428928 loops=1)
+                                                        Hash Cond: (c.data_key = d.data_key)
+                                                        Buffers: shared hit=424294 read=5356
+                                                        ->  Nested Loop  (cost=0.75..14964.19 rows=8010 width=12) (actual time=0.168..384.206 rows=428928 loops=1)
+                                                              Buffers: shared hit=424151 read=5356
+                                                              ->  HashAggregate  (cost=0.32..0.46 rows=14 width=4) (actual time=0.128..0.663 rows=388 loops=1)
+                                                                    Group Key: alerta.produto_key
+                                                                    Batches: 1  Memory Usage: 69kB
+                                                                    ->  CTE Scan on alerta  (cost=0.00..0.28 rows=14 width=4) (actual time=0.000..0.019 rows=388 loops=1)
+                                                              ->  Index Scan using ix_fact_compra_produto on fact_compra c  (cost=0.43..1063.12 rows=572 width=12) (actual time=0.010..0.907 rows=1105 loops=388)
+                                                                    Index Cond: (produto_key = alerta.produto_key)
+                                                                    Filter: ((NOT cliente_anomalo) AND (NOT fora_periodo))
+                                                                    Buffers: shared hit=424151 read=5356
+                                                        ->  Hash  (cost=172.22..172.22 rows=2922 width=8) (actual time=0.714..0.714 rows=2922 loops=1)
+                                                              Buckets: 4096  Batches: 1  Memory Usage: 147kB
+                                                              Buffers: shared hit=143
+                                                              ->  Seq Scan on dim_data d  (cost=0.00..172.22 rows=2922 width=8) (actual time=0.008..0.327 rows=2922 loops=1)
+                                                                    Buffers: shared hit=143
+                                                  ->  Nested Loop  (cost=1.03..4020.97 rows=2512 width=13) (actual time=0.246..63.737 rows=115042 loops=1)
+                                                        Buffers: shared hit=1215 read=1762
+                                                        ->  Nested Loop  (cost=0.74..3907.82 rows=2512 width=12) (actual time=0.230..33.398 rows=115042 loops=1)
+                                                              Buffers: shared hit=1042 read=1761
+                                                              ->  HashAggregate  (cost=0.32..0.46 rows=14 width=4) (actual time=0.191..0.543 rows=388 loops=1)
+                                                                    Group Key: alerta_1.produto_key
+                                                                    Batches: 1  Memory Usage: 69kB
+                                                                    ->  CTE Scan on alerta alerta_1  (cost=0.00..0.28 rows=14 width=4) (actual time=0.001..0.024 rows=388 loops=1)
+                                                              ->  Index Scan using fact_reposicao_pkey on fact_reposicao r_1  (cost=0.42..277.31 rows=179 width=12) (actual time=0.012..0.064 rows=296 loops=388)
+                                                                    Index Cond: (produto_key = alerta_1.produto_key)
+                                                                    Filter: (NOT fora_periodo)
+                                                                    Buffers: shared hit=1042 read=1761
+                                                        ->  Memoize  (cost=0.29..0.31 rows=1 width=8) (actual time=0.000..0.000 rows=1 loops=115042)
+                                                              Cache Key: r_1.data_key
+                                                              Cache Mode: logical
+                                                              Hits: 114984  Misses: 58  Evictions: 0  Overflows: 0  Memory Usage: 7kB
+                                                              Buffers: shared hit=173 read=1
+                                                              ->  Index Scan using dim_data_pkey on dim_data d_1  (cost=0.28..0.30 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=58)
+                                                                    Index Cond: (data_key = r_1.data_key)
+                                                                    Buffers: shared hit=173 read=1
+                                      ->  Hash  (cost=0.28..0.28 rows=14 width=12) (actual time=4.760..4.761 rows=388 loops=1)
+                                            Buckets: 1024  Batches: 1  Memory Usage: 25kB
+                                            Buffers: shared hit=11591 read=206
+                                            ->  CTE Scan on alerta l_1  (cost=0.00..0.28 rows=14 width=12) (actual time=0.164..4.704 rows=388 loops=1)
+                                                  Buffers: shared hit=11591 read=206
+              ->  Sort  (cost=4524.22..4640.21 rows=46398 width=28) (actual time=3.374..4.301 rows=13253 loops=1)
+                    Sort Key: t.loja_key, t.semana
+                    Sort Method: quicksort  Memory: 1110kB
+                    ->  CTE Scan on taloes t  (cost=0.00..927.96 rows=46398 width=28) (actual time=0.011..1.140 rows=13268 loops=1)
+Planning:
+  Buffers: shared hit=534 read=76
+Planning Time: 3.562 ms
+JIT:
+  Functions: 168
+  Options: Inlining true, Optimization true, Expressions true, Deforming true
+  Timing: Generation 5.335 ms, Inlining 69.322 ms, Optimization 466.310 ms, Emission 348.442 ms, Total 889.410 ms
+Execution Time: 6022.476 ms

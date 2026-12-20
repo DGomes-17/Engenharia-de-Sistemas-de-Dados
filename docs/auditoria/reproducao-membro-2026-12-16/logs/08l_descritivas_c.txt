@@ -1,0 +1,49 @@
+﻿# P-16 (E52-c) — python -m src.analise.experiencia_descritivas --parte c
+início: 2026-12-19T12:45:14+00:00; commit e23624a6c63d415db4bfd0fa6be62cc32aa0e646; árvore com alterações por gravar; duração 2.6 s
+
+Resumo MD5 (antes | depois):
+  dw.fact_previsao               56881 e72d325fce577b5a746bbddd1d2abebc |   56881 e72d325fce577b5a746bbddd1d2abebc
+  dw.fact_tendencia_atributo     13685 4c58a7268218f0b4481e191f5c682b91 |   13685 4c58a7268218f0b4481e191f5c682b91
+  ml.avaliacao_deteccao             76 c831e9f38a4af614135b05df73b85890 |      76 c831e9f38a4af614135b05df73b85890
+  ml.antecedencia_deteccao           5 0f721067cd47f22973bd08bcffaf5102 |       5 0f721067cd47f22973bd08bcffaf5102
+  ml.persistencia_alertas            8 1eabaa104e271b7f093a496f950e2341 |       8 1eabaa104e271b7f093a496f950e2341
+  ml.comparacao_atributo           126 4c681db167295b64e9083bfbeb9031bc |     126 4c681db167295b64e9083bfbeb9031bc
+  ml.robustez_deteccao              28 d065a46d4ef259edca178f584eeb09bb |      28 d065a46d4ef259edca178f584eeb09bb
+  ml.robustez_leitura                7 ca3c9ca8297a8a7b426039a813074a60 |       7 ca3c9ca8297a8a7b426039a813074a60
+  global                               86c68bcc16b1df7e78e5c31c2d6c0dd6 |         86c68bcc16b1df7e78e5c31c2d6c0dd6  (coincidem)
+
+Verificações:
+  - 109 semanas (2016-12-05 a 2018-12-31); população A: 54 termos ({'categoria': 22, 'cor': 10, 'tecido': 22}); população B: 96 atributos
+  - termos da população A com ≤ 50 % de semanas com intensidade: 0 (esperado 0, por construção)
+
+CSV gravados:
+  - docs/auditoria/2026-12-14-excelencia/E52c_acf52_atributos.csv (96 linhas)
+  - docs/auditoria/2026-12-14-excelencia/E52c_acf52_resumo.csv (18 linhas)
+
+Leitura (regra registada):
+  categoria: ACF52 mediana = 0.333 (n = 22, excluídos 0) → «moderada».
+  cor: ACF52 mediana = 0.268 (n = 9, excluídos 1) → «moderada».
+  tecido: ACF52 mediana = 0.375 (n = 21, excluídos 1) → «moderada».
+
+Tabela:
+populacao      tipo               medida  atributos  n  n_excluidos  mediana       q1       q3      iiq
+        A categoria  pct_com_intensidade         22 22            0 0.912844 0.802752 0.988532 0.185780
+        A categoria pct_intensidade_zero         22 22            0 0.000000 0.000000 0.000000 0.000000
+        A categoria                acf52         22 22            0 0.333416 0.180602 0.604862 0.424260
+        A       cor  pct_com_intensidade         10 10            0 1.000000 1.000000 1.000000 0.000000
+        A       cor pct_intensidade_zero         10 10            0 0.000000 0.000000 0.000000 0.000000
+        A       cor                acf52         10  9            1 0.267931 0.123406 0.458210 0.334804
+        A    tecido  pct_com_intensidade         22 22            0 0.889908 0.809633 0.944954 0.135321
+        A    tecido pct_intensidade_zero         22 22            0 0.000000 0.000000 0.000000 0.000000
+        A    tecido                acf52         22 21            1 0.374779 0.155302 0.576212 0.420910
+        B categoria  pct_com_intensidade         27 27            0 0.825688 0.738532 0.963303 0.224771
+        B categoria pct_intensidade_zero         27 27            0 0.000000 0.000000 0.000000 0.000000
+        B categoria                acf52         27 22            5 0.333416 0.180602 0.604862 0.424260
+        B       cor  pct_com_intensidade         10 10            0 1.000000 1.000000 1.000000 0.000000
+        B       cor pct_intensidade_zero         10 10            0 0.000000 0.000000 0.000000 0.000000
+        B       cor                acf52         10  9            1 0.267931 0.123406 0.458210 0.334804
+        B    tecido  pct_com_intensidade         59 59            0 0.394495 0.243119 0.857798 0.614679
+        B    tecido pct_intensidade_zero         59 57            2 0.000000 0.000000 0.000000 0.000000
+        B    tecido                acf52         59 22           37 0.376133 0.171397 0.567802 0.396405
+
+

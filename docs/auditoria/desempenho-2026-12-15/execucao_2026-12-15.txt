@@ -1,0 +1,138 @@
+# git f756b40; 2026-12-15 13:32:36 UTC; comando: PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe docs/auditoria/desempenho-2026-12-15/p20_desempenho.py
+AVISO (Metabase): METABASE_LEITURA_PASSWORD, METABASE_APP_PASSWORD, METABASE_ADMIN_PASSWORD, METABASE_DEMO_PASSWORD com o valor de exemplo do .env.example. Serve para o ambiente local; noutro ambiente, mude-os no .env.
+[13:32:37] fase 0: máquina, configuração, Metabase e MD5 antes
+[13:32:55] MD5 antes: ea18a5ffb29bedbf3c01f97f5bc54731 (max execucao_id 129)
+[13:32:55] fase 1: SQL a frio e a quente (47 registadas, 2 do acréscimo)
+[13:33:03] SQL registada t_ultima_semana          reinício   6.2 s  frio   0.010 s  quente med   0.005 s  linhas 1
+[13:33:12] SQL registada t_atributos_cobertos     reinício   6.1 s  frio   0.020 s  quente med   0.007 s  linhas 1
+[13:33:20] SQL registada t_alertas_subida         reinício   6.3 s  frio   0.009 s  quente med   0.003 s  linhas 1
+[13:33:28] SQL registada t_alertas_queda          reinício   6.1 s  frio   0.011 s  quente med   0.004 s  linhas 1
+[13:33:36] SQL registada t_intensidade            reinício   6.0 s  frio   0.023 s  quente med   0.013 s  linhas 1005
+[13:33:45] SQL registada t_crescimento            reinício   6.2 s  frio   0.009 s  quente med   0.005 s  linhas 116
+[13:33:53] SQL registada t_ranking                reinício   6.1 s  frio   0.012 s  quente med   0.005 s  linhas 18
+[13:34:01] SQL registada t_anomalias              reinício   6.2 s  frio   0.007 s  quente med   0.003 s  linhas 67
+[13:34:09] SQL registada p_produtos               reinício   6.1 s  frio   0.025 s  quente med   0.004 s  linhas 1
+[13:34:17] SQL registada p_alertas                reinício   5.9 s  frio   0.010 s  quente med   0.004 s  linhas 1
+[13:34:26] SQL registada p_sinalizados            reinício   6.1 s  frio   0.010 s  quente med   0.005 s  linhas 1
+[13:34:34] SQL registada p_acerto_alertas         reinício   6.2 s  frio   0.019 s  quente med   0.008 s  linhas 1
+[13:34:42] SQL registada p_cobertura              reinício   6.1 s  frio   0.016 s  quente med   0.015 s  linhas 1
+[13:34:50] SQL registada p_por_corte              reinício   6.1 s  frio   0.013 s  quente med   0.007 s  linhas 4
+[13:35:04] SQL registada p_metricas               reinício   6.3 s  frio   0.850 s  quente med   0.804 s  linhas 1
+[13:35:12] SQL registada p_alertas_categoria      reinício   6.0 s  frio   0.010 s  quente med   0.005 s  linhas 28
+[13:35:20] SQL registada p_lista                  reinício   6.0 s  frio   0.024 s  quente med   0.013 s  linhas 388
+[13:35:28] SQL registada p_previsto_vs_real       reinício   6.2 s  frio   0.011 s  quente med   0.006 s  linhas 12
+[13:35:36] SQL registada v_serie                  reinício   6.0 s  frio   0.029 s  quente med   0.003 s  linhas 58
+[13:35:45] SQL registada v_erro_modelo            reinício   5.9 s  frio   0.005 s  quente med   0.002 s  linhas 1
+[13:35:53] SQL registada v_erro_b0                reinício   5.9 s  frio   0.033 s  quente med   0.020 s  linhas 1
+[13:36:01] SQL registada v_tabela                 reinício   6.1 s  frio   0.008 s  quente med   0.004 s  linhas 58
+[13:36:09] SQL registada v_produto_dispersao      reinício   6.0 s  frio   0.007 s  quente med   0.005 s  linhas 1885
+[13:36:17] SQL registada v_produto_categoria      reinício   5.9 s  frio   0.009 s  quente med   0.004 s  linhas 28
+[13:36:25] SQL registada a_ganho_grafico          reinício   5.9 s  frio   0.006 s  quente med   0.002 s  linhas 18
+[13:36:33] SQL registada a_tabela                 reinício   5.9 s  frio   0.004 s  quente med   0.002 s  linhas 21
+[13:36:41] SQL registada a_resumo_validade        reinício   6.0 s  frio   0.004 s  quente med   0.001 s  linhas 2
+[13:36:51] SQL registada a_produto                reinício   6.1 s  frio   0.391 s  quente med   0.167 s  linhas 5
+[13:37:31] SQL registada a_mase                   reinício   5.9 s  frio   5.551 s  quente med   5.232 s  linhas 21
+[13:37:39] SQL registada g_comparacao             reinício   5.9 s  frio   0.015 s  quente med   0.004 s  linhas 159
+[13:37:49] SQL registada g_taloes                 reinício   6.0 s  frio   0.495 s  quente med   0.221 s  linhas 167
+[13:37:58] SQL registada g_relatorio              reinício   6.0 s  frio   0.177 s  quente med   0.046 s  linhas 167
+[13:38:06] SQL registada g_correlacao             reinício   6.0 s  frio   0.005 s  quente med   0.002 s  linhas 1
+[13:38:14] SQL registada g_termo                  reinício   5.9 s  frio   0.005 s  quente med   0.002 s  linhas 1
+[13:38:22] SQL registada q_por_resolver           reinício   5.8 s  frio   0.029 s  quente med   0.010 s  linhas 1
+[13:38:30] SQL registada q_referencia             reinício   6.0 s  frio   0.008 s  quente med   0.001 s  linhas 1
+[13:38:38] SQL registada q_falhas                 reinício   5.9 s  frio   0.004 s  quente med   0.002 s  linhas 1
+[13:38:46] SQL registada q_quarentena             reinício   5.8 s  frio   0.017 s  quente med   0.011 s  linhas 9
+[13:38:54] SQL registada q_quarentena_grafico     reinício   5.9 s  frio   0.017 s  quente med   0.011 s  linhas 9
+[13:39:02] SQL registada q_cargas                 reinício   5.9 s  frio   0.007 s  quente med   0.003 s  linhas 12
+[13:39:10] SQL registada q_watermark              reinício   5.9 s  frio   0.003 s  quente med   0.001 s  linhas 9
+[13:39:18] SQL registada q_gt                     reinício   5.9 s  frio   0.003 s  quente med   0.001 s  linhas 6
+[13:39:26] SQL registada q_produtos               reinício   5.9 s  frio   0.011 s  quente med   0.003 s  linhas 3
+[13:39:56] SQL registada l_serie                  reinício   5.9 s  frio   3.515 s  quente med   3.768 s  linhas 169
+[13:40:29] SQL registada l_alertas                reinício   6.0 s  frio   4.277 s  quente med   4.018 s  linhas 25
+[13:40:59] SQL registada l_variacao               reinício   5.9 s  frio   3.652 s  quente med   3.800 s  linhas 25
+[13:41:37] SQL registada l_tabela                 reinício   5.9 s  frio   5.235 s  quente med   4.845 s  linhas 520
+[13:41:45] SQL acrescimo a_monitorizacao          reinício   6.0 s  frio   0.091 s  quente med   0.087 s  linhas 18
+[13:41:53] SQL acrescimo q_execucoes_a_rever      reinício   6.0 s  frio   0.005 s  quente med   0.002 s  linhas 1
+[13:41:53] fase 2: planos de ['a_mase', 'l_tabela', 'l_alertas'] e da extração de talões
+[13:42:16] plano a_mase: execução frio 7573.88 ms, quente 7225.388 ms; nó mais exclusivo «GroupAggregate» 7089.8 ms
+[13:42:36] plano l_tabela: execução frio 6022.476 ms, quente 5881.001 ms; nó mais exclusivo «Incremental Sort» 1315.1 ms
+[13:42:56] plano l_alertas: execução frio 6923.287 ms, quente 4944.424 ms; nó mais exclusivo «Incremental Sort» 1329.3 ms
+[13:43:00] fase 3: API do Metabase
+[13:43:03] religação do Metabase depois dos reinícios: {'falhas_app': 1, 'falhas_dw': 0, 'segundos': 3.100116199988406}
+[13:43:05] API t_intensidade            relógio med   0.076 s  running med 32 ms  linhas 1005  completed
+[13:43:05] API t_atributos_cobertos     relógio med   0.057 s  running med 15 ms  linhas 1  completed
+[13:43:06] API t_crescimento            relógio med   0.059 s  running med 16 ms  linhas 116  completed
+[13:43:06] API t_ranking                relógio med   0.053 s  running med 15 ms  linhas 18  completed
+[13:43:06] API t_anomalias              relógio med   0.070 s  running med 20 ms  linhas 67  completed
+[13:43:07] API t_alertas_queda          relógio med   0.054 s  running med 13 ms  linhas 1  completed
+[13:43:07] API t_alertas_subida         relógio med   0.049 s  running med 12 ms  linhas 1  completed
+[13:43:08] API t_ultima_semana          relógio med   0.071 s  running med 13 ms  linhas 1  completed
+[13:43:08] API p_alertas_categoria      relógio med   0.064 s  running med 13 ms  linhas 28  completed
+[13:43:08] API p_por_corte              relógio med   0.054 s  running med 15 ms  linhas 4  completed
+[13:43:09] API p_alertas                relógio med   0.065 s  running med 14 ms  linhas 1  completed
+[13:43:09] API p_sinalizados            relógio med   0.069 s  running med 18 ms  linhas 1  completed
+[13:43:10] API p_acerto_alertas         relógio med   0.087 s  running med 23 ms  linhas 1  completed
+[13:43:10] API p_cobertura              relógio med   0.067 s  running med 20 ms  linhas 1  completed
+[13:43:11] API p_produtos               relógio med   0.081 s  running med 16 ms  linhas 1  completed
+[13:43:16] API p_metricas               relógio med   0.860 s  running med 797 ms  linhas 1  completed
+[13:43:17] API p_lista                  relógio med   0.093 s  running med 34 ms  linhas 388  completed
+[13:43:17] API p_previsto_vs_real       relógio med   0.059 s  running med 16 ms  linhas 12  completed
+[13:43:18] API v_serie                  relógio med   0.073 s  running med 22 ms  linhas 58  completed
+[13:43:18] API v_produto_dispersao      relógio med   0.063 s  running med 21 ms  linhas 1885  completed
+[13:43:18] API v_erro_b0                relógio med   0.057 s  running med 19 ms  linhas 1  completed
+[13:43:19] API v_produto_categoria      relógio med   0.053 s  running med 14 ms  linhas 28  completed
+[13:43:19] API v_tabela                 relógio med   0.067 s  running med 16 ms  linhas 58  completed
+[13:43:19] API v_erro_modelo            relógio med   0.051 s  running med 12 ms  linhas 1  completed
+[13:43:21] API a_produto                relógio med   0.258 s  running med 204 ms  linhas 5  completed
+[13:43:21] API a_tabela                 relógio med   0.062 s  running med 15 ms  linhas 21  completed
+[13:43:22] API a_resumo_validade        relógio med   0.050 s  running med 11 ms  linhas 2  completed
+[13:43:22] API a_ganho_grafico          relógio med   0.055 s  running med 11 ms  linhas 18  completed
+[13:43:55] API a_mase                   relógio med   5.623 s  running med 5582 ms  linhas 21  completed
+[13:43:56] API g_relatorio              relógio med   0.086 s  running med 44 ms  linhas 167  completed
+[13:43:56] API g_correlacao             relógio med   0.049 s  running med 12 ms  linhas 1  completed
+[13:43:56] API g_termo                  relógio med   0.051 s  running med 12 ms  linhas 1  completed
+[13:43:58] API g_taloes                 relógio med   0.290 s  running med 255 ms  linhas 167  completed
+[13:43:59] API g_comparacao             relógio med   0.051 s  running med 15 ms  linhas 159  completed
+[13:43:59] API q_cargas                 relógio med   0.055 s  running med 13 ms  linhas 12  completed
+[13:43:59] API q_gt                     relógio med   0.050 s  running med 8 ms  linhas 6  completed
+[13:44:00] API q_quarentena_grafico     relógio med   0.055 s  running med 19 ms  linhas 9  completed
+[13:44:00] API q_falhas                 relógio med   0.053 s  running med 10 ms  linhas 1  completed
+[13:44:00] API q_produtos               relógio med   0.045 s  running med 10 ms  linhas 3  completed
+[13:44:01] API q_quarentena             relógio med   0.066 s  running med 23 ms  linhas 9  completed
+[13:44:01] API q_referencia             relógio med   0.070 s  running med 11 ms  linhas 1  completed
+[13:44:01] API q_por_resolver           relógio med   0.056 s  running med 18 ms  linhas 1  completed
+[13:44:02] API q_watermark              relógio med   0.048 s  running med 10 ms  linhas 9  completed
+[13:44:25] API l_serie                  relógio med   3.808 s  running med 3767 ms  linhas 169  completed
+[13:44:49] API l_alertas                relógio med   3.998 s  running med 3943 ms  linhas 25  completed
+[13:45:14] API l_variacao               relógio med   4.009 s  running med 3973 ms  linhas 25  completed
+[13:45:44] API l_tabela                 relógio med   5.101 s  running med 5064 ms  linhas 520  completed
+[13:45:45] API a_monitorizacao          relógio med   0.139 s  running med 97 ms  linhas 18  completed
+[13:45:46] API q_execucoes_a_rever      relógio med   0.050 s  running med 10 ms  linhas 1  completed
+[13:45:46] fase 4: tamanhos
+AVISO (MongoDB): MONGO_ROOT_PASSWORD, MONGO_ESCRITA_PASSWORD, MONGO_LEITURA_PASSWORD com o valor de exemplo do .env.example. Serve para o ambiente local; noutro ambiente, mude-os no .env.
+[13:45:56] MD5 depois: ea18a5ffb29bedbf3c01f97f5bc54731; iguais: True
+[13:45:56] fim (13.3 min); evidências em C:\Users\<utilizador>\wt\exp-desempenho\docs\auditoria\desempenho-2026-12-15
+
+Desempenho medido a 2026-12-15, num portátil (Intel Core i7-1065G7, 4 núcleos e 8 processadores lógicos, 31,6 GB de RAM, Windows 11, Docker Desktop 4.73.1 com 15,4 GiB para a VM): dos 47 cartões registados dos dashboards, a quente e pela API do Metabase (mediana de 5 execuções, relógio do cliente), 42 respondem em 1 s ou menos, 5 em mais de 1 s e até 10 s, e 0 em mais de 10 s (limites de tempo de resposta de Nielsen, 1993). São tempos de ordem de grandeza, de uma máquina e de uma data, e não se comparam entre máquinas.
+
+H1 confirmada: todos os cartões respondem em 10 s ou menos.
+
+A frio (primeira execução depois de reiniciar o contentor do DW, sem controlar a cache do sistema operativo), a razão entre o tempo a frio e a mediana a quente vai de 0,9 a 9,2 nas 47 consultas (mediana 2,3); o valor de cada consulta está no Anexo H.
+
+O custo do Metabase (mediana pela API menos mediana em SQL, a quente) vai de -0,020 a 0,39 s nos 47 cartões (mediana 0,053 s); o valor de cada cartão está no Anexo H.
+
+Na `dw.vw_loja_semana`, as CTE `reposicoes` e `taloes` ficam materializadas: o plano mostra `CTE Scan` em `reposicoes` e `taloes`.
+
+Nota de 2026-12-15 (P-20): medido a quente com `EXPLAIN (ANALYZE, BUFFERS)`, a consulta `l_tabela` («Loja × semana») executa em 5 900 ms. O nó com o maior tempo exclusivo é «Incremental Sort», com 1 300 ms (22,4 % do tempo de execução).
+
+A extração semanal de talões (janela do lote de pico, referência 2019-12-02) usa o índice `ix_compra_data_hora` («Index Scan using ix_compra_data_hora on compra_cliente»).
+
+H2 refutada: o plano da carga inicial não mostra `Seq Scan` em `compra_cliente`. Plano obtido: semanal: Index Scan using ix_compra_data_hora on compra_cliente; inicial: Index Scan using compra_cliente_pkey on compra_cliente.
+
+Volumes medidos a 2026-12-15: DW 2,6 GB (1 479 MB na `raw`, 721 MB na `dw`, 393 MB na `ml`, 17 MB na `ctl` e 1 MB na `stg`); base de demonstração 1,5 GB; base da aplicação do Metabase 24 MB; origem 863 MB; MongoDB com 890 MB em disco (639 MB de dados comprimidos e 251 MB de índices).
+
+Fator de amplificação face às entradas: a `raw` dos CSV ocupa 4,6 vezes os 154,5 MB dos CSV; a `raw` das reviews ocupa 1,6 vezes os 516,7 MB dos JSONL comprimidos com gzip (um fator que não se compara com o dos CSV, porque a entrada vem comprimida); o DW inteiro ocupa 4,1 vezes a soma das duas entradas (671,2 MB); a origem, 5,9 vezes os CSV; e o MongoDB (dados e índices em disco), 1,8 vezes os JSONL comprimidos.
+
+Decomposição medida: os índices ocupam 1 000 MB do DW (38,2 %); a `ml.painel_par_semana` ocupa 391 MB; as 6 tabelas `raw` de cópias por execução têm 3 119 561 linhas, de 4 execuções, das quais 1 842 887 da última execução de cada tabela.
+
+Uma máquina, uma data e uma execução; os tempos são de ordem de grandeza, sem intervalos de confiança.
+exit 0

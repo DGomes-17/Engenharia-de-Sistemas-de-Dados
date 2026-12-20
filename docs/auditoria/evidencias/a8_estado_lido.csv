@@ -1,0 +1,9 @@
+tabela,linhas,soma_hashtext
+dw.fact_previsao,56881,123701650697
+dw.fact_compra,3150684,-417044318170
+dw.dim_produto,5579,-149143295830
+dw.dim_modelo,26,6154497782
+dw.dim_data,2922,131539082646
+ml.variaveis_produto_d14,5577,-135978599135
+ml.avaliacao_deteccao,76,-1412960939
+ml.robustez_deteccao,28,-1629199654

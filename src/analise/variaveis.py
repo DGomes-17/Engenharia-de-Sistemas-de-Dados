@@ -10,8 +10,9 @@ Função pura `variaveis_d14` (sem acesso a bases). Para cada produto:
 Só se usa informação anterior à origem (C1):
   talões com dia < origem; semanas de reposição terminadas (semana + 7 <= origem); semanas do Google
   Trends terminadas (semana + 7 <= origem). `data_max_informacao` guarda o dia mais recente usado.
-  A escala do Google Trends também: cada termo vem normalizado ao máximo da janela toda, por isso as variáveis
-  são reescaladas ao máximo das semanas já terminadas, como numa descarga feita na origem (ADR-0021).
+  A escala do Google Trends também: cada termo vem numa escala fixada pela janela toda (uma constante por termo,
+  com o máximo em 100 em 80 dos 93 termos com dados), por isso as variáveis são reescaladas ao máximo das semanas
+  já terminadas, como numa descarga feita na origem (ADR-0021).
 Sem preço, release_date nem pertença ao relatório de vendas (dependem da seleção de sales.csv).
 O relatório de vendas não é usado: todas as unidades vêm dos talões de clientes fidelizados.
 """

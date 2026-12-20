@@ -1,0 +1,18 @@
+﻿python : AVISO (MongoDB): MONGO_ROOT_PASSWORD, MONGO_ESCRITA_PASSWORD, MONGO_LEITURA_PASSWORD com o valor de exemplo do .env.example. 
+Serve para o ambiente local; noutro ambiente, mude-os no .env.
+At line:2 char:1
++ python -m src.bootstrap.configurar_mongo *>&1 | Tee-Object -FilePath  ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (AVISO (MongoDB)...ude-os no .env.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+MongoDB localhost:17017, base reviews_amazon
+  reviews_carga                       criado
+  reviews_leitura                     criado
+  colecao.reviews                     criada
+  colecao.produtos                    criada
+  colecao.cargas                      criada
+  indice.reviews.timestamp            ix_timestamp
+  indice.reviews.parent_asin          ix_parent_asin
+
+

@@ -1,0 +1,12 @@
+﻿Origem:           origem@localhost:15434/visuelle_origem
+Origem (ETL lÛ):  etl_leitura@localhost:15434/visuelle_origem
+Data Warehouse:   dw@localhost:15433/visuelle_dw
+Pasta dos dados:  C:\Users\<utilizador>\Desktop\reproducao-zaza\visuelle2
+Lista de supressÒo: C:\Users\<utilizador>\Desktop\reproducao-zaza\Engenharia-de-Sistemas-de-Dados\data\privado\supressao_titulares.csv (ainda nÒo existe)
+  ok  sales.csv                      13,067,793 bytes
+  ok  customer_data.csv             116,379,833 bytes
+  ok  price_discount_series.csv       8,081,940 bytes
+  ok  restocks.csv                   16,844,442 bytes
+  ok  vis2_gtrends_data.csv              78,653 bytes
+
+

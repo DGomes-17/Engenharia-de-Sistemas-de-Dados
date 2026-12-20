@@ -1,7 +1,8 @@
 #!/bin/sh
 # Hook de pré-commit do projeto (decisão D-08, ADR-0016). Ativar uma vez por clone:
 #   git config core.hooksPath .githooks
-# Recusa ficheiros com mais de 5 MB e caminhos de dados, e corre os testes unitários quando o commit tem código.
+# Recusa ficheiros com mais de 5 MB, caminhos de dados e o caminho da pasta pessoal de quem faz o commit, e corre os
+# testes unitários quando o commit tem código.
 # A lógica está em src/utils/antes_do_commit.py; usa o Python do .venv do projeto, se existir.
 if [ -x ".venv/Scripts/python.exe" ]; then
     PY=".venv/Scripts/python.exe"

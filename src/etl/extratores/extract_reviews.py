@@ -6,7 +6,8 @@ O ETL lê com o utilizador só de leitura (`reviews_leitura`) e extrai por pipel
   * os produtos dessas reviews: $group por parent_asin e $lookup na coleção `produtos`.
 A projeção (só os campos usados) é o contrato entre o MongoDB e o DW. Antes de extrair, confirma que a
 última carga do MongoDB veio dos ficheiros do manifesto (SHA-256). A janela é extraída por blocos de semanas
-(`blocos`), para limitar a memória do processo.
+(`blocos`), para limitar a memória do processo. As reviews dos utilizadores da lista de supressão (RC8;
+`src.utils.supressao`) ficam de fora das duas extrações.
 """
 from __future__ import annotations
 
@@ -65,15 +66,18 @@ def blocos(inicio: date | None, fim: date, semanas: int | None = None) -> list[t
     return list(zip(limites[:-1], limites[1:]))
 
 
-def _filtro(inicio: date | None, fim: date) -> dict:
+def _filtro(inicio: date | None, fim: date, excluir: frozenset[str] = frozenset()) -> dict:
     condicao = {"$lt": ms(fim)}
     if inicio is not None:
         condicao["$gte"] = ms(inicio)
-    return {"timestamp": condicao}
+    filtro = {"timestamp": condicao}
+    if excluir:
+        filtro["user_id"] = {"$nin": sorted(excluir)}
+    return filtro
 
 
-def extrair_reviews(db, inicio: date | None, fim: date) -> pd.DataFrame:
-    pipeline = [{"$match": _filtro(inicio, fim)},
+def extrair_reviews(db, inicio: date | None, fim: date, excluir: frozenset[str] = frozenset()) -> pd.DataFrame:
+    pipeline = [{"$match": _filtro(inicio, fim, excluir)},
                 {"$project": {"_id": 1, "parent_asin": 1, "timestamp": 1, "rating": 1, "verified_purchase": 1,
                               "_ocorrencias": 1}}]
     df = pd.DataFrame(list(db.reviews.aggregate(pipeline, allowDiskUse=True, batchSize=10_000)))
@@ -88,8 +92,8 @@ def extrair_reviews(db, inicio: date | None, fim: date) -> pd.DataFrame:
     return df[COLUNAS_REVIEWS].sort_values("review_id", ignore_index=True)
 
 
-def extrair_produtos(db, inicio: date | None, fim: date) -> pd.DataFrame:
-    pipeline = [{"$match": _filtro(inicio, fim)},
+def extrair_produtos(db, inicio: date | None, fim: date, excluir: frozenset[str] = frozenset()) -> pd.DataFrame:
+    pipeline = [{"$match": _filtro(inicio, fim, excluir)},
                 {"$group": {"_id": "$parent_asin"}},
                 {"$lookup": {"from": "produtos", "localField": "_id", "foreignField": "_id", "as": "p"}},
                 {"$project": {"_id": 0, "parent_asin": "$_id", "tem_metadados": {"$gt": [{"$size": "$p"}, 0]},

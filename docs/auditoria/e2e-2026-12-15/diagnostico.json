@@ -1,0 +1,43 @@
+[
+ {
+  "tabela": "ctl.script_sql",
+  "chave": [
+   "nome"
+  ],
+  "colunas_negocio": [
+   "nome",
+   "sha256"
+  ],
+  "linhas_principal": 18,
+  "linhas_e2e": 18,
+  "linhas_so_principal": 0,
+  "linhas_so_e2e": 0,
+  "linhas_mesma_chave_conteudo_diferente": 6,
+  "colunas_com_diferencas": {
+   "sha256": 6
+  },
+  "double_precision": {},
+  "exemplos_so_principal": [],
+  "exemplos_so_e2e": [],
+  "exemplos_conteudo_diferente": [
+   [
+    "12_reviews.sql"
+   ],
+   [
+    "13_avaliacao_alertas.sql"
+   ],
+   [
+    "14_metricas_smape_rmse.sql"
+   ],
+   [
+    "15_vista_loja_semana.sql"
+   ],
+   [
+    "16_robustez_e_correcoes.sql"
+   ],
+   [
+    "17_comentario_google_trends.sql"
+   ]
+  ]
+ }
+]

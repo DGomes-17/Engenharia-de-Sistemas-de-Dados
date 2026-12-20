@@ -1,0 +1,462 @@
+{
+ "inicio_utc": "2026-12-15T10:55:08+00:00",
+ "postgres": {
+  "visuelle_origem": {
+   "origem.cliente": [
+    665285,
+    -1620743663377
+   ],
+   "origem.compra_cliente": [
+    3184162,
+    -1558726258258
+   ],
+   "origem.desconto_semanal": [
+    1282200,
+    225834057661
+   ],
+   "origem.importacao": [
+    4,
+    -2576467413
+   ],
+   "origem.lancamento_produto_loja": [
+    106850,
+    -288714370523
+   ],
+   "origem.loja": [
+    129,
+    -12448365066
+   ],
+   "origem.produto": [
+    5577,
+    356918984
+   ],
+   "origem.reposicao": [
+    949766,
+    2441439816331
+   ],
+   "origem.venda_semanal_relatorio": [
+    1282200,
+    -2379447034688
+   ]
+  },
+  "visuelle_dw": {
+   "ctl.erro": [
+    0,
+    0
+   ],
+   "ctl.execucao": [
+    115,
+    -25266349621
+   ],
+   "ctl.ficheiro_externo": [
+    1,
+    -210299143
+   ],
+   "ctl.quarentena": [
+    14631,
+    94919292980
+   ],
+   "ctl.quarentena_detecao": [
+    33858,
+    410846904828
+   ],
+   "ctl.regra_qualidade": [
+    13,
+    -3168985575
+   ],
+   "ctl.script_sql": [
+    18,
+    4762896946
+   ],
+   "ctl.watermark": [
+    9,
+    -707263823
+   ],
+   "dw.dim_atributo": [
+    98,
+    -1757248110
+   ],
+   "dw.dim_data": [
+    2922,
+    131539082646
+   ],
+   "dw.dim_loja": [
+    129,
+    24533975336
+   ],
+   "dw.dim_modelo": [
+    26,
+    6154497782
+   ],
+   "dw.dim_produto": [
+    5579,
+    -149143295830
+   ],
+   "dw.fact_compra": [
+    3150684,
+    -417044318170
+   ],
+   "dw.fact_interesse_pesquisa": [
+    21120,
+    -94906143895
+   ],
+   "dw.fact_opiniao_atributo": [
+    6433,
+    4666963529
+   ],
+   "dw.fact_previsao": [
+    56881,
+    123701650697
+   ],
+   "dw.fact_relatorio_vendas": [
+    1280416,
+    1096386555283
+   ],
+   "dw.fact_reposicao": [
+    939678,
+    -464944782523
+   ],
+   "dw.fact_tendencia_atributo": [
+    13685,
+    73581225516
+   ],
+   "ml.antecedencia_deteccao": [
+    5,
+    3110915493
+   ],
+   "ml.avaliacao_deteccao": [
+    76,
+    -15815135100
+   ],
+   "ml.comparacao_atributo": [
+    126,
+    -1934094842
+   ],
+   "ml.comparacao_reviews": [
+    108,
+    10370568280
+   ],
+   "ml.curva_espera_deteccao": [
+    70,
+    -9613975808
+   ],
+   "ml.painel_par_semana": [
+    4521954,
+    1298141654099
+   ],
+   "ml.persistencia_alertas": [
+    8,
+    -1251965406
+   ],
+   "ml.robustez_deteccao": [
+    28,
+    -1629199654
+   ],
+   "ml.robustez_leitura": [
+    7,
+    -1924947656
+   ],
+   "ml.sensibilidade_par_ativo": [
+    9,
+    4529235634
+   ],
+   "ml.variaveis_produto_d14": [
+    5577,
+    -135978599135
+   ],
+   "raw.compra_cliente": [
+    3150685,
+    1868101243351
+   ],
+   "raw.desconto_semanal": [
+    1280416,
+    -807195291989
+   ],
+   "raw.gtrends_interesse": [
+    21120,
+    285323891070
+   ],
+   "raw.lancamento_produto_loja": [
+    106850,
+    201420496325
+   ],
+   "raw.loja": [
+    129,
+    -8220008554
+   ],
+   "raw.produto": [
+    5577,
+    60848648975
+   ],
+   "raw.produto_marco": [
+    5577,
+    -21204004897
+   ],
+   "raw.produtos_amazon": [
+    448080,
+    -223280370237
+   ],
+   "raw.reposicao": [
+    939679,
+    448462816514
+   ],
+   "raw.reviews_amazon": [
+    2553348,
+    1023652411143
+   ],
+   "raw.venda_semanal_relatorio": [
+    1280416,
+    3171948439549
+   ],
+   "stg.compra_cliente": [
+    0,
+    0
+   ],
+   "stg.interesse_pesquisa": [
+    0,
+    0
+   ],
+   "stg.loja": [
+    129,
+    -12448365066
+   ],
+   "stg.opiniao_atributo": [
+    0,
+    0
+   ],
+   "stg.produto": [
+    5577,
+    37972013446
+   ],
+   "stg.produtos_amazon": [
+    0,
+    0
+   ],
+   "stg.relatorio_vendas": [
+    0,
+    0
+   ],
+   "stg.reposicao": [
+    0,
+    0
+   ]
+  },
+  "visuelle_dw_demo_inst": {
+   "ctl.erro": [
+    0,
+    0
+   ],
+   "ctl.execucao": [
+    28,
+    7048456280
+   ],
+   "ctl.ficheiro_externo": [
+    1,
+    855112402
+   ],
+   "ctl.quarentena": [
+    2977,
+    -8618530118
+   ],
+   "ctl.quarentena_detecao": [
+    3670,
+    -76663014094
+   ],
+   "ctl.regra_qualidade": [
+    13,
+    -3168985575
+   ],
+   "ctl.script_sql": [
+    18,
+    3790948602
+   ],
+   "ctl.watermark": [
+    8,
+    -3973262722
+   ],
+   "dw.dim_atributo": [
+    98,
+    -1757248110
+   ],
+   "dw.dim_data": [
+    2922,
+    131539082646
+   ],
+   "dw.dim_loja": [
+    129,
+    -32476763045
+   ],
+   "dw.dim_modelo": [
+    26,
+    6154497782
+   ],
+   "dw.dim_produto": [
+    5579,
+    18103885096
+   ],
+   "dw.fact_compra": [
+    2687677,
+    1050590978099
+   ],
+   "dw.fact_interesse_pesquisa": [
+    20352,
+    122727018368
+   ],
+   "dw.fact_opiniao_atributo": [
+    0,
+    0
+   ],
+   "dw.fact_previsao": [
+    39025,
+    -16908831722
+   ],
+   "dw.fact_relatorio_vendas": [
+    1105283,
+    223287297142
+   ],
+   "dw.fact_reposicao": [
+    856015,
+    46361296750
+   ],
+   "dw.fact_tendencia_atributo": [
+    12369,
+    -61611823090
+   ],
+   "ml.antecedencia_deteccao": [
+    5,
+    -3972360310
+   ],
+   "ml.avaliacao_deteccao": [
+    30,
+    -2252231116
+   ],
+   "ml.comparacao_atributo": [
+    63,
+    -8221828204
+   ],
+   "ml.comparacao_reviews": [
+    0,
+    0
+   ],
+   "ml.curva_espera_deteccao": [
+    70,
+    -4455594456
+   ],
+   "ml.painel_par_semana": [
+    3931823,
+    1082366971117
+   ],
+   "ml.persistencia_alertas": [
+    8,
+    -446489965
+   ],
+   "ml.robustez_deteccao": [
+    0,
+    0
+   ],
+   "ml.robustez_leitura": [
+    0,
+    0
+   ],
+   "ml.sensibilidade_par_ativo": [
+    9,
+    -1190428100
+   ],
+   "ml.variaveis_produto_d14": [
+    5364,
+    -123003041208
+   ],
+   "raw.compra_cliente": [
+    2687678,
+    -1400197010036
+   ],
+   "raw.desconto_semanal": [
+    1105283,
+    889183149324
+   ],
+   "raw.gtrends_interesse": [
+    20352,
+    -91810572987
+   ],
+   "raw.lancamento_produto_loja": [
+    97776,
+    37165972250
+   ],
+   "raw.loja": [
+    129,
+    -8220008554
+   ],
+   "raw.produto": [
+    5577,
+    60848648975
+   ],
+   "raw.produto_marco": [
+    5787,
+    12396772919
+   ],
+   "raw.produtos_amazon": [
+    0,
+    0
+   ],
+   "raw.reposicao": [
+    856016,
+    2095594816008
+   ],
+   "raw.reviews_amazon": [
+    0,
+    0
+   ],
+   "raw.venda_semanal_relatorio": [
+    1105283,
+    540423106172
+   ],
+   "stg.compra_cliente": [
+    0,
+    0
+   ],
+   "stg.interesse_pesquisa": [
+    0,
+    0
+   ],
+   "stg.loja": [
+    0,
+    0
+   ],
+   "stg.opiniao_atributo": [
+    0,
+    0
+   ],
+   "stg.produto": [
+    0,
+    0
+   ],
+   "stg.produtos_amazon": [
+    0,
+    0
+   ],
+   "stg.relatorio_vendas": [
+    0,
+    0
+   ],
+   "stg.reposicao": [
+    0,
+    0
+   ]
+  }
+ },
+ "mongo": {
+  "cargas": [
+   2,
+   "1b535bf92a889f5fd802b6c8c2d5294a5e19fe576fa6b0ba844187c5ee0c6a53"
+  ],
+  "produtos": [
+   448080,
+   "c3f7129a58b354d91b627676d60b3c7b9439fbb1c8a13190b330d8f48537f62e"
+  ],
+  "reviews": [
+   1276674,
+   "1ff505494bfef33dcb9de06d840f4f970d8568b282c641cad9e82e800b23618f"
+  ]
+ },
+ "fim_utc": "2026-12-15T10:59:02+00:00"
+}

@@ -1,6 +1,6 @@
 # Fase 5 — Indicadores de tendência e deteção precoce
 
-**Estado:** **concluída.** Validada no computador do grupo a 31/10/2026 (`verificar_fase5` 18/18; 154 passed, 7 deselected, sem avisos) e aprovada pelo grupo, com as decisões I51, I52 e I58 (§8.1).
+**Estado:** **concluída.** Validada no computador do grupo a 31/10/2026 (`verificar_fase5` 18/18; 154 passed, 7 deselected, sem avisos) e aprovada pelo grupo, com as decisões I51, I52 e I58 (§8.1). **Números da deteção (§7 e §8.1) atualizados a 2026-12-10** com a execução final das correções da auditoria final (P-04 a P-06); os de antes e a experiência de robustez estão em §7.6.
 
 ## 1. Objetivo e regras
 
@@ -55,6 +55,8 @@ python -m src.utils.verificar_fase5                    # verificação só de le
 | `tendencias` | `ml.painel_par_semana` (regenerado) → `dw.fact_tendencia_atributo` | cerca de 40 s |
 | `deteccao` | `ml.variaveis_produto_d14` → `dw.fact_previsao` + `ml.avaliacao_deteccao` | cerca de 45 s |
 | `sensibilidade` | `ml.sensibilidade_par_ativo` | cerca de 2 min |
+
+Na execução final de 2026-12-10 (`--etapa todas`, 470 s): tendências 34 s, deteção 168 s, sensibilidade 133 s e previsão 131 s. A deteção ficou mais lenta com a H-02, que ajusta cada modelo mais 5 vezes por corte.
 
 Padrão de controlo das Fases 3 e 4:
 
@@ -143,48 +145,48 @@ Configuração igual à do teste exploratório 2a: HistGradientBoosting, alvo em
 **Origem móvel:**
 - em cada corte trimestral de 2019, o treino usa só produtos cujo **alvo terminou antes do corte**;
 - o teste usa os produtos lançados nos 3 meses seguintes;
-- a codificação dos atributos e o limiar do alerta usam só o treino.
+- a codificação dos atributos e o limiar do alerta usam só o treino e, desde a H-02 (2026-12-10), saem fora da dobra: o treino é partido em 5 dobras com semente 0, e cada produto do treino recebe a codificação e a previsão de referência de modelos que não o viram.
 
 **Métricas** (só produtos com alvo conhecido): WAPE, correlação de Spearman e precisão no top-10%.
 
-### 7.2 Revalidação (médias dos 4 cortes de 2019)
+### 7.2 Revalidação (médias dos 4 cortes de 2019; execução final de 2026-12-10)
 
 | Modelo | WAPE | Spearman | Precisão top-10% | Exploratório (WAPE / Spearman / top-10%) |
 |---|---|---|---|---|
 | Ingénuo (média da categoria) | 0,602 | 0,191 | 0,182 | — |
-| **M0** — lançamento | 0,482 | 0,564 | 0,394 | 0,449 / 0,45 / 0,40 |
-| M1 — + Google Trends | 0,466 | 0,550 | 0,355 | — |
-| **M2** — + talões D1–14 | **0,412** | **0,657** | **0,530** | 0,396 / 0,64 / 0,47 |
-| M3 — + talões + Google Trends | 0,417 | 0,654 | 0,504 | — |
+| **M0** — lançamento | 0,490 | 0,552 | 0,386 | 0,449 / 0,45 / 0,40 |
+| M1 — + Google Trends | 0,472 | 0,550 | 0,363 | — |
+| **M2** — + talões D1–14 | **0,426** | **0,649** | **0,506** | 0,396 / 0,64 / 0,47 |
+| M3 — + talões + Google Trends | 0,431 | 0,647 | 0,481 | — |
 
 **sMAPE e RMSE** (decisão D-09, 2026-11-10; também em `ml.avaliacao_deteccao` e `dw.vw_avaliacao_modelo`), nas unidades fidelizadas D+14 a D+83, com a média dos 4 cortes:
 
 | Modelo | sMAPE | RMSE |
 |---|---|---|
 | ingénuo | 0,693 | 346,6 |
-| M0 | 0,527 | 268,6 |
-| M1 | 0,521 | 272,8 |
-| **M2** | **0,487** | **236,8** |
-| M3 | 0,487 | 243,7 |
+| M0 | 0,535 | 270,9 |
+| M1 | 0,523 | 274,1 |
+| **M2** | **0,493** | **242,8** |
+| M3 | 0,499 | 247,7 |
 
-- **A ordem é a do WAPE:** o M2 é o melhor nas três métricas.
+- **A ordem é a da WAPE:** o M2 é o melhor nas três métricas.
 - **A exceção é o par M0 e M1.** O RMSE inverte-o por pouco: o Google Trends reduz o erro típico, mas aumenta alguns erros grandes.
 
 Por corte:
 
 | Corte (treino / teste) | M0: WAPE / Spearman / top-10% | M2 | M3 |
 |---|---|---|---|
-| 2019-01-01 (3 286 / 537) | 0,667 / 0,641 / 0,222 | **0,535 / 0,767 / 0,444** | 0,556 / 0,734 / 0,481 |
-| 2019-04-01 (3 847 / 524) | 0,495 / 0,552 / 0,453 | **0,406 / 0,678 / 0,642** | 0,412 / 0,678 / 0,623 |
-| 2019-07-01 (4 312 / 486) | 0,421 / 0,540 / 0,490 | **0,387 / 0,607 / 0,592** | 0,398 / 0,607 / 0,531 |
-| 2019-10-01 (4 789 / 338) | 0,347 / 0,522 / 0,412 | 0,321 / 0,574 / **0,441** | **0,301 / 0,599** / 0,382 |
+| 2019-01-01 (3 286 / 537) | 0,656 / 0,632 / 0,222 | 0,578 / **0,765 / 0,463** | **0,569** / 0,748 / 0,444 |
+| 2019-04-01 (3 847 / 524) | 0,493 / 0,550 / 0,509 | **0,417** / 0,649 / **0,585** | 0,434 / **0,651** / 0,566 |
+| 2019-07-01 (4 312 / 486) | 0,446 / 0,499 / 0,429 | **0,397** / 0,583 / **0,592** | 0,408 / **0,592** / 0,531 |
+| 2019-10-01 (4 789 / 338) | 0,365 / 0,528 / 0,382 | **0,313 / 0,599** / 0,382 | 0,314 / 0,598 / 0,382 |
 
 **Conclusões:**
 
-1. **A conclusão exploratória mantém-se.** Os talões dos primeiros 14 dias (M2) melhoram o M0 nas três métricas, **em todos os 4 cortes**. A WAPE desce de 0,482 para 0,412 (−15%), a correlação de Spearman sobe de 0,56 para 0,66 e a precisão no top-10% de 0,39 para 0,53.
+1. **A conclusão exploratória mantém-se.** Os talões dos primeiros 14 dias (M2) melhoram o M0 na WAPE e no Spearman **em todos os 4 cortes**, e no top-10% em 3 (no corte de outubro empatam). A WAPE desce de 0,490 para 0,426 (−13%), a correlação de Spearman sobe de 0,55 para 0,65 e a precisão no top-10% de 0,39 para 0,51. A diferença na WAPE é −0,064, com IC de 95% [−0,097; −0,041] (§7.6).
 2. **O Google Trends não acrescenta de forma consistente.**
-   - M1 face a M0: a WAPE melhora (0,466 contra 0,482), mas a correlação de Spearman e o top-10% pioram.
-   - M3 face a M2: piora em média nas três métricas. Ganha em 1 ou 2 métricas num corte e perde noutros.
+   - M1 face a M0: a WAPE melhora (0,472 contra 0,490), mas a correlação de Spearman e o top-10% pioram.
+   - M3 face a M2: piora em média nas três métricas. Ganha numa métrica em 3 cortes e perde nas outras.
 
    É o mesmo resultado da análise exploratória e não deve ser apresentado como preditivo.
 3. Todos os modelos batem o ingénuo da categoria.
@@ -199,7 +201,7 @@ Por corte:
 | Coortes de teste | 404 / 470 / 532 / 400 | 537 / 524 / 486 / 338 | lançamento e universo diferentes |
 | Google Trends | semanas com início antes da origem (até 6 dias por terminar) | **só semanas terminadas** antes da origem | correção de uma pequena fuga de informação |
 
-O M0 piora um pouco (WAPE 0,449 → 0,482), sobretudo por perder o preço. O M2 fica próximo (0,396 → 0,412) e a precisão no top-10% até sobe (0,47 → 0,53).
+O M0 piora um pouco (WAPE 0,449 → 0,482 antes da H-02 e 0,490 depois), sobretudo por perder o preço. O M2 fica próximo (0,396 → 0,426) e a precisão no top-10% até sobe (0,47 → 0,51).
 
 ### 7.4 Previsões e alertas (`dw.fact_previsao`, nível produto)
 
@@ -207,12 +209,12 @@ O M0 piora um pouco (WAPE 0,449 → 0,482), sobretudo por perder o preço. O M2 
   - a origem (D+14) e o corte de treino;
   - o período-alvo (D+14 a D+83);
   - o valor previsto e o valor real (nulo em 2 produtos, cujo alvo passa de 2020-02-23);
-  - o percentil da previsão face às previsões do treino;
+  - o percentil da previsão face às previsões fora da dobra do treino;
   - a classe de alerta.
-- **Classe de alerta:** `aceleracao_forte` quando a previsão é pelo menos o percentil 90 das previsões do treino, um limiar **conhecido na origem**.
-  - No M2, 334 produtos têm alerta.
-  - Estes produtos venderam em média **725 unidades** no período-alvo, contra 275 dos restantes.
-  - **37,5%** deles ficaram de facto no top-10% real da coorte, contra 10% ao acaso.
+- **Classe de alerta:** `aceleracao_forte` quando a previsão é pelo menos o percentil 90 das previsões fora da dobra do treino, um limiar **conhecido na origem** (H-02).
+  - No M2, 388 produtos têm alerta, 387 deles com o valor real já conhecido (o outro tem o alvo por terminar).
+  - Estes produtos venderam em média **673 unidades** no período-alvo, contra 272 dos restantes.
+  - **33,1%** destes 387 ficaram de facto no top-10% real da coorte, contra 10% ao acaso.
 - **Sem corte operacional de 2020:** o corte de 2020-01-01 está implementado mas fica **vazio**. O dataset não tem lançamentos depois de dezembro de 2019 (os últimos são 7 produtos lançados nesse mês).
 
 ### 7.5 Avaliação dos alertas (decisão D-03, 10/11/2026)
@@ -229,18 +231,20 @@ As definições estão em `src/analise/avaliacao_alertas.py`. Os resultados fica
 
 | Modelo | Precisão no top-10% | Antecedência equivalente | Alertas | Precisão dos alertas | Cobertura dos alertas |
 |---|---|---|---|---|---|
-| P_M2_TALOES | 0,530 | **17 dias** | 333 | 37,5% | 65,8% |
-| P_M3_TALOES_GT | 0,504 | 11 dias | 346 | 36,7% | 66,8% |
-| P_M0 | 0,394 | 0 | 494 | 22,9% | 59,5% |
-| P_M1_GT | 0,355 | 0 | 449 | 22,5% | 53,2% |
-| P_INGENUO_CAT | 0,182 | 0 | 367 | 16,1% | 31,1% |
+| P_M2_TALOES | 0,506 | **14 dias** | 387 | 33,1% | 67,4% |
+| P_M3_TALOES_GT | 0,481 | 8 dias | 390 | 33,1% | 67,9% |
+| P_M0 | 0,386 | 0 | 601 | 20,3% | 64,2% |
+| P_M1_GT | 0,363 | 0 | 516 | 21,7% | 58,9% |
+| P_INGENUO_CAT | 0,182 | 0 | 259 | 20,8% | 28,4% |
+
+Execução final de 2026-12-10, com a H-02. Antes: M2 0,530, 17 dias, 333 alertas, 37,5% e 65,8%; M3 0,504, 11 dias, 346, 36,7% e 66,8% (§7.6).
 
 Precisão da regra sem modelo por dias de espera: 0,447 (origem), 0,475 (7), 0,510 (14), 0,572 (21), 0,650 (28), 0,745 (42), 0,818 (56) e 0,874 (69).
 
 Leitura:
-- **O M2 vale 17 dias de vendas.** No dia 14 após o lançamento, ordena os produtos como a regra sem modelo depois de mais duas semanas e meia de vendas.
+- **Nos cortes de 2019, o M2 vale 14 dias de vendas.** No dia 14 após o lançamento, ordena os produtos como a regra sem modelo depois de mais duas semanas de vendas. Nos cortes de 2018, a regra já fica à frente do M2 no top-10% em *k* = 0 (H2 refutada, §7.6), por isso esta antecedência não é uma propriedade estável do modelo.
 - **Sem talões, os modelos não batem a regra simples.** O M0 e o M1 ficam abaixo de ordenar pelos talões D1–14. O valor da deteção precoce vem desses talões, combinados com os atributos e com o abastecimento.
-- **Alertas** (percentil 90 das previsões do treino, já descritos em 7.4): no M2, 37,5% dos alertas acertam no top-10% real, contra 10% ao acaso, e cobrem 65,8% desse top-10%.
+- **Alertas** (percentil 90 das previsões fora da dobra do treino, já descritos em 7.4): no M2, 33,1% dos alertas acertam no top-10% real, contra 10% ao acaso, e cobrem 67,4% desse top-10%.
 
 **Persistência dos alertas por atributo** (`ml.persistencia_alertas`)
 
@@ -263,9 +267,78 @@ Leitura:
 - **Nas cores, as subidas quase não persistem** (*lift* 1,2), o que pede cautela ao usá-las.
 
 **Ressalvas:**
-- **Cortes e semanas:** a antecedência vem de médias dos 4 cortes de 2019, sem intervalos de confiança. A persistência usa todas as semanas com *z*-score (de meados de 2018 a fevereiro de 2020), e um episódio que dura várias semanas gera alertas em semanas seguidas, que não são independentes.
+- **Cortes e semanas:** a antecedência vem de médias dos 4 cortes de 2019, sem intervalos de confiança (os IC das diferenças entre modelos estão em §7.6). A persistência usa todas as semanas com *z*-score (de meados de 2018 a fevereiro de 2020), e um episódio que dura várias semanas gera alertas em semanas seguidas, que não são independentes.
 - **Persistência não é efeito no negócio:** um alerta persistente não prova que a mudança afetou as vendas.
 - **Comparação ex post:** o top-10% de cada corte define-se dentro da coorte, como na métrica `prec_top10` dos modelos. É uma comparação entre ordenações, não uma regra pronta a usar.
+
+### 7.6 Correções da auditoria final e robustez (P-04 a P-06, 2026-12-10)
+
+As correções e as regras de leitura foram registadas antes de correr (`docs/ideias.md`, P-04 a P-07). Correram duas execuções: uma só com a escala do Google Trends (P-04), para isolar o seu efeito, e a final, com todas.
+
+**Antes e depois** (médias dos 4 cortes de 2019; WAPE / Spearman / top-10%):
+
+| Modelo | Antes | Só a P-04 | Final |
+|---|---|---|---|
+| P_INGENUO_CAT | 0,602 / 0,191 / 0,182 | igual | igual |
+| P_M0 | 0,482 / 0,564 / 0,394 | igual | 0,490 / 0,552 / 0,386 |
+| P_M1_GT | 0,466 / 0,550 / 0,355 | 0,460 / 0,556 / 0,363 | 0,472 / 0,550 / 0,363 |
+| P_M2_TALOES | 0,412 / 0,657 / 0,530 | igual | 0,426 / 0,649 / 0,506 |
+| P_M3_TALOES_GT | 0,417 / 0,654 / 0,504 | 0,430 / 0,649 / 0,459 | 0,431 / 0,647 / 0,481 |
+
+- **P-04 (escala do Google Trends, ADR-0021):** na execução só com esta correção, o M0, o M2 e o ingénuo deram previsões, percentis e classes iguais bit a bit, e a previsão por atributo também (126 comparações, diferença máxima 0). Só o M1 e o M3 mudam; a escala com o futuro favorecia o M3.
+- **P-05 (H-02):** entre a execução só com a P-04 e a final, a única correção que toca no M0 e no M2 é a H-02. As métricas descem porque as de antes eram otimistas. Os alertas sobem do M0 ao M3 (no M2, de 333 para 387 avaliáveis), com mais cobertura e menos precisão; no ingénuo descem (367 → 259).
+
+**Experiência de robustez (P-06,** `src/analise/experiencia_robustez.py`**).** Avalia os mesmos modelos em 4 cortes de 2018 nunca usados (variante `retroativo_2018`, 1 766 produtos de teste) e acrescenta duas referências sem modelo de *boosting*: a log-linear `R_LOGLINEAR_D14`, log1p(alvo) = *a* + *b* · log1p(talões D1–14), ajustada no treino de cada corte, e a regra `R_REGRA_D14`, que ordena pelos talões D1–14 (*k* = 0). Em 2019 as referências ficam na variante `referencia_2019`. Não mexe nos alertas nem nos dashboards.
+
+Médias dos 4 cortes de 2018 (WAPE / Spearman / top-10%): ingénuo 0,574 / 0,164 / 0,139; M0 0,509 / 0,541 / 0,304; M1 0,502 / 0,543 / 0,320; M2 0,434 / 0,678 / 0,456; M3 0,421 / 0,684 / 0,455; log-linear 0,471 / 0,610 / 0,506; regra — / 0,610 / 0,506. Em 2019, a log-linear dá 0,449 / 0,560 / 0,447. A log-linear e a regra têm o mesmo Spearman e o mesmo top-10%, porque a log-linear é monótona nos talões.
+
+Diferenças entre modelos (`ml.robustez_deteccao`): IC de 95% por *bootstrap* emparelhado por conglomerado (semana de lançamento, dentro de cada corte), 2 000 réplicas, semente 0, método dos percentis.
+
+| Período | a − b | Métrica | Diferença | IC 95% | Cortes a favor de a |
+|---|---|---|---|---|---|
+| 2018 | M2 − M0 | WAPE | −0,075 | [−0,102; −0,046] | 3 |
+| 2018 | M2 − M0 | Spearman | +0,137 | [+0,096; +0,179] | 4 |
+| 2018 | M2 − M0 | top-10% | +0,152 | [+0,083; +0,223] | 4 |
+| 2018 | M2 − regra | top-10% | −0,051 | [−0,117; +0,022] | 0 |
+| 2018 | M2 − regra | Spearman | +0,067 | [+0,032; +0,091] | 4 |
+| 2018 | M2 − log-linear | WAPE | −0,037 | [−0,069; −0,002] | 3 |
+| 2019 | M2 − M0 | WAPE | −0,064 | [−0,097; −0,041] | 4 |
+| 2019 | M2 − M0 | Spearman | +0,097 | [+0,055; +0,132] | 4 |
+| 2019 | M2 − M0 | top-10% | +0,120 | [+0,020; +0,203] | 3 |
+| 2019 | M1 − M0 | WAPE | −0,018 | [−0,036; −0,002] | 3 |
+| 2019 | M3 − M2 | WAPE | +0,005 | [−0,009; +0,019] | 1 |
+| 2019 | M2 − regra | top-10% | +0,059 | [−0,022; +0,143] | 3 |
+| 2019 | M2 − regra | Spearman | +0,089 | [+0,041; +0,147] | 4 |
+| 2019 | M2 − log-linear | WAPE | −0,023 | [−0,055; +0,021] | 3 |
+
+Leituras pelas regras pré-registadas (`ml.robustez_leitura`):
+
+| Regra | Período | Resultado |
+|---|---|---|
+| P-05: o M2 tem WAPE menor do que o M0 em ≥ 3 de 4 cortes **e** o IC exclui 0 | 2019 | **mantém-se** (4 de 4) |
+| P-04: o Google Trends ajuda se o IC excluir 0 a favor em ≥ 2 de 3 métricas | 2019 | **sem ganho consistente** (M1 − M0: 1 de 3; M3 − M2: 0 de 3) |
+| H1: o M2 tem WAPE menor do que o M0 em ≥ 3 de 4 cortes | 2018 | **confirmada** |
+| H2: o top-10% do M2 é maior do que o da regra sem modelo, com o IC a excluir 0 | 2018 | **refutada** (sentido contrário; o IC inclui 0) |
+| O M2 bate a log-linear se tiver WAPE menor em ≥ 3 de 4 cortes | 2018 e 2019 | **bate** nos dois (em 2019, com o IC a incluir 0) |
+
+Leitura:
+- **O ganho dos talões sobre o modelo base é robusto:** repete-se em 2018, com o IC a excluir 0 nas três métricas, e em 2019.
+- **No top-10%, a vantagem sobre a regra sem modelo não é robusta.** Em 2018, ordenar pelos talões D1–14 põe mais produtos no top-10% real do que o M2 (0,506 contra 0,456), em todos os cortes. Em 2019, o M2 fica à frente, sem significância. O M2 ordena melhor o sortido todo (Spearman, com o IC a excluir 0 nos dois anos) e prevê melhor a quantidade do que a log-linear com os mesmos talões.
+- **Consequência:** a antecedência de 14 dias (§7.5) é um resultado dos cortes de 2019. O valor do M2 está na quantidade e na ordenação de todo o sortido; para escolher só os 10% de topo, uma regra simples sobre os talões D1–14 é uma alternativa à altura.
+
+### 7.7 Programa de excelência: modelos guardados e experiências pré-registadas (2026-12-15)
+
+**Modelos guardados (RM9, emenda de 2026-12-15 ao ADR-0010).** A etapa `deteccao` guarda em `modelos/` (fora do Git) os 5 modelos do corte operacional (os 4 HistGradientBoosting e o ingénuo), com o commit, os parâmetros, o SHA-256 do treino e a distribuição fora da dobra; `artefactos.prever` reproduz a previsão, o percentil e a classe sem retreinar, e `python -m src.analise.artefactos` lista e confere os SHA-256. Os resultados não mudaram: no DW principal, a etapa voltou a correr a 2026-12-15 (execução 129) e as tabelas da deteção só mudaram no `execucao_id`.
+
+**Experiências.** Só de leitura, registadas em `docs/ideias.md` antes de correr (P-10 a P-12, P-15, P-17, P-18 e P-21), uma execução cada, com o resumo MD5 das tabelas de resultados igual antes e depois e uma revisão cética. Não substituem os resultados das §7.2 a §7.6, e nenhuma leitura das P-04 a P-07 muda. Os textos abaixo são os que as regras fixaram (`docs/auditoria/2026-12-14-excelencia/resultados_*.md`).
+
+- **P-10, o M2 contra a decisão revelada da empresa (ordenar pelo stock até D+14; `G_referencia_empresa_d14.csv`): confirmada.** «O M2 ordena melhor do que a decisão revelada da empresa, nos dois anos e nas duas métricas: 2018, Spearman: o M2 ordena melhor do que a decisão revelada (diferença +0,100 [IC 95 % +0,062; +0,135]; melhor em 4 de 4 cortes); 2018, precisão no top-10 %: o M2 ordena melhor do que a decisão revelada (diferença +0,110 [IC 95 % +0,037; +0,184]; melhor em 4 de 4 cortes); 2019, Spearman: o M2 ordena melhor do que a decisão revelada (diferença +0,077 [IC 95 % +0,043; +0,116]; melhor em 4 de 4 cortes); 2019, precisão no top-10 %: o M2 ordena melhor do que a decisão revelada (diferença +0,092 [IC 95 % +0,004; +0,184]; melhor em 3 de 4 cortes).» Contexto, sempre ao lado: «Os cortes não são novos: os de 2019 orientaram o desenho e os de 2018 já tinham sido usados na P-06, com o M0 e o M2 publicados. O M2 também usa o stock e as lojas abastecidas entre as suas variáveis, por isso o resultado era o provável; só a ordenação pelo stock é nova. O stock até D+14 inclui reposições das duas primeiras semanas, que já podem reagir às vendas.» Médias da referência: Spearman 0,577 e 0,572, top-10 % 0,345 e 0,414 (2018 e 2019). Descritivo: o M0 fica abaixo da ordenação pelo stock nas 4 células (só no Spearman de 2018 o IC exclui 0).
+- **P-11, curva de limiares do produto (`G_curva_limiares_produto.csv`; descritiva):** «Entre P = 0,80 e P = 0,95, a precisão dos alertas do M2 vai de 23,4 % a 44,7 %, a cobertura de 84,2 % a 55,3 %, e os produtos marcados de 36,3 % a 12,5 %.» A linha P = 0,90 reproduz a §7.5 (387 alertas, 128 verdadeiros positivos, 33,1 %, 67,4 %). Nenhum limiar é ótimo nem melhor do que o P90, que não muda. No atributo (`G_curva_limiares_atributo.csv`; emenda ao ADR-0023), os alertas persistem mais do que a taxa de base em toda a grelha de |*z*| de 2,00 a 3,50, nos dois sentidos (*lift* mínimo 3,50), e um alerta com |*z*| ≥ 3 persiste mais do que um quase-alerta (subida 46,7 % contra 41,2 %; queda 72,0 % contra 58,6 %); em parte por construção, por isso não mostra que o limiar 3 seja melhor do que outro.
+- **P-12, intervalos de previsão empíricos do M2, parte A (`G_intervalos_previsao.csv`):** «Intervalo empírico pelos resíduos fora da dobra, M2 (parte A). O registo já esperava, antes de correr, que em 2019 o intervalo cobrisse menos do que o nominal (as coortes de 2019 venderam mais do que o histórico), e os 8 cortes já tinham servido às métricas pontuais (P-05 e P-06). 2018, intervalo de 80 %: calibrado (cobertura média de 79,8 %; 4 de 4 cortes em [75 %; 85 %]). 2019, intervalo de 80 %: cobre menos do que o nominal (cobertura média de 74,5 %; 2 de 4 cortes em [75 %; 85 %]); das 508 falhas dos 4 cortes, 212 ficam acima e 296 abaixo do intervalo (41,7 % acima): cobre menos, sem assimetria clara: a ligação à deriva não se sustenta. Leitura secundária, intervalo de 95 %: em 2018, calibrado (cobertura média de 94,7 %; 3 de 4 cortes em [92,5 %; 97,5 %]); em 2019, cobre menos do que o nominal (cobertura média de 90,2 %; 2 de 4 cortes na banda); das 204 falhas, 67 ficam acima e 137 abaixo (32,8 % acima): cobre menos, sobretudo por vendas abaixo do intervalo: a deriva de nível não explica a falta de cobertura. A parte B (atributo) não foi executada.» Em 2019, a 80 %, as coberturas por corte são 55,9 %, 77,5 %, 77,8 % e 86,7 % (só descritivo). Os intervalos não vão para o `fact_previsao` nem para os dashboards.
+- **P-15, importância por permutação agrupada (descritiva):** «Em 2018 e em 2019, o grupo com maior ΔWAPE média no M2 é o dos talões, e é o mesmo no ΔSpearman.» A ablação já o fazia esperar (WAPE de 2019: 0,490 no M0, 0,449 só com os talões, 0,426 no M2).
+- **P-17, sensibilidade aos hiperparâmetros e curva de aprendizagem (descritiva):** a P-05 (2019) e a H1 (2018) são «robustas à configuração» nas 11 configurações (leitura sem IC, mais fraca do que a oficial, que não a substitui); «a H2 fica refutada em todas as configurações»; «o tamanho do treino, sozinho, não explica a H2» (com os tamanhos de 2018, o top-10 % do M2 em 2019 é 0,461, contra 0,447 da regra).
+- **P-18, erros por segmento (descritiva, sempre com o n):** só se comentam as ordens que se repetem nos dois anos. No M2, a WAPE por tercil do volume previsto segue T1 > T3 > T2, e o viés T3 > T2 > T1; nas categorias raras no treino (107 produtos de teste em 2018 e 50 em 2019), a WAPE do M2 é maior e o Spearman menor. Nada é causal, e há multiplicidade.
+- **P-21, recálculo do alvo e do *bootstrap* por um caminho de código separado (`docs/auditoria/a8_numeros_finais.py`):** A «igual», B «reprodução exata» (o IC de M2 − M0 na WAPE de 2019, −0,064 [−0,097; −0,041], com |Δ| = 0), C «IC estável à semente», D «coerente». Os valores já eram conhecidos, o IC de 2018 não foi refeito, e a verificação não é independente: usa as mesmas definições e foi escrita pelo grupo.
 
 ## 8. Sensibilidade (C2)
 
@@ -273,8 +346,10 @@ Leitura:
 
 | Variante | M0: WAPE / Spearman / top-10% | M2: WAPE / Spearman / top-10% |
 |---|---|---|
-| **1.ª reposição + 7 dias (oficial)** | 0,482 / **0,564** / **0,394** | 0,412 / **0,657** / **0,530** |
-| 1.ª reposição + 0 dias | **0,441** / 0,522 / 0,320 | **0,400** / 0,627 / 0,404 |
+| **1.ª reposição + 7 dias (oficial)** | 0,490 / **0,552** / **0,386** | 0,426 / **0,649** / **0,506** |
+| 1.ª reposição + 0 dias | **0,454** / 0,512 / 0,290 | **0,403** / 0,624 / 0,401 |
+
+Execução final de 2026-12-10. Antes da H-02: oficial 0,482 / 0,564 / 0,394 e 0,412 / 0,657 / 0,530; +0 dias 0,441 / 0,522 / 0,320 e 0,400 / 0,627 / 0,404. O padrão é o mesmo.
 
 **Decisão do grupo (31/10/2026): mantém-se 1.ª reposição + 7 dias, como aproximação operacional (I52).**
 
@@ -313,20 +388,22 @@ A justificação é **metodológica**, baseada na disponibilidade da informaçã
 | `dw.fact_tendencia_atributo` | 13 685 |
 | `ml.variaveis_produto_d14` | 5 577 |
 | `dw.fact_previsao` (nível produto) | 9 435 |
-| `ml.avaliacao_deteccao` | 40 (2 variantes × 5 modelos × 4 cortes) |
+| `ml.avaliacao_deteccao` | 76 (2 variantes × 5 modelos × 4 cortes de 2019; 7 modelos e referências × 4 cortes de 2018; 2 referências × 4 cortes de 2019) |
+| `ml.robustez_deteccao` (P-06) | 28 (diferenças entre modelos com IC) |
+| `ml.robustez_leitura` (P-06) | 7 (leituras das regras pré-registadas) |
 | `ml.sensibilidade_par_ativo` | 9 |
 | `ml.antecedencia_deteccao` (D-03) | 5 (um por modelo) |
 | `ml.curva_espera_deteccao` (D-03) | 70 (dias de espera 0 a 69) |
 | `ml.persistencia_alertas` (D-03) | 8 (4 tipos × 2 sentidos) |
 
-## 10. Como se garante que não há informação futura
+## 10. Como se evita a informação futura
 
 | Onde | Regra | Teste |
 |---|---|---|
 | Painel | semanas terminadas (`semana + 7 ≤ ref`); talões `< ref` | nenhuma semana futura; semanas consecutivas a partir da 1.ª reposição + 7 |
 | Indicadores | a linha da semana *s* usa talões `< s + 7`, pares e GT de semanas ≤ *s*; *z*-score só com semanas anteriores | **dados reais:** alterar todos os talões, pares e GT a partir de 2019-01-07 não muda nenhuma das 3 000+ linhas anteriores |
 | Variáveis D+14 | talões `< origem`; semanas de reposição e de GT terminadas antes da origem; `data_max_informacao < origem` (`CHECK`) | **dados reais:** alterar as reposições ainda não terminadas na origem e os talões posteriores ao período-alvo não muda nenhuma variável nem o alvo; o GT alterado só muda produtos com origem posterior. Os talões **dentro** do período-alvo definem o alvo e não são alterados neste teste; a verificação `docs/auditoria/a7_variaveis_vs_alvo.py` (31/10/2026) altera-os e confirma que o alvo muda (5 463 produtos) e nenhuma variável muda |
-| Modelos | treino só com alvos terminados antes do corte; codificação e limiar só com o treino | **dados reais:** mudar os alvos que ainda não tinham terminado no corte não muda nenhuma previsão nem nenhum alerta |
+| Modelos | treino só com alvos terminados antes do corte; codificação e limiar só com o treino, fora da dobra (H-02) | **dados reais:** mudar os alvos que ainda não tinham terminado no corte não muda nenhuma previsão nem nenhum alerta |
 | Dimensões e modelos | sem preço, `release_date`, descontos, pertença ao relatório nem `qualidade_gt` | colunas proibidas ausentes de `ml.variaveis_produto_d14` |
 
 ## 11. Talões e relatório nunca se misturam
@@ -381,7 +458,8 @@ Os testes rápidos passam a demorar cerca de 5 min. A reexecução idempotente (
 - **Sem lançamentos depois de 2019-12:** não há alertas "atuais" para 2020 no dataset.
 - **Março de 2020 está fora do DW principal** (decisão do grupo, I58): fica documentado como experiência separada numa base temporária (teste `completo`). O DW principal mantém a referência 2020-02-24.
 - **Google Trends:** sem valor preditivo consistente. Mantém-se como hipótese testada e indicador descritivo.
-- **Métricas da deteção:** são médias de 4 cortes, sem intervalos de confiança. A Fase 6 acrescentou a vista de avaliação (`vw_avaliacao_modelo`) sobre `fact_previsao` ([`fase6_previsao.md`](fase6_previsao.md)).
+- **Métricas da deteção:** são médias de 4 cortes. Desde a P-06, as diferenças entre modelos têm IC de 95% por *bootstrap* por conglomerado, e há 4 cortes de 2018 nunca usados no desenho (§7.6). A Fase 6 acrescentou a vista de avaliação (`vw_avaliacao_modelo`) sobre `fact_previsao` ([`fase6_previsao.md`](fase6_previsao.md)).
+- **Previsões pontuais:** o sistema não dá intervalos de previsão. O intervalo empírico da P-12 (§7.7) cobre menos do que o nominal em 2019 e fica fora do `fact_previsao` e dos dashboards.
 
 ## 14. Como executar no computador do grupo
 
@@ -389,9 +467,10 @@ Os testes rápidos passam a demorar cerca de 5 min. A reexecução idempotente (
 .venv\Scripts\activate
 docker compose --env-file .env -f docker/docker-compose.yml up -d
 python -m src.bootstrap.criar_dw --atualizar
-python -m src.main_analise --etapa todas --data-referencia 2020-02-24      # cerca de 4 min
+python -m src.main_analise --etapa todas --data-referencia 2020-02-24      # cerca de 8 min (470 s a 2026-12-10)
 python -m src.utils.verificar_fase5                                        # esperado: 18/18
-python -m pytest -m "not lento and not completo"                          # esperado: 154 passed, 7 deselected
+python -m src.analise.experiencia_robustez --data-referencia 2020-02-24   # P-06, cerca de 3 min (§7.6)
+python -m pytest -m "not lento and not completo"                          # esperado: 390 passed, 11 deselected (2026-12-10)
 # opcional (cerca de 4 min, base temporária): python -m pytest tests/test_fase5_analise.py -m completo
 ```
 
